@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tar and gzip Cheat Sheet: create, list, extract, sizes | AutoCat</title>
+<meta name="description" content="The tar verbs and flags that matter, why -J fails when xz is missing and leaves a zero-byte archive, what --exclude keeps, and what a gzip ratio really says.">
+<meta name="keywords" content="tar cheat sheet, tar czf, tar extract, tar -tzvf, gzip cheat sheet, tar exclude, strip-components, tar xz bzip2, gzip ratio, tar behind symlink, tar absolute path">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="tar and gzip Cheat Sheet: create, list, extract, sizes | AutoCat">
+<meta property="og:description" content="The tar verbs and flags that matter, why -J fails when xz is missing and leaves a zero-byte archive, what --exclude keeps, and what a gzip ratio really says.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="tar and gzip Cheat Sheet: create, list, extract, sizes | AutoCat">
+<meta name="twitter:description" content="The tar verbs and flags that matter, why -J fails when xz is missing and leaves a zero-byte archive, what --exclude keeps, and what a gzip ratio really says.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html",
+      "name": "tar and gzip cheat sheet: create, list, extract and the archive a failed tar leaves",
+      "description": "The tar verbs and flags that matter, why -J fails when xz is missing and leaves a zero-byte archive, what --exclude keeps, and what a gzip ratio really says.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "tar and gzip cheat sheet: create, list, extract and the archive a failed tar leaves",
+          "item": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/tar-gzip-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between tar -z and gzip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "tar builds the archive and gzip compresses a byte stream; tar -z runs gzip as a child and pipes the archive into it, which is why a .tar.gz is a gzipped .tar and why gzip -d on it leaves a plain .tar (or .tgz becomes .tar). Running gzip file on its own compresses one file and removes the original unless -k is given; it cannot put several files into one archive, which is the whole reason tar exists."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my .tar bigger than the files inside it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because tar pads. Every member starts on a 512-byte boundary with a 512-byte header, and the archive ends with two zero blocks and is padded to a 10,240-byte record: two six-byte files became 10,240 bytes of tar and 210 bytes of .tar.gz. On any real tree the padding disappears into the data; on a tiny one it is most of the file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I extract only one file from a large archive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Name it, with the path exactly as tar -tf prints it: tar -xzf big.tgz path/to/file. For a pattern, add --wildcards '*.log'. For a listing without extracting, tar -xzf big.tgz -O path/to/file. On a huge archive this still reads the stream from the beginning, so the time is the size of the archive, not the size of the file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did tar create an empty file and fail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the compressor is not installed: tar -cJf x.txz and tar -cjf x.tbz both open the archive first and run xz or bzip2 as a child, so a missing child leaves a 0-byte file and tar: Child returned status 127. Check the exit status (tar exits 2 here) and confirm with tar -tf x.tbz, which fails on an empty file. A file's existence is not evidence that an archive was written."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The tar and gzip cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · tar · gzip</p>
+    <h1>tar and gzip cheat sheet: create, list, extract and the archive a failed tar leaves</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU tar 1.35 and gzip 1.13, run on 12 December 2026 · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede"><code>tar</code> is one program with five verbs and a compression flag that is not part of it: the archive format knows nothing about gzip, and <code>-z</code> runs gzip as a child process through a pipe. That is why an archive can be created by a run that failed — the file is already open when the compressor is not found — and why a 210-byte archive of two six-byte files is not a small archive but a padded one. Every line on this page was run with GNU tar 1.35 and gzip 1.13 on 12 December 2026, in a directory holding one text file, one subdirectory and one symlink.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The tar and gzip cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A failed tar can leave a file that looks like an archive.</b> <code>tar -cJf backup.txz src</code> with no xz installed prints <code>Child returned status 127</code> and leaves a 0-byte <code>backup.txz</code> — a check that only asks whether the file exists says yes.</li>
+        <li><b>gzip needs a ratio, not a size.</b> <code>gzip -l</code> prints compressed, uncompressed and the ratio, and a 6-byte file becomes 32 bytes: <code>-33.3%</code> is what a file too small to compress reports, not corruption.</li>
+        <li><b><code>--strip-components</code> is how a tarball becomes a directory.</b> <code>tar -xzf out.tgz -C ex --strip-components=1</code> writes <code>ex/a.txt</code> and <code>ex/sub/b.txt</code> and drops the leading <code>src/</code>, which is what a release tarball expects.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Five verbs, and the one that needs an uncompressed file</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Verb</th><th>What it does</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>-c</code></td><td>create an archive</td><td>the archive name comes from <code>-f</code>; a leading <code>-</code> on the archive name is read as an option</td></tr>
+          <tr><td><code>-x</code></td><td>extract</td><td><code>-C dir</code> chooses where, and the directory must already exist</td></tr>
+          <tr><td><code>-t</code></td><td>list the names</td><td><code>-v</code> adds mode, owner, size and date; <code>-tvf</code> is the one to read</td></tr>
+          <tr><td><code>-r</code></td><td>append to an existing archive</td><td>only an uncompressed archive: appending to a .tar.gz is a rewrite, not an append</td></tr>
+          <tr><td><code>-u</code></td><td>append files newer than the archived copy</td><td>same limit as <code>-r</code></td></tr>
+          <tr><td><code>-d</code></td><td>compare the archive with the filesystem</td><td>prints the names that differ and exits 1 when any do</td></tr>
+          <tr><td><code>-A</code></td><td>concatenate archives</td><td>also uncompressed only</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-f -</code> writes to stdout and reads from stdin, which is how <code>tar -czf - src | ssh host 'tar -xzf - -C /srv'</code> moves a directory in one pipeline: no temporary file, and the size of the archive is the size of the transfer. <code>-C</code> on the extract side has to exist — tar will not create it, and the error names the directory, not the archive.</p></div>
+
+      <h2>Compression is a flag, and it needs a program</h2>
+      <p><code>-z</code>, <code>-j</code>, <code>-J</code> and <code>--zstd</code> do not compress anything themselves: tar spawns the compressor and pipes the stream through it. On this machine two of the four are missing, and the way that fails is the part worth remembering.</p>
+      <pre><code>tar -czf out.tgz src          # gzip: present, 210 bytes for two tiny files
+tar -cJf j.txz src            # xz: not installed
+xz: not found
+tar: Child returned status 127
+tar: Error is not recoverable: exiting now
+ls -l j.txz
+-rw-r--r-- 1 user user 0 Dec 12 09:00 j.txz
+
+tar -cjf b.tbz src            # bzip2: not installed
+bzip2: not found
+tar: Child returned status 127
+ls -l b.tbz
+-rw-r--r-- 1 user user 0 Dec 12 09:00 b.tbz</code></pre>
+      <div class="warn"><p><b>Careful.</b> Both failures leave the archive file behind at 0 bytes: tar opens the file, then starts the compressor as a child, and it is the child that is missing. A backup script that tests <code>[ -f backup.tbz ]</code> passes on the second run and ships an empty backup, so the check has to be the exit status (tar exits 2 here), or <code>tar -tjf backup.tbz >/dev/null</code>, which fails on an empty file. <code>set -e</code> catches it; a later existence test does not.</p></div>
+
+      <h2>Listing, which is the only proof</h2>
+      <pre><code>tar -tzvf out.tgz
+drwxr-xr-x user/user         0 2026-12-12 09:00 src/
+lrwxrwxrwx user/user         0 2026-12-12 09:00 src/link.txt -&gt; a.txt
+drwxr-xr-x user/user         0 2026-12-12 09:00 src/sub/
+-rw-r--r-- user/user         6 2026-12-12 09:00 src/sub/b.txt
+-rw-r--r-- user/user         6 2026-12-12 09:00 src/a.txt
+
+tar -tf out.tgz      # works on a .tgz: GNU tar detects gzip on read
+tar -tzf out.tgz | wc -l
+5</code></pre>
+      <p>Reading a compressed archive does not need the flag: <code>tar -tf</code> on a <code>.tgz</code> prints the names, because the format is recognised from the first bytes. Writing does need it — <code>tar -cf out.gz src</code> produces an uncompressed archive with a misleading name, and <code>file</code> is what tells the two apart. The listing also shows the order the filesystem returned the entries in, not an alphabetical order, which is why two runs of the same command can produce different archives until <code>--sort=name</code> is set.</p>
+
+      <h2>Paths: what goes in, and what comes out</h2>
+      <pre><code>tar -czf abs.tgz /workspace/data
+tar: Removing leading &#96;/' from member names
+tar -tzf abs.tgz | head -2
+workspace/data/
+workspace/data/a.txt
+
+tar -czf c.tgz -C src .
+tar -tzf c.tgz
+./
+./link.txt
+./sub/
+./sub/b.txt
+./a.txt
+
+tar -xzf out.tgz -C ex --strip-components=1
+find ex -type f | sort
+ex/a.txt
+ex/sub/b.txt
+
+tar -xzf out.tgz -O src/a.txt
+hello</code></pre>
+      <div class="note"><p><code>-C src .</code> archives the contents and not the directory, and every member name starts with <code>./</code> — the two ways to get the same files under a different top-level name. <code>-P</code> keeps an absolute path in the archive, which is the flag to refuse unless you are restoring a whole system: an archive with <code>..</code> or an absolute path can write outside the directory it is extracted into.</p></div>
+
+      <h2>Selecting: exclude on create, wildcard on extract</h2>
+      <pre><code>tar -czf ex2.tgz --exclude='*.txt' src
+tar -tzf ex2.tgz
+src/
+src/sub/
+
+mkdir wc &amp;&amp; tar -xzf out.tgz -C wc --wildcards '*.txt'
+find wc -type f | sort
+wc/src/a.txt
+wc/src/sub/b.txt</code></pre>
+      <p><code>--exclude</code> matches the member name as tar builds it, so <code>--exclude='*.txt'</code> removes the files and keeps the directories that held them — an empty directory skeleton in the archive, which is harmless and confusing in equal measure. <code>--exclude=src/sub</code> removes the directory and everything under it. On the extract side <code>--wildcards</code> is needed for a pattern to reach the member names; without it the pattern is matched literally and matches nothing.</p>
+
+      <h2>Symlinks, and the flag that changes the archive</h2>
+      <pre><code>ln -s a.txt src/link.txt
+tar -czf out.tgz src &amp;&amp; tar -tzvf out.tgz | grep link
+lrwxrwxrwx user/user 0 2026-12-12 09:00 src/link.txt -&gt; a.txt
+
+tar -czhf deref.tgz src &amp;&amp; tar -tzvf deref.tgz | grep link
+-rw-r--r-- user/user 6 2026-12-12 09:00 src/link.txt</code></pre>
+      <p>By default a symlink is stored as a link: six bytes of text and no dependency on what it points at. <code>-h</code> (<code>--dereference</code>) follows it and stores the target's contents under the link's name, which is what you want for a directory tree that must be self-contained and what you must not do with <code>-h</code> on a tree that contains links to <code>/</code>. Hard links are stored as links to the first copy by default; <code>--hard-dereference</code> stores a full copy of each.</p>
+
+      <h2>gzip on its own, and what the numbers mean</h2>
+      <pre><code>gzip -l out.tgz
+         compressed        uncompressed  ratio uncompressed_name
+                210               10240  98.1% out.tar
+
+cp a.txt g.txt &amp;&amp; gzip -9 -k g.txt &amp;&amp; ls -l g.txt.gz
+-rw-r--r-- 1 user user 32 Dec 12 09:01 g.txt.gz
+gzip -l g.txt.gz
+                 32                   6 -33.3% g.txt
+
+cp out.tgz t2.tgz &amp;&amp; gzip -d t2.tgz &amp;&amp; ls -l t2.tar
+-rw-r--r-- 1 user user 10240 Dec 12 09:01 t2.tar</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>gzip flag</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>-9</code> / <code>-1</code></td><td>slowest / fastest compression; the default is <code>-6</code></td></tr>
+          <tr><td><code>-k</code> / <code>--keep</code></td><td>keep the original file — without it gzip replaces it</td></tr>
+          <tr><td><code>-d</code> / <code>-dc</code></td><td>decompress, to the file or to stdout</td></tr>
+          <tr><td><code>-r</code></td><td>recurse into directories</td></tr>
+          <tr><td><code>-l</code></td><td>the size table above, read from the trailer; a .tgz reports its inner name</td></tr>
+          <tr><td><code>-t</code></td><td>test the checksum without writing anything</td></tr>
+          <tr><td><code>-S .suffix</code></td><td>use a different suffix than <code>.gz</code></td></tr>
+          <tr><td><code>zcat</code> / <code>zless</code> / <code>zgrep</code></td><td>decompress into a pipe, a pager or a grep</td></tr>
+        </tbody>
+      </table></div>
+      <p>The 98.1% on the archive is not a compression result: the tar is 10,240 bytes because tar pads to a 10,240-byte record, and almost all of that is zeros, which gzip removes. The <code>-33.3%</code> on a six-byte file is the other end — the gzip header and trailer are 18 bytes, so compressing something that small makes it larger. A ratio on a single small file says nothing about gzip's behaviour on a directory of source code.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two releases compared after extraction, when the archive is fine and one file inside it is not.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID and hash generator</b><span>The hash a release tarball is published with, and why a size in the listing is not one.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>The modes and ownership tar stores in the header, and what <code>-p</code> does on extraction.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for what comes out of an archive: diff, hashes, CSV, JSON.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between tar -z and gzip?</summary>
+        <p><code>tar</code> builds the archive and <code>gzip</code> compresses a byte stream; <code>tar -z</code> runs gzip as a child and pipes the archive into it, which is why a <code>.tar.gz</code> is a gzipped <code>.tar</code> and why <code>gzip -d</code> on it leaves a plain <code>.tar</code> (or <code>.tgz</code> becomes <code>.tar</code>). Running <code>gzip file</code> on its own compresses one file and removes the original unless <code>-k</code> is given; it cannot put several files into one archive, which is the whole reason tar exists.</p>
+      </details>
+      <details>
+        <summary>Why is my .tar bigger than the files inside it?</summary>
+        <p>Because tar pads. Every member starts on a 512-byte boundary with a 512-byte header, and the archive ends with two zero blocks and is padded to a 10,240-byte record: two six-byte files became 10,240 bytes of tar and 210 bytes of <code>.tar.gz</code>. On any real tree the padding disappears into the data; on a tiny one it is most of the file.</p>
+      </details>
+      <details>
+        <summary>How do I extract only one file from a large archive?</summary>
+        <p>Name it, with the path exactly as <code>tar -tf</code> prints it: <code>tar -xzf big.tgz path/to/file</code>. For a pattern, add <code>--wildcards '*.log'</code>. For a listing without extracting, <code>tar -xzf big.tgz -O path/to/file</code>. On a huge archive this still reads the stream from the beginning, so the time is the size of the archive, not the size of the file.</p>
+      </details>
+      <details>
+        <summary>Why did tar create an empty file and fail?</summary>
+        <p>Because the compressor is not installed: <code>tar -cJf x.txz</code> and <code>tar -cjf x.tbz</code> both open the archive first and run xz or bzip2 as a child, so a missing child leaves a 0-byte file and <code>tar: Child returned status 127</code>. Check the exit status (tar exits 2 here) and confirm with <code>tar -tf x.tbz</code>, which fails on an empty file. A file's existence is not evidence that an archive was written.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

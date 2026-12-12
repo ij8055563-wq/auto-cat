@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /cheatsheets/ cluster: one hub and eighteen cheat sheets.
+   Builds the /cheatsheets/ cluster: one hub and twenty-eight cheat sheets.
 
      node tools/build-cheatsheets-pages.js            # write pages
      node tools/build-cheatsheets-pages.js --check    # validate only, no writes
@@ -31,7 +31,8 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
 const ADSENSE = "ca-pub-5516996710274122";
-const BUILD = "2026-12-10-sheets8a";
+const BUILD = "2026-12-12-sheets10a";
+const DEFAULT_RUNTIME = "tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted";
 
 const { TODAY, HUB, PAGES } = require("./cheatsheets-pages.data.js");
 const { ftMore } = require("./footer-more.js");
@@ -57,7 +58,11 @@ PAGES.forEach(p => {
   (p.links || []).forEach(l => {
     const file = l.h.replace(/^\//, "");
     const target = l.h.endsWith("/") ? path.join(ROOT, file, "index.html") : path.join(ROOT, file);
-    if (!fs.existsSync(target)) bad(p.slug + ": link target missing " + l.h);
+    /* a sister sheet may be written in the same batch as the page that
+       links it, so a /cheatsheets/<slug>.html link is checked against the
+       data rather than against the disk */
+    const sister = l.h.indexOf("/cheatsheets/") === 0 && PAGES.some(q => q.slug + ".html" === l.h.slice("/cheatsheets/".length));
+    if (!fs.existsSync(target) && !sister) bad(p.slug + ": link target missing " + l.h);
     if (!l.t || !l.d) bad(p.slug + ": link needs a title and a description (" + l.h + ")");
   });
   /* the ticker, holder counts and coin vocabulary stay off these pages */
@@ -105,7 +110,7 @@ function head(p) {
         description: p.desc,
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
-        datePublished: TODAY,
+        datePublished: p.published || "2026-12-10",
         dateModified: TODAY,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
@@ -124,7 +129,10 @@ function head(p) {
         mainEntity: p.faq.map(f => ({
           "@type": "Question",
           name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a }
+          /* a FAQ answer is data as well as text: the backticks the page
+             turns into <code> are dropped here so the graph carries the
+             sentence and not the markup that renders it */
+          acceptedAnswer: { "@type": "Answer", text: f.a.replace(/`/g, "") }
         }))
       },
       {
@@ -288,8 +296,8 @@ ${REF.map(r => `      <a class="ft-chip ${r.cls}" href="${r.href}" target="_blan
     </div>`;
 }
 
-function disclaimer() {
-  return `<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 10 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
+function disclaimer(p) {
+  return `<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on ${p && p.checked ? esc(p.checked) : "10 December 2026"} and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>`;
 }
 
 function crossLinks(p) {
@@ -298,7 +306,7 @@ function crossLinks(p) {
       <h2>The other cheat sheets</h2>
       <ul>
 ${others.map(x => `        <li><a href="/cheatsheets/${x.slug}.html">${esc(x.shortQ)}<em>${esc(x.tag)}</em></a></li>`).join("\n")}
-        <li><a href="/cheatsheets/">All eighteen, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>`;
 }
@@ -344,7 +352,7 @@ ${header("/cheatsheets/")}
 
     <p class="lg-eyebrow">Cheat sheet · ${esc(p.tag)}</p>
     <h1>${inline(p.question)}</h1>
-    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all eighteen sheets</a></p>
+    <p class="lg-meta">Checked ${esc(p.checked || "10 December 2026")} · ${esc(p.runtime || DEFAULT_RUNTIME)} · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
     <p class="lg-lede">${inline(p.lede)}</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
@@ -373,7 +381,7 @@ ${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
 
 ${crossLinks(p)}
 
-${disclaimer()}
+${disclaimer(p)}
 
 ${fastTrade()}
   </div>
@@ -424,7 +432,7 @@ function hub() {
         "@type": "FAQPage",
         "@id": url + "#faq",
         mainEntity: [
-          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Eighteen pages, each one a table plus the traps: the utility types TypeScript actually resolves to and the tsconfig flags that decide whether null is an error, Python comprehensions against generators with asyncio.gather and TaskGroup on the same three tasks, curl's POST body flags and the exit code a timeout returns, Linux chmod on a file against a directory and the systemctl pair that explains a failed start, twenty Git commands with the undo for each and the reflog that brings a hard reset back, the Docker ports and prune flags that decide who can reach a container and what a cleanup deletes, SQL joins with the WHERE clause that cancels a LEFT JOIN and the ranking functions on ties, Bash pipes with pipefail and the read loop that keeps its variable, twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, the HTTP status codes with the header each one owes, SemVer ranges with the 0.x exception and the prerelease rule, ISO 8601 strings with what Date.parse does to each, RFC 4180 CSV with the BOM and the formula prefixes, and shell quoting with printf %q. Each page quotes output from a runtime or a reference read on 10 December 2026 rather than a remembered example." } },
+          { "@type": "Question", name: "What is on these cheat sheets?", acceptedAnswer: { "@type": "Answer", text: "Twenty-eight pages, each one a table plus the traps: the utility types TypeScript actually resolves to and the tsconfig flags that decide whether null is an error, Python comprehensions against generators with asyncio.gather and TaskGroup on the same three tasks, curl's POST body flags and the exit code a timeout returns, Linux chmod on a file against a directory and the systemctl pair that explains a failed start, twenty Git commands with the undo for each and the reflog that brings a hard reset back, the Docker ports and prune flags that decide who can reach a container and what a cleanup deletes, SQL joins with the WHERE clause that cancels a LEFT JOIN and the ranking functions on ties, Bash pipes with pipefail and the read loop that keeps its variable, twenty cron expressions with what each one actually runs, the JavaScript regex flags and patterns worth keeping, every registered JWT claim and header field with the check a verifier owes it, the two Base64 alphabets and their padding, Unix time in seconds and milliseconds with the 2038 wall, the HTTP status codes with the header each one owes, SemVer ranges with the 0.x exception and the prerelease rule, ISO 8601 strings with what Date.parse does to each, RFC 4180 CSV with the BOM and the formula prefixes, shell quoting with printf %q, jq with the difference between a missing key and a null one, OpenSSH keys and the config block that picks one, Docker Compose with depends_on that does not wait for health, journalctl with the boot id and the priority number, OpenSSL x509 with the SAN a CN-only certificate lacks, tar with the failed archive it leaves behind and gzip's ratio on a tiny file, psql with the meta-command that is not SQL, chmod with the setgid bit GNU keeps on a directory, sed with the addresses and the -i that rewrites a symlink, and find with the -o precedence and the space that splits a path. Each page quotes output from a runtime or a reference read on 12 December 2026 rather than a remembered example." } },
           { "@type": "Question", name: "Are the cheat sheets free to use and quote?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every page is a static HTML file with no account, no email and no usage limit, and the tables are written to be quoted with a link back to the page. The tools each sheet links are free browser tools that do their work in the tab and upload nothing." } },
           { "@type": "Question", name: "Do the examples run anywhere, or only in one version?", acceptedAnswer: { "@type": "Answer", text: "Each page names the runtime its output came from — tsc 5.9.3 for the TypeScript types and error codes, CPython 3.12.16 for the Python timings and exception text, curl 8.14.1 against a local echo server for the request bodies and exit codes, node v22.14.0 for the JavaScript, JWT, Base64 and timestamp examples, a walk of every date from 2027-01-01 to 2036-12-31 for the cron counts, and the IANA status-code registry with RFC 9110 for the HTTP sheet. Where an engine differs, the page says so: Safari's lookbehind arrived in 16.4, Quartz numbers weekdays from Sunday, a date string without an offset is local time while a date-only string is UTC, and the Linux page marks ps, lsof and systemctl as read from their references because the container it was written in has none of the three." } },
           { "@type": "Question", name: "Where is the tool behind each sheet?", acceptedAnswer: { "@type": "Answer", text: "The TypeScript sheet opens the JSON formatter and the diff checker, the Python sheet the CSV converter and the JSON formatter, the curl sheet the JSON formatter and the Base64 and URL encoder, the Linux sheet the hash generator and the diff checker, the Git sheet the diff checker and the hash generator, the Docker sheet the JSON formatter, the SQL sheet the SQL formatter and the CSV converter, the Bash sheet the regex tester and the diff checker, the cron sheet the cron parser, the regex sheet the regex tester, the JWT sheet the JWT decoder, the Base64 sheet the Base64 and URL encoder, the timestamp sheet the Unix timestamp converter and the HTTP sheet the JSON formatter — one HTML file each under /dev/ or /dev-tools/, with no upload endpoint, no account and no third-party script beyond the two tags every content page carries." } }
@@ -515,8 +523,8 @@ ${header("/cheatsheets/", true)}
     </nav>
 
     <p class="lg-eyebrow">Cheat sheets · ${PAGES.length} sheets · checked ${TODAY}</p>
-    <h1>Developer cheat sheets: eighteen pages for TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, cron, regex, JWT, Base64, time, HTTP, SemVer, ISO 8601, CSV and the shell</h1>
-    <p class="lg-meta">Updated 10 December 2026 · free · no account, no email, nothing uploaded</p>
+    <h1>Developer cheat sheets: twenty-eight pages for TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, cron, regex, JWT, Base64, time, HTTP, SemVer, ISO 8601, CSV, the shell, jq, OpenSSH, Compose, journalctl, OpenSSL, tar, psql, chmod, sed and find</h1>
+    <p class="lg-meta">Updated 12 December 2026 · free · no account, no email, nothing uploaded</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
 
     <ul class="qa-grid">
@@ -537,8 +545,8 @@ ${PAGES.map(p => `      <li>
 
       <h2>What the evidence is, and what it is not</h2>
       <ul>
-        <li><b>Run, not remembered.</b> The TypeScript shapes and error codes came from tsc 5.9.3 on 10 December 2026; the Python numbers from CPython 3.12.16; the curl lines from curl 8.14.1 against a local echo server; the Linux modes, archives and disk numbers from a container that day; the Git and Bash lines from git 2.47.3, bash 5.2.37 and mawk 1.3.4 in scratch directories; the SQL results from SQLite 3.47.2 through node v22.14.0; the regex, JWT, Base64 and timestamp outputs from node v22.14.0; the cron run counts from a walk of every date from 2027-01-01 to 2036-12-31; and the status codes and their field requirements from the IANA registry and RFC 9110. Two pages say on their face what could not be run: the Docker page had no daemon, and the Linux page had no ps, lsof or systemctl.</li>
-        <li><b>Named where engines differ.</b> Safari's lookbehind, Quartz's weekday numbering, the change in <code>$</code> between JavaScript and PCRE, the difference between a date-only ISO string and a date-time without an offset, an alias in WHERE that SQLite accepts and PostgreSQL rejects, and a <code>-P</code> that GNU grep has and the BSD grep on macOS does not are all written down as differences rather than smoothed over.</li>
+        <li><b>Run, not remembered.</b> The TypeScript shapes and error codes came from tsc 5.9.3 on 10 December 2026; the Python numbers from CPython 3.12.16; the curl lines from curl 8.14.1 against a local echo server; the Linux modes, archives and disk numbers from a container that day; the Git and Bash lines from git 2.47.3, bash 5.2.37 and mawk 1.3.4 in scratch directories; the SQL results from SQLite 3.47.2 through node v22.14.0; the regex, JWT, Base64 and timestamp outputs from node v22.14.0; the cron run counts from a walk of every date from 2027-01-01 to 2036-12-31; and the status codes and their field requirements from the IANA registry and RFC 9110. The ten sheets added on 12 December 2026 split the same way: chmod and stat, tar and gzip, sed, find and xargs ran in a container that day (coreutils 9.7, tar 1.35, gzip 1.13, GNU sed 4.9, findutils 4.10), and the OpenSSL sheet was run against OpenSSL 3.5.7, including one live handshake with autocatsol.com. Five of the ten name what could not be run: there is no jq binary, no ssh or ssh-keygen, no Docker daemon, no systemctl or journalctl and no PostgreSQL server on the writing machine, so those pages say so in their own header line and cite the manual they were read from. Two of the earlier pages say the same: the Docker page had no daemon, and the Linux page had no ps, lsof or systemctl.</li>
+        <li><b>Named where engines differ.</b> Safari's lookbehind, Quartz's weekday numbering, the change in <code>$</code> between JavaScript and PCRE, the difference between a date-only ISO string and a date-time without an offset, an alias in WHERE that SQLite accepts and PostgreSQL rejects, a <code>-P</code> that GNU grep has and the BSD grep on macOS does not, GNU chmod keeping the setgid bit a numeric mode did not name, <code>sed -i</code> on a symlink replacing the link with a file, and <code>tar -cJf</code> failing when xz is not on PATH are all written down as differences rather than smoothed over.</li>
         <li><b>Bounded by what it can prove.</b> A shape check is not a parser, a decoded token is not a verified one, and a cron line that fires is not a cron line that was intended. Each sheet says where its own subject stops.</li>
       </ul>
 

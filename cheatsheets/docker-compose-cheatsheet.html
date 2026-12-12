@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker Compose Cheat Sheet: depends_on, volumes, commands | AutoCat</title>
+<meta name="description" content="The Compose commands worth typing, depends_on that starts a database without waiting for it, port and volume syntax, profiles, and what down -v deletes.">
+<meta name="keywords" content="docker compose cheat sheet, docker-compose.yml, depends_on condition service_healthy, compose healthcheck, compose volumes, compose ports, docker compose down -v, compose profiles, restart unless-stopped, compose up --wait">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Docker Compose Cheat Sheet: depends_on, volumes, commands | AutoCat">
+<meta property="og:description" content="The Compose commands worth typing, depends_on that starts a database without waiting for it, port and volume syntax, profiles, and what down -v deletes.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Docker Compose Cheat Sheet: depends_on, volumes, commands | AutoCat">
+<meta name="twitter:description" content="The Compose commands worth typing, depends_on that starts a database without waiting for it, port and volume syntax, profiles, and what down -v deletes.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html",
+      "name": "Docker Compose cheat sheet: depends_on, healthchecks, volumes and the commands",
+      "description": "The Compose commands worth typing, depends_on that starts a database without waiting for it, port and volume syntax, profiles, and what down -v deletes.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Docker Compose cheat sheet: depends_on, healthchecks, volumes and the commands",
+          "item": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/docker-compose-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does depends_on wait for my database to be ready?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not in its short form. depends_on: [db] only orders the start: the API container is created after the db container is running, which on Postgres is a second or two before it accepts connections. The long form with condition: service_healthy waits for the db's own healthcheck, and service_completed_successfully is the one for a migration that must finish first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my volume still hold old data after I changed the image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the volume is not part of the image: pgdata is a named volume that outlives every up, and MariaDB or Postgres initialises a data directory only when it is empty. Either point the service at a new volume name, or accept that docker compose down -v is the command that resets it — and only run it where the data is disposable."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run a one-off command such as a migration?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "docker compose run --rm migrate ./manage migrate starts a new container from the service's image with the same environment and networks, and removes it when it exits. It does not publish the service's ports by default, so it will not fight the running container for port 8080; --service-ports is the flag when it should."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Compose want to recreate a container that did not change?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the configuration hash includes more than the image: an environment value from .env, a volume path, a port, a label or a Compose version difference all change it. docker compose config shows the merged result, and docker compose up -d --no-recreate is the way to hold what is running while the change is understood."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The Docker Compose cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Docker Compose · one file, many services</p>
+    <h1>Docker Compose cheat sheet: depends_on, healthchecks, volumes and the commands</h1>
+    <p class="lg-meta">Checked 12 December 2026 · the Compose file and CLI references (there is no Docker daemon on the writing machine, so nothing below was run) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede">A Compose file is a description of containers plus the two things that decide whether they work: the order they start in and the data that outlives them. The order is not what <code>depends_on</code> looks like it is — it waits for the container to exist, not for the database inside it to accept connections — and the data is not what <code>down</code> looks like it deletes. This page is written against the Compose file reference and the <code>docker compose</code> CLI reference, read on 12 December 2026; there is no Docker daemon on the machine that wrote it, so nothing here was started.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The Docker Compose cheat sheet in three lines</h2>
+      <ul>
+        <li><b>depends_on is order, not readiness.</b> <code>depends_on: [db]</code> starts the API after the db container exists and before it is listening; <code>condition: service_healthy</code> plus a <code>healthcheck</code> is what actually waits.</li>
+        <li><b>A published port is open to the network.</b> <code>"8080:80"</code> binds every interface; <code>"127.0.0.1:8080:80"</code> binds loopback only, and a bare <code>"80"</code> lets Docker pick the host port.</li>
+        <li><b>down is not the same as down -v.</b> <code>docker compose down</code> removes containers and the network and keeps every named volume; <code>-v</code> deletes the volumes the file declares, which is the difference between a restart and an empty database.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The commands, in the order a day uses them</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>docker compose up -d</code></td><td>creates or recreates what changed, then returns; <code>--build</code> rebuilds images first</td></tr>
+          <tr><td><code>docker compose up --wait</code></td><td>holds until every service is running and, where a healthcheck exists, healthy</td></tr>
+          <tr><td><code>docker compose ps</code></td><td>state per service, with the health column when there is one</td></tr>
+          <tr><td><code>docker compose logs -f --tail=100 api</code></td><td>the log of one service, the last hundred lines, then follow</td></tr>
+          <tr><td><code>docker compose exec api sh</code></td><td>a shell inside the running container; <code>-it</code> for a terminal</td></tr>
+          <tr><td><code>docker compose run --rm api migrate</code></td><td>a second container from the same image for a one-off task, removed afterwards</td></tr>
+          <tr><td><code>docker compose restart api</code></td><td>restarts the process, keeping the container and its writable layer</td></tr>
+          <tr><td><code>docker compose stop</code> / <code>down</code></td><td>stop keeps the containers; down removes them and the default network</td></tr>
+          <tr><td><code>docker compose down -v</code></td><td>and deletes the named volumes this file declares plus the anonymous ones</td></tr>
+          <tr><td><code>docker compose config</code></td><td>the merged file, every <code>${VAR}</code> resolved — the honest answer to "what did Compose read"</td></tr>
+          <tr><td><code>docker compose pull</code> / <code>build --no-cache</code></td><td>fresh images, or a rebuild that ignores the layer cache</td></tr>
+          <tr><td><code>docker compose -f a.yml -f b.yml up -d</code></td><td>merge files left to right; the later one wins on scalars, and lists are replaced</td></tr>
+        </tbody>
+      </table></div>
+      <p>Compose v2 reads <code>compose.yaml</code> and, if that is absent, <code>docker-compose.yml</code>. A <code>version:</code> key is obsolete in v2 — it is still accepted and printed as a warning, which is how a file copied from 2019 announces itself.</p>
+
+      <h2>depends_on, and the readiness it does not give</h2>
+      <p>The short syntax starts services in the order written and stops them in reverse. It does not wait for anything inside those containers: a Postgres container that is up takes a further second or two to accept a connection, and the API that started in that gap exits with <code>connection refused</code> — a failure that looks like a bug in the API.</p>
+      <pre><code>services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  migrate:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["./manage", "migrate"]
+
+  api:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Condition</th><th>Waits for</th></tr></thead>
+        <tbody>
+          <tr><td><code>service_started</code></td><td>the container to exist and be running — the short syntax's behaviour</td></tr>
+          <tr><td><code>service_healthy</code></td><td>the healthcheck to report healthy, so the service needs one</td></tr>
+          <tr><td><code>service_completed_successfully</code></td><td>the container to exit 0 — the migration shape above</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>start_period</code> is the part that stops a slow database from being restarted in a loop: failures inside it do not count against <code>retries</code>. On a laptop that just woke up, that is the difference between <code>healthy</code> and <code>Restarting (1) 3 seconds ago</code>.</p></div>
+
+      <h2>Ports: which interface the world reaches</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Written</th><th>Reachable from</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td><code>"8080:80"</code></td><td>every interface on the host</td><td>port 8080 on 0.0.0.0 and ::, forwarded to 80 in the container</td></tr>
+          <tr><td><code>"127.0.0.1:8080:80"</code></td><td>the host only</td><td>the shape for a database or an admin panel</td></tr>
+          <tr><td><code>"8080:80/udp"</code></td><td>every interface, UDP</td><td>the protocol is not implied</td></tr>
+          <tr><td><code>"80"</code></td><td>a random host port</td><td><code>docker compose ps</code> prints which one</td></tr>
+          <tr><td><code>ports: - target: 80, published: 8080, host_ip: 127.0.0.1</code></td><td>the host only</td><td>the long syntax, same as the second row</td></tr>
+          <tr><td><code>expose: ["8080"]</code></td><td>other services on the same network</td><td>documentation for a port the image listens on; it publishes nothing</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> A published port is a rule in the host firewall's way, not behind it: Docker writes its own iptables rules, so <code>ufw deny 5432</code> does not close a <code>"5432:5432"</code> mapping. The only port that is not open to the network is one bound to <code>127.0.0.1</code>.</p></div>
+
+      <h2>Volumes: what survives what</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Written</th><th>Kind</th><th>Survives <code>down</code></th><th>Survives <code>down -v</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>pgdata:/var/lib/postgresql/data</code> with a top-level <code>volumes: pgdata:</code></td><td>named volume</td><td>yes</td><td>no — deleted</td></tr>
+          <tr><td><code>./data:/app/data</code></td><td>bind mount from the project directory</td><td>yes</td><td>yes — it is a host directory</td></tr>
+          <tr><td><code>/var/run/docker.sock:/var/run/docker.sock</code></td><td>bind mount of a socket</td><td>yes</td><td>yes — and it is root on the host</td></tr>
+          <tr><td><code>/tmp/cache</code></td><td>anonymous volume</td><td>no</td><td>no</td></tr>
+          <tr><td><code>./config:/etc/app/config:ro</code></td><td>bind mount, read-only</td><td>yes</td><td>yes</td></tr>
+          <tr><td>long syntax <code>type: tmpfs, target: /tmp</code></td><td>memory</td><td>no</td><td>no</td></tr>
+        </tbody>
+      </table></div>
+      <p>The long syntax exists for the fields a colon cannot carry: <code>read_only</code>, <code>bind: {propagation: rshared}</code>, <code>volume: {nocopy: true}</code> and <code>tmpfs: {size: 512m}</code>. <code>docker compose down -v</code> deletes named volumes the file declares and the anonymous ones attached to its containers; it does not touch bind mounts, because those are host directories Compose never created.</p>
+
+      <h2>Environment: three places a value can come from</h2>
+      <ul>
+        <li><b>Precedence, highest first:</b> a value set with <code>environment:</code> in the file, then <code>env_file:</code>, then <code>.env</code> for interpolation. A shell variable exported before <code>docker compose up</code> feeds the <code>${...}</code> substitution, not the container's environment.</li>
+        <li><b>Three substitutions differ:</b> <code>${VAR}</code> is empty when unset, <code>${VAR:-default}</code> takes the default when unset <i>or empty</i>, and <code>${VAR-default}</code> only when unset. <code>${VAR:?message}</code> stops the command with your message — the right spelling for a password.</li>
+        <li><b><code>build.args</code> is not the runtime environment.</b> An arg is visible during the build; a value the process needs at run time goes in <code>environment:</code>. Putting a secret in an arg writes it into the image history.</li>
+      </ul>
+      <pre><code># .env next to the compose file is read automatically
+DB_PASSWORD=secret
+
+# compose.yaml
+services:
+  api:
+    image: registry.example.com/api:${TAG:-latest}
+    env_file: [./api.env]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      DEBUG: "false"
+    build:
+      context: .
+      args:
+        NODE_ENV: production</code></pre>
+
+      <h2>Profiles, restart policy, and the containers that are not the app</h2>
+      <pre><code>services:
+  api:
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    profiles: [debug]
+    ports: ["127.0.0.1:8081:8080"]
+
+# docker compose up -d              -&gt; api only
+# docker compose --profile debug up -d -&gt; api and adminer</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th><code>restart:</code></th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>no</code></td><td>the default: nothing restarts it</td></tr>
+          <tr><td><code>on-failure</code></td><td>restarts a non-zero exit, up to the engine's backoff</td></tr>
+          <tr><td><code>always</code></td><td>restarts on any exit, including one you asked for, and again after a daemon restart</td></tr>
+          <tr><td><code>unless-stopped</code></td><td>like always, except a container you stopped by hand stays stopped across a daemon restart</td></tr>
+        </tbody>
+      </table></div>
+      <p>A service in a profile is not started by a plain <code>up</code>, which is how a debug tool or a load generator stays out of production without a second file. <code>container_name:</code> is the opposite trade: it makes the name stable and stops the service from being scaled, because two containers cannot share a name.</p>
+
+      <h2>The five messages worth recognising</h2>
+      <ul>
+        <li><b><code>service "api" depends on undefined service db</code></b> — a name in <code>depends_on</code> that is not a key under <code>services:</code>, usually after a rename in one place only.</li>
+        <li><b><code>ports contains an invalid type</code></b> — a bare <code>8080:80</code> in YAML is a mapping and not a string: quote it, or use the list form with two integers.</li>
+        <li><b><code>Bind for 0.0.0.0:8080 failed: port is already allocated</code></b> — another container or a host process owns the port; <code>docker compose ps</code> and <code>ss -ltnp</code> name which.</li>
+        <li><b><code>Container is restarting</code> with no application log</b> — the entrypoint never started: look at <code>docker compose logs</code> for the exec error, and at the image's architecture for an <code>exec format error</code>.</li>
+        <li><b><code>network … has active endpoints</code> on <code>down</code></b> — a container from another project is attached to it; <code>docker compose down --remove-orphans</code> or disconnect it first.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>Two versions of compose.yaml line by line, when the container that keeps recreating differs by one environment entry.</span></a>
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter</b><span>The output of <code>docker inspect</code> or <code>docker compose config --format json</code>, read without counting brackets.</span></a>
+        <a class="rel" href="/cheatsheets/docker-cheat-sheet.html"><b>The Docker cheat sheet</b><span>The layer under Compose: ports, mounts, signals and the prune flags that decide what a cleanup deletes.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text a container produces: JSON, diff, hashes, CSV.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Does depends_on wait for my database to be ready?</summary>
+        <p>Not in its short form. <code>depends_on: [db]</code> only orders the start: the API container is created after the db container is running, which on Postgres is a second or two before it accepts connections. The long form with <code>condition: service_healthy</code> waits for the db's own healthcheck, and <code>service_completed_successfully</code> is the one for a migration that must finish first.</p>
+      </details>
+      <details>
+        <summary>Why does my volume still hold old data after I changed the image?</summary>
+        <p>Because the volume is not part of the image: <code>pgdata</code> is a named volume that outlives every <code>up</code>, and MariaDB or Postgres initialises a data directory only when it is empty. Either point the service at a new volume name, or accept that <code>docker compose down -v</code> is the command that resets it — and only run it where the data is disposable.</p>
+      </details>
+      <details>
+        <summary>How do I run a one-off command such as a migration?</summary>
+        <p><code>docker compose run --rm migrate ./manage migrate</code> starts a new container from the service's image with the same environment and networks, and removes it when it exits. It does not publish the service's ports by default, so it will not fight the running container for port 8080; <code>--service-ports</code> is the flag when it should.</p>
+      </details>
+      <details>
+        <summary>Why does Compose want to recreate a container that did not change?</summary>
+        <p>Because the configuration hash includes more than the image: an environment value from <code>.env</code>, a volume path, a port, a label or a Compose version difference all change it. <code>docker compose config</code> shows the merged result, and <code>docker compose up -d --no-recreate</code> is the way to hold what is running while the change is understood.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

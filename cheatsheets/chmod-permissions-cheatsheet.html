@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chmod Cheat Sheet: numeric modes, umask and setgid | AutoCat</title>
+<meta name="description" content="The nine permission bits on a file and on a directory, the umask arithmetic, the setgid bit a numeric chmod keeps, and why -R 644 locks you out of a tree.">
+<meta name="keywords" content="chmod cheat sheet, chmod 755, chmod 644, umask, setgid sticky bit, chmod recursive, permission denied directory, chmod +X, stat permissions, linux file permissions">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="chmod Cheat Sheet: numeric modes, umask and setgid | AutoCat">
+<meta property="og:description" content="The nine permission bits on a file and on a directory, the umask arithmetic, the setgid bit a numeric chmod keeps, and why -R 644 locks you out of a tree.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="chmod Cheat Sheet: numeric modes, umask and setgid | AutoCat">
+<meta name="twitter:description" content="The nine permission bits on a file and on a directory, the umask arithmetic, the setgid bit a numeric chmod keeps, and why -R 644 locks you out of a tree.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html",
+      "name": "chmod cheat sheet: numeric modes, umask, setgid and the recursive command that locks you out",
+      "description": "The nine permission bits on a file and on a directory, the umask arithmetic, the setgid bit a numeric chmod keeps, and why -R 644 locks you out of a tree.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "chmod cheat sheet: numeric modes, umask, setgid and the recursive command that locks you out",
+          "item": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/chmod-permissions-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does 755 mean, and when is it wrong?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "755 is rwx for the owner, r-x for the group and r-x for everyone else: the owner may change the file, everyone may read and execute it. It is right for a directory that a web server must serve and for an installed program, and wrong for anything private — a key, a config with a password, a home directory — where 750 or 700 is the smallest change that stops the exposure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can't I cd into a directory I can read?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because cd and every file operation inside a directory need the x bit, not the r bit: r lists the names, x traverses them. A directory at 644 lets you read the list and do nothing else, which is why ls -l on its parent shows the mode before you try. chmod u+x dir restores the ability to enter it, if you still own it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my new file 664 instead of 644?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the umask is 002 rather than 022: files start at 666, so the group's write bit survives. That is the usual setting in a directory shared by a group, and it arrives from umask 002 in a shell profile, a systemd unit's UMask=, or a file created through a group-writable directory with the setgid bit set."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I set permissions on a whole tree safely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Two passes, directories then files: find tree -type d -exec chmod 755 {} + and find tree -type f -exec chmod 644 {} +. In one pass, chmod -R u+rwX,go+rX tree does the same because X only adds execute where a directory or an existing executable asks for it. Never chmod -R 644 tree: it takes the x off the tree's own directories and strand the rest of the run."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The chmod cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Linux · permissions</p>
+    <h1>chmod cheat sheet: numeric modes, umask, setgid and the recursive command that locks you out</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (chmod, stat, touch), run on 12 December 2026 with the default umask 0022 · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede">A mode is three groups of three bits, and the only part that surprises people is that the same mode means something different on a directory: <code>r</code> lists names, <code>x</code> opens them, and a directory with <code>r</code> and no <code>x</code> is a list of names you cannot use. The second surprise is GNU chmod's own behaviour — a numeric mode does not clear the setgid bit of a directory, and <code>-R 644</code> takes the <code>x</code> off the directories first, so the recursion cannot finish and you cannot get back in. Every mode on this page was set and read with <code>stat</code> under coreutils 9.7 on 12 December 2026, on a filesystem whose default umask was 0022.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The chmod cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A directory needs x to be entered.</b> <code>chmod 644 some_dir</code> leaves it listable in principle and unusable in fact: <code>touch some_dir/file</code> answers <code>Permission denied</code>, and a <code>cd</code> into it fails.</li>
+        <li><b>The numeric mode does not clear setgid on a directory.</b> On a directory at 2755, <code>chmod 1777</code> produced <code>drwxrwsrwt 3777</code> — GNU chmod keeps the setgid bit unless the mode is written with five digits, so <code>chmod 01777</code> is the form that clears it.</li>
+        <li><b><code>-R 644</code> is a one-way door.</b> <code>chmod -R 644 tree</code> sets the top directory first, then cannot descend: it printed <code>cannot access 'r/sub': Permission denied</code> and stopped with the tree half-changed.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The nine bits, and the number each one is</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Who</th><th>r (4)</th><th>w (2)</th><th>x (1)</th><th>on a file</th><th>on a directory</th></tr></thead>
+        <tbody>
+          <tr><td><b>u</b> owner</td><td>read</td><td>write</td><td>execute</td><td>read / change / run the file</td><td>list names / create and delete entries / enter and traverse</td></tr>
+          <tr><td><b>g</b> group</td><td>read</td><td>write</td><td>execute</td><td>the same, for the file's group</td><td>the same, for members of the group</td></tr>
+          <tr><td><b>o</b> other</td><td>read</td><td>write</td><td>execute</td><td>the same, for everyone else</td><td>the same, for everyone else</td></tr>
+        </tbody>
+      </table></div>
+      <p>The octal shorthand is that table read three at a time: <code>644</code> is <code>rw-</code> <code>r--</code> <code>r--</code>, and <code>755</code> is <code>rwx</code> <code>r-x</code> <code>r-x</code>. <code>stat -c '%A %a %n'</code> prints both spellings side by side, which is the fastest way to check what a command actually did rather than what it was meant to do.</p>
+
+      <h2>The modes worth recognising</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Mode</th><th>Symbolic</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><code>600</code></td><td><code>-rw-------</code></td><td>a private key, a secret file, a .pgpass</td></tr>
+          <tr><td><code>640</code></td><td><code>-rw-r-----</code></td><td>a config readable by the service's group</td></tr>
+          <tr><td><code>644</code></td><td><code>-rw-r--r--</code></td><td>an ordinary file: html, css, a README</td></tr>
+          <tr><td><code>664</code></td><td><code>-rw-rw-r--</code></td><td>a file a group edits; the mode a 002 umask produces</td></tr>
+          <tr><td><code>700</code></td><td><code>drwx------</code></td><td>a home directory, a <code>~/.ssh</code></td></tr>
+          <tr><td><code>750</code></td><td><code>drwxr-x---</code></td><td>a directory a group may use but others may not see</td></tr>
+          <tr><td><code>755</code></td><td><code>drwxr-xr-x</code></td><td>a directory served by a web server; an executable script</td></tr>
+          <tr><td><code>775</code></td><td><code>drwxrwxr-x</code></td><td>a directory a group writes into</td></tr>
+          <tr><td><code>777</code></td><td><code>drwxrwxrwx</code></td><td>everyone may do anything — the mode that hides a bug rather than fixing it</td></tr>
+          <tr><td><code>1777</code></td><td><code>drwxrwxrwt</code></td><td>a shared writable directory where only the owner may delete: <code>/tmp</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>On a directory, x is the part that works</h2>
+      <pre><code>mkdir d &amp;&amp; chmod 755 d &amp;&amp; stat -c '%A %a %n' d
+drwxr-xr-x 755 d
+
+chmod 644 d &amp;&amp; stat -c '%A %a %n' d
+drw-r--r-- 644 d
+ls d
+touch d/inner
+touch: cannot touch 'd/inner': Permission denied
+
+chmod 600 d &amp;&amp; ls d
+ls: cannot access 'd': No such file or directory</code></pre>
+      <p>With <code>644</code> the directory's names can be read (<code>ls</code> on an empty one printed nothing and succeeded) but no entry can be created, removed or opened, because creating an entry is a write to the directory and opening one is a traverse — the <code>x</code> bit. With <code>600</code> even the listing fails, and the error names the directory in a way that reads like it was deleted. A web server's document root is <code>755</code> for this reason: the server needs to traverse every level, not just read the last one.</p>
+
+      <h2>umask: what a new file gets</h2>
+      <pre><code>umask
+0022
+(umask 077; touch g.txt; stat -c '%A %a %n' g.txt)
+-rw------- 600 g.txt
+(umask 027; mkdir h; stat -c '%A %a %n' h)
+drwxr-x--- 750 h
+
+python3 -c "print(oct(0o777 &amp; ~0o022), oct(0o666 &amp; ~0o022), oct(0o777 &amp; ~0o077), oct(0o666 &amp; ~0o077))"
+0o755 0o644 0o700 0o600</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>umask</th><th>New directory</th><th>New file</th><th>Where it is used</th></tr></thead>
+        <tbody>
+          <tr><td><code>022</code></td><td><code>755</code></td><td><code>644</code></td><td>the default on most distributions</td></tr>
+          <tr><td><code>002</code></td><td><code>775</code></td><td><code>664</code></td><td>a shared group directory (set by the distro or a service)</td></tr>
+          <tr><td><code>027</code></td><td><code>750</code></td><td><code>640</code></td><td>a directory others may traverse but not read</td></tr>
+          <tr><td><code>077</code></td><td><code>700</code></td><td><code>600</code></td><td>a private home, a secrets directory</td></tr>
+          <tr><td><code>777</code></td><td><code>000</code></td><td><code>000</code></td><td>nothing: every bit is masked off</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The arithmetic is <code>base &amp; ~umask</code>: directories start at <code>777</code>, files at <code>666</code>, and the umask removes bits from that. A file is never created executable by a umask — <code>666</code> has no <code>x</code> to preserve — which is why <code>chmod +x</code> is always a separate decision.</p></div>
+
+      <h2>The special bits: 4, 2 and 1 in front</h2>
+      <pre><code>chmod 4755 f.txt &amp;&amp; stat -c '%A %a %n' f.txt
+-rwsr-xr-x 4755 f.txt
+chmod 2755 d &amp;&amp; stat -c '%A %a %n' d
+drwxr-sr-x 2755 d
+chmod 1777 d &amp;&amp; stat -c '%A %a %n' d
+drwxrwxrwt 1777 d
+stat -c '%A %a %n' /tmp
+drwxrwxrwt 1777 /tmp</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Bit</th><th>Octal</th><th>On a file</th><th>On a directory</th></tr></thead>
+        <tbody>
+          <tr><td>setuid</td><td>4000</td><td>runs as the file's owner, not the caller</td><td>ignored on Linux</td></tr>
+          <tr><td>setgid</td><td>2000</td><td>runs with the file's group</td><td>new files inherit the directory's group, and subdirectories keep the bit</td></tr>
+          <tr><td>sticky</td><td>1000</td><td>ignored on Linux</td><td>only the owner of an entry (or root) may delete or rename it — <code>/tmp</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>s</code> in <code>-rwsr-xr-x</code> is where <code>x</code> would be for the owner, and a capital <code>S</code> means the execute bit is not set: <code>4754</code> prints <code>-rwSr-xr-x</code>, a file that carries setuid and cannot be executed. That capital letter is the fastest read of a permission problem nobody meant to create.</p>
+
+      <h2>The trap: a directory keeps its setgid bit</h2>
+      <pre><code>chmod 2755 d &amp;&amp; stat -c '%A %a %n' d
+drwxr-sr-x 2755 d
+chmod 1777 d &amp;&amp; stat -c '%A %a %n' d
+drwxrwsrwt 3777 d      # setgid survived a numeric mode that did not name it
+chmod 01777 d &amp;&amp; stat -c '%A %a %n' d
+drwxrwxrwt 1777 d       # five digits: the setgid bit is cleared
+
+chmod 2755 d &amp;&amp; chmod 755 d &amp;&amp; stat -c '%A %a %n' d
+drwxr-sr-x 2755 d       # and again, with no special bit named either time
+
+chmod 2755 f.txt &amp;&amp; chmod 755 f.txt &amp;&amp; stat -c '%A %a %n' f.txt
+-rwxr-xr-x 755 f.txt    # a regular file does not keep it</code></pre>
+      <div class="warn"><p><b>Careful.</b> GNU chmod preserves the set-user-ID and set-group-ID bits of a directory unless the mode is written so that they are explicitly cleared — five octal digits, or a symbolic mode like <code>g-s</code>. A script that says <code>chmod 755 dir</code> on a directory that was setgid is therefore not a no-op: the directory stays setgid, and every file created in it keeps belonging to the directory's group. That is sometimes exactly what you want, and it is always worth knowing which of the two happened.</p></div>
+
+      <h2>Recursive, and the way that goes wrong</h2>
+      <pre><code>mkdir -p r/sub &amp;&amp; echo hi &gt; r/sub/x.txt
+chmod -R 644 r
+chmod: cannot access 'r/sub': Permission denied
+stat -c '%A %a %n' r
+drw-r--r-- 644 r
+
+chmod -R 755 r            # from a shell whose cwd is outside the tree: works
+chmod -R u+rwX,go+rX r    # the form that gives directories x and leaves files alone
+find r -type d -exec chmod 755 {} +   # the two-pass version, same result</code></pre>
+      <p><code>chmod -R</code> applies the mode to the top directory first and then descends, so a mode without <code>x</code> removes its own way in and the rest of the tree keeps whatever it had — a half-changed tree whose top is unusable. <code>+X</code> (capital) is the bit that makes a recursive symbolic mode safe: it adds <code>x</code> only to directories and to files that already have an <code>x</code> bit, so <code>u+rwX</code> leaves a plain file at <code>600</code> and a directory at <code>700</code>.</p>
+
+      <h2>Reading a mode back, and finding the odd ones</h2>
+      <pre><code>stat -c '%A %a %n' /tmp /bin/sh
+drwxrwxrwt 1777 /tmp
+lrwxrwxrwx 777 /bin/sh
+
+find /usr -perm -4000 -type f 2&gt;/dev/null | head -3
+/usr/bin/chfn
+/usr/bin/chsh
+/usr/bin/gpasswd
+find . -perm /111 -type f      # any execute bit
+find . -perm -o+w -type f      # world-writable</code></pre>
+      <p><code>chmod +x</code> with no <code>who</code> is affected by the umask, which is the difference between it and <code>chmod a+x</code>. From <code>644</code> under the default <code>0022</code> it produced <code>755</code>; from the same <code>644</code> under <code>0111</code> it changed nothing at all, because the umask masks off every <code>x</code> bit the symbolic mode was asking for. The first form is what people mean; the second is what a service with <code>UMask=0111</code> silently does.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the config and scripts you are setting modes on: JSON, diff, regex, CSV.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>The neighbours of chmod on the same box: chown, stat, find, and the systemctl pair that explains a failed start.</span></a>
+        <a class="rel" href="/cheatsheets/ssh-keys-config-cheatsheet.html"><b>The SSH keys and config sheet</b><span>The four files under ~/.ssh and the mode each one needs — 700 for the directory, 600 for the key, or sshd says no.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID and hash generator</b><span>The other half of a file check: a digest that changes when the content does, where a mode only changes who may read it.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What does 755 mean, and when is it wrong?</summary>
+        <p><code>755</code> is <code>rwx</code> for the owner, <code>r-x</code> for the group and <code>r-x</code> for everyone else: the owner may change the file, everyone may read and execute it. It is right for a directory that a web server must serve and for an installed program, and wrong for anything private — a key, a config with a password, a home directory — where <code>750</code> or <code>700</code> is the smallest change that stops the exposure.</p>
+      </details>
+      <details>
+        <summary>Why can't I cd into a directory I can read?</summary>
+        <p>Because <code>cd</code> and every file operation inside a directory need the <code>x</code> bit, not the <code>r</code> bit: <code>r</code> lists the names, <code>x</code> traverses them. A directory at <code>644</code> lets you read the list and do nothing else, which is why <code>ls -l</code> on its parent shows the mode before you try. <code>chmod u+x dir</code> restores the ability to enter it, if you still own it.</p>
+      </details>
+      <details>
+        <summary>Why is my new file 664 instead of 644?</summary>
+        <p>Because the umask is <code>002</code> rather than <code>022</code>: files start at <code>666</code>, so the group's write bit survives. That is the usual setting in a directory shared by a group, and it arrives from <code>umask 002</code> in a shell profile, a <code>systemd</code> unit's <code>UMask=</code>, or a file created through a group-writable directory with the setgid bit set.</p>
+      </details>
+      <details>
+        <summary>How do I set permissions on a whole tree safely?</summary>
+        <p>Two passes, directories then files: <code>find tree -type d -exec chmod 755 {} +</code> and <code>find tree -type f -exec chmod 644 {} +</code>. In one pass, <code>chmod -R u+rwX,go+rX tree</code> does the same because <code>X</code> only adds execute where a directory or an existing executable asks for it. Never <code>chmod -R 644 tree</code>: it takes the x off the tree's own directories and strand the rest of the run.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>psql Cheat Sheet: meta-commands, \copy, ON_ERROR_STOP | AutoCat</title>
+<meta name="description" content="The psql meta-commands that answer most questions, why \dt shows no table that exists, \copy against COPY, and the setting that makes a script stop on the first error.">
+<meta name="keywords" content="psql cheat sheet, psql meta commands, \dt, \d table, psql copy, psql ON_ERROR_STOP, psql variables, psql csv output, psql timing, psql search_path, psql exit code">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="psql Cheat Sheet: meta-commands, \copy, ON_ERROR_STOP | AutoCat">
+<meta property="og:description" content="The psql meta-commands that answer most questions, why \dt shows no table that exists, \copy against COPY, and the setting that makes a script stop on the first error.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="psql Cheat Sheet: meta-commands, \copy, ON_ERROR_STOP | AutoCat">
+<meta name="twitter:description" content="The psql meta-commands that answer most questions, why \dt shows no table that exists, \copy against COPY, and the setting that makes a script stop on the first error.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html",
+      "name": "psql cheat sheet: meta-commands, ON_ERROR_STOP and the table you cannot find",
+      "description": "The psql meta-commands that answer most questions, why \\dt shows no table that exists, \\copy against COPY, and the setting that makes a script stop on the first error.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "psql cheat sheet: meta-commands, ON_ERROR_STOP and the table you cannot find",
+          "item": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/postgres-psql-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I run a .sql file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "psql -f file.sql -U app -d appdb, or \\i file.sql inside a session. Add -v ON_ERROR_STOP=1 so the run stops at the first error and exits 3, and -1 when the whole file should be one transaction. For a file that is itself a set of statements, psql -f is better than -c \"$(cat file.sql)\": the shell version loses the error position and mangles a heredoc."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my script keep going after an error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because psql's default is to continue: it prints the error, sets the exit status of the last statement, and moves on. \\set ON_ERROR_STOP on at the top of the file, or -v ON_ERROR_STOP=1 on the command line, is the fix — and with an explicit BEGIN in the file the failed transaction still has to be rolled back, so ON_ERROR_STOP and -1 are not alternatives."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I see a table's indexes and constraints?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "\\d tablename prints the columns, then the indexes, then the foreign-key and check constraints in that order. \\d+ adds comments and storage; \\di tablename* lists the indexes alone; and \\dp tablename is the access-privilege view. For a partitioned table, \\d+ shows the partition key and the partitions are separate relations."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does \\dt print nothing when the table exists?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost always the search path: \\dt lists the tables in SHOW search_path, and a table created in app is not in it. \\dt *.* prints everything in the database. The other cause is case: unquoted identifiers are folded to lowercase, so a table created as Accounts is accounts, and \\d \"Accounts\" does not exist."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The psql cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · PostgreSQL · psql</p>
+    <h1>psql cheat sheet: meta-commands, ON_ERROR_STOP and the table you cannot find</h1>
+    <p class="lg-meta">Checked 12 December 2026 · the PostgreSQL 18 psql reference (psql 18.7 is installed on the writing machine but no server is, so nothing below was run) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede"><code>psql</code> is two programs in one: a SQL client that sends what you type, and a shell whose backslash commands are answered by psql itself. Half of the confusion around it comes from that split — <code>\dt</code> is not SQL, a <code>\d</code> that prints nothing is a search path question, and a script that ignores its errors is a psql variable rather than a server setting. This page is written against the PostgreSQL 18 reference for <code>psql</code>, read on 12 December 2026; <code>psql</code> 18.7 is installed on the machine that wrote it and there is no server behind it, so the meta-commands here are quoted from the manual rather than run.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The psql cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A backslash command is not SQL.</b> <code>\dt</code> is answered by psql before anything is sent, so it fails in a driver, a migration file or a <code>COPY</code> script — those get <code>SELECT ... FROM information_schema</code> or <code>pg_catalog</code> instead.</li>
+        <li><b><code>\dt</code> shows one search path.</b> It lists tables in the current <code>search_path</code>, so a table in <code>app</code> is invisible from a session whose path is <code>public</code> — <code>\dt *.*</code> or <code>SET search_path</code> is the answer, not a missing table.</li>
+        <li><b>A script stops only if it is told to.</b> <code>\set ON_ERROR_STOP on</code> or <code>psql -v ON_ERROR_STOP=1</code> makes psql exit 3 on the first error; without it psql prints the error, keeps going and exits 0.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Connecting, without putting the password in the command</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Form</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>psql -h db.internal -p 5432 -U app -d appdb</code></td><td>the four flags; <code>-W</code> forces a password prompt</td></tr>
+          <tr><td><code>psql "postgresql://app@db.internal:5432/appdb?sslmode=require"</code></td><td>a URI, where the query string carries sslmode and options</td></tr>
+          <tr><td><code>psql -U app -d "host=db.internal dbname=appdb sslmode=require"</code></td><td>a connection string in key=value form</td></tr>
+          <tr><td><code>~/.pgpass</code> with mode 0600</td><td>one line per host: <code>host:port:db:user:password</code>, used when no password is given</td></tr>
+          <tr><td><code>PGPASSWORD</code> in the environment</td><td>works, and is visible to every process of the same user — the reason .pgpass exists</td></tr>
+          <tr><td><code>PGCONNECT_TIMEOUT=5</code></td><td>fail fast instead of hanging on a host that drops packets</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>A <code>~/.pgpass</code> that another user can read is ignored, and the client's only signal is that it asked for a password anyway. <code>chmod 600 ~/.pgpass</code> is part of writing the file, not a later fix.</p></div>
+
+      <h2>The meta-commands that answer most questions</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it prints</th></tr></thead>
+        <tbody>
+          <tr><td><code>\l</code> / <code>\l+</code></td><td>the databases, their owners, encodings and sizes</td></tr>
+          <tr><td><code>\c dbname</code></td><td>reconnect to another database, with <code>user</code> and <code>host</code> as further arguments</td></tr>
+          <tr><td><code>\dt</code> / <code>\dt+</code></td><td>tables in the search path, with size and description on <code>+</code></td></tr>
+          <tr><td><code>\d tablename</code> / <code>\d+</code></td><td>columns, types, defaults, indexes, foreign keys, check constraints</td></tr>
+          <tr><td><code>\dn</code> / <code>\dn+</code></td><td>schemas, their owners and access privileges</td></tr>
+          <tr><td><code>\du</code> / <code>\dg</code></td><td>roles, with their attributes or their memberships</td></tr>
+          <tr><td><code>\di</code> / <code>\ds</code> / <code>\dv</code> / <code>\dm</code></td><td>indexes, sequences, views, materialized views</td></tr>
+          <tr><td><code>\df name</code> / <code>\sf name</code></td><td>functions that match, or the source of one</td></tr>
+          <tr><td><code>\dp</code> / <code>\z</code></td><td>access privileges per table</td></tr>
+          <tr><td><code>\dx</code></td><td>installed extensions</td></tr>
+          <tr><td><code>\x</code> / <code>\x auto</code></td><td>expanded (one column per line) output, or when the row is too wide</td></tr>
+          <tr><td><code>\timing</code></td><td>server time per statement, from then on</td></tr>
+          <tr><td><code>\e</code> / <code>\i file</code> / <code>\ir file</code></td><td>edit the buffer, run a file, run a file relative to the script</td></tr>
+          <tr><td><code>\copy …</code></td><td>COPY with the file on the client, not the server</td></tr>
+          <tr><td><code>\gdesc</code> / <code>\watch 5</code></td><td>the column types of the current query, or re-run it every five seconds</td></tr>
+          <tr><td><code>\conninfo</code> / <code>\dconfig</code></td><td>the connection in use, or the current server settings</td></tr>
+          <tr><td><code>\?</code> / <code>\h SELECT</code></td><td>the list of meta-commands, or SQL syntax help from the server</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>\d</code> with no argument is the list of everything visible in the search path, and it is the fastest way to discover that a database is not empty after all. <code>\d+ tablename</code> adds the storage parameters and the column comments; <code>\d tablename*</code> matches by pattern, which is how a partitioned parent and its children are listed together (the <code>pg_party</code> family, in one command).</p>
+
+      <h2>Why the table you created is not listed</h2>
+      <p><code>\dt</code> answers with the tables in the current <code>search_path</code>. A table created by a migration that did <code>SET search_path = app, public</code> lives in <code>app</code>, and a session that connects with the default <code>"$user", public</code> does not see it — the table exists, <code>SELECT</code> by unqualified name fails, and <code>\dt</code> prints <code>Did not find any relations.</code> in a way that reads like the database is empty.</p>
+      <pre><code>appdb=# SHOW search_path;
+   search_path
+-----------------
+ "$user", public
+(1 row)
+
+appdb=# \dt *.*
+         List of relations
+  Schema |   Name   | Type  |  Owner
+--------+----------+-------+---------
+  app    | accounts | table | app
+  public | schema_migrations | table | app
+
+appdb=# SET search_path = app, public;
+SET
+appdb=# \dt
+         List of relations
+ Schema |   Name   | Type  |  Owner
+--------+----------+-------+---------
+ app    | accounts | table | app</code></pre>
+      <div class="note"><p><code>\dt *.*</code> is the whole-database version: schema pattern and table pattern, each <code>*</code> for anything. <code>ALTER ROLE app IN DATABASE appdb SET search_path = app, public</code> is the durable fix, and <code>pg_dump</code>/<code>pg_restore</code> write that setting for the roles they create.</p></div>
+
+      <h2><code>\copy</code> and <code>COPY</code> are not the same command</h2>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th><code>COPY</code></th><th><code>\copy</code></th></tr></thead>
+        <tbody>
+          <tr><td>where the file is</td><td>on the server, read by the server process</td><td>on the client, read by psql</td></tr>
+          <tr><td>who needs rights</td><td><code>pg_read_server_files</code> or superuser for a server file</td><td>the role needs table access only</td></tr>
+          <tr><td>spelling</td><td><code>COPY t FROM '/var/lib/pg/x.csv' CSV HEADER</code></td><td><code>\copy t FROM 'x.csv' CSV HEADER</code></td></tr>
+          <tr><td>a query as the source</td><td><code>COPY (SELECT …) TO</code></td><td><code>\copy (SELECT …) TO 'x.csv' CSV HEADER</code></td></tr>
+          <tr><td>stdin and stdout</td><td><code>COPY t FROM STDIN</code> in a pipeline</td><td><code>\copy t FROM STDIN</code> in the same psql script</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> The error that names this difference is <code>could not open file "/home/me/x.csv" for reading: No such file or directory</code> from <code>COPY</code>: the path was read on the server, where <code>/home/me</code> is not your laptop. <code>\copy</code> is the version whose path is your own.</p></div>
+
+      <h2>Scripts: the setting that decides whether errors matter</h2>
+      <pre><code>-- migrate.sql
+\set ON_ERROR_STOP on
+\timing on
+BEGIN;
+  CREATE TABLE IF NOT EXISTS accounts (id bigserial PRIMARY KEY, email text UNIQUE);
+  INSERT INTO accounts (email) VALUES ('a@example.test');
+COMMIT;
+
+$ psql -v ON_ERROR_STOP=1 -f migrate.sql appdb
+$ echo $?
+3
+
+$ psql -1 -f migrate.sql appdb      # the whole file in one transaction
+$ psql -v ON_ERROR_STOP=1 -f migrate.sql -o migrate.log appdb   # output to a file</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Exit code</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>finished normally</td></tr>
+          <tr><td>1</td><td>a fatal error of psql itself — a bad option, an unreadable script</td></tr>
+          <tr><td>2</td><td>the connection failed or was lost</td></tr>
+          <tr><td>3</td><td>a script error with <code>ON_ERROR_STOP</code> set</td></tr>
+        </tbody>
+      </table></div>
+      <p>Without <code>ON_ERROR_STOP</code>, psql prints each error and continues, and the exit code at the end is the last statement's status — a migration that failed halfway reports success. <code>-1</code> or <code>--single-transaction</code> wraps the whole file so a failure leaves nothing behind, and it is the reason a script with its own <code>BEGIN</code>/<code>COMMIT</code> cannot also be run with <code>-1</code>.</p>
+
+      <h2>Variables, formatting and the output a shell can read</h2>
+      <ul>
+        <li><b><code>:'name'</code> is a string literal, <code>:"name"</code> is an identifier.</b> The quoted form is what makes a variable safe to interpolate: <code>:'who'</code> arrives as a quoted SQL string, so a value containing a quote does not end it. <code>:name</code> pastes the text as written, which is the form that builds an injection.</li>
+        <li><b><code>-A -F,</code> is the unaligned pair for a shell:</b> no padding, no header unless <code>-t</code> is removed, one row per line. <code>--csv</code> quotes fields the way CSV requires, so a comma inside a value does not shift the columns.</li>
+        <li><b><code>\pset</code> sets the same things for the session:</b> <code>\pset format csv</code>, <code>\pset pager off</code>, <code>\pset null '(null)'</code> — the last one is how a null stops looking like the string <code>null</code>.</li>
+      </ul>
+      <pre><code>appdb=# \set limit 10
+appdb=# SELECT * FROM accounts LIMIT :limit;    -- a number, pasted as is
+appdb=# \set who ana
+appdb=# SELECT * FROM accounts WHERE email = :'who';   -- a quoted literal
+appdb=# SELECT * FROM :"who";                            -- and an identifier
+
+$ psql -A -t -F, -c 'SELECT id, email FROM accounts' appdb
+1,a@example.test
+$ psql --csv -c 'SELECT id, email FROM accounts' appdb
+id,email
+1,a@example.test
+$ psql -c 'SELECT * FROM accounts' -P pager=off -P format=csv appdb</code></pre>
+
+      <h2>The two errors that send people looking in the wrong place</h2>
+      <ul>
+        <li><b><code>current transaction is aborted, commands ignored until end of transaction block</code></b> — one statement in an explicit transaction failed, and every following statement in it is refused until <code>ROLLBACK</code>. psql's prompt changes to <code>=!#</code>; <code>\echo :ERROR</code> does not help, and the only way forward is to end the transaction.</li>
+        <li><b><code>did not find any relations</code> from <code>\dt</code> beside a table that exists</b> — the search path, as above. The second cause is a lowercase name: an unquoted <code>Accounts</code> in <code>CREATE TABLE</code> becomes <code>accounts</code>, and <code>\d "Accounts"</code> finds nothing at all.</li>
+        <li><b><code>permission denied for schema app</code> on <code>\dt</code></b> — the role can connect but has no <code>USAGE</code> on the schema, so the listing is empty rather than refused. <code>GRANT USAGE ON SCHEMA app TO app_read</code> is the missing line.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/sql-formatter.html"><b>SQL Formatter</b><span>A query read out of <code>\sf</code> or a log, reindented without touching a token — and the <code>E'…'</code> literals psql prints unchanged.</span></a>
+        <a class="rel" href="/cheatsheets/sql-cheat-sheet.html"><b>The SQL cheat sheet</b><span>The statements behind the meta-commands: joins, NULL, window functions and the plan a query gets.</span></a>
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON converter</b><span>The export <code>\copy ... CSV HEADER</code> writes, read back as rows — including the quoting that breaks a naive split.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the data either side of a query: CSV, JSON, diff, regex.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I run a .sql file?</summary>
+        <p><code>psql -f file.sql -U app -d appdb</code>, or <code>\i file.sql</code> inside a session. Add <code>-v ON_ERROR_STOP=1</code> so the run stops at the first error and exits 3, and <code>-1</code> when the whole file should be one transaction. For a file that is itself a set of statements, <code>psql -f</code> is better than <code>-c "$(cat file.sql)"</code>: the shell version loses the error position and mangles a heredoc.</p>
+      </details>
+      <details>
+        <summary>Why does my script keep going after an error?</summary>
+        <p>Because psql's default is to continue: it prints the error, sets the exit status of the last statement, and moves on. <code>\set ON_ERROR_STOP on</code> at the top of the file, or <code>-v ON_ERROR_STOP=1</code> on the command line, is the fix — and with an explicit <code>BEGIN</code> in the file the failed transaction still has to be rolled back, so <code>ON_ERROR_STOP</code> and <code>-1</code> are not alternatives.</p>
+      </details>
+      <details>
+        <summary>How do I see a table's indexes and constraints?</summary>
+        <p><code>\d tablename</code> prints the columns, then the indexes, then the foreign-key and check constraints in that order. <code>\d+</code> adds comments and storage; <code>\di tablename*</code> lists the indexes alone; and <code>\dp tablename</code> is the access-privilege view. For a partitioned table, <code>\d+</code> shows the partition key and the partitions are separate relations.</p>
+      </details>
+      <details>
+        <summary>Why does \dt print nothing when the table exists?</summary>
+        <p>Almost always the search path: <code>\dt</code> lists the tables in <code>SHOW search_path</code>, and a table created in <code>app</code> is not in it. <code>\dt *.*</code> prints everything in the database. The other cause is case: unquoted identifiers are folded to lowercase, so a table created as <code>Accounts</code> is <code>accounts</code>, and <code>\d "Accounts"</code> does not exist.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

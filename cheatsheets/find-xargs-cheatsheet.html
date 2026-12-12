@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find and xargs Cheat Sheet: -print0, -exec, -o | AutoCat</title>
+<meta name="description" content="find tests and actions, the -o precedence that deletes more than intended, -size rounding, and the filename a space splits in xargs — with -print0 and -exec +.">
+<meta name="keywords" content="find cheat sheet, find -name, find -delete, find -exec, find -print0, xargs -0, find -mtime, find -size, find -perm, find -maxdepth, find parentheses precedence, xargs space filename">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="find and xargs Cheat Sheet: -print0, -exec, -o | AutoCat">
+<meta property="og:description" content="find tests and actions, the -o precedence that deletes more than intended, -size rounding, and the filename a space splits in xargs — with -print0 and -exec +.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="find and xargs Cheat Sheet: -print0, -exec, -o | AutoCat">
+<meta name="twitter:description" content="find tests and actions, the -o precedence that deletes more than intended, -size rounding, and the filename a space splits in xargs — with -print0 and -exec +.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html",
+      "name": "find and xargs cheat sheet: -o precedence, -print0 and the space that splits a filename",
+      "description": "find tests and actions, the -o precedence that deletes more than intended, -size rounding, and the filename a space splits in xargs — with -print0 and -exec +.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "find and xargs cheat sheet: -o precedence, -print0 and the space that splits a filename",
+          "item": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/find-xargs-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I delete files older than N days?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "find /path -type f -mtime +N -print -delete: the -print shows what the -delete is about to remove, and reading that list before trusting the command is the whole safety margin. -mtime +7 means eight days and more, because the test truncates to whole periods; -mmin is the minutes version and does not have that off-by-one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does -name not accept my regex?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because -name takes a shell glob applied to the last path component, not a regular expression: * and ? work, + and | are literal characters. Use -regex (GNU) for a full-path regular expression, or -name with a glob and let grep do the regex on the printed names."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I pass a long list of files to one command?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "find … -exec cmd {} + batches names into as few command lines as the system allows, and find … -print0 | xargs -0 cmd does the same with xargs' splitting rules replaced by NUL. For a placeholder in the middle of the command, xargs -I{} runs once per file and is the slower, more flexible form."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my find command delete more than I expected?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because of -o and the default action. find . -name '*.log' -o -name '*.tmp' -delete only applies -delete to the second branch, but find . -name '*.log' -o -name '*.tmp' -print -delete is different again, and an expression with a bare -o at the end treats everything after the OR as the action. Parenthesise the OR: find . \\( -name '*.log' -o -name '*.tmp' \\) -delete."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The find and xargs cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · find · xargs</p>
+    <h1>find and xargs cheat sheet: -o precedence, -print0 and the space that splits a filename</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU findutils 4.10.0 (find and xargs), run on 12 December 2026 · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede"><code>find</code> is an expression language: tests combined with an implicit AND, an OR with lower precedence than you expect, and an action that defaults to <code>-print</code> — which is the whole reason a <code>-delete</code> reaches files the expression was meant to exclude. <code>xargs</code> then takes those names and splits them on whitespace, a rule written for a world without filenames containing spaces. Every line on this page was run with GNU findutils 4.10.0 on 12 December 2026, in a tree with two directories, two <code>.log</code> files and a filename with a space in it.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The find and xargs cheat sheet in three lines</h2>
+      <ul>
+        <li><b><code>-o</code> binds looser than the implicit AND.</b> <code>find . -name '*.log' -o -name '*.txt'</code> is fine to print, but add <code>-delete</code> at the end and it applies only to the second branch — <code>( … )</code> around the OR is what makes it apply to both.</li>
+        <li><b>A filename with a space becomes two arguments.</b> <code>printf 'sp ace.txt\n' | xargs ls</code> printed <code>ls: cannot access 'sp'</code> — the fix is <code>-print0</code> on the find side and <code>-0</code> on the xargs side, not a quote.</li>
+        <li><b><code>-size +1k</code> counts blocks, rounded up.</b> It matched the two directories and <code>.</code> as well as the file: a size test is on the allocated 1 KB blocks, so an empty directory is 1 block and passes <code>+1k</code> the same way a 1,300-byte file does.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The tests that answer most questions</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Test</th><th>Matches</th></tr></thead>
+        <tbody>
+          <tr><td><code>-name '*.log'</code> / <code>-iname</code></td><td>the last component against a shell glob, case-sensitively (or not)</td></tr>
+          <tr><td><code>-path '*/cache/*'</code></td><td>the whole path against a glob — the one that can cross a directory</td></tr>
+          <tr><td><code>-regex '.*\.log$'</code></td><td>the whole path against a regular expression, anchored at both ends</td></tr>
+          <tr><td><code>-type f</code> / <code>d</code> / <code>l</code></td><td>regular file, directory, symlink</td></tr>
+          <tr><td><code>-maxdepth 1</code> / <code>-mindepth 2</code></td><td>the depth, relative to the starting point (a global option, not a test)</td></tr>
+          <tr><td><code>-size +1k</code> / <code>-size -1M</code></td><td>allocated size in 1 KB blocks or MB, rounded up; <code>c</code> for bytes</td></tr>
+          <tr><td><code>-mtime +7</code> / <code>-mmin -30</code></td><td>modified more than 7 days ago / less than 30 minutes ago</td></tr>
+          <tr><td><code>-newer ref.txt</code></td><td>modified after another file was</td></tr>
+          <tr><td><code>-perm -4000</code> / <code>-perm /111</code></td><td>all of the bits / any of the bits</td></tr>
+          <tr><td><code>-empty</code></td><td>an empty file or a directory with nothing in it</td></tr>
+          <tr><td><code>-user</code> / <code>-group</code> / <code>-uid</code></td><td>ownership, by name or number</td></tr>
+          <tr><td><code>-links +1</code></td><td>a file with more than one hard link</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>-mtime</code> works in whole 24-hour periods and truncates: <code>-mtime +7</code> means "eight days or more", not "more than seven", which is the off-by-one that makes a cleanup skip a day. <code>-mmin</code> is the same test in minutes and is exact enough to script against. <code>-newer</code> compares against a file's timestamp, and <code>-newermt '2026-12-01'</code> takes a date string directly (GNU).</p>
+
+      <h2>The expression: AND, OR and the parentheses</h2>
+      <pre><code>find . -name '*.log' -o -name '*.txt'
+./c.txt
+./d1/a.log
+./d2/b.log
+./sp ace.txt
+
+find . \( -name '*.log' -o -name '*.txt' \) -type f   # what was meant
+find . ! -name '*.log' -type f</code></pre>
+      <div class="warn"><p><b>Careful.</b> Every test is AND-ed unless <code>-o</code> says otherwise, and <code>-o</code> has lower precedence than the implicit AND — so <code>-type f -name '*.log' -o -name '*.txt'</code> means <code>(-type f AND -name '*.log') OR (-name '*.txt')</code>, and a directory ending in <code>.txt</code> matches. Parentheses are escaped in a shell because they are syntax there: <code>\( … \)</code>. The other half of the same trap is the default action: with no <code>-print</code>, <code>-exec</code> or <code>-delete</code>, find prints every file the whole expression matched, so an expression written for one branch prints the other.</p></div>
+
+      <h2>Actions: print, exec, delete</h2>
+      <pre><code>find . -name '*.log' -exec echo {} \;
+./d2/b.log
+./d1/a.log
+find . -name '*.log' -exec echo {} +
+./d2/b.log ./d1/a.log        # one command line for both
+
+find . -name '*.tmp' -delete
+find . -name '*.tmp' | wc -l
+0</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Action</th><th>What it does</th><th>What to know</th></tr></thead>
+        <tbody>
+          <tr><td><code>-print</code></td><td>the default when no action is given</td><td>one name per line</td></tr>
+          <tr><td><code>-print0</code></td><td>the same, NUL-terminated</td><td>the pairing for <code>xargs -0</code></td></tr>
+          <tr><td><code>-exec cmd {} \;</code></td><td>runs the command once per file</td><td>the <code>\;</code> is escaped for the shell; slow on ten thousand files</td></tr>
+          <tr><td><code>-exec cmd {} +</code></td><td>runs it once with as many names as fit</td><td>the batched form: one process per argument batch</td></tr>
+          <tr><td><code>-delete</code></td><td>removes the file, and empty directories as it goes</td><td>implies <code>-depth</code>, so the order changes what the expression sees</td></tr>
+          <tr><td><code>-ls</code></td><td>a listing line in <code>ls -dils</code> format</td><td>readable, and slower than <code>-print</code></td></tr>
+          <tr><td><code>-printf '%p\n'</code></td><td>formatted output</td><td>the way to print one field per file, e.g. <code>%s</code> for size</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-exec … \;</code> starts a process per file, which is what a 30,000-file tree turns into minutes; <code>-exec … +</code> batches names into one command line the way xargs does, and is the form to prefer. The one thing it cannot do is put the name anywhere but the end of the command — a redirection or a second fixed argument needs <code>sh -c</code>.</p></div>
+
+      <h2>xargs: the splitting rule, and -0</h2>
+      <pre><code>printf 'sp ace.txt\n' | xargs ls
+ls: cannot access 'sp': No such file or directory
+ls: cannot access 'ace.txt': No such file or directory
+
+printf 'sp ace.txt\n' | xargs -d '\n' ls
+sp ace.txt
+
+find . -name '*.txt' -print0 | xargs -0 -n1 echo
+./sp ace.txt
+./c.txt
+
+find . -name '*.log' -print0 | xargs -0 grep -l 'error'</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>xargs flag</th><th>What it changes</th></tr></thead>
+        <tbody>
+          <tr><td><code>-0</code> / <code>--null</code></td><td>input is NUL-separated; no quoting or splitting happens at all</td></tr>
+          <tr><td><code>-d '\n'</code></td><td>a custom delimiter (GNU): a newline-delimited list, spaces kept</td></tr>
+          <tr><td><code>-n N</code></td><td>at most N arguments per command</td></tr>
+          <tr><td><code>-I{}</code></td><td>the placeholder replaced in the middle of a command; implies one file per run</td></tr>
+          <tr><td><code>-P 4</code></td><td>four commands in parallel</td></tr>
+          <tr><td><code>-r</code> / <code>--no-run-if-empty</code></td><td>run nothing when the input is empty — the default on GNU is already this, on BSD it is not</td></tr>
+          <tr><td><code>-t</code></td><td>print each command before running it</td></tr>
+          <tr><td><code>-p</code></td><td>ask before each command</td></tr>
+          <tr><td><code>--max-args</code> / <code>--max-procs</code></td><td>the long forms of <code>-n</code> and <code>-P</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>Without <code>-0</code>, xargs splits on whitespace and <em>also interprets quotes and backslashes</em>: <code>a\ b.txt</code> becomes one argument, <code>a b.txt</code> becomes two, and a filename with a single quote in it is a syntax error. That is why the portable pattern is <code>-print0</code> and <code>-0</code> — three extra keystrokes that make every filename work, including the ones with a newline in them.</p>
+
+      <h2>The recipes worth keeping</h2>
+      <pre><code># delete logs older than a week, printing what goes first
+find /var/log -type f -name '*.log' -mtime +7 -print -delete
+
+# every world-writable file outside /tmp
+find / -xdev -type f -perm -o+w ! -path '/tmp/*' 2&gt;/dev/null
+
+# the ten largest files under a directory, in size order
+find . -type f -printf '%s\t%p\n' | sort -rn | head -10
+
+# one tar of the files changed today, from a NUL-safe list
+find . -type f -mtime -1 -print0 | tar --null -T - -czf today.tgz
+
+# delete empty directories, deepest first
+find . -type d -empty -depth -delete</code></pre>
+      <div class="warn"><p><b>Careful.</b> <code>-delete</code> is the one action to test without: it fails silently on a directory that is not empty, and it implies <code>-depth</code>, so an expression written for breadth-first traversal visits children before parents. Run the same command with <code>-print</code> first and read the list — there is no undo, and a <code>-o</code> precedence mistake deletes the branch you meant to keep.</p></div>
+
+      <h2>Where find stops</h2>
+      <ul>
+        <li><b>It does not follow symlinks unless told.</b> <code>-L</code> follows them and can walk out of the tree, or into a loop; <code>-xdev</code> is what keeps a search on one filesystem when <code>/</code> is the start.</li>
+        <li><b>Permissions are silent.</b> A search from <code>/</code> prints <code>Permission denied</code> to stderr for every directory the user cannot read, so a count is a count of what was reachable — <code>2&gt;/dev/null</code> hides the fact rather than fixing it.</li>
+        <li><b>It has no natural sort.</b> The order is the filesystem's, not alphabetical: pipe through <code>sort</code> when the output is compared, and <code>-print0</code> first if a name may contain a newline. The same find on the same tree can print the same files in another order after a file is deleted and recreated.</li>
+        <li><b>name is a glob, not a regex.</b> <code>-name '*.log'</code> is a shell pattern applied to the last component; <code>-regex</code> is a GNU extension that anchors at both ends and matches the whole path, so <code>-regex '\.log'</code> matches nothing.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The <code>-regex</code> pattern, and the difference between a glob and a regular expression that <code>-name</code> and <code>-regex</code> split.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for what find prints: text, hashes, diff, CSV, JSON.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>The permissions find tests for, and the chmod that fixes what a <code>-perm -4000</code> search turned up.</span></a>
+        <a class="rel" href="/cheatsheets/tar-gzip-cheatsheet.html"><b>The tar and gzip sheet</b><span>What to do with the list once it exists: <code>-T</code> reads names from a file, and <code>--null</code> reads a <code>-print0</code> stream.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I delete files older than N days?</summary>
+        <p><code>find /path -type f -mtime +N -print -delete</code>: the <code>-print</code> shows what the <code>-delete</code> is about to remove, and reading that list before trusting the command is the whole safety margin. <code>-mtime +7</code> means eight days and more, because the test truncates to whole periods; <code>-mmin</code> is the minutes version and does not have that off-by-one.</p>
+      </details>
+      <details>
+        <summary>Why does -name not accept my regex?</summary>
+        <p>Because <code>-name</code> takes a shell glob applied to the last path component, not a regular expression: <code>*</code> and <code>?</code> work, <code>+</code> and <code>|</code> are literal characters. Use <code>-regex</code> (GNU) for a full-path regular expression, or <code>-name</code> with a glob and let <code>grep</code> do the regex on the printed names.</p>
+      </details>
+      <details>
+        <summary>How do I pass a long list of files to one command?</summary>
+        <p><code>find … -exec cmd {} +</code> batches names into as few command lines as the system allows, and <code>find … -print0 | xargs -0 cmd</code> does the same with xargs' splitting rules replaced by NUL. For a placeholder in the middle of the command, <code>xargs -I{}</code> runs once per file and is the slower, more flexible form.</p>
+      </details>
+      <details>
+        <summary>Why did my find command delete more than I expected?</summary>
+        <p>Because of <code>-o</code> and the default action. <code>find . -name '*.log' -o -name '*.tmp' -delete</code> only applies <code>-delete</code> to the second branch, but <code>find . -name '*.log' -o -name '*.tmp' -print -delete</code> is different again, and an expression with a bare <code>-o</code> at the end treats everything after the OR as the action. Parenthesise the OR: <code>find . \( -name '*.log' -o -name '*.tmp' \) -delete</code>.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

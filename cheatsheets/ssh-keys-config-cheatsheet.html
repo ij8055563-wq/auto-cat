@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSH Keys and Config Cheat Sheet: keygen, files, config | AutoCat</title>
+<meta name="description" content="The four files under ~/.ssh with the mode each needs, what an authorized_keys line is made of, and the ssh_config rule that first value wins — with the traps.">
+<meta name="keywords" content="ssh key cheat sheet, ssh-keygen, authorized_keys, ssh config file, IdentitiesOnly, IdentityFile, ProxyJump, known_hosts, ssh permissions 600, ed25519, ssh-copy-id, ServerAliveInterval">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="SSH Keys and Config Cheat Sheet: keygen, files, config | AutoCat">
+<meta property="og:description" content="The four files under ~/.ssh with the mode each needs, what an authorized_keys line is made of, and the ssh_config rule that first value wins — with the traps.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="SSH Keys and Config Cheat Sheet: keygen, files, config | AutoCat">
+<meta name="twitter:description" content="The four files under ~/.ssh with the mode each needs, what an authorized_keys line is made of, and the ssh_config rule that first value wins — with the traps.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html",
+      "name": "SSH keys and config cheat sheet: ssh-keygen, authorized_keys and ~/.ssh/config",
+      "description": "The four files under ~/.ssh with the mode each needs, what an authorized_keys line is made of, and the ssh_config rule that first value wins — with the traps.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "SSH keys and config cheat sheet: ssh-keygen, authorized_keys and ~/.ssh/config",
+          "item": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-keys-config-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which key type should I generate in 2026?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ed25519 (ssh-keygen -t ed25519) unless something on the far side is old enough to reject it. It is a 256-bit key with a short signature, the file is one short line, and every OpenSSH since 6.5 understands it. The exceptions that still matter are appliances and network gear whose SSH build predates that: for those, RSA with -b 4096, and a check that the server accepts ssh-rsa signatures at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does ssh keep asking for a key that is not the one I wanted?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the client offers every identity it has — the files under ~/.ssh that match the defaults, then everything in the agent — until one is accepted or the server gives up. IdentitiesOnly yes with one IdentityFile in the host's block makes it offer exactly that one, and ssh -v prints each Offering public key line so you can see the order."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does Permission denied (publickey) come from?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "From the server, after the client's last key was refused: the key is not in the target account's authorized_keys, the file or its directory has a mode sshd will not accept, the line is restricted by from= to another address, or the account's shell is /usr/sbin/nologin. The server's log (journalctl -u ssh or /var/log/auth.log) names which of the four, and the client cannot."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between ProxyJump and ProxyCommand?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ProxyJump opens a TCP forward through a second SSH connection and is the supported way to hop: ssh -J bastion host or ProxyJump bastion in a block. ProxyCommand runs an arbitrary program and speaks the protocol through its stdin and stdout — still the answer when the jump host has no -W support (an old dropbear) or when the path needs something other than SSH."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The SSH keys and config cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · OpenSSH · keys and config</p>
+    <h1>SSH keys and config cheat sheet: ssh-keygen, authorized_keys and ~/.ssh/config</h1>
+    <p class="lg-meta">Checked 12 December 2026 · the OpenSSH 9 manual pages and RFC 4253 (ssh and ssh-keygen were not installed on the writing machine, so nothing below was run) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede">An SSH login is decided by four files and one order of preference: which key the client offers first, which line the server accepts, and which host key the client already remembers. Almost every <code>Permission denied (publickey)</code> is one of those three, and almost every fix is a line in <code>~/.ssh/config</code> rather than a new key. This page is written against the OpenSSH 9 manual pages — ssh_config(5), ssh-keygen(1) and sshd(8) — read on 12 December 2026; neither <code>ssh</code> nor <code>ssh-keygen</code> is installed on the machine that wrote it, so the commands are quoted from the manual and the file formats from RFC 4253.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The SSH keys and config cheat sheet in three lines</h2>
+      <ul>
+        <li><b>The private key is the secret.</b> <code>id_ed25519</code> stays on your machine with mode 600 and never leaves it; the <code>.pub</code> file is the one that is copied to a server, and the comment at its end is decoration.</li>
+        <li><b>The first value wins.</b> In <code>~/.ssh/config</code> the first obtained value of a keyword is the one used, so a <code>Host *</code> block at the top of the file silently overrides every block below it — put the wildcard last.</li>
+        <li><b>The server checks the file modes.</b> A home directory, <code>~/.ssh</code> or <code>authorized_keys</code> that another user can write is refused with <code>Authentication refused: bad ownership or modes</code>, whatever the key says.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The files, and the mode each one needs</h2>
+      <p>OpenSSH refuses to use a private key that another account could have read, and sshd refuses an <code>authorized_keys</code> another account could have edited. The modes are not a suggestion: the client prints <code>Permissions 0644 for '/home/user/.ssh/id_ed25519' are too open</code> and stops, and the server logs a refusal that names the file.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Path</th><th>Mode</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>~/.ssh</code></td><td>700</td><td>the directory: anything in it is as private as the keys</td></tr>
+          <tr><td><code>~/.ssh/id_ed25519</code></td><td>600</td><td>the private key — the secret half, never copied anywhere</td></tr>
+          <tr><td><code>~/.ssh/id_ed25519.pub</code></td><td>644</td><td>the public key: one line, key type, Base64 blob, comment</td></tr>
+          <tr><td><code>~/.ssh/authorized_keys</code></td><td>600</td><td>the public keys allowed to log in as this account, one per line</td></tr>
+          <tr><td><code>~/.ssh/known_hosts</code></td><td>600</td><td>the host keys already seen, hashed by default</td></tr>
+          <tr><td><code>~/.ssh/config</code></td><td>600</td><td>per-host settings, read before anything on the command line</td></tr>
+          <tr><td><code>~/.ssh/agent.sock</code></td><td>600</td><td>the agent's socket, when one is forwarded or pinned</td></tr>
+          <tr><td><code>~/.ssh/authorized_keys</code> on a server</td><td>600</td><td>and every parent directory 700 or 755-owned-by-the-same-user</td></tr>
+        </tbody>
+      </table></div>
+      <p>A mode of 644 on the private key is the most common version of this mistake, and it usually arrives by copying a key out of a backup or a zip that reset the permissions. <code>chmod 600 ~/.ssh/id_ed25519 && chmod 700 ~/.ssh</code> is the whole repair; nothing needs to be regenerated.</p>
+
+      <h2>Which key type to generate</h2>
+      <p>Name the type explicitly with <code>-t</code>, and name the size when the type has one. The default that a bare <code>ssh-keygen</code> writes has changed between OpenSSH releases, so a key generated last year by habit is not necessarily the key type the same habit generates now.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it writes</th><th>What to know</th></tr></thead>
+        <tbody>
+          <tr><td><code>ssh-keygen -t ed25519 -C "me@host"</code></td><td>a 256-bit Ed25519 key pair</td><td>the shortest key and the fastest handshake; not readable by very old servers</td></tr>
+          <tr><td><code>ssh-keygen -t ecdsa -b 521</code></td><td>an ECDSA P-521 pair</td><td>works where Ed25519 does not, with a larger signature</td></tr>
+          <tr><td><code>ssh-keygen -t rsa -b 4096</code></td><td>an RSA pair</td><td>the compatibility choice for old appliances; check that the server still accepts ssh-rsa signatures</td></tr>
+          <tr><td><code>ssh-keygen -t rsa -b 3072 -a 100</code></td><td><code>-a</code> sets the KDF rounds used when saving a private key</td><td>it changes how a passphrase is stretched, not the key's strength</td></tr>
+          <tr><td><code>ssh-keygen -lf ~/.ssh/id_ed25519.pub</code></td><td>the SHA256 fingerprint</td><td>what a server's console shows you to compare</td></tr>
+          <tr><td><code>ssh-keygen -y -f ~/.ssh/id_ed25519</code></td><td>the public key derived from a private one</td><td>recovering a <code>.pub</code> file that was deleted</td></tr>
+          <tr><td><code>ssh-keygen -p -f ~/.ssh/id_ed25519</code></td><td>changes the passphrase in place</td><td>the way to add a passphrase to a key that was created with <code>-N ""</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-N ""</code> means an empty passphrase — no passphrase, not "no passphrase check". <code>-q</code> only silences the banner. A key with an empty passphrase is a plaintext secret on disk, which is what an agent, a <code>600</code> mode and a dedicated key per host are for.</p></div>
+
+      <h2>An authorized_keys line is four fields</h2>
+      <p>The line people paste is usually just the key. The field in front of it is where a key stops being a password that never expires and becomes a rule: from which address, for which command, with or without a terminal, for how long.</p>
+      <pre><code># type blob comment — the minimum
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... me@laptop
+
+# restricted to one source and one command, no terminal, no forwarding
+from="203.0.113.0/24",command="/usr/local/bin/backup.sh",no-pty,no-port-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... backup@ci
+
+# everything off except a login shell, and an expiry
+restrict,expiry-date="20261231" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... contractor@example</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>from="pattern-list"</code></td><td>the source address the key may be used from; a comma-separated list, with <code>!</code> to exclude</td></tr>
+          <tr><td><code>command="…"</code></td><td>the only thing the key can run; the client's command goes to SSH_ORIGINAL_COMMAND</td></tr>
+          <tr><td><code>restrict</code></td><td>turns off every forwarding, the terminal, the agent and X11 in one word (7.2 and later)</td></tr>
+          <tr><td><code>no-pty</code></td><td>no interactive shell, so a mistake in a script cannot become a session</td></tr>
+          <tr><td><code>expiry-date="YYYYMMDD"</code></td><td>the key stops being accepted after that date (8.2 and later)</td></tr>
+          <tr><td><code>permitopen="host:port"</code></td><td>with <code>-L</code> only, the one destination a forward may reach</td></tr>
+          <tr><td><code>cert-authority</code></td><td>the line is a CA key, and every certificate it signed is accepted</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> The comment at the end of a <code>.pub</code> file is not identity: it is a string a human reads, and two keys can carry the same one. The <code>blob</code> field is the key — the RFC 4253 wire format (a length-prefixed <code>"ssh-ed25519"</code>, then a length-prefixed 32-byte point) encoded as Base64, which is why an Ed25519 key is one short line and an RSA key is a long one.</p></div>
+
+      <h2>The config file: first value wins</h2>
+      <p><code>~/.ssh/config</code> is read top to bottom and, for each keyword, the first value obtained is the one used. That single rule explains why a <code>Host *</code> block placed at the top of the file breaks every host below it, and why the usual layout is specific blocks first and the wildcard last.</p>
+      <pre><code>Host prod
+  HostName 203.0.113.10
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519_prod
+  IdentitiesOnly yes
+  ServerAliveInterval 30
+
+Host bastion
+  HostName bastion.example.com
+  User jump
+  IdentityFile ~/.ssh/id_ed25519
+
+Host internal-*
+  ProxyJump bastion
+  User deploy
+
+Host *
+  AddKeysToAgent yes
+  ServerAliveCountMax 3</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Directive</th><th>Default</th><th>What it decides</th></tr></thead>
+        <tbody>
+          <tr><td><code>HostName</code></td><td>the Host pattern</td><td>the address actually dialled, when the alias is not the address</td></tr>
+          <tr><td><code>User</code></td><td>the local user name</td><td>the account on the far side</td></tr>
+          <tr><td><code>Port</code></td><td>22</td><td>the port, and it is not read from the Host pattern</td></tr>
+          <tr><td><code>IdentityFile</code></td><td>~/.ssh/id_ed25519 and the other defaults</td><td>which key to try; more than one is allowed, and the default keys are still tried</td></tr>
+          <tr><td><code>IdentitiesOnly</code></td><td>no</td><td>when yes, only the keys named here or on the command line are offered</td></tr>
+          <tr><td><code>ProxyJump</code></td><td>none</td><td>a jump host, as <code>user@host:port</code> or a Host alias</td></tr>
+          <tr><td><code>ServerAliveInterval</code></td><td>0 (off)</td><td>seconds of silence before a keepalive is sent</td></tr>
+          <tr><td><code>ServerAliveCountMax</code></td><td>3</td><td>how many unanswered keepalives end the session</td></tr>
+          <tr><td><code>AddKeysToAgent</code></td><td>no</td><td>whether a key unlocked by a passphrase is added to the agent</td></tr>
+          <tr><td><code>StrictHostKeyChecking</code></td><td>ask</td><td><code>accept-new</code> trusts a new host once and still refuses a changed key</td></tr>
+          <tr><td><code>Include</code></td><td>none</td><td>another file, relative to ~/.ssh unless absolute — the way to keep work configs apart</td></tr>
+          <tr><td><code>Match</code></td><td>none</td><td>a conditional block: <code>Match host *.example.com exec "test -f /x"</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><code>ProxyJump</code> is the one directive worth replacing a habit with: <code>ssh -J bastion internal-01</code> and the three-line <code>Host internal-*</code> block above do the same thing, and neither needs a second config on the jump host. The old <code>ProxyCommand ssh -W %h:%p bastion</code> still works and is what to use when the jump host's <code>nc</code> is missing.</p>
+
+      <h2>The traps that read like a wrong key</h2>
+      <ul>
+        <li><b>Too many keys offered.</b> A client with an agent holding five keys offers them one by one, and sshd closes the connection after its own limit: the error is <code>Too many authentication failures</code>, not <code>no such key</code>. <code>IdentitiesOnly yes</code> plus one <code>IdentityFile</code> is the fix.</li>
+        <li><b>A key that is not the one you think.</b> <code>ssh-keygen -lf</code> on the <code>.pub</code> you copied and on the server's <code>authorized_keys</code> line prints the same SHA256 fingerprint if they are the same key — that comparison is faster than reading Base64 by eye.</li>
+        <li><b>A changed host key is not a key problem.</b> <code>REMOTE HOST IDENTIFICATION HAS CHANGED</code> means the server is not the one you trusted before, or it was rebuilt. Read the fingerprint out of band and then <code>ssh-keygen -R host</code>, which rewrites <code>known_hosts</code> rather than deleting a line by hand (hashed entries cannot be found by grep).</li>
+        <li><b>A home directory that is group-writable.</b> sshd's <code>StrictModes</code> refuses <code>authorized_keys</code> in a home directory another user can write, and the log line is <code>Authentication refused: bad ownership or modes</code>. <code>chmod g-w,o-w ~</code> and <code>chmod 700 ~/.ssh</code> are the repair.</li>
+        <li><b>Forwarding that a <code>restrict</code> line removed.</b> A key with <code>restrict</code> cannot open <code>-L</code>, <code>-R</code> or <code>-A</code>, and the client's message names the channel, not the option. Look at the <code>authorized_keys</code> line before the <code>sshd_config</code>.</li>
+      </ul>
+
+      <h2>Copying the key, and testing the login</h2>
+      <pre><code># the one-liner ssh-copy-id runs, written out
+ssh user@host 'mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys' &lt; ~/.ssh/id_ed25519.pub
+ssh user@host 'chmod 600 ~/.ssh/authorized_keys'
+
+# what actually happened: which key, which auth method, which config line
+ssh -v user@host 'true' 2&gt;&amp;1 | grep -E 'Offering|Authenticated|identity file'
+
+# a host that answers with a banner and no shell
+ssh -T git@github.com
+
+# the client's view of a config, without connecting
+ssh -G prod | grep -E '^(hostname|user|port|identityfile|proxyjump) '</code></pre>
+      <div class="note"><p><code>ssh -G host</code> prints the effective configuration — every default filled in, every <code>Include</code> read, every <code>Match</code> evaluated — which is how you find the <code>Host *</code> block that quietly set <code>User root</code> for a host you never wrote a block for.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base64-url.html"><b>Base64 and URL encoder</b><span>The blob in the middle of an authorized_keys line is Base64 of the RFC 4253 wire format: decode one to see the key type and the raw point.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>UUID and hash generator</b><span>The other side of a fingerprint: SHA-256 of a key blob, and why the 16 bytes a console shows are a digest and not the key.</span></a>
+        <a class="rel" href="/cheatsheets/linux-cheat-sheet.html"><b>The Linux cheat sheet</b><span>The modes and owners this page leans on — chmod, chown and what a directory without an x bit does to a key file inside it.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text around a key: Base64, hashes, diff, JSON.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Which key type should I generate in 2026?</summary>
+        <p>Ed25519 (<code>ssh-keygen -t ed25519</code>) unless something on the far side is old enough to reject it. It is a 256-bit key with a short signature, the file is one short line, and every OpenSSH since 6.5 understands it. The exceptions that still matter are appliances and network gear whose SSH build predates that: for those, RSA with <code>-b 4096</code>, and a check that the server accepts <code>ssh-rsa</code> signatures at all.</p>
+      </details>
+      <details>
+        <summary>Why does ssh keep asking for a key that is not the one I wanted?</summary>
+        <p>Because the client offers every identity it has — the files under <code>~/.ssh</code> that match the defaults, then everything in the agent — until one is accepted or the server gives up. <code>IdentitiesOnly yes</code> with one <code>IdentityFile</code> in the host's block makes it offer exactly that one, and <code>ssh -v</code> prints each <code>Offering public key</code> line so you can see the order.</p>
+      </details>
+      <details>
+        <summary>Where does Permission denied (publickey) come from?</summary>
+        <p>From the server, after the client's last key was refused: the key is not in the target account's <code>authorized_keys</code>, the file or its directory has a mode sshd will not accept, the line is restricted by <code>from=</code> to another address, or the account's shell is <code>/usr/sbin/nologin</code>. The server's log (<code>journalctl -u ssh</code> or <code>/var/log/auth.log</code>) names which of the four, and the client cannot.</p>
+      </details>
+      <details>
+        <summary>What is the difference between ProxyJump and ProxyCommand?</summary>
+        <p><code>ProxyJump</code> opens a TCP forward through a second SSH connection and is the supported way to hop: <code>ssh -J bastion host</code> or <code>ProxyJump bastion</code> in a block. <code>ProxyCommand</code> runs an arbitrary program and speaks the protocol through its stdin and stdout — still the answer when the jump host has no <code>-W</code> support (an old dropbear) or when the path needs something other than SSH.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

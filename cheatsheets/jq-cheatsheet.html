@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jq Cheat Sheet: select, group_by, --arg and the null | AutoCat</title>
+<meta name="description" content="The jq filters that cover most shell work, the four that surprise you — missing versus null, // swallowing false, map against map_values, and -e closing the pipe.">
+<meta name="keywords" content="jq cheat sheet, jq select, jq map, jq group_by, jq --arg, jq -r, jq -e exit status, jq missing key null, jq map_values, jq to_entries, jq del, jq @csv">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/jq-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="jq Cheat Sheet: select, group_by, --arg and the null | AutoCat">
+<meta property="og:description" content="The jq filters that cover most shell work, the four that surprise you — missing versus null, // swallowing false, map against map_values, and -e closing the pipe.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/jq-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="jq Cheat Sheet: select, group_by, --arg and the null | AutoCat">
+<meta name="twitter:description" content="The jq filters that cover most shell work, the four that surprise you — missing versus null, // swallowing false, map against map_values, and -e closing the pipe.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html",
+      "name": "jq cheat sheet: the filters that do the work, and the four that surprise you",
+      "description": "The jq filters that cover most shell work, the four that surprise you — missing versus null, // swallowing false, map against map_values, and -e closing the pipe.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "jq cheat sheet: the filters that do the work, and the four that surprise you",
+          "item": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/jq-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I tell a missing key from a key that is null?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "has(\"key\") is the only filter that answers it: on {} it is false, on {\"key\":null} it is true, and .key prints null for both. For a nested path, (.a | has(\"b\")) asks at the level where the key would sit, and paths lists every path that does exist."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does jq print nothing at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Three causes cover nearly all of it: the filter produced no output (.[] on an empty array, select(...) that kept nothing — this exits 4 under -e), the input was empty because the previous pipeline stage wrote nothing, or the filter errored and the error went to stderr while the shell only captured stdout. Run it once without the pipe to see which."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I pass a shell variable into a filter safely?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "--arg name \"$value\" for a string and --argjson name \"$value\" for anything else, then $name inside the filter. Building the filter by interpolating the shell value into it — jq \".x == \\\"$value\\\"\" — puts a value where a program lives: a quote in the value ends the string, and the error message reads as a jq syntax error, not as a quoting mistake."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my output wrapped in quotes when I pipe it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a string result is printed as JSON, and JSON strings have quotes. -r prints a string raw, -j prints it raw with no trailing newline, and -r on an array or an object still prints JSON — which is why jq -r '.tags' on a list of tags prints a list. jq -r '.tags[]' is the one that prints the tags."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The jq cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · jq · JSON on the command line</p>
+    <h1>jq cheat sheet: the filters that do the work, and the four that surprise you</h1>
+    <p class="lg-meta">Checked 12 December 2026 · jq 1.8 manual (jq was not installed on the writing machine, so the outputs are the manual's documented results, not a run) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede">jq is a filter language, not a query language: it reads a stream of JSON texts and writes a stream of JSON texts, one filter at a time. That one sentence explains most of what goes wrong with it — why a missing key prints null instead of failing, why // turns false into a default, and why a filter that looks like it returns an object returns three of them. Everything below is written against the jq 1.8 manual, read on 12 December 2026; the filters are short enough to check by reading the manual section each one comes from, and none of them depends on a jq build flag.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The jq cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A missing key is null, not an error.</b> <code>{} | .a</code> prints <code>null</code> and exits 0, and <code>.a.b</code> on the same object fails with <code>Cannot index null with "b"</code> — so a filter is only safe past a level you know exists, or with <code>?</code> on each step.</li>
+        <li><b><code>//</code> treats false as absent.</b> <code>{flag:false} | .flag // true</code> prints <code>true</code>: the alternative operator falls through on <code>false</code> as well as <code>null</code>, which is the line that silently changes a configuration value.</li>
+        <li><b>The stream decides the shape.</b> <code>.[]</code> produces one result per element and the next filter runs once per result, so <code>map(...)</code> is what turns three results back into one array — and <code>-e</code> exits 1 when the last result is <code>false</code> or <code>null</code>.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One invocation, and the flags that change it</h2>
+      <p>The default reads JSON texts from stdin one at a time and pretty-prints each result on its own line. Almost every complaint about jq at a shell prompt is one of the flags below not being set: the quotes around a string result that a variable assignment did not want, the 200-line pretty print that a <code>while read</code> loop could not parse, or the empty output that a pipeline treated as success.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>What it changes</th><th>When you need it</th></tr></thead>
+        <tbody>
+          <tr><td><code>-r</code> / <code>--raw-output</code></td><td>a string result is written without its quotes</td><td>piping into <code>xargs</code>, a shell variable or a file that is not JSON</td></tr>
+          <tr><td><code>-j</code> / <code>--join-output</code></td><td>like -r, and no newline after each result</td><td>building one line out of several results</td></tr>
+          <tr><td><code>-c</code> / <code>--compact-output</code></td><td>one result per line, no indentation</td><td>files that are read back by jq later</td></tr>
+          <tr><td><code>-n</code> / <code>--null-input</code></td><td>the filter runs once with <code>null</code> as its input</td><td>building JSON from shell values, using jq as a calculator</td></tr>
+          <tr><td><code>-s</code> / <code>--slurp</code></td><td>the whole input stream becomes one array</td><td>a file of one object per line that has to be counted or grouped</td></tr>
+          <tr><td><code>-R</code> / <code>--raw-input</code></td><td>each input line arrives as a string, not parsed</td><td>a log or a text file, then <code>split</code> or <code>test</code></td></tr>
+          <tr><td><code>-e</code> / <code>--exit-status</code></td><td>exit 1 when the last result is false or null, 4 when there is no result</td><td>a shell <code>if</code> that asks whether a field is set</td></tr>
+          <tr><td><code>--arg k v</code></td><td>a string arrives as <code>$k</code></td><td>a shell variable inside the filter, without quoting it into the program</td></tr>
+          <tr><td><code>--argjson k v</code></td><td>a JSON value arrives as <code>$k</code></td><td>a number, an array or an object passed from the shell</td></tr>
+          <tr><td><code>-S</code> / <code>--sort-keys</code></td><td>object keys are printed sorted</td><td>a diff between two runs that must not move keys around</td></tr>
+        </tbody>
+      </table></div>
+      <p>The quoting rule matters more than any flag: the filter is a shell argument, so it goes in single quotes on a Unix shell. <code>jq .foo</code> works by luck; <code>jq ".[\"foo\"]"</code> is where the double-quoting starts to bite, and <code>jq '.["foo"]'</code> is the same filter with nothing for the shell to eat.</p>
+
+      <h2>The filters that cover most work</h2>
+      <p>Read the left column as the question and the right as the answer, on this three-row document, which is the shape a paginated API returns after <code>-c '[.items[]]'</code> or <code>-s</code> has put the pages together: <code>[{user:"ana",plan:"pro",seats:3,active:true},{user:"bo",plan:"free",seats:1,active:false},{user:"cy",plan:"pro",seats:12,active:true}]</code>.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Filter</th><th>What it does on the three rows</th></tr></thead>
+        <tbody>
+          <tr><td><code>.[] | .user</code></td><td><code>"ana"</code>, <code>"bo"</code>, <code>"cy"</code> — three results, one line each</td></tr>
+          <tr><td><code>map(.user)</code></td><td><code>["ana","bo","cy"]</code> — the three results collected back</td></tr>
+          <tr><td><code>.[] | select(.active)</code></td><td>the ana and cy rows, as two results</td></tr>
+          <tr><td><code>map(select(.seats &gt; 2) | .user)</code></td><td><code>["ana","cy"]</code></td></tr>
+          <tr><td><code>map(.seats) | add</code></td><td><code>16</code></td></tr>
+          <tr><td><code>length</code></td><td><code>3</code> — of an array, a string, an object's keys or <code>null</code> (0)</td></tr>
+          <tr><td><code>keys</code> / <code>keys_unsorted</code></td><td>the object's keys, sorted or in input order</td></tr>
+          <tr><td><code>has("user")</code></td><td><code>true</code> for each object, and for an array <code>has(2)</code> asks about the index</td></tr>
+          <tr><td><code>to_entries</code></td><td><code>[{key:"user",value:"ana"}, …]</code> per object</td></tr>
+          <tr><td><code>from_entries</code></td><td>turns that array back into an object</td></tr>
+          <tr><td><code>group_by(.plan)</code></td><td>two arrays, <code>free</code> first then <code>pro</code> — <b>sorted by the key</b>, not in input order</td></tr>
+          <tr><td><code>sort_by(.seats)</code></td><td>the rows by seats, ascending; <code>reverse</code> after it for descending</td></tr>
+          <tr><td><code>unique_by(.plan)</code></td><td>one row per plan, the first of each after sorting</td></tr>
+          <tr><td><code>min_by</code> / <code>max_by</code></td><td>the row with the smallest or largest value of the filter</td></tr>
+          <tr><td><code>del(.seats)</code></td><td>the same rows without that key</td></tr>
+          <tr><td><code>.[0]</code> / <code>.[-1]</code> / <code>.[1:3]</code></td><td>an element, the last element, a slice</td></tr>
+          <tr><td><code>add / length</code></td><td>the average — the whole filter is arithmetic because both sides get the same input</td></tr>
+        </tbody>
+      </table></div>
+      <p>Two rows are the ones people get wrong. <code>group_by</code> sorts before it groups, so the groups come out in the order of the key, not in the order the rows arrived — a report that used to be temporal becomes alphabetical. And <code>sort_by(.a, .b)</code> sorts by the array of both values in jq 1.6 and later, which is a secondary sort key and not a filter that returns two things.</p>
+
+      <h2>A pipeline that answers a question</h2>
+      <pre><code># per-plan seats, from the three-row document above
+jq -r 'group_by(.plan)[] | "\(.[0].plan)\t(map(.seats) | add)"' seats.json
+free	1
+pro	15
+
+# active users with more than two seats, one per line
+jq -r '.[] | select(.active and .seats &gt; 2) | .user' seats.json
+ana
+cy
+
+# the same value the shell already has, passed in rather than quoted in
+jq -c --arg who "$USER" '. + {asked_by: $who}' &lt;&lt;&lt; '{"ok":true}'
+{"ok":true,"asked_by":"junyeol"}</code></pre>
+      <div class="note"><p>The <code>	</code> and the <code>\(...)</code> are jq string escapes, and the outer quotes are single so the shell leaves them alone: the filter is one argument. <code>--arg</code> is a string by definition, which is why <code>--argjson n 3</code> exists — <code>--arg n 3</code> puts the string "3" into the filter and <code>1 + $n</code> fails on it.</p></div>
+
+      <h2>Missing, null and false</h2>
+      <p>jq does not distinguish a key that is absent from a key whose value is null, and it does not fail when a path does not exist. That is a feature for a formatter and a trap for a decision: a filter that asks whether a deployment is enabled answers <code>null</code> for the deployment that was never written, then <code>if</code> treats it as false and nothing is said about the typo in the key name.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>On <code>{}</code></th><th>Prints</th><th>Exit</th></tr></thead>
+        <tbody>
+          <tr><td><code>.a</code></td><td><code>null</code></td><td>0</td></tr>
+          <tr><td><code>has("a")</code></td><td><code>false</code> — the only filter that tells absent from null</td><td>0</td></tr>
+          <tr><td><code>.a.b</code></td><td>error: <code>Cannot index null with "b"</code></td><td>5</td></tr>
+          <tr><td><code>.a.b?</code></td><td>nothing at all</td><td>0</td></tr>
+          <tr><td><code>.a // "default"</code></td><td><code>"default"</code></td><td>0</td></tr>
+          <tr><td><code>.a // "default"</code> on <code>{"a":false}</code></td><td><code>"default"</code> — false falls through like null</td><td>0</td></tr>
+          <tr><td><code>.[]</code> on <code>{}</code></td><td>nothing (no values to iterate)</td><td>0</td></tr>
+          <tr><td><code>.[]</code> on <code>null</code></td><td>error: <code>Cannot iterate over null (null)</code></td><td>5</td></tr>
+          <tr><td><code>keys</code> on <code>null</code></td><td>error: <code>null (null) has no keys</code></td><td>5</td></tr>
+          <tr><td><code>type</code></td><td><code>"null"</code></td><td>0</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> <code>//</code> is not a null check. It falls through on <code>false</code> as well as <code>null</code>, so <code>{enabled: false} | .enabled // true</code> is <code>true</code> — a default written to catch a missing key quietly turns an explicit false into true. Use <code>has("enabled")</code> when the difference matters, and <code>if .enabled == null</code> when it does not.</p></div>
+
+      <h2>Updating a value, and the operators that write</h2>
+      <pre><code>{ "a": 1, "b": [1,2,3] } | .a += 1          # {"a":2,"b":[1,2,3]}
+{ "a": 1 } | .a |= . + 1                    # the same result, spelled as an update
+{ "a": 1 } | .c.d = 2                       # creates c and d: {"a":1,"c":{"d":2}}
+{ "a": 1 } | del(.a)                        # {}
+{ "a": 1 } | .a //= 0                       # keeps 1; a null or false would take 0
+[3,1,2] | sort | .[0]                         # 1: the array is piped, not the element
+{"a":{"x":1},"b":{"x":2}} | map_values(.x)  # {"a":1,"b":2}</code></pre>
+      <p><code>map(f)</code> runs <code>f</code> on each element of an array and collects the results into an array; <code>map_values(f)</code> runs it on each value of an object (or each element of an array) and keeps the shape — keys, indices and length. <code>.[] |= .x</code> is the third spelling, an update that changes every value in place while leaving the container alone. On an object, <code>map(.x)</code> collects the values into an array and throws the keys away, which is exactly what a reader who wanted <code>map_values</code> discovers afterwards.</p>
+
+      <h2>Output that a shell or a spreadsheet can read</h2>
+      <p><code>-r</code> is enough for one string per line. For anything with a delimiter, the formatters escape what a delimiter cannot: <code>@csv</code> and <code>@tsv</code> take an array and quote the fields that need it, <code>@sh</code> quotes for a POSIX shell, <code>@base64</code> encodes, and <code>@json</code> re-serialises a value as a string. <code>tojson</code> differs from <code>@json</code> only in that it is a filter you can use inside a larger expression; <code>fromjson</code> parses a string back.</p>
+      <pre><code>[{"user":"ana, jr","seats":3},{"user":"bo","seats":1}]
+| (["user","seats"] | @csv), (.[] | [.user, .seats] | @csv)
+"user","seats"
+"ana, jr",3
+"bo",1</code></pre>
+      <p>The header row is spelled out as an array because jq has no idea what a column is. Note that <code>@csv</code> quotes the field that contains a comma — the reason a <code>join(",")</code> in jq produces a file that a spreadsheet reads one column wide the first time it meets a name with a comma in it.</p>
+
+      <h2>Exit status, and the pipeline that believes it</h2>
+      <p>A filter that prints <code>null</code> exits 0. In a shell that is the same as success, so <code>jq -e '.field' file && echo set</code> is the form that asks a question rather than formatting an answer: <code>-e</code> exits 1 when the last result is <code>false</code> or <code>null</code>, and 4 when the filter produced no output at all. Errors inside the filter (<code>Cannot index null</code>, a syntax error, a file that is not JSON) exit 5, 3 and 2 respectively, which is how a script tells a bad query from a missing value.</p>
+      <pre><code>jq -e '.enabled' deploy.json &gt; /dev/null &amp;&amp; echo on || echo off
+jq -e '.missing' deploy.json &gt; /dev/null ; echo "exit=$?"    # exit=1
+jq -e '.[] | select(.x)' &lt;&lt;&lt; '[]' &gt; /dev/null ; echo "exit=$?"  # exit=4
+jq '.[' &lt;&lt;&lt; '{}' &gt; /dev/null 2&gt;&amp;1 ; echo "exit=$?"             # exit=3</code></pre>
+      <div class="note"><p><code>halt_error(n)</code> inside a filter is the way to make a check fail with your own message and your own exit code, and <code>error("text")</code> is the way to fail with jq's framing around it. Neither prints to stdout, which is why they are safe inside a <code>$( )</code>.</p></div>
+
+      <h2>Where jq stops</h2>
+      <ul>
+        <li><b>It sorts by type, not by you.</b> <code>null</code> &lt; <code>false</code> &lt; <code>true</code> &lt; numbers &lt; strings &lt; arrays &lt; objects, and strings compare by codepoint, so <code>"B"</code> sorts before <code>"a"</code>. A <code>sort</code> that looked alphabetical on one dataset is codepoint order on the next.</li>
+        <li><b>Numbers are IEEE doubles unless the build carries decNumber.</b> jq 1.7 and later keep a literal's digits when they round-trip, but arithmetic still goes through a double: an 18-digit integer id summed with 1 is not exact evidence of anything. Keep ids as strings.</li>
+        <li><b>Objects have no order you may rely on.</b> <code>keys</code> sorts, <code>to_entries</code> keeps input order, and the printed order follows the internal object — <code>-S</code> is what makes two runs diffable.</li>
+        <li><b>It reads JSON, not YAML or a log.</b> <code>-R</code> plus <code>split</code> or <code>capture</code> is the honest way to read a non-JSON line, and <code>--stream</code> is there when the file is larger than memory.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON Formatter</b><span>The same JSON, indented and validated in the tab — the check to run when jq says <code>Invalid numeric literal at line 1</code> and the file looks fine.</span></a>
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON converter</b><span>The other end of <code>@csv</code>: a sheet exported as CSV turned into the array of objects a jq filter expects.</span></a>
+        <a class="rel" href="/cheatsheets/shell-quoting-bash-cheatsheet.html"><b>The shell quoting sheet</b><span>The layer under every jq mistake: which quotes expand, and why a filter in double quotes is a different program.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text either side of a filter: JSON, CSV, diff, regex, hashes.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I tell a missing key from a key that is null?</summary>
+        <p><code>has("key")</code> is the only filter that answers it: on <code>{}</code> it is <code>false</code>, on <code>{"key":null}</code> it is <code>true</code>, and <code>.key</code> prints <code>null</code> for both. For a nested path, <code>(.a | has("b"))</code> asks at the level where the key would sit, and <code>paths</code> lists every path that does exist.</p>
+      </details>
+      <details>
+        <summary>Why does jq print nothing at all?</summary>
+        <p>Three causes cover nearly all of it: the filter produced no output (<code>.[]</code> on an empty array, <code>select(...)</code> that kept nothing — this exits 4 under <code>-e</code>), the input was empty because the previous pipeline stage wrote nothing, or the filter errored and the error went to stderr while the shell only captured stdout. Run it once without the pipe to see which.</p>
+      </details>
+      <details>
+        <summary>How do I pass a shell variable into a filter safely?</summary>
+        <p><code>--arg name "$value"</code> for a string and <code>--argjson name "$value"</code> for anything else, then <code>$name</code> inside the filter. Building the filter by interpolating the shell value into it — <code>jq ".x == \"$value\""</code> — puts a value where a program lives: a quote in the value ends the string, and the error message reads as a jq syntax error, not as a quoting mistake.</p>
+      </details>
+      <details>
+        <summary>Why is my output wrapped in quotes when I pipe it?</summary>
+        <p>Because a string result is printed as JSON, and JSON strings have quotes. <code>-r</code> prints a string raw, <code>-j</code> prints it raw with no trailing newline, and <code>-r</code> on an array or an object still prints JSON — which is why <code>jq -r '.tags'</code> on a list of tags prints a list. <code>jq -r '.tags[]'</code> is the one that prints the tags.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

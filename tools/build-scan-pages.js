@@ -88,7 +88,7 @@ const QA_TODAY = "2026-12-10";
    rows survive every scan rebuild. Printed before qaBlock() so that
    /dev-tools/ keeps its place as the last row. */
 const SHEETS = path.join(ROOT, "cheatsheets");
-const SHEETS_TODAY = "2026-12-10";
+const SHEETS_TODAY = "2026-12-12";
 const DEV_ORDER = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url", "password-generator",
   "qr-generator", "timestamp-converter", "uuid-hash", "image-compressor", "word-counter", "diff-checker",
   "utm-builder", "color-converter", "markdown-preview", "date-calculator", "unit-converter",

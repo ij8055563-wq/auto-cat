@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sed Cheat Sheet: addresses, -E, in-place, BRE vs ERE | AutoCat</title>
+<meta name="description" content="sed addresses and substitutions, BRE against ERE with the plus that is literal, the -i that rewrites a symlink as a file, and the exit status that never says no.">
+<meta name="keywords" content="sed cheat sheet, sed in place, sed -i, sed regex, sed replace, sed delete line, sed address range, sed extended regex, sed hold space, sed symlink, sed macos -i">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/sed-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="sed Cheat Sheet: addresses, -E, in-place, BRE vs ERE | AutoCat">
+<meta property="og:description" content="sed addresses and substitutions, BRE against ERE with the plus that is literal, the -i that rewrites a symlink as a file, and the exit status that never says no.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/sed-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="sed Cheat Sheet: addresses, -E, in-place, BRE vs ERE | AutoCat">
+<meta name="twitter:description" content="sed addresses and substitutions, BRE against ERE with the plus that is literal, the -i that rewrites a symlink as a file, and the exit status that never says no.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html",
+      "name": "sed cheat sheet: addresses, substitutions and the in-place edit that rewrites a symlink",
+      "description": "sed addresses and substitutions, BRE against ERE with the plus that is literal, the -i that rewrites a symlink as a file, and the exit status that never says no.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "sed cheat sheet: addresses, substitutions and the in-place edit that rewrites a symlink",
+          "item": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/sed-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I edit a file in place on both macOS and Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The two seds disagree about -i: GNU sed (Linux) takes an optional suffix attached to the flag, sed -i.bak 's/a/b/' file, while BSD sed (macOS) requires the suffix as a separate argument, sed -i '' 's/a/b/' file. A portable script writes the output to a temporary file and moves it, or branches on uname; running the BSD form on Linux gives sed: can't read s/a/b/: No such file or directory."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I replace only the first occurrence on each line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "That is what s/pattern/replacement/ does with no flag: one replacement per line, starting at the leftmost match. g makes it every match on the line, and there is no built-in flag for \"the second match\" short of rewriting the pattern around it. To replace the first occurrence in the whole file instead of per line, add q after it: sed '0,/pattern/{s//replacement/}' file replaces once and stops scanning."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my sed print every line twice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the script printed it and then sed printed it. sed '2p' file means \"print line 2\" plus the default print of every line, so line 2 comes out twice. -n suppresses the default, and then p is the only thing that prints — which is why every filter that extracts lines starts with -n."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I remove Windows line endings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "sed -i 's/\\r$//' file strips the carriage return at the end of each line, and sed -n 'l' file shows you whether it is there before you do it (a \\r$ at the end of the output). On a file that is entirely CRLF, dos2unix or tr -d '\\r' is the cheaper answer; the sed form is the one to reach for when only some lines are affected."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The sed cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · sed · stream editing</p>
+    <h1>sed cheat sheet: addresses, substitutions and the in-place edit that rewrites a symlink</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU sed 4.9, run on 12 December 2026 · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede"><code>sed</code> reads a line, applies a script to it, prints it, and moves on — and almost everything that goes wrong is one of three things: an address that selects more lines than expected, a pattern written in the wrong dialect, or <code>-i</code> doing something to the file that no reader would guess from the command. Every command and every output below was run with GNU sed 4.9 on 12 December 2026, on three-line files where the difference between <code>p</code> and <code>-n p</code> is visible.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The sed cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A BRE plus is a plus.</b> <code>echo a+b | sed 's/a+/X/'</code> prints <code>Xb</code>: in a basic regular expression <code>+</code> is a literal character, so the pattern matched the text <code>a+</code> — <code>-E</code> is the flag that makes it a quantifier.</li>
+        <li><b><code>-i</code> on a symlink writes a new file.</b> <code>sed -i 's/a/b/' link.txt</code> replaced the link with a regular file and left the target untouched — the one in-place edit that quietly detaches a config from its real file.</li>
+        <li><b>The exit status says nothing about matching.</b> <code>sed 's/zzz/y/' file</code> exits 0 with the input unchanged, so a check has to read the output or use <code>grep -q</code> — a script that branches on sed's status is branching on syntax, not on a match.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The shape, and the one option that changes everything</h2>
+      <p><code>sed [options] 'script' [file …]</code> runs the script once per input line, in order, and prints the line at the end whatever the script did — unless <code>-n</code> suppressed that default print. Every <code>sed</code> question that starts with "why is my line printed twice" is that default plus a <code>p</code>.</p>
+      <pre><code>printf 'alpha\nbeta\ngamma\n' &gt; a.txt
+sed -n '2p' a.txt       # -n: only what the script prints
+beta
+sed '2p' a.txt          # without -n: line 2, then the whole file
+alpha
+beta
+beta
+gamma</code></pre>
+      <div class="note"><p><code>-e</code> allows more than one script and <code>-f file</code> reads them from a file. <code>-E</code> (or <code>-r</code>) switches to extended regular expressions, <code>-s</code> treats each file as a separate stream so <code>$</code> means the last line of each, and <code>-z</code> splits on NUL instead of newline — the flag that makes sed usable on <code>find -print0</code> output.</p></div>
+
+      <h2>Addresses: which lines the command sees</h2>
+      <pre><code>sed -n '/beta/,/gamma/p' a.txt
+beta
+gamma
+
+sed -n '/beta/!p' a.txt
+# everything but the match
+alpha
+gamma
+
+sed '/^$/d' blank.txt            # drop empty lines</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Address</th><th>Selects</th></tr></thead>
+        <tbody>
+          <tr><td><code>2</code></td><td>line 2</td></tr>
+          <tr><td><code>2,4</code></td><td>lines 2 through 4</td></tr>
+          <tr><td><code>$</code></td><td>the last line</td></tr>
+          <tr><td><code>/beta/</code></td><td>every line matching beta</td></tr>
+          <tr><td><code>/beta/,/gamma/</code></td><td>from a line matching beta through the next line matching gamma</td></tr>
+          <tr><td><code>/beta/,+2</code></td><td>a match and the two lines after it (GNU)</td></tr>
+          <tr><td><code>1~2</code></td><td>every second line from line 1 (GNU step address)</td></tr>
+          <tr><td><code>/beta/!</code></td><td>every line that does not match</td></tr>
+          <tr><td><code>0,/beta/</code></td><td>from the start through the first match, so line 1 is inside the range</td></tr>
+          <tr><td><code>\Cregex\C</code></td><td>a regex delimited by something other than /, for a pattern full of slashes</td></tr>
+        </tbody>
+      </table></div>
+      <p>A range is restarted on every match, and an end pattern that never matches runs to the end of the file without a word: <code>/BEGIN/,/END/</code> on a file with one <code>BEGIN</code> and no <code>END</code> prints the rest of the file, which is how a log extractor returns a hundred lines instead of ten. <code>/^$/d</code> and <code>1d</code> are the two delete forms worth memorising; <code>d</code> ends the cycle for that line, so no later command sees it.</p>
+
+      <h2>Substitution: BRE, ERE and the ampersand</h2>
+      <pre><code>sed 's/a/A/' a.txt        # first match on each line
+Alpha
+betA
+gAmma
+sed 's/a/A/g' a.txt       # every match on each line
+AlphA
+betA
+gAmmA
+
+echo 'a+b' | sed 's/a+/X/'    # BRE: + is a literal
+Xb
+echo 'a+b' | sed -E 's/a+/X/' # ERE: + is one-or-more
+X+b
+echo 'aab' | sed -E 's/a+/X/'
+Xb
+
+echo 'key=value' | sed -E 's/([a-z]+)=([a-z]+)/\2=\1/'   # groups, reordered
+value=key
+echo 'a.b' | sed 's/\./[&amp;]/'                              # &amp; is the match
+a[.]b</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>In a replacement</th><th>Means</th></tr></thead>
+        <tbody>
+          <tr><td><code>&amp;</code></td><td>the whole match</td></tr>
+          <tr><td><code>\1</code> … <code>\9</code></td><td>a captured group, in ERE or between <code>\(</code> … <code>\)</code> in a BRE</td></tr>
+          <tr><td><code>\n</code></td><td>a newline, in GNU sed; a literal <code>n</code> in some others</td></tr>
+          <tr><td><code>\t</code></td><td>a tab, in GNU sed</td></tr>
+          <tr><td><code>\\</code></td><td>a literal backslash — which the shell has already eaten once if the script is in double quotes</td></tr>
+          <tr><td><code>\L</code> / <code>\U</code> / <code>\E</code></td><td>lowercase, uppercase, end of the change (GNU)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> The delimiter after <code>s</code> is arbitrary: <code>s|/usr/local|/opt|g</code> and <code>s#/a/b#/c/d#</code> are the same command and the reason a path substitution does not need nine backslashes. But the delimiter is part of the pattern, so a <code>#</code> inside the text has to be escaped instead — pick a character that is not in either side.</p></div>
+
+      <h2>In-place: what -i does to a symlink, and the BSD form</h2>
+      <pre><code>sed -i.bak 's/beta/BETA/' a.txt &amp;&amp; ls
+a.txt  a.txt.bak
+cat a.txt
+alpha
+BETA
+gamma
+
+ln -s a.txt link.txt
+sed -i 's/alpha/ALPHA/' link.txt
+ls -l link.txt
+-rw-r--r-- 1 user user 18 Dec 12 link.txt      # no longer a symlink
+grep -c ALPHA a.txt
+0
+
+sed -i '' 's/gamma/G/' a.txt
+sed: can't read s/gamma/G/: No such file or directory</code></pre>
+      <p><code>-i</code> writes a new file and renames it over the old name. On a symlink that means the link is replaced by a regular file and its target is never opened — the config edit that "worked" and changed nothing. The <code>*</code> in <code>-i*</code> is a backup suffix (<code>-i.bak</code> writes <code>a.txt.bak</code> before the rename), and the BSD spelling <code>-i ''</code> is the one GNU sed refuses: it takes the empty string as the script and the real script as a file name, which is the error above.</p>
+
+      <h2>Delete, insert, change, and the commands that are not s</h2>
+      <pre><code>printf 'x\n' | sed '1a\added'
+x
+added
+printf 'x\n' | sed '1i\before'
+before
+x
+echo 'abc' | sed 'y/abc/xyz/'
+xyz
+printf 'a\r\n' | sed -n 'l'
+a\r$</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Script</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>d</code></td><td>delete the line and end the cycle</td></tr>
+          <tr><td><code>p</code></td><td>print the line (usually with <code>-n</code>)</td></tr>
+          <tr><td><code>2i\text</code></td><td>insert a line before line 2</td></tr>
+          <tr><td><code>2a\text</code></td><td>append a line after line 2</td></tr>
+          <tr><td><code>/x/c\new</code></td><td>replace a matching line with new text</td></tr>
+          <tr><td><code>y/abc/xyz/</code></td><td>transliterate, character for character, same length both sides</td></tr>
+          <tr><td><code>=</code></td><td>print the line number</td></tr>
+          <tr><td><code>l</code></td><td>print the line with escapes visible — the way to see a CRLF</td></tr>
+          <tr><td><code>q</code> / <code>Q</code></td><td>stop after this line, printing it (or not) and exiting</td></tr>
+          <tr><td><code>w file</code></td><td>write the selected lines to a file</td></tr>
+          <tr><td><code>r file</code></td><td>insert the contents of a file after the line</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>y</code> is not a regular expression: it maps characters one to one and both sides must be the same length, so <code>y/abc/xy/</code> is an error rather than a truncation. It is the fastest way to swap two characters, and useless for anything involving a pattern.</p></div>
+
+      <h2>Multi-line, and the hold space</h2>
+      <pre><code># join every line of a file into one, separated by spaces
+sed -n ':a;N;$!ba;s/\n/ /g;p' a.txt
+
+# print the line after each match
+sed -n '/beta/{n;p;}' a.txt
+
+# swap every pair of lines (GNU)
+sed -n 'h;n;G;p' pairs.txt
+
+# number the non-empty lines
+sed '/^$/d;=' nonempty.txt | sed 'N;s/\n/\t/'</code></pre>
+      <p><code>N</code> appends the next line to the pattern space, <code>P</code> prints up to the first newline, <code>D</code> deletes up to it and restarts, and <code>h</code>/<code>H</code>/<code>g</code>/<code>G</code>/<code>x</code> move text between the pattern space and the hold space. The <code>:a;N;$!ba</code> loop is the idiom to learn by shape rather than by derivation: a label, read another line, branch back unless this is the last line, then do the substitution on the whole thing.</p>
+
+      <h2>Where sed stops</h2>
+      <ul>
+        <li><b>It has no non-greedy quantifier.</b> <code>.*</code> is greedy, and <code>s/<b>.*<\/b>//</code> on a line with two bold spans removes both and everything between. Use <code>-E</code> with a negated class — <code>&lt;b&gt;[^&lt;]*&lt;/b&gt;</code> — or reach for perl or a real parser.</li>
+        <li><b>It matches per line, not per file.</b> A pattern that spans a newline needs the <code>N</code> loop above, which is why "replace across two lines" is the request people give up on and redo in awk or python.</li>
+        <li><b>It rewrites bytes, not structure.</b> Replacing a value in a YAML or JSON file with sed is a text edit that will one day hit the same string inside a comment or a quoted value — the reason a migration script belongs in the language that owns the format.</li>
+        <li><b>Its exit status is about syntax.</b> A script that parses exits 0 whether or not anything matched; <code>grep -q</code> and a comparison of the output are the two honest checks.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The pattern tested against the line before it goes into a script — and the BRE/ERE difference in a tester that tells you which dialect it is running.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff Checker</b><span>The file before and after an in-place edit, which is how a substitution that matched too much becomes visible.</span></a>
+        <a class="rel" href="/cheatsheets/javascript-regex-cheatsheet.html"><b>The JavaScript regex sheet</b><span>The other dialect a pattern travels to: the same syntax, different anchors, different flags.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text sed edits: regex, diff, CSV, JSON.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I edit a file in place on both macOS and Linux?</summary>
+        <p>The two <code>sed</code>s disagree about <code>-i</code>: GNU sed (Linux) takes an optional suffix attached to the flag, <code>sed -i.bak 's/a/b/' file</code>, while BSD sed (macOS) requires the suffix as a separate argument, <code>sed -i '' 's/a/b/' file</code>. A portable script writes the output to a temporary file and moves it, or branches on <code>uname</code>; running the BSD form on Linux gives <code>sed: can't read s/a/b/: No such file or directory</code>.</p>
+      </details>
+      <details>
+        <summary>How do I replace only the first occurrence on each line?</summary>
+        <p>That is what <code>s/pattern/replacement/</code> does with no flag: one replacement per line, starting at the leftmost match. <code>g</code> makes it every match on the line, and there is no built-in flag for "the second match" short of rewriting the pattern around it. To replace the first occurrence in the whole file instead of per line, add <code>q</code> after it: <code>sed '0,/pattern/{s//replacement/}' file</code> replaces once and stops scanning.</p>
+      </details>
+      <details>
+        <summary>Why does my sed print every line twice?</summary>
+        <p>Because the script printed it and then sed printed it. <code>sed '2p' file</code> means "print line 2" plus the default print of every line, so line 2 comes out twice. <code>-n</code> suppresses the default, and then <code>p</code> is the only thing that prints — which is why every filter that extracts lines starts with <code>-n</code>.</p>
+      </details>
+      <details>
+        <summary>How do I remove Windows line endings?</summary>
+        <p><code>sed -i 's/\r$//' file</code> strips the carriage return at the end of each line, and <code>sed -n 'l' file</code> shows you whether it is there before you do it (a <code>\r$</code> at the end of the output). On a file that is entirely CRLF, <code>dos2unix</code> or <code>tr -d '\r'</code> is the cheaper answer; the sed form is the one to reach for when only some lines are affected.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -35,12 +35,12 @@
    ===================================================================== */
 "use strict";
 
-const TODAY = "2026-12-10";
+const TODAY = "2026-12-12";
 
 const HUB = {
-  title: "Developer Cheat Sheets: TypeScript, Python, curl, Linux, Git, SQL | AutoCat",
-  desc: "Eighteen cheat sheets: TypeScript utility types and tsconfig, Python asyncio and pathlib, curl POST JSON and timeouts, Linux chmod and systemd, plus Git, Docker, SQL, Bash, Cron, Regex, JWT, Base64, time, HTTP, SemVer, ISO 8601, CSV and the shell.",
-  keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet",
+  title: "Developer Cheat Sheets: TypeScript, jq, OpenSSH, tar, sed | AutoCat",
+  desc: "Twenty-eight sheets: TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, Cron, Regex, JWT, Base64, HTTP, SemVer, ISO 8601, CSV, jq, ssh, Compose, journalctl, OpenSSL, tar, psql, chmod, sed, find.",
+  keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet, jq cheat sheet, ssh keys cheat sheet, ssh config cheat sheet, docker compose cheat sheet, journalctl cheat sheet, openssl x509 cheat sheet, tar cheat sheet, gzip cheat sheet, psql cheat sheet, chmod cheat sheet, linux permissions cheat sheet, sed cheat sheet, find cheat sheet, xargs cheat sheet",
   lede: "Eighteen sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run or read on 10 December 2026 and names the runtime it came from."
 };
 
@@ -55,7 +55,7 @@ const PAGES = [
     title: "Cron Expressions Cheat Sheet: 20 Lines and the OR Trap | AutoCat",
     desc: "Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.",
     keywords: "cron expressions cheat sheet, crontab examples, cron every 5 minutes, cron day of week, cron */15, crontab percent, quartz cron expression, crontab friday the 13th",
-    lede: "A crontab is five fields and a command, and twenty lines cover most of what anyone ever needs. The trouble is that three of those lines do not mean what they read: a line naming both day fields fires on either, a percent sign becomes a newline before the shell sees it, and the same six numbers mean something else in Quartz. Here is each line with what it actually runs, counted on a calendar.",
+    lede: "Twenty-eight sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, an unquoted variable that becomes five arguments, a jq field that is missing and one that is null, a key the client offers before the one you meant, a database that starts a second after depends_on was satisfied, a boot journal that was never written to disk, a certificate with no SAN, an archive left at zero bytes by a missing compressor, a table that is not in the search path, a directory that lost its x bit to chmod -R, a symlink that sed -i replaced with a file, and a filename with a space that xargs split in two. Every example was run or read on 10 and 12 December 2026 and names the runtime it came from.",
     short: [
       { b: "Five fields, in this order.", t: "minute, hour, day-of-month, month, day-of-week. `*` is every value, `,` lists, `-` ranges, `/` steps — so `*/15` in the minute field is 0, 15, 30 and 45." },
       { b: "Both day fields are ORed.", t: "When day-of-month and day-of-week both name days, the line fires on either one. `0 0 13 * 5` runs every 13th and every Friday — 627 runs in ten years, not the 15 it looks like." },
@@ -2557,5 +2557,20 @@ PAGES.unshift(...PAGES2);
    path from a search to an answer. */
 const { PAGES3 } = require("./cheatsheets-pages.batch3.js");
 PAGES.unshift(...PAGES3);
+
+/* the ten sheets added on 2026-12-12 — jq, OpenSSH, Docker Compose,
+   journalctl and OpenSSL in batch four, tar/gzip, psql, chmod, sed and
+   find/xargs in batch five. Same reason as above for the separate files,
+   and they go first because each one is a tool a developer already has
+   open when the question arrives. */
+const { PAGES4 } = require("./cheatsheets-pages.batch4.js");
+const { PAGES5 } = require("./cheatsheets-pages.batch5.js");
+PAGES.unshift(...PAGES4, ...PAGES5);
+
+/* the date each page went live, which is not the date it was last
+   rebuilt: the eighteen of 2026-12-10 keep that as their datePublished
+   when the cluster is regenerated, and only the ten new ones carry the
+   later one. */
+PAGES.forEach(p => { if (!p.published) p.published = "2026-12-10"; });
 
 module.exports = { TODAY, HUB, PAGES };

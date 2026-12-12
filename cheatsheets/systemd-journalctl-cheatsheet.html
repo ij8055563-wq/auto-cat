@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>journalctl Cheat Sheet: boots, -p, -u, vacuum and disk | AutoCat</title>
+<meta name="description" content="journalctl by boot, by unit, by priority and by field, what -p err includes, why last boot's logs are missing, and the vacuum commands that free the disk.">
+<meta name="keywords" content="journalctl cheat sheet, journalctl -u, journalctl -b -1, journalctl -p err, journalctl --since, journalctl vacuum, journald.conf SystemMaxUse, journalctl persistent storage, journalctl _SYSTEMD_UNIT, journalctl -o json">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="journalctl Cheat Sheet: boots, -p, -u, vacuum and disk | AutoCat">
+<meta property="og:description" content="journalctl by boot, by unit, by priority and by field, what -p err includes, why last boot's logs are missing, and the vacuum commands that free the disk.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="journalctl Cheat Sheet: boots, -p, -u, vacuum and disk | AutoCat">
+<meta name="twitter:description" content="journalctl by boot, by unit, by priority and by field, what -p err includes, why last boot's logs are missing, and the vacuum commands that free the disk.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html",
+      "name": "journalctl cheat sheet: boots, priorities, units and the disk it fills",
+      "description": "journalctl by boot, by unit, by priority and by field, what -p err includes, why last boot's logs are missing, and the vacuum commands that free the disk.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "journalctl cheat sheet: boots, priorities, units and the disk it fills",
+          "item": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/systemd-journalctl-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I read the logs from the previous boot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "journalctl -b -1, after checking that the boot is still stored with journalctl --list-boots. If that list has one line, the journal is volatile — it lives in /run/log/journal and was cleared at shutdown — and the fix is to create /var/log/journal or set Storage=persistent before the next reboot. Nothing can bring back a boot that was not stored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do my logs disappear after a reboot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the journal is in /run/log/journal, which is a tmpfs. With Storage=auto (the default) the journal writes to /var/log/journal only if that directory exists, so a machine without it keeps logs in memory only. Persistence is a directory, not a setting: create it, and the same journalctl -b -1 starts working from the next boot on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between journalctl -u and -t?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "-u filters by unit — the systemd object that started the process, including what it forked. -t filters by syslog identifier, the program name written into the entry. For a service whose child processes log under their own names, -u catches everything the unit caused and -t catches only what that one binary wrote."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find one line in a large journal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Give the filter the narrowest window first (-b, --since, -u), then search inside it: -g pattern filters by regular expression before paging, and the pager's own / searches what is already loaded. journalctl -u api --since -2h -g \"timeout\" --no-pager | tail -50 is the shape that answers in one line instead of scrolling."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The journalctl cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · systemd · journalctl</p>
+    <h1>journalctl cheat sheet: boots, priorities, units and the disk it fills</h1>
+    <p class="lg-meta">Checked 12 December 2026 · the journalctl(1) and journald.conf(5) manual pages for systemd 257 (the writing machine runs no systemd, so nothing below was run) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-lede">The journal is a binary log with a filter language, and the four filters that matter are boot, unit, priority and time. Everything people cannot find in it is one of three things: a boot that was not stored, a unit whose name is not the one they typed, or a priority number they assumed meant "only this level". This page is written against the journalctl(1) and journald.conf(5) manual pages for systemd 257, read on 12 December 2026; the container that wrote it runs no systemd, so nothing here was executed.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The journalctl cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Boots are numbered from the newest.</b> <code>-b 0</code> is this boot, <code>-b -1</code> the one before it, and <code>--list-boots</code> prints the ids — but only boots the journal still holds, which is why <code>-b -1</code> can answer <code>no such boot</code>.</li>
+        <li><b>A priority is a level and everything above it.</b> <code>-p err</code> prints emerg, alert, crit and err: severities 0 to 3. <code>-p 4</code> is the same as <code>-p warning</code>, and there is no spelling for "err only" short of <code>_PRIORITY=3</code>.</li>
+        <li><b>Storage decides what survives a reboot.</b> With <code>Storage=auto</code> and no <code>/var/log/journal</code> directory, the journal lives in <code>/run</code> and is gone at reboot; <code>mkdir /var/log/journal</code> or <code>Storage=persistent</code> is what makes last boot readable.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Finding the window</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>What it selects</th></tr></thead>
+        <tbody>
+          <tr><td><code>journalctl -n 100</code></td><td>the last hundred entries, no pager</td></tr>
+          <tr><td><code>journalctl -f</code></td><td>follow: print what arrives, like <code>tail -f</code> on the journal</td></tr>
+          <tr><td><code>journalctl -e</code></td><td>open at the end of the journal</td></tr>
+          <tr><td><code>journalctl -b</code></td><td>this boot, from the kernel ring buffer onward</td></tr>
+          <tr><td><code>journalctl -b -1</code></td><td>the boot before this one</td></tr>
+          <tr><td><code>journalctl --list-boots</code></td><td>every boot still stored: index, boot id, first and last entry</td></tr>
+          <tr><td><code>journalctl -k</code></td><td>kernel messages only — the same as <code>-b 0 --dmesg</code></td></tr>
+          <tr><td><code>journalctl --since "1 hour ago"</code></td><td>from that instant to now; <code>--until</code> closes the other end</td></tr>
+          <tr><td><code>journalctl --since today --until "2026-12-12 09:00"</code></td><td>an absolute window, read in the system's local time zone</td></tr>
+          <tr><td><code>journalctl -r</code></td><td>newest first</td></tr>
+          <tr><td><code>journalctl --no-pager</code></td><td>straight to stdout, for a pipe or a file</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>--since</code> accepts <code>yesterday</code>, <code>today</code>, <code>-1h</code>, <code>1 hour ago</code> and an ISO timestamp; a bare date means midnight. Times are local to the host, so a server in UTC prints UTC — <code>TZ=Europe/Berlin journalctl --since today</code> is how to read one in your own day, and <code>-o short-iso</code> prints the offset so the confusion stops there.</p></div>
+
+      <h2>Finding the process</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Filter</th><th>What it matches</th></tr></thead>
+        <tbody>
+          <tr><td><code>-u nginx</code></td><td>the unit <code>nginx.service</code> — the name without the suffix works</td></tr>
+          <tr><td><code>-u a.service -u b.service</code></td><td>both units (the filter is OR-ed)</td></tr>
+          <tr><td><code>--user -u myapp</code></td><td>a user unit, for the calling user's own manager</td></tr>
+          <tr><td><code>-t sshd</code></td><td>the syslog identifier — the program name the entry was written with</td></tr>
+          <tr><td><code>_SYSTEMD_UNIT=nginx.service</code></td><td>the field exactly, as a match; unknown fields are accepted and can be combined</td></tr>
+          <tr><td><code>_PID=1234</code> / <code>_UID=1000</code></td><td>one process, or one user's entries</td></tr>
+          <tr><td><code>-g "timeout"</code> / <code>--grep</code></td><td>a regular expression over the message text (systemd 237 and later)</td></tr>
+          <tr><td><code>/timeout</code> then <code>n</code>, <code>N</code>, <code>g</code>, <code>G</code></td><td>the pager's own search, inside whatever the filter already chose</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>-u</code> and <code>-t</code> are not the same question. <code>-u nginx</code> asks the journal which entries were written while the unit was the active one — a helper process it started is included. <code>-t nginx</code> asks for entries whose syslog identifier is <code>nginx</code>, which a helper that logs under its own name will not be. When a service logs from a subprocess, use <code>-u</code>; when a program logs from outside systemd, use <code>-t</code>.</p>
+
+      <h2>Priorities, and the number behind the name</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Name</th><th>Number</th><th><code>-p</code> includes</th></tr></thead>
+        <tbody>
+          <tr><td><code>emerg</code></td><td>0</td><td>0 only</td></tr>
+          <tr><td><code>alert</code></td><td>1</td><td>0–1</td></tr>
+          <tr><td><code>crit</code></td><td>2</td><td>0–2</td></tr>
+          <tr><td><code>err</code></td><td>3</td><td>0–3</td></tr>
+          <tr><td><code>warning</code> (4)</td><td>4</td><td>0–4</td></tr>
+          <tr><td><code>notice</code></td><td>5</td><td>0–5</td></tr>
+          <tr><td><code>info</code></td><td>6</td><td>0–6</td></tr>
+          <tr><td><code>debug</code></td><td>7</td><td>everything</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> <code>-p err</code> is "err and worse", not "err alone". A filter written to surface the errors of one service therefore also prints the emerg entries of every other service in the same window, which is why the useful line is <code>journalctl -p err -u api -b --since -30min</code>: priority, unit, boot and window together.</p></div>
+
+      <h2>Reading one entry, and filtering on what it says</h2>
+      <pre><code>journalctl -u api -b --since -30min -p warning --no-pager
+
+journalctl -u api -n 1 -o json-pretty
+{
+  "__CURSOR": "s=...",
+  "__REALTIME_TIMESTAMP": "1765508400123456",
+  "PRIORITY": "3",
+  "_SYSTEMD_UNIT": "api.service",
+  "_PID": "4242",
+  "MESSAGE": "upstream timeout after 30s",
+  ...
+}
+
+journalctl -o cat -u api -b        # message text only, no timestamp or host
+journalctl -o short-iso -u api    # 2026-12-12T09:00:00+0900, the offset kept
+journalctl -x -u api              # adds the catalogue explanation under each message</code></pre>
+      <p><code>__REALTIME_TIMESTAMP</code> is microseconds since the Unix epoch, which is why a timestamp read out of <code>-o json</code> looks three digits too long in a millisecond converter. <code>-o json</code> prints every field; <code>-o json-pretty</code> is the same thing for a human, at about ten lines per entry.</p>
+
+      <h2>The disk: where it lives and how to shrink it</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command or setting</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>journalctl --disk-usage</code></td><td>the space the journal files take, as one line</td></tr>
+          <tr><td><code>journalctl --vacuum-size=500M</code></td><td>deletes the oldest files until the journal is under 500 MB</td></tr>
+          <tr><td><code>journalctl --vacuum-time=2weeks</code></td><td>deletes everything older than that</td></tr>
+          <tr><td><code>journalctl --vacuum-files=5</code></td><td>keeps at most five journal files</td></tr>
+          <tr><td><code>journalctl --flush</code></td><td>moves what is buffered in <code>/run</code> to <code>/var/log/journal</code></td></tr>
+          <tr><td><code>journalctl --rotate</code></td><td>closes the current files so the vacuum can act on the rest</td></tr>
+          <tr><td><code>SystemMaxUse=</code> in <code>/etc/systemd/journald.conf</code></td><td>the cap the daemon enforces by itself, so a vacuum is not needed weekly</td></tr>
+          <tr><td><code>Storage=persistent</code></td><td>keep the journal across reboots in <code>/var/log/journal</code></td></tr>
+          <tr><td><code>Storage=volatile</code></td><td><code>/run/log/journal</code> only — memory, and gone at reboot</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The directory decides, not the config file: with <code>Storage=auto</code> and no <code>/var/log/journal</code> present, the journal is volatile however the rest of the file reads. <code>mkdir -p /var/log/journal && systemd-tmpfiles --create --prefix /var/log/journal && systemctl restart systemd-journald</code> is the sequence that turns persistence on.</p></div>
+
+      <h2>Who may read what</h2>
+      <ul>
+        <li><b>Root reads everything.</b> A regular user reads the entries they wrote and, with the permissions the distribution sets, system entries through the <code>adm</code> or <code>systemd-journal</code> group — <code>journalctl _UID=1000</code> from that user is their own log either way.</li>
+        <li><b>An unprivileged read sees the message, not the fields.</b> Some entries carry fields restricted to root; a query on those returns nothing rather than an error, which is why a filter that works as root finds nothing as a user.</li>
+        <li><b>A container has no journal of the host.</b> Its output goes to the container runtime's log unless it forwards to the host's syslog socket, so <code>journalctl -u app</code> inside a container is empty by design.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/timestamp-converter.html"><b>Unix timestamp converter</b><span>The <code>__REALTIME_TIMESTAMP</code> field read out of <code>-o json</code>: microseconds since the epoch, which is three digits longer than the milliseconds a converter usually expects.</span></a>
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The pattern for <code>-g</code> or <code>--grep</code>, tested against a log line before it is trusted to match the one you are looking for.</span></a>
+        <a class="rel" href="/cheatsheets/cron-expressions-cheatsheet.html"><b>The cron expressions sheet</b><span>The timer on the other side of a journal entry: what a schedule actually runs, and the day-of-month rule that fires it twice.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Eleven client-side tools for the text around a log line: regex, timestamps, JSON, diff.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How do I read the logs from the previous boot?</summary>
+        <p><code>journalctl -b -1</code>, after checking that the boot is still stored with <code>journalctl --list-boots</code>. If that list has one line, the journal is volatile — it lives in <code>/run/log/journal</code> and was cleared at shutdown — and the fix is to create <code>/var/log/journal</code> or set <code>Storage=persistent</code> before the next reboot. Nothing can bring back a boot that was not stored.</p>
+      </details>
+      <details>
+        <summary>Why do my logs disappear after a reboot?</summary>
+        <p>Because the journal is in <code>/run/log/journal</code>, which is a tmpfs. With <code>Storage=auto</code> (the default) the journal writes to <code>/var/log/journal</code> only if that directory exists, so a machine without it keeps logs in memory only. Persistence is a directory, not a setting: create it, and the same <code>journalctl -b -1</code> starts working from the next boot on.</p>
+      </details>
+      <details>
+        <summary>What is the difference between journalctl -u and -t?</summary>
+        <p><code>-u</code> filters by unit — the systemd object that started the process, including what it forked. <code>-t</code> filters by syslog identifier, the program name written into the entry. For a service whose child processes log under their own names, <code>-u</code> catches everything the unit caused and <code>-t</code> catches only what that one binary wrote.</p>
+      </details>
+      <details>
+        <summary>How do I find one line in a large journal?</summary>
+        <p>Give the filter the narrowest window first (<code>-b</code>, <code>--since</code>, <code>-u</code>), then search inside it: <code>-g pattern</code> filters by regular expression before paging, and the pager's own <code>/</code> searches what is already loaded. <code>journalctl -u api --since -2h -g "timeout" --no-pager | tail -50</code> is the shape that answers in one line instead of scrolling.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

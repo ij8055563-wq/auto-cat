@@ -12,7 +12,7 @@
         a dead link outward instead of letting a visitor find it, so no
         item may point at a file this repo does not serve.
      4. index.html's head carries the discovery line.
-     5. sitemap.xml stays at its 877 URLs: a feed is a door to pages
+     5. sitemap.xml stays at its 887 URLs: a feed is a door to pages
         already listed, not a URL of its own.
      6. The channel declares the WebSub hub, directly under rel=self, so a
         hub can push a new entry instead of every reader polling.
@@ -130,7 +130,7 @@ ok("the canonical link is untouched", head.indexOf('<link rel="canonical" href="
 
 /* ---------- the sitemap promise ---------- */
 var sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap.xml still lists 877 URLs", count(sitemap, "<loc>") === 877, count(sitemap, "<loc>"));
+ok("sitemap.xml still lists 887 URLs", count(sitemap, "<loc>") === 887, count(sitemap, "<loc>"));
 ok("rss.xml is not smuggled into the sitemap", sitemap.indexOf("/rss.xml") === -1);
 
 /* ---------- a page retitled and not rebuilt fails here ---------- */
