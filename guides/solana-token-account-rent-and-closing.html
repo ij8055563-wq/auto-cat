@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Token Account Rent: What Each Holds and How to Reclaim It | AutoCat</title>
+<meta name="description" content="A token account holds 754,475 lamports at the current rate, and closing it returns every lamport. How to audit the accounts a wallet opened, close the empty ones and read the rate yourself.">
+<meta name="keywords" content="solana token account rent, close token account reclaim sol, rent exempt solana, withdraw excess lamports, token account 754475, solana rent 2575">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/solana-token-account-rent-and-closing.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Solana Token Account Rent: What Each Holds and How to Reclaim It">
+<meta property="og:description" content="A token account holds 754,475 lamports at the current rate, and closing it returns every lamport. How to audit the accounts a wallet opened, close the empty ones and read the rate yourself.">
+<meta property="og:url" content="https://autocatsol.com/guides/solana-token-account-rent-and-closing.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana Token Account Rent: What Each Holds and How to Reclaim It">
+<meta name="twitter:description" content="A token account holds 754,475 lamports at the current rate, and closing it returns every lamport. How to audit the accounts a wallet opened, close the empty ones and read the rate yourself.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#webpage",
+      "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html",
+      "name": "Solana Token Account Rent: What Each Holds and How to Reclaim It",
+      "description": "A token account holds 754,475 lamports at the current rate, and closing it returns every lamport. How to audit the accounts a wallet opened, close the empty ones and read the rate yourself.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Token account rent on Solana",
+        "description": "Token account rent: what each account holds, and how to take it back"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Token account rent: what each account holds, and how to take it back",
+          "item": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#howto",
+      "name": "Audit and reclaim token account rent in five steps",
+      "description": "Free public reads and one wallet you already hold; no account, no sign-up.",
+      "totalTime": "PT10M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "List the wallet's token accounts with their balances",
+          "text": "One read of the wallet's token accounts, with mint, balance and the account's own address, is the whole inventory.",
+          "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read today's deposit for a 165-byte account",
+          "text": "Ask the cluster with getMinimumBalanceForRentExemption for the size, or read the rate from a calculator that shows it, and divide to confirm the rate.",
+          "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Mark the empty accounts you do not trade",
+          "text": "A zero balance and no open position is closeable; an account a bot still uses is not, because re-opening costs the deposit again.",
+          "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Close them and confirm the return",
+          "text": "Close the empty accounts, one transaction each, and check the wallet's SOL balance against the deposit you expected back.",
+          "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Withdraw the excess on the accounts you keep",
+          "text": "For a token account or a mint you keep open, WithdrawExcessLamports returns the part above the minimum without closing the account.",
+          "url": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is rent charged every epoch now?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Rent collection over time is disabled and the <code>rent_epoch</code> field that tracked it is deprecated. What the runtime and the RPC still call the rent-exempt minimum is a balance an account must hold to exist, and the whole of it comes back when the account is closed. An account either holds the minimum and is left alone, or cannot be created at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I close a token account that still holds tokens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The close instruction will destroy the balance, so the account must be empty first — sell, burn or transfer what it holds, then close it. This is why an account with a dust balance from an airdrop is not automatically free money: the deposit is recoverable, but the tokens go with it. Check the balance in the same read you decide on, because a bot may have moved something into it a minute ago."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does closing a token account erase its history?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Transactions that touched the account stay on chain and remain readable; what disappears is the account's current state. A later transfer of the same token opens a new account at the current rate, with a new address derived the same way, so the token's balance history is split across two accounts rather than lost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why 754,475 lamports now and not the 2,039,280 in older guides?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the rate fell in steps: 6,960 lamports per byte until September 2026, then 6,333, 5,080, and 2,575 from the step that activated in December 2026. (128 + 165) × 6,960 is 2,039,280 and (128 + 165) × 2,575 is 754,475. Both were correct on their day, which is why the honest way to quote a deposit is to quote the call that produced it and the rate it implies."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/solana-token-account-rent-and-closing.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Token account rent: what each account holds, and how to take it back</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 29 · Rent</p>
+      <h1>Token account rent: what each account holds, and how to take it back</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Every token account a wallet opens locks a deposit that is refundable and easy to forget. After the rate fell to 2,575 lamports per byte, an account opened last year holds almost three times what a new one needs.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">2,575 / byte</span>
+        <span class="cmp-badge free">Refundable</span>
+        <span class="cmp-badge free">No wallet</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The deposit is a multiplication, and the product comes back</h2>
+      <ul>
+        <li><b>A token account holds 754,475 lamports</b> at 2,575 lamports per byte: (128 + 165) × 2,575.</li>
+        <li><b>Closing the account returns all of it</b> — the deposit and anything above it — to a destination you name.</li>
+        <li><b>An account opened before the cut holds more</b>, and the excess is yours to withdraw without closing anything.</li>
+        <li><b>Hundreds of forgotten accounts add up:</b> a hundred new ones need about 0.075 SOL, and a hundred old ones locked about 0.204.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The deposit is a multiplication</h2>
+      <p>Solana charges for the account data a program asks the cluster to keep. The amount is the account's data size plus a fixed 128 bytes of metadata, multiplied by a rate in lamports per byte. That balance has to be there when the account is created, and it is returned when the account is closed, which makes it a refundable storage deposit rather than a fee.</p>
+      <table>
+        <thead><tr><th>Account</th><th>Data bytes charged</th><th>Deposit at 2,575 / byte</th></tr></thead>
+        <tbody>
+          <tr><td>Wallet (system account)</td><td>128 B</td><td>329,600 lamports</td></tr>
+          <tr><td>Mint</td><td>210 B</td><td>540,750 lamports</td></tr>
+          <tr><td>Token account / ATA</td><td>293 B</td><td>754,475 lamports</td></tr>
+          <tr><td>Token multisig</td><td>483 B</td><td>1,243,725 lamports</td></tr>
+        </tbody>
+      </table>
+      <p>A Token-2022 mint or account adds its extensions to the data size, so it pays for its own bytes: the rate is the same, the length is not. Read the extension list and the allocated space, not the program's name.</p>
+      <div class="note"><p>The rate is a parameter of the cluster, not a constant in your code. Asking the cluster is the only way to quote it: <code>getMinimumBalanceForRentExemption</code> with the size returns the deposit, and dividing by 128 + size recovers the rate in force.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why your account holds more than 754,475</h2>
+      <p>The rate has been cut in steps: 6,960 lamports per byte until September 2026, then 6,333, 5,080, and 2,575 from the step that activated in December 2026. An account created under an earlier step holds the deposit that was correct on the day it was created, and nothing trims it when the rate falls.</p>
+      <ul>
+        <li><b>The excess is not a fee.</b> It sits in the account and belongs to the account's owner, which is you.</li>
+        <li><b>Anyone can add lamports</b> to any account, so a balance above the minimum is not always a deposit.</li>
+        <li><b>Closing returns the whole balance</b>, deposit and excess together, to the destination you name.</li>
+        <li><b>WithdrawExcessLamports</b> gives back only the part above the minimum, on a token account or a mint, without closing it.</li>
+      </ul>
+      <p>So an account opened at 6,960 per byte is not over-funded by mistake; it was correct when it was made, and the rate moved underneath it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Finding the accounts worth closing</h2>
+      <p>A wallet accumulates token accounts the way a browser accumulates tabs: one per token, opened by the first transfer in, often for a token that was sold the same day. Most of them hold a zero balance and can be closed, and the deposit comes back to the wallet.</p>
+      <ol>
+        <li>List the token accounts the wallet owns, with their mint and balance.</li>
+        <li>Mark the ones with a zero balance and no open position on the associated market.</li>
+        <li>Leave the ones a bot or a strategy still trades — closing and re-opening costs a transaction and the deposit again.</li>
+        <li>Close the rest, one transaction per account, and check the wallet balance after each batch.</li>
+      </ol>
+      <div class="warn"><p>Closing a token account with a balance destroys the tokens. Check the balance in the same read you use to decide, not one you took an hour ago while the token was still being sold.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What closing returns, and what it costs</h2>
+      <ul>
+        <li><b>Returned:</b> the full balance — the deposit and any excess — to the destination you name.</li>
+        <li><b>Cost:</b> one signature's base fee, 5,000 lamports, plus whatever priority fee you set for it to land.</li>
+        <li><b>Not returned:</b> the base fee and the priority fee, which are spent; the deposit is not.</li>
+        <li><b>Afterwards:</b> the account is gone, its history stays readable on chain, and the next transfer of that token opens a new account at the current, lower rate.</li>
+      </ul>
+      <p>A wallet that closes twenty empty accounts at 754,475 each recovers 15,089,500 lamports, about 0.0151 SOL, for twenty transactions' worth of fees. At the old rate the same twenty accounts held 0.0408 SOL, so the recovery is real but modest per account — the case for it is a hundred accounts, or one old account holding a large excess.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Pricing it for a hundred accounts</h2>
+      <p>The arithmetic is worth doing once, because it decides whether housekeeping is worth a Saturday. At 2,575 lamports per byte a hundred token accounts need 75,447,500 lamports — 0.0754475 SOL. At the old 6,960 rate the same hundred locked 203,928,000 lamports, 0.203928 SOL.</p>
+      <table>
+        <thead><tr><th>Accounts</th><th>At 6,960 / byte</th><th>At 2,575 / byte</th><th>Reclaimed per hundred</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>0.0204 SOL</td><td>0.0075 SOL</td><td>—</td></tr>
+          <tr><td>100</td><td>0.2039 SOL</td><td>0.0754 SOL</td><td>0.1285 SOL</td></tr>
+          <tr><td>1,000</td><td>2.0393 SOL</td><td>0.7545 SOL</td><td>1.2848 SOL</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>The rate can move again. The next steps, 1,322 and 696 lamports per byte, are not scheduled, so any projection past today is an assumption, not a plan.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Read the rate before you quote it</h2>
+      <ol>
+        <li>Call <code>getMinimumBalanceForRentExemption</code> with the exact size you care about — 0, 82, 165, 200, 355, or whatever your program allocates.</li>
+        <li>Divide by 128 + size to recover the rate, and match it against the step table to see which step the cluster is on.</li>
+        <li>Never cache the answer across a release: a step can activate without any change on your side.</li>
+        <li>In a program, size the account from the same call; a fixed lamport amount fails the moment the rate moves.</li>
+      </ol>
+      <p class="fine">What this cannot tell you is the value of the token the account holds, whether the project will survive, or whether closing an account breaks a claim — those are questions about the token, not about rent.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Audit and reclaim token account rent in five steps</h2>
+      <p>Free public reads and one wallet you already hold; no account, no sign-up. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>List the wallet's token accounts with their balances.</b> One read of the wallet's token accounts, with mint, balance and the account's own address, is the whole inventory.</li>
+        <li id="step-2"><b>Read today's deposit for a 165-byte account.</b> Ask the cluster with getMinimumBalanceForRentExemption for the size, or read the rate from a calculator that shows it, and divide to confirm the rate.</li>
+        <li id="step-3"><b>Mark the empty accounts you do not trade.</b> A zero balance and no open position is closeable; an account a bot still uses is not, because re-opening costs the deposit again.</li>
+        <li id="step-4"><b>Close them and confirm the return.</b> Close the empty accounts, one transaction each, and check the wallet's SOL balance against the deposit you expected back.</li>
+        <li id="step-5"><b>Withdraw the excess on the accounts you keep.</b> For a token account or a mint you keep open, WithdrawExcessLamports returns the part above the minimum without closing the account.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Price it and check it, free</h2>
+      <p>The calculator does the multiplication at any size; the measurement page shows the rate steps and the call that proves them.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/lamports-rent.html">Lamports and rent calculator</a></b><span>Lamports to SOL and back, then the deposit for any account size at the current rate and the five steps.</span></div>
+        <div class="tool"><b><a href="/qa/solana-rent-2575-lamports-simd-0437.html">The rate, measured</a></b><span>754,475 for a 165-byte account, the five steps, and why older guides print other numbers.</span></div>
+        <div class="tool"><b><a href="/glossary/token-account-rent.html">Token account rent, defined</a></b><span>What the deposit is, why it comes back, and what it costs to open an account again.</span></div>
+        <div class="tool"><b><a href="/scan/">Token scan</a></b><span>The mint behind the account: authorities, pool and the free risk summary before you keep it open.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Audit token account rent: questions people ask</h2>
+      <div class="qa"><b>Is rent charged every epoch now?</b><p>No. Rent collection over time is disabled and the &lt;code&gt;rent_epoch&lt;/code&gt; field that tracked it is deprecated. What the runtime and the RPC still call the rent-exempt minimum is a balance an account must hold to exist, and the whole of it comes back when the account is closed. An account either holds the minimum and is left alone, or cannot be created at all.</p></div>
+      <div class="qa"><b>Can I close a token account that still holds tokens?</b><p>The close instruction will destroy the balance, so the account must be empty first — sell, burn or transfer what it holds, then close it. This is why an account with a dust balance from an airdrop is not automatically free money: the deposit is recoverable, but the tokens go with it. Check the balance in the same read you decide on, because a bot may have moved something into it a minute ago.</p></div>
+      <div class="qa"><b>Does closing a token account erase its history?</b><p>No. Transactions that touched the account stay on chain and remain readable; what disappears is the account's current state. A later transfer of the same token opens a new account at the current rate, with a new address derived the same way, so the token's balance history is split across two accounts rather than lost.</p></div>
+      <div class="qa"><b>Why 754,475 lamports now and not the 2,039,280 in older guides?</b><p>Because the rate fell in steps: 6,960 lamports per byte until September 2026, then 6,333, 5,080, and 2,575 from the step that activated in December 2026. (128 + 165) × 6,960 is 2,039,280 and (128 + 165) × 2,575 is 754,475. Both were correct on their day, which is why the honest way to quote a deposit is to quote the call that produced it and the rate it implies.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="how-to-revoke-solana-token-approvals.html"><b>Revoke token approvals</b><span>Phantom and Solflare, step by step</span></a></li>
+          <li><a href="solana-token-check-before-buying.html"><b>Check a token before buying</b><span>Eight steps, cheapest first</span></a></li>
+          <li><a href="onchain-timestamps-to-local-time.html"><b>Slot time to your clock</b><span>432,000 slots an epoch</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

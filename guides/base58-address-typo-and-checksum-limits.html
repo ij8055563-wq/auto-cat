@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base58 Address Typos: a 32-Byte Check for a Format With No Checksum | AutoCat</title>
+<meta name="description" content="Solana addresses carry no checksum, so one wrong character is a valid address for another wallet. Decode to 32 bytes, compare the bytes, and confirm the account before you send.">
+<meta name="keywords" content="solana address typo, base58 checksum, solana address invalid, base58 32 bytes, solana address length, check solana address before sending">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Base58 Address Typos: a 32-Byte Check for a Format With No Checksum">
+<meta property="og:description" content="Solana addresses carry no checksum, so one wrong character is a valid address for another wallet. Decode to 32 bytes, compare the bytes, and confirm the account before you send.">
+<meta property="og:url" content="https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Base58 Address Typos: a 32-Byte Check for a Format With No Checksum">
+<meta name="twitter:description" content="Solana addresses carry no checksum, so one wrong character is a valid address for another wallet. Decode to 32 bytes, compare the bytes, and confirm the account before you send.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#webpage",
+      "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html",
+      "name": "Base58 Address Typos: a 32-Byte Check for a Format With No Checksum",
+      "description": "Solana addresses carry no checksum, so one wrong character is a valid address for another wallet. Decode to 32 bytes, compare the bytes, and confirm the account before you send.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Base58 typos on Solana",
+        "description": "Catching a Base58 typo when the format has no checksum to catch it"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Catching a Base58 typo when the format has no checksum to catch it",
+          "item": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#howto",
+      "name": "Check an address before sending in five steps",
+      "description": "One paste and one test transfer, with nothing installed and no wallet connected to the checker.",
+      "totalTime": "PT5M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Paste the address into a Base58 decoder",
+          "text": "The decoder shows hex and a byte array, so the string stops being a sequence of letters and becomes data you can compare.",
+          "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Count the decoded bytes",
+          "text": "Require exactly 32; 31 or 33 is a corrupted address and 43 or 44 characters is the normal spelling of 32 bytes.",
+          "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Compare the whole address with its source",
+          "text": "Compare against the saved entry or the recipient's own message, character by character, and never against a truncated display.",
+          "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Send a test amount and wait for confirmation",
+          "text": "Confirm the transfer in the recipient's history before sending the rest; a pending state proves nothing yet.",
+          "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Save the address after the first success",
+          "text": "Keep it in the address book and stop copying it from chats, screenshots or history.",
+          "url": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Solana use a checksum on addresses?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A base58 Solana address is the 32-byte public key written out, with no version prefix and no checksum suffix. Bitcoin's base58check adds four checksum bytes, so a typo is usually rejected; Solana does not, which is why a mistyped address is accepted by every wallet as a different destination. The only reliable checks are reading the address from a saved source, decoding it to 32 bytes and sending a test amount."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a Solana address sometimes 43 characters and sometimes 44?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because base58 is not a fixed 8 bits per character. Thirty-two bytes need 44 characters at most, and a leading zero byte is written as a leading <code>1</code>, which is a single character for a whole byte. The bytes are always 32; the spelling varies with the leading values. A shorter string is fine if it still decodes to 32 bytes, and a 45-character string is never a Solana address."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a typo send my tokens to a wallet someone actually owns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and that is the uncomfortable part. Changing one character usually produces another valid 32-byte key. Whether anyone holds its private key is unknown and unknowable from the address, so the tokens may be lost forever or may land in a stranger's wallet that was never intended. Either way the transaction is final, which is why the test send exists: it turns the question into a small, known loss instead of a large one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does a leading '1' mean in a Solana address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A <code>1</code> is zero in base58, and leading <code>1</code>s represent leading zero bytes of the 32-byte key. They are part of the address and must be kept: dropping one changes the bytes and produces a different key. The same rule makes a dropped or added character at the end just as dangerous, because there is nothing in the format that notices."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/base58-address-typo-and-checksum-limits.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Catching a Base58 typo when the format has no checksum to catch it</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 26 · Addresses</p>
+      <h1>Catching a Base58 typo when the format has no checksum to catch it</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Base58 was chosen to be short and easy to copy, not safe to mistype. On Solana a single wrong character does not fail a check — it becomes someone else's address.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">32 bytes</span>
+        <span class="cmp-badge free">No checksum</span>
+        <span class="cmp-badge free">Runs in the tab</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Decode it, count the bytes, compare the bytes</h2>
+      <ul>
+        <li><b>Every 32-byte string is a valid Solana address.</b> There is no checksum field, so a typo produces a working address rather than an error.</li>
+        <li><b>Four characters never appear:</b> <code>0</code>, <code>O</code>, <code>I</code> and <code>l</code>. Typing one fails immediately; changing any other character usually does not.</li>
+        <li><b>A correct address decodes to exactly 32 bytes</b> and is 43 or 44 characters long, never 42, never 45.</li>
+        <li><b>"Account not found" is not proof of a typo.</b> An unused address and a mistyped one answer the same way.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a typo can be a valid address</h2>
+      <p>A Solana public key is 32 bytes. Base58 writes those bytes with an alphabet of 58 characters chosen to avoid lookalikes, and it adds nothing else: no version byte, no checksum, no length marker. Any 32 bytes are a valid public key, so any correctly spelled base58 string of the right length is a valid address — including one you produced by hitting the wrong key.</p>
+      <p>Bitcoin's base58check adds four checksum bytes, which is why a mistyped Bitcoin address is usually rejected by the wallet. Solana deliberately does not, because the checksum cost characters in a format used constantly in URLs and QR codes, and because an address is meant to be copied rather than typed.</p>
+      <table>
+        <thead><tr><th>Character typed</th><th>What happens</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code>, <code>O</code>, <code>I</code>, <code>l</code></td><td>decode fails at that character</td><td>not in the alphabet: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz</td></tr>
+          <tr><td>any other wrong character</td><td>a different, valid address</td><td>58 choices all decode</td></tr>
+          <tr><td>case flip</td><td>a different, valid address</td><td>base58 is case-sensitive</td></tr>
+          <tr><td>two characters swapped</td><td>usually a different, valid address</td><td>no positional checksum</td></tr>
+          <tr><td>one character dropped</td><td>sometimes invalid, sometimes valid</td><td>43 characters can still decode to 32 bytes</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Decode to bytes, then compare bytes</h2>
+      <p>Comparing two base58 strings by eye is a memory test; comparing their bytes is a fact. Decoding also settles the length question, because the number of bytes is what the protocol uses and the number of characters is only how those bytes were written.</p>
+      <ul>
+        <li><b>32 bytes exactly.</b> A decoded length of 31 or 33 is a corrupted or truncated address, not a wallet.</li>
+        <li><b>43 or 44 characters in base58.</b> 32 bytes need 44 characters at most, and leading zero bytes are written as leading <code>1</code>s, which can make the string shorter than a naive estimate.</li>
+        <li><b>Compare hex, not text.</b> A hex string of 64 characters has one spelling; base58 of the same bytes can differ in case and still be the same value — but a case difference in an address you typed is a different address.</li>
+        <li><b>Keep the compare case-sensitive.</b> Two strings that differ only in case are different addresses, even though a case-insensitive tool would call them equal.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The checks that catch a wrong recipient</h2>
+      <p>The real defence is not a checksum but a source you trust and a routine that never improvises. Four checks, in the order they cost you time:</p>
+      <ol>
+        <li><b>Read it from where it was saved.</b> An address book entry, a contact card or a QR code from the recipient beats any transcription.</li>
+        <li><b>Compare the full string with the source</b>, or decode both and compare the bytes; a middle-character difference is the one that hurts.</li>
+        <li><b>Send a small test amount first</b> on any new recipient, confirm it arrived, then send the rest.</li>
+        <li><b>Confirm the receiving account exists</b> — a funded address answers with an owner and a balance, while an unused one answers empty, which is exactly what a typo looks like.</li>
+      </ol>
+      <div class="warn"><p>The last check cannot be inverted. A fresh address with no history is legitimate and empty; a mistyped address is also empty. "No account" tells you the address has not been used, not that it was typed wrong.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where typos actually enter</h2>
+      <ul>
+        <li><b>From a screenshot.</b> Text recognition confuses <code>l</code> and <code>1</code>, <code>O</code> and <code>0</code>, and often drops a character at a line break.</li>
+        <li><b>From a chat with formatting.</b> Zero-width characters, a non-breaking space or an auto-linked scheme can travel with the address and survive a copy.</li>
+        <li><b>From a phone keyboard.</b> Autocapitalisation changes the first letter, and case matters.</li>
+        <li><b>From a truncated display.</b> Wallets that show <code>AbCd…WxYz</code> invite a comparison of the ends, which is the address-poisoning pattern.</li>
+        <li><b>From a spreadsheet.</b> A long value pasted into a numeric cell loses digits before you ever copy it out.</li>
+      </ul>
+      <p>Each of these leaves the same signature: a string that decodes to 32 bytes and looks right at both ends. The decode is the only step that treats the whole string as data.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A send routine that survives a typo</h2>
+      <ol>
+        <li>Decode the address and confirm it is exactly 32 bytes.</li>
+        <li>Compare the decoded hex with the hex of the address you trust, if you have one; if not, compare the full string with the source you read it from.</li>
+        <li>Send a small amount and wait for confirmation, not for the pending state.</li>
+        <li>Check that the recipient's balance or history shows the transfer before sending the rest.</li>
+        <li>Keep the address in the address book after the first success, and stop copying it from anywhere else.</li>
+      </ol>
+      <div class="note"><p>A test transfer costs a base fee and a priority fee, and it is the only step on this list that proves the address belongs to who you think — because it proves a human on the other side can see it.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a decode cannot tell you</h2>
+      <ul>
+        <li><b>It cannot tell you who owns the address.</b> A valid address may be an exchange deposit address, a contract, a burn address or a stranger.</li>
+        <li><b>It cannot catch a completed substitution.</b> If the string was replaced from the start with another valid address, decoding says 32 bytes and nothing more.</li>
+        <li><b>It cannot undo a send.</b> A confirmed transfer is final; the routine above is the whole protection.</li>
+        <li><b>It cannot verify a signature.</b> Decoding shows the key, not the key's holder.</li>
+      </ul>
+      <p class="fine">The habit that covers all four: copy from a source you saved, decode once, send a test. None of the three needs an account, a wallet or a paid service.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Check an address before sending in five steps</h2>
+      <p>One paste and one test transfer, with nothing installed and no wallet connected to the checker. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Paste the address into a Base58 decoder.</b> The decoder shows hex and a byte array, so the string stops being a sequence of letters and becomes data you can compare.</li>
+        <li id="step-2"><b>Count the decoded bytes.</b> Require exactly 32; 31 or 33 is a corrupted address and 43 or 44 characters is the normal spelling of 32 bytes.</li>
+        <li id="step-3"><b>Compare the whole address with its source.</b> Compare against the saved entry or the recipient's own message, character by character, and never against a truncated display.</li>
+        <li id="step-4"><b>Send a test amount and wait for confirmation.</b> Confirm the transfer in the recipient's history before sending the rest; a pending state proves nothing yet.</li>
+        <li id="step-5"><b>Save the address after the first success.</b> Keep it in the address book and stop copying it from chats, screenshots or history.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Decode and compare, free</h2>
+      <p>One converter does the byte check; the pages beside it explain the missing checksum and the address a lookalike copies.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/base58.html">Base58 to hex</a></b><span>Address to hex and to a [u8; 32] array, with a bad character pointed out where it is.</span></div>
+        <div class="tool"><b><a href="/qa/solana-base58-no-checksum-pitfalls.html">Why Solana has no checksum</a></b><span>The alphabet, the 32 bytes and what a Bitcoin-style checksum would have caught.</span></div>
+        <div class="tool"><b><a href="/guides/how-to-spot-fake-solana-contract-address.html">Spot a fake address</a></b><span>The substitution and lookalike patterns, and the full-address comparison that catches them.</span></div>
+        <div class="tool"><b><a href="/scan/">Token scan</a></b><span>Once the mint is right, read its authorities, pool and risk summary before buying.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Catch an address typo: questions people ask</h2>
+      <div class="qa"><b>Does Solana use a checksum on addresses?</b><p>No. A base58 Solana address is the 32-byte public key written out, with no version prefix and no checksum suffix. Bitcoin's base58check adds four checksum bytes, so a typo is usually rejected; Solana does not, which is why a mistyped address is accepted by every wallet as a different destination. The only reliable checks are reading the address from a saved source, decoding it to 32 bytes and sending a test amount.</p></div>
+      <div class="qa"><b>Why is a Solana address sometimes 43 characters and sometimes 44?</b><p>Because base58 is not a fixed 8 bits per character. Thirty-two bytes need 44 characters at most, and a leading zero byte is written as a leading &lt;code&gt;1&lt;/code&gt;, which is a single character for a whole byte. The bytes are always 32; the spelling varies with the leading values. A shorter string is fine if it still decodes to 32 bytes, and a 45-character string is never a Solana address.</p></div>
+      <div class="qa"><b>Can a typo send my tokens to a wallet someone actually owns?</b><p>Yes, and that is the uncomfortable part. Changing one character usually produces another valid 32-byte key. Whether anyone holds its private key is unknown and unknowable from the address, so the tokens may be lost forever or may land in a stranger's wallet that was never intended. Either way the transaction is final, which is why the test send exists: it turns the question into a small, known loss instead of a large one.</p></div>
+      <div class="qa"><b>What does a leading '1' mean in a Solana address?</b><p>A &lt;code&gt;1&lt;/code&gt; is zero in base58, and leading &lt;code&gt;1&lt;/code&gt;s represent leading zero bytes of the 32-byte key. They are part of the address and must be kept: dropping one changes the bytes and produces a different key. The same rule makes a dropped or added character at the end just as dangerous, because there is nothing in the format that notices.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="how-to-spot-fake-solana-contract-address.html"><b>Spot a fake contract address</b><span>The mint is the identity, the ticker is a label</span></a></li>
+          <li><a href="solana-scam-patterns-address-poisoning-airdrops.html"><b>Five Solana scams</b><span>One check for each</span></a></li>
+          <li><a href="airdrop-list-csv-checks-before-sending.html"><b>Checks before an airdrop</b><span>Dedupe, sum, decode</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

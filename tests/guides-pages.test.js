@@ -90,8 +90,8 @@ GUIDES.forEach(function (p) {
 
     var page = graph.filter(function (n) { return n["@type"] === "WebPage"; })[0];
     ok(p.slug + " WebPage url is its canonical", page && page.url === url, page && page.url);
-    ok(p.slug + " WebPage reports the file's last edit", page && page.dateModified === DATA.MODIFIED, page && page.dateModified);
-    ok(p.slug + " WebPage keeps its publication date", page && page.datePublished === DATA.TODAY, page && page.datePublished);
+    ok(p.slug + " WebPage reports the file's last edit", page && page.dateModified === (p.modified || DATA.MODIFIED), page && page.dateModified);
+    ok(p.slug + " WebPage keeps its publication date", page && page.datePublished === (p.date || DATA.TODAY), page && page.datePublished);
 
     var howto = graph.filter(function (n) { return n["@type"] === "HowTo"; })[0];
     ok(p.slug + " HowTo has at least four steps", howto && howto.step && howto.step.length >= 4,
@@ -117,11 +117,13 @@ GUIDES.forEach(function (p) {
 
   /* a page that still says an older day is a stale freshness claim, which is
      worse than no date at all: the only prose dates allowed are the day the
-     cluster went live and the day the copy was last read. */
+     page was published and the day its copy was last read — the page's own
+     pair when it carries one, the cluster's otherwise. */
   var prose = (html.match(/\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d\b/g) || []);
-  var stale = prose.filter(function (d) { return d !== DATA.LAST_CHECKED && d !== DATA.PUBLISHED; });
+  var allowedDates = [DATA.LAST_CHECKED, DATA.PUBLISHED, p.published, p.checked].filter(Boolean);
+  var stale = prose.filter(function (d) { return allowedDates.indexOf(d) === -1; });
   ok(p.slug + " carries the current check date and no other",
-    html.indexOf(DATA.LAST_CHECKED) !== -1 && stale.length === 0, stale.slice(0, 3));
+    html.indexOf(p.checked || DATA.LAST_CHECKED) !== -1 && stale.length === 0, stale.slice(0, 3));
 
   /* ---------- the brief's hard requirements ---------- */
   REF.forEach(function (r) {
@@ -133,6 +135,20 @@ GUIDES.forEach(function (p) {
   ok(p.slug + " has one ft card and one footer row",
     count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
   ok(p.slug + " shows the $0 badge", /176 tools · \$0/.test(html));
+
+  /* ---------- the A-ADS sponsor row (2026-12-12) ---------- */
+  /* Every /guides/ page now runs the same adaptive unit 2464504 the /dev/,
+     /alternatives/, /cheatsheets/, /errors/ and /qa/ pages carry: one row,
+     one data-sponsor attribute, one iframe id, after the page's own content
+     and above the footer. */
+  ok(p.slug + " carries one A-ADS sponsor row",
+    count(html, 'data-sponsor="aads-2464504"') === 1 && count(html, 'id="aads-unit-2464504"') === 1,
+    [count(html, 'data-sponsor="aads-2464504"'), count(html, 'id="aads-unit-2464504"')]);
+  ok(p.slug + " runs the A-ADS iframe",
+    html.indexOf("data-aa='2464504'") !== -1 && html.indexOf("acceptable.a-ads.com/2464504") !== -1);
+  ok(p.slug + " puts the sponsor row above the footer",
+    html.indexOf('data-sponsor="aads-2464504"') !== -1 &&
+    html.indexOf('data-sponsor="aads-2464504"') < html.indexOf('<footer class="lg-foot">'));
 
   /* ---------- copy that must not appear ---------- */
   var text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
@@ -153,14 +169,9 @@ GUIDES.forEach(function (p) {
   ok(p.slug + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
   ok(p.slug + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
   ok(p.slug + " links the research library", html.indexOf('href="/guides.html"') !== -1);
-  /* The home footer row is written by this builder. This wave deployed the
-     twenty-second guide while index.html was held out of the change, so its
-     chip is not on the home page yet: the page is linked from the hub, the
-     research library and all twenty-one sibling guides instead, and the next
-     builder run that touches index.html adds the chip. */
-  var HOME_FROZEN = ["solana-token-check-before-buying"];
+  /* The home footer row is written by this builder, so every one of the
+     thirty-two guides has a chip on the home page. */
   ok(p.slug + " linked from the home page footer",
-    HOME_FROZEN.indexOf(p.slug) !== -1 ||
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="guides/' + p.slug + '.html"') !== -1);
 });
 
@@ -171,10 +182,13 @@ var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /guides/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/guides/">') !== -1);
 ok("hub lists all five guides", GUIDES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
-ok("hub JSON-LD has an ItemList of all ten", hub.indexOf('"numberOfItems": ' + GUIDES.length) !== -1);
+ok("hub JSON-LD has an ItemList of all of them", hub.indexOf('"numberOfItems": ' + GUIDES.length) !== -1);
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);
 ok("hub links the scans and the comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);
+ok("hub carries one A-ADS sponsor row",
+  count(hub, 'data-sponsor="aads-2464504"') === 1 && count(hub, 'id="aads-unit-2464504"') === 1,
+  [count(hub, 'data-sponsor="aads-2464504"'), count(hub, 'id="aads-unit-2464504"')]);
 
 /* ---------- the research library links the cluster ---------- */
 var lib = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
@@ -186,6 +200,8 @@ ok("guides.html links the guide hub", lib.indexOf('href="guides/"') !== -1);
 var css = fs.readFileSync(path.join(G, "guides.css"), "utf8");
 ok("guides.css styles the guide hero", css.indexOf(".g-hero") !== -1);
 ok("guides.css anchors the step targets", css.indexOf(".steps li[id]") !== -1);
+ok("guides.css styles the sponsor row",
+  css.indexOf(".acsp-row") !== -1 && css.indexOf(".acsp-slot iframe") !== -1);
 
 /* ---------- sitemap ---------- */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
@@ -244,4 +260,4 @@ if (failures) {
   console.error("\n" + failures + " guide-page check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll guide-page checks passed (" + GUIDES.length + " guides + hub, sitemap, scan related row, ai.html clean).");
+console.log("\nAll guide-page checks passed (" + GUIDES.length + " guides + hub, sponsor row, sitemap, scan related row, ai.html clean).");

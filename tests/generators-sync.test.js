@@ -103,6 +103,13 @@ console.log("\n== dates and counts a rebuild must not put back ==");
 ["compare-pages.data.js", "glossary-pages.data.js", "guides-pages.data.js"].forEach(f => {
   ok("tools/" + f + " checks the pages against 11 December 2026",
     read("tools/" + f).indexOf('LAST_CHECKED = "11 December 2026"') !== -1);
+});
+/* the guide cluster was edited on 2026-12-12 (ten new guides, the A-ADS row on
+   every page), so its data reports that day; the other two clusters still
+   report the day their copy was last read. */
+ok("tools/guides-pages.data.js reports dateModified from its own data, not a literal",
+  read("tools/guides-pages.data.js").indexOf('MODIFIED = "2026-12-12"') !== -1);
+["compare-pages.data.js", "glossary-pages.data.js"].forEach(f => {
   ok("tools/" + f + " reports dateModified from its own data, not a literal",
     read("tools/" + f).indexOf('MODIFIED = "2026-12-11"') !== -1);
 });

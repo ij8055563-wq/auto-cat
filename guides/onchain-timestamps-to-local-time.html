@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Solana Slot Numbers to Your Local Clock, Without Guessing | AutoCat</title>
+<meta name="description" content="A slot is not a time. How blockTime, skipped slots and the 432,000-slot epoch fit together, and how to turn a trade's slot into KST with two calls instead of an estimate.">
+<meta name="keywords" content="solana slot to time, getblocktime skipped slot, solana block time kst, slots per epoch 432000, solana slot 400ms, convert blocktime to local time">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/onchain-timestamps-to-local-time.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="From Solana Slot Numbers to Your Local Clock, Without Guessing">
+<meta property="og:description" content="A slot is not a time. How blockTime, skipped slots and the 432,000-slot epoch fit together, and how to turn a trade's slot into KST with two calls instead of an estimate.">
+<meta property="og:url" content="https://autocatsol.com/guides/onchain-timestamps-to-local-time.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="From Solana Slot Numbers to Your Local Clock, Without Guessing">
+<meta name="twitter:description" content="A slot is not a time. How blockTime, skipped slots and the 432,000-slot epoch fit together, and how to turn a trade's slot into KST with two calls instead of an estimate.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#webpage",
+      "url": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html",
+      "name": "From Solana Slot Numbers to Your Local Clock, Without Guessing",
+      "description": "A slot is not a time. How blockTime, skipped slots and the 432,000-slot epoch fit together, and how to turn a trade's slot into KST with two calls instead of an estimate.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "On-chain time on Solana",
+        "description": "Reading a Solana timestamp: slot, block time and your own clock"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Reading a Solana timestamp: slot, block time and your own clock",
+          "item": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#howto",
+      "name": "Turn a Solana slot into local time in four steps",
+      "description": "Two public reads and one conversion, with no wallet and no account.",
+      "totalTime": "PT4M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the successive slot of the transaction",
+          "text": "The transaction's signature carries the slot, and the token page's trade row shows it beside the amount.",
+          "url": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Ask the cluster for that slot's block time",
+          "text": "Call getBlockTime with the slot and keep the result or the -32007 code, so a skipped slot is not recorded as a missing one.",
+          "url": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Convert seconds to a date and a zone",
+          "text": "Seconds × 1,000 for a JavaScript Date, or paste the seconds into a converter that prints UTC and KST side by side.",
+          "url": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Write the value with its zone and the slot",
+          "text": "Record the ISO time with its offset and the slot beside it, so the conversion can be re-checked without trusting the note.",
+          "url": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#step-4"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How long is a Solana slot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The target is 400 milliseconds, and 432,000 slots make an epoch, which is about two days at the target. The real interval varies: consecutive slots can share one second or spread across four, and skipped slots leave gaps with no block at all. So 400 ms is a design goal for ranges, not a conversion factor for a specific slot; ask getBlockTime when the answer has to be a time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does getBlockTime return null for a slot I can see in an explorer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the node you asked no longer keeps that block's time, or because the slot was skipped. A skipped slot answers with the RPC error code -32007 and no result; a slot outside the node's retained history answers null. An explorer may hold its own archive, so the block is visible there while your node has forgotten it. Keep the error code when you record the result, or the two cases collapse into one blank."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I estimate the time of a future slot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only as a range. Multiply the slot difference by 400 ms and add the drift you have seen, then say it is an estimate — a deadline set from that number can be hours early after a busy week. If a future time matters, schedule against a clock (cron, a timer) rather than a slot, and use the slot only to date what has already happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is blockTime in UTC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes: it is a Unix timestamp in seconds, which is UTC by definition. KST is that value plus nine hours, with no daylight saving, so a conversion is exact as long as the date rolls over correctly near midnight. The value is reported by the validator that produced the block, so it is a timestamp from the chain rather than an outside attestation of the wall clock."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/onchain-timestamps-to-local-time.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Reading a Solana timestamp: slot, block time and your own clock</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 30 · On-chain time</p>
+      <h1>Reading a Solana timestamp: slot, block time and your own clock</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A slot is a count, not a clock. Scripts that multiply it by 400 ms drift by hours over a month, and a skipped slot has no time at all.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">432,000 slots</span>
+        <span class="cmp-badge free">2 calls</span>
+        <span class="cmp-badge free">No wallet</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Ask for the block time; do not multiply 400 ms</h2>
+      <ul>
+        <li><b>A slot is an index.</b> <code>getBlockTime</code> turns one into a Unix time in seconds; the 400 ms target is a target, not a conversion factor.</li>
+        <li><b>432,000 slots per epoch</b>, and the slot index inside the epoch is what tells you where you are.</li>
+        <li><b>A skipped slot has no block time.</b> <code>getBlockTime</code> answers <code>-32007</code> for a skipped slot and <code>null</code> for a slot too old to keep.</li>
+        <li><b>KST is a fixed +09:00.</b> A block time is UTC seconds; the 9-hour gap is the conversion, not a rounding.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Three numbers people call "the time"</h2>
+      <table>
+        <thead><tr><th>Number</th><th>What it is</th><th>What it is not</th></tr></thead>
+        <tbody>
+          <tr><td>slot</td><td>a position in the ledger's sequence</td><td>a time, or a fixed multiple of 400 ms</td></tr>
+          <tr><td>blockTime</td><td>the Unix time in seconds a leader reported for that slot</td><td>a wall-clock guarantee, or present for every slot</td></tr>
+          <tr><td>local time</td><td>the reader's clock</td><td>the chain's clock, though both are UTC-based</td></tr>
+        </tbody>
+      </table>
+      <p>A transaction's signature gives you a slot. A token page gives you a price and no time at all. A chart's candle gives you a timestamp from the indexer, which may be the block time or the time the indexer first saw the trade, and those two can differ by seconds.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The 400 ms target is a target</h2>
+      <p>Solana aims for one slot every 400 ms, which is 2.5 slots a second and 432,000 slots in an epoch. The target is a design goal; the actual interval varies with load, leader performance and skipped slots, so multiplying a slot difference by 400 ms is an estimate that drifts.</p>
+      <p>A measured run of consecutive slots shows the shape: seconds reported as 1796884371, 1796884371, 1796884371, 1796884372, 1796884372, 1796884372, 1796884372, 1796884372, 1796884373 and so on, with deltas of 0 and 1 second between neighbours. Eight slots can pass inside one second, or four seconds can pass over three slots.</p>
+      <ul>
+        <li><b>Use an estimate only for a range</b> — "about eleven days of slots" — never for a deadline or an expiry.</li>
+        <li><b>Convert a specific slot with <code>getBlockTime</code></b> when the answer has to be a time.</li>
+        <li><b>Epoch arithmetic is exact even when time is not:</b> <code>epoch × 432,000 + slotIndex</code> gives the absolute slot.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>getBlockTime: null and -32007</h2>
+      <p>Two absences look alike in a log and mean different things. A slot that was skipped has no block, so <code>getBlockTime</code> returns an error with code <code>-32007</code>. A slot older than the node's retained history returns <code>null</code> in the result, with no error at all.</p>
+      <ul>
+        <li><b>Code -32007</b> — the slot was skipped; the chain has nothing to time.</li>
+        <li><b>Result null</b> — the node does not keep that slot's time any more.</li>
+        <li><b>A collapsed null</b> — code that catches both and returns <code>null</code> loses the difference, and a skipped slot then looks like a pruned one.</li>
+      </ul>
+      <p>If the timestamp matters for a report, keep the error code and the message in the row, not just a missing value. A table of nulls cannot tell a reader whether the chain skipped the slot or the node forgot it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>From a trade to KST in two calls</h2>
+      <ol>
+        <li>Take the signature of the transaction and read its slot, or read the slot from the token page's trade row.</li>
+        <li>Call <code>getBlockTime</code> with that slot and keep the result, or the error code if there is one.</li>
+        <li>Convert the seconds to a date: seconds × 1,000 for JavaScript's <code>Date</code>, or paste the value into a converter that takes seconds and prints KST.</li>
+        <li>Write the time with its zone — <code>2026-12-10T03:00:00Z</code> and <code>2026-12-10 12:00 KST</code> are one instant, and a reader in another zone needs to know which one you meant.</li>
+      </ol>
+      <p>The example that catches people: a block time of <code>1796884371</code> is 03:52:51 UTC, which is 12:52:51 KST — nine hours later, on the same date. Reading the UTC hour as KST moves the trade nine hours earlier than it happened.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Time zones, and the nine-hour gap</h2>
+      <p>Korea Standard Time is UTC+09:00 with no daylight saving, so a conversion to KST is a constant offset. That makes it tempting to add nine hours to a local hour and be done — until the hour is near midnight, when the date changes too.</p>
+      <p>A date-only string is the other trap: <code>new Date('2026-12-10')</code> is midnight UTC, not midnight KST, so it lands at 09:00 on the local clock. A day boundary computed in UTC and a day boundary computed in Seoul differ by nine hours, which is enough to move a trade into the previous day's report.</p>
+      <ul>
+        <li><b>Store and compare in UTC seconds.</b> Convert only for display.</li>
+        <li><b>Write the offset in the string</b> when a human reads it.</li>
+        <li><b>Do not add 9 hours by hand</b> when a converter can read the zone from the value.</li>
+        <li><b>Check the date, not only the hour</b>, on anything within nine hours of midnight.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What on-chain time cannot tell you</h2>
+      <ul>
+        <li><b>Whether the time is exact.</b> <code>blockTime</code> is reported by the validator that produced the block, and it is not an attestation.</li>
+        <li><b>An order across forks.</b> Sorting by slot is not the same as sorting by wall clock when the chain reorganises.</li>
+        <li><b>The time a price was "real".</b> A chart's timestamp belongs to the indexer, not to the chain.</li>
+        <li><b>A legal timestamp.</b> A transaction's block time is evidence of a ledger position, not of a signing date for a contract.</li>
+      </ul>
+      <p class="fine">For anything that needs a defensible time, record the slot, the block time, the signature and the converter you used. Those four are checkable later; a hand-rounded local time is not.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Turn a Solana slot into local time in four steps</h2>
+      <p>Two public reads and one conversion, with no wallet and no account. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the successive slot of the transaction.</b> The transaction's signature carries the slot, and the token page's trade row shows it beside the amount.</li>
+        <li id="step-2"><b>Ask the cluster for that slot's block time.</b> Call getBlockTime with the slot and keep the result or the -32007 code, so a skipped slot is not recorded as a missing one.</li>
+        <li id="step-3"><b>Convert seconds to a date and a zone.</b> Seconds × 1,000 for a JavaScript Date, or paste the seconds into a converter that prints UTC and KST side by side.</li>
+        <li id="step-4"><b>Write the value with its zone and the slot.</b> Record the ISO time with its offset and the slot beside it, so the conversion can be re-checked without trusting the note.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Convert it, free</h2>
+      <p>The converter reads seconds, milliseconds and nanoseconds and prints the zones; the two answers cover the skipped slot and the epoch arithmetic.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/timestamp-converter.html">Timestamp converter</a></b><span>Epoch to date and back, in seconds, milliseconds, microseconds or nanoseconds, across UTC, KST and your own zone.</span></div>
+        <div class="tool"><b><a href="/qa/solana-getblocktime-null-vs-skipped-slot.html">getBlockTime, empty answers</a></b><span>Why a skipped slot returns -32007 and an old slot returns null, and the code that keeps the difference.</span></div>
+        <div class="tool"><b><a href="/qa/solana-epochinfo-slotindex-432000.html">Epoch and slotIndex</a></b><span>432,000 slots in an epoch, with the absolute-slot arithmetic worked out.</span></div>
+        <div class="tool"><b><a href="/scan/">Token scan</a></b><span>A live read of the token whose trade you are dating, with pool, price and risk in one screen.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Slot time to your clock: questions people ask</h2>
+      <div class="qa"><b>How long is a Solana slot?</b><p>The target is 400 milliseconds, and 432,000 slots make an epoch, which is about two days at the target. The real interval varies: consecutive slots can share one second or spread across four, and skipped slots leave gaps with no block at all. So 400 ms is a design goal for ranges, not a conversion factor for a specific slot; ask getBlockTime when the answer has to be a time.</p></div>
+      <div class="qa"><b>Why does getBlockTime return null for a slot I can see in an explorer?</b><p>Because the node you asked no longer keeps that block's time, or because the slot was skipped. A skipped slot answers with the RPC error code -32007 and no result; a slot outside the node's retained history answers null. An explorer may hold its own archive, so the block is visible there while your node has forgotten it. Keep the error code when you record the result, or the two cases collapse into one blank.</p></div>
+      <div class="qa"><b>Can I estimate the time of a future slot?</b><p>Only as a range. Multiply the slot difference by 400 ms and add the drift you have seen, then say it is an estimate — a deadline set from that number can be hours early after a busy week. If a future time matters, schedule against a clock (cron, a timer) rather than a slot, and use the slot only to date what has already happened.</p></div>
+      <div class="qa"><b>Is blockTime in UTC?</b><p>Yes: it is a Unix timestamp in seconds, which is UTC by definition. KST is that value plus nine hours, with no daylight saving, so a conversion is exact as long as the date rolls over correctly near midnight. The value is reported by the validator that produced the block, so it is a timestamp from the chain rather than an outside attestation of the wall clock.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="cron-timezone-and-dst-next-run-audit.html"><b>Audit a cron schedule</b><span>Clock, DST, next runs</span></a></li>
+          <li><a href="solana-token-account-rent-and-closing.html"><b>Audit token account rent</b><span>754,475 per account</span></a></li>
+          <li><a href="read-pumpfun-bonding-curve-timing.html"><b>Read a bonding curve</b><span>How close is graduation</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

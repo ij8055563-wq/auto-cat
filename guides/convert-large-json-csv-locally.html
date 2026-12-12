@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converting Large JSON and CSV Files Locally: Limits and Order | AutoCat</title>
+<meta name="description" content="Converting a big JSON or CSV file in the browser or a shell: where memory runs out, why 18-digit IDs change, how quoting and a BOM break a row, and how to verify the row count.">
+<meta name="keywords" content="convert large json to csv, csv to json no upload, big json file browser, 18 digit id json precision, csv quoting line breaks, utf-8 bom csv excel">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/convert-large-json-csv-locally.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Converting Large JSON and CSV Files Locally: Limits and Order">
+<meta property="og:description" content="Converting a big JSON or CSV file in the browser or a shell: where memory runs out, why 18-digit IDs change, how quoting and a BOM break a row, and how to verify the row count.">
+<meta property="og:url" content="https://autocatsol.com/guides/convert-large-json-csv-locally.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Converting Large JSON and CSV Files Locally: Limits and Order">
+<meta name="twitter:description" content="Converting a big JSON or CSV file in the browser or a shell: where memory runs out, why 18-digit IDs change, how quoting and a BOM break a row, and how to verify the row count.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#webpage",
+      "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html",
+      "name": "Converting Large JSON and CSV Files Locally: Limits and Order",
+      "description": "Converting a big JSON or CSV file in the browser or a shell: where memory runs out, why 18-digit IDs change, how quoting and a BOM break a row, and how to verify the row count.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Local JSON and CSV on Solana",
+        "description": "Large JSON and CSV conversion that stays on your machine"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Large JSON and CSV conversion that stays on your machine",
+          "item": "https://autocatsol.com/guides/convert-large-json-csv-locally.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#howto",
+      "name": "Convert a large JSON or CSV file locally in five steps",
+      "description": "One paste, one download, and a row count that proves nothing was dropped.",
+      "totalTime": "PT6M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open the file where it can be read without a server",
+          "text": "Use a converter that runs in the tab, or a shell pipeline; either way the original never goes to a third party.",
+          "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the encoding and the BOM",
+          "text": "Decode as UTF-8, note whether a BOM is present, and decide which copy the reader needs — clean for a loader, BOM for Excel.",
+          "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set the delimiter and confirm the quoting",
+          "text": "Comma, tab or semicolon, with quoted cells holding commas, quotes and line breaks; never split a record on a comma or a newline.",
+          "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Watch the numbers that do not fit in a double",
+          "text": "Treat IDs and base units as strings, and compare a long value before and after the conversion to see whether it was rounded.",
+          "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Count the records and check both ends",
+          "text": "Compare the output count with the source, open the first and last record, and count columns in every row.",
+          "url": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How large a file can a browser convert?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on memory, not on a fixed limit: the text plus the parsed structure, often three to five times the file size. V8 also caps a single string at roughly half a gigabyte of characters, so a JSON document above that cannot be parsed in one piece regardless of free memory. In practice a few tens of megabytes convert comfortably in a tab, a few hundred is risky, and anything larger is better split or streamed in a shell."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my 18-digit IDs come back with zeros at the end?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because JavaScript numbers are doubles and hold integers exactly only up to 2^53−1, which is 9,007,199,254,740,991. An 18-digit value is rounded to the nearest representable double during parsing, before any of your code runs, so the change cannot be undone afterwards. Export IDs as strings, or convert with a tool that keeps big integers — but a value that was already parsed and rounded is gone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does JSON to CSV conversion lose types?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CSV has no types: every cell is text, so a number becomes a string, a null becomes an empty cell if nothing marks it, and a nested object has nowhere to go except a JSON string in one cell. Going back the other way, a CSV column of digits becomes a number unless you tell the converter to keep it as text. Both directions are lossy in ways that matter for IDs, leading zeros and nulls, so compare a sample before the file reaches a loader."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which encoding should a CSV be for Excel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UTF-8 with a BOM, <code>EF BB BF</code>, if a person will open it in Excel — without it, Korean and other non-ASCII text shows as mojibake on a system whose default code page is not UTF-8. For a database or a script, UTF-8 without a BOM is safer, because a strict parser reads the BOM as part of the first column name. Producing both copies, named for their reader, avoids choosing between the two."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/convert-large-json-csv-locally.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Large JSON and CSV conversion that stays on your machine</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 28 · Data files</p>
+      <h1>Large JSON and CSV conversion that stays on your machine</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A 40 MB export is small enough to convert in a tab and large enough to freeze one if it is parsed twice. The order of operations decides whether the file survives.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">No upload</span>
+        <span class="cmp-badge free">Row count check</span>
+        <span class="cmp-badge free">RFC 4180</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Read it once, convert it once, count the rows twice</h2>
+      <ul>
+        <li><b>Parse once.</b> A JSON document is one string and one object graph; a second parse doubles the memory and is where the tab freezes.</li>
+        <li><b>IDs longer than 15 digits do not survive JSON.parse.</b> <code>123456789012345678</code> comes back as <code>123456789012345680</code>.</li>
+        <li><b>CSV is not a comma split.</b> A quoted cell can hold a comma, a quote or a line break, and the file can be tab- or semicolon-separated.</li>
+        <li><b>Count the rows after the write.</b> A conversion that dropped the last record looks perfect until someone sums the column.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the file actually goes</h2>
+      <p>Every conversion has to hold the data somewhere. An upload service holds it on a server, in a queue and often in a log; a shell holds it in memory or streams it; a browser tab holds it in memory and nothing else. For a customer export, a wallet list or a ledger, the copy that survives the job is the part worth thinking about.</p>
+      <ul>
+        <li><b>In the tab:</b> the file is read with the File API, decoded with <code>TextDecoder</code>, converted by a script and offered as a download. Nothing is sent, and the ceiling is the tab's memory.</li>
+        <li><b>In a shell:</b> a pipeline can stream record by record, so a file larger than memory still converts — if the format allows it.</li>
+        <li><b>On a server:</b> convenient and usually unnecessary for a one-off; the file leaves your machine and the retention policy is someone else's.</li>
+      </ul>
+      <div class="note"><p>A tab is not a server but it is not a sealed box either: an extension with page access can read what the page holds, and a synced Downloads folder copies the result somewhere else. The upload is the copy you can remove; the rest is your device's business.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Parse once, stream when you can</h2>
+      <p>There are two shapes of work here. A JSON array of records can be streamed one record at a time if the tool reads it incrementally; a single JSON object has to be complete before <code>JSON.parse</code> will touch it. CSV is line-oriented in principle, but a quoted cell can contain newlines, so a reader must track quote state rather than split on <code>\n</code>.</p>
+      <p>The memory cost of the simple path is roughly the text plus the parsed objects — often three to five times the file size in a browser. V8 caps a single string at about half a gigabyte of characters, so a document past that size cannot be parsed in one piece at all, whatever the machine has free.</p>
+      <ul>
+        <li><b>Split before you convert</b> if the file is too large: by line ranges for CSV, by record for newline-delimited JSON.</li>
+        <li><b>Avoid pretty-printing a big file twice.</b> Indenting multiplies the text size, and the formatted copy is another full string.</li>
+        <li><b>Close the other tabs.</b> A chat app and a video call are the memory the conversion wanted.</li>
+        <li><b>Write the result as bytes, not as a data URL</b>, when the tool offers both; a base64 copy doubles the size again.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Numbers that change when you parse them</h2>
+      <p>JavaScript numbers are doubles: they hold integers exactly up to 2<sup>53</sup>−1, which is 9,007,199,254,740,991. An 18-digit ID or a lamport balance above that is rounded on parse, silently. <code>123456789012345678</code> becomes <code>123456789012345680</code>, and the row still looks like a number.</p>
+      <table>
+        <thead><tr><th>Value in the file</th><th>After JSON.parse</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>9007199254740991</code></td><td>9007199254740991</td><td>the last exact integer</td></tr>
+          <tr><td><code>9007199254740993</code></td><td>9007199254740992</td><td>the next integer already shares a double</td></tr>
+          <tr><td><code>123456789012345678</code></td><td>123456789012345680</td><td>rounded to the nearest representable double</td></tr>
+          <tr><td><code>"123456789012345678"</code></td><td>kept exactly</td><td>a string is not a number</td></tr>
+        </tbody>
+      </table>
+      <p>The fix is at the source: export IDs as strings, or convert with a tool that keeps big integers. Python's <code>json</code> module parses integers with arbitrary precision, and <code>BigInt</code> handles them in JavaScript — but only if the value arrives as a string, because the rounding happens in the parser before your code sees it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>CSV quoting, delimiters and line breaks</h2>
+      <p>RFC 4180 is short: fields are separated by commas, a field containing a comma, a quote or a line break is wrapped in double quotes, and a quote inside a quoted field is doubled. A converter that splits on commas is correct for the files people test with and wrong for the first real export.</p>
+      <ul>
+        <li><b>A comma inside a quoted cell</b> stays part of the value: <code>"Seoul, KR"</code>.</li>
+        <li><b>A doubled quote</b> is one literal quote: <code>"He said ""no"""</code>.</li>
+        <li><b>A line break inside a quoted cell</b> is data, not a record boundary, so a row count by <code>\n</code> is wrong.</li>
+        <li><b>Tab and semicolon files</b> are common from Excel in some locales; the delimiter has to be detected or set, not assumed.</li>
+        <li><b>CRLF versus LF</b> is invisible until a comparison of two files reports every line as changed.</li>
+      </ul>
+      <div class="warn"><p>A file that opens beautifully in a spreadsheet can still be malformed. Excel is forgiving; a database loader is not, and the error it gives names a line number that may be the start of a quoted cell three lines earlier.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>BOM, encoding and the reader</h2>
+      <p>A UTF-8 file may start with the three bytes <code>EF BB BF</code>, a byte-order mark left by an editor or a spreadsheet. Strict CSV parsers treat those bytes as part of the first header name, so the column "name" arrives as "\uFEFFname" and a lookup by name fails.</p>
+      <ul>
+        <li><b>For a parser:</b> write UTF-8 without a BOM, or strip exactly one BOM at the very front when reading.</li>
+        <li><b>For Excel:</b> a BOM is what makes it read UTF-8 as UTF-8 instead of the system code page, which is why a Korean CSV without one shows mojibake.</li>
+        <li><b><code>TextDecoder</code> removes the BOM by default</b>; <code>ignoreBOM: true</code> keeps it, which is the option you want only when the BOM itself matters.</li>
+        <li><b>Python:</b> <code>encoding="utf-8-sig"</code> writes the BOM and strips it on read.</li>
+      </ul>
+      <p>The two audiences pull in opposite directions, and both are legitimate: a loader wants clean bytes, a person wants a file that opens. Save two copies if both need one, and name them so the difference is obvious.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Verifying the conversion</h2>
+      <ol>
+        <li>Compare the record count with the source: rows in the CSV against array length in the JSON, not lines against records.</li>
+        <li>Check the first and last record in full, because truncation at the end is the failure that a row count can miss when a trailing newline is written or dropped.</li>
+        <li>Count the columns in every row; a row with one extra column is a quoting bug from three lines above.</li>
+        <li>Spot-check a cell that contains a comma, a quote and a line break, if the source had one.</li>
+        <li>Hash the output if it will be compared later, so "same file" is a value and not an impression.</li>
+      </ol>
+      <p class="fine">None of these checks needs the file to leave the machine. They need the row count, the ends and one awkward cell — which is also the fastest way to tell a real converter from a demo.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Convert a large JSON or CSV file locally in five steps</h2>
+      <p>One paste, one download, and a row count that proves nothing was dropped. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Open the file where it can be read without a server.</b> Use a converter that runs in the tab, or a shell pipeline; either way the original never goes to a third party.</li>
+        <li id="step-2"><b>Check the encoding and the BOM.</b> Decode as UTF-8, note whether a BOM is present, and decide which copy the reader needs — clean for a loader, BOM for Excel.</li>
+        <li id="step-3"><b>Set the delimiter and confirm the quoting.</b> Comma, tab or semicolon, with quoted cells holding commas, quotes and line breaks; never split a record on a comma or a newline.</li>
+        <li id="step-4"><b>Watch the numbers that do not fit in a double.</b> Treat IDs and base units as strings, and compare a long value before and after the conversion to see whether it was rounded.</li>
+        <li id="step-5"><b>Count the records and check both ends.</b> Compare the output count with the source, open the first and last record, and count columns in every row.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Convert in the tab, verify by hand</h2>
+      <p>The converter handles quoted commas, line breaks and three delimiters; the two answers explain the digits and the quoting that break a row.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/csv-json-converter.html">CSV and JSON converter</a></b><span>Two-way conversion with a table preview and a download, in the tab — quoted commas and line breaks included.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Format, minify, sort and validate, with a precise line and column for every error.</span></div>
+        <div class="tool"><b><a href="/qa/why-json-parse-breaks-18-digit-ids.html">18-digit IDs and JSON.parse</a></b><span>Why the last two digits change, and where in the parser it happens.</span></div>
+        <div class="tool"><b><a href="/qa/csv-quoting-comma-quote-linebreak.html">CSV quoting</a></b><span>The comma, the quote and the line break that a split cannot survive.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Convert big JSON/CSV: questions people ask</h2>
+      <div class="qa"><b>How large a file can a browser convert?</b><p>It depends on memory, not on a fixed limit: the text plus the parsed structure, often three to five times the file size. V8 also caps a single string at roughly half a gigabyte of characters, so a JSON document above that cannot be parsed in one piece regardless of free memory. In practice a few tens of megabytes convert comfortably in a tab, a few hundred is risky, and anything larger is better split or streamed in a shell.</p></div>
+      <div class="qa"><b>Why did my 18-digit IDs come back with zeros at the end?</b><p>Because JavaScript numbers are doubles and hold integers exactly only up to 2^53−1, which is 9,007,199,254,740,991. An 18-digit value is rounded to the nearest representable double during parsing, before any of your code runs, so the change cannot be undone afterwards. Export IDs as strings, or convert with a tool that keeps big integers — but a value that was already parsed and rounded is gone.</p></div>
+      <div class="qa"><b>Does JSON to CSV conversion lose types?</b><p>CSV has no types: every cell is text, so a number becomes a string, a null becomes an empty cell if nothing marks it, and a nested object has nowhere to go except a JSON string in one cell. Going back the other way, a CSV column of digits becomes a number unless you tell the converter to keep it as text. Both directions are lossy in ways that matter for IDs, leading zeros and nulls, so compare a sample before the file reaches a loader.</p></div>
+      <div class="qa"><b>Which encoding should a CSV be for Excel?</b><p>UTF-8 with a BOM, &lt;code&gt;EF BB BF&lt;/code&gt;, if a person will open it in Excel — without it, Korean and other non-ASCII text shows as mojibake on a system whose default code page is not UTF-8. For a database or a script, UTF-8 without a BOM is safer, because a strict parser reads the BOM as part of the first column name. Producing both copies, named for their reader, avoids choosing between the two.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="airdrop-list-csv-checks-before-sending.html"><b>Checks before an airdrop</b><span>Dedupe, sum, decode</span></a></li>
+          <li><a href="merge-and-split-pdf-without-uploading.html"><b>Merge and split PDFs</b><span>Order first, no upload</span></a></li>
+          <li><a href="jwt-claims-and-expiry-verification-checklist.html"><b>Verify a JWT</b><span>Claims, clock, signature</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

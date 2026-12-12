@@ -6,8 +6,8 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   twenty-two long-tail guides (data: tools/guides-pages.data.js
-                          and its batch2/3/4 files)
+     guides/<slug>.html   thirty-two long-tail guides (data: tools/guides-pages.data.js
+                          and its batch2-7 files)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
      sitemap.xml          ensures one <url> per guide + the hub (idempotent)
@@ -40,7 +40,7 @@ const { ftMore } = require("./footer-more.js");
 const POPULAR_SCANS = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides22a";
+const BUILD = "2026-12-12-guides32a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -180,8 +180,11 @@ function ldFor(p) {
         isPartOf: { "@id": SITE + "/#website" },
         about: { "@type": "Thing", name: p.key + " on Solana", description: p.h1 },
         inLanguage: "en",
-        datePublished: TODAY,
-        dateModified: MODIFIED,
+        /* a page added on a later day reports that day, not the day the first
+           guide shipped; a rebuild that edits an old page moves only its
+           dateModified, because its copy was not re-read. */
+        datePublished: p.date || TODAY,
+        dateModified: p.modified || MODIFIED,
         breadcrumb: { "@id": url + "#breadcrumb" },
         primaryImageOfPage: { "@id": SITE + "/#logo" }
       },
@@ -349,8 +352,28 @@ ${fastTradeFoot()}
   </div>
 </footer>`;
 }
-function disclaimer() {
-  return `    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on ${LAST_CHECKED}; check each pool and each mint yourself before you act.</p>`;
+function disclaimer(p) {
+  return `    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on ${(p && p.checked) || LAST_CHECKED}; check each pool and each mint yourself before you act.</p>`;
+}
+
+/* ---------------- the A-ADS sponsor row ---------------- */
+/* 2026-12-12: the same unit and iframe the /dev/, /alternatives/, /cheatsheets/,
+   /errors/ and /qa/ pages run, after the page's own content and above the
+   footer, so nothing a visitor came for is covered. The markup is copied
+   character for character from tools/build-errors-pages.js so an audit of the
+   site finds one shape rather than a sixth variant. */
+function sponsorRow() {
+  return `<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>`;
 }
 
 /* ---------------- blocks ---------------- */
@@ -411,7 +434,7 @@ ${headerNav()}
     <div class="cmp-hero g-hero">
       <p class="lg-eyebrow">${esc(p.eyebrow)}</p>
       <h1>${esc(p.h1)}</h1>
-      <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-meta">Published ${p.published || PUBLISHED} · Checked ${p.checked || LAST_CHECKED} · AutoCat research desk · free public data · no wallet, no sign-up</p>
       <p class="lg-lede">${esc(p.lede)}</p>
       <div class="cmp-badges">
 ${p.badges.map(b => `        <span class="cmp-badge free">${esc(b)}</span>`).join("\n")}
@@ -487,7 +510,7 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${seeAlso}
-          <li><a href="/guides/"><b>All guides</b><span>Twenty long-tail reads on Solana risk and execution</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
       <h3 class="rel-h">Popular token scans</h3>
@@ -497,9 +520,11 @@ ${POPULAR_SCANS.map(x => `        <a href="/scan/${x}.html">${x.toUpperCase()}</
       </div>
     </section>
 
-${disclaimer()}
+${disclaimer(p)}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footerNav()}
 </body>
@@ -541,8 +566,8 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana Guides: " + GUIDES.length + " Checks Before You Buy, No Wallet | AutoCat";
-  const desc = "Twenty-two free, in-depth Solana guides — bundles, honeypots, fake contract addresses, approvals, holder distribution, slippage math, pump.fun migration, fees and unprotected exits. No sign-up, no wallet connection.";
+  const title = "Free Solana & Developer Guides: " + GUIDES.length + " Checklists, No Wallet | AutoCat";
+  const desc = "Thirty-two free, in-depth guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows — PDF, JWT, cron, JSON/CSV and campaign links. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -656,7 +681,7 @@ ${headerNav(true)}
       <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Twenty-two guides for the questions that come up between seeing a ticker and pressing buy: is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost, what happens at a migration, and what should I pay to land the transaction. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Thirty-two guides for two kinds of question: the ones that come up between seeing a ticker and pressing buy — is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost — and the ones that come up while the data is already in your hands: merging a PDF without uploading it, reading a JWT's claims and expiry, auditing a cron schedule across time zones, converting a large JSON or CSV file on your own machine, and tagging the links a launch sends traffic through. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${GUIDES.length} guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -669,17 +694,18 @@ ${headerNav(true)}
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>Every method here is a check you can run free, before you press buy.</h2>
       <ul>
-        <li><b>Twenty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what happens at a pump.fun migration, what fee lands the transaction.</li>
+        <li><b>Thirty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what does this JWT actually grant, which clock does this cron job run on, and how large a file can this browser convert.</li>
         <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
         <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
       </ul>
     </section>
 
     <section class="cmp-section">
-      <h2>Pick the guide you came for</h2>
+      <h2>Pick the guide you came for — a Solana check or a developer workflow</h2>
       <ul class="hub-grid">
 ${cards}
       </ul>
+      <p class="fine">The last ten guides are the developer side of the same site: each one links a free tool that does the job in your tab — a PDF merge, a JWT decoder, a cron parser, a JSON/CSV converter, a UTM builder, a lamports and rent calculator — and each one names what that tool cannot prove.</p>
     </section>
 
     <section class="cmp-section">
@@ -717,6 +743,8 @@ ${fastTrade()}
 ${disclaimer()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footerNav()}
 </body>
@@ -802,6 +830,17 @@ function css() {
    context, then the same chip row the guide hero uses */
 .rel-h{margin:26px 0 0;font-size:15px;letter-spacing:-.02em}
 .rel-h + .fine{margin-top:6px}
+
+/* ---------- A-ADS sponsor row (the same rules /dev/, /alternatives/,
+   /cheatsheets/, /errors/ and /qa/ carry) ---------- */
+.acsp-row{max-width:1120px;margin:34px auto 0;padding:0 16px;overflow:hidden}
+.acsp-tag{display:block;margin:0 0 8px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.acsp-slot{display:block;width:100%;max-width:100%;min-height:150px;overflow:hidden}
+.acsp-slot iframe{display:block;width:70%;max-width:100%;min-height:150px;margin:0 auto}
+@media (max-width:560px){
+  .acsp-row{margin-top:26px;padding:0 12px}
+  .acsp-slot iframe{width:100%}
+}
 
 @media (max-width:560px){
   .g-hero h1{max-width:none}

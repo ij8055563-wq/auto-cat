@@ -30,7 +30,7 @@
 const TODAY = "2026-12-08";
 const PUBLISHED = "8 December 2026";
 const LAST_CHECKED = "11 December 2026";
-const MODIFIED = "2026-12-11";
+const MODIFIED = "2026-12-12";
 
 const GUIDES = [
   /* ==================================================================
@@ -1430,4 +1430,4 @@ const GUIDES = [
   },
 ];
 
-module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3, require("./guides-pages.batch4.js").GUIDES4, require("./guides-pages.batch5.js").GUIDES5), TODAY, PUBLISHED, LAST_CHECKED, MODIFIED };
+module.exports = { GUIDES: GUIDES.concat(require("./guides-pages.batch2.js").GUIDES2, require("./guides-pages.batch3.js").GUIDES3, require("./guides-pages.batch4.js").GUIDES4, require("./guides-pages.batch5.js").GUIDES5, require("./guides-pages.batch6.js").GUIDES6, require("./guides-pages.batch7.js").GUIDES7), TODAY, PUBLISHED, LAST_CHECKED, MODIFIED };

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron Across Time Zones and DST: an Audit of the Next Ten Runs | AutoCat</title>
+<meta name="description" content="Cron has no time-zone field. What sets the clock a job runs on, how DST skips an hour or repeats one, and how to read the next ten run times before a schedule is trusted.">
+<meta name="keywords" content="cron timezone, cron dst, cron runs twice dst, crontab timezone utc, cron next run times, cron job wrong hour, cron 2:30 spring forward">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Cron Across Time Zones and DST: an Audit of the Next Ten Runs">
+<meta property="og:description" content="Cron has no time-zone field. What sets the clock a job runs on, how DST skips an hour or repeats one, and how to read the next ten run times before a schedule is trusted.">
+<meta property="og:url" content="https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Cron Across Time Zones and DST: an Audit of the Next Ten Runs">
+<meta name="twitter:description" content="Cron has no time-zone field. What sets the clock a job runs on, how DST skips an hour or repeats one, and how to read the next ten run times before a schedule is trusted.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#webpage",
+      "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html",
+      "name": "Cron Across Time Zones and DST: an Audit of the Next Ten Runs",
+      "description": "Cron has no time-zone field. What sets the clock a job runs on, how DST skips an hour or repeats one, and how to read the next ten run times before a schedule is trusted.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Cron time zones on Solana",
+        "description": "Cron, time zones and DST: audit the next ten runs, not the expression"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Cron, time zones and DST: audit the next ten runs, not the expression",
+          "item": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#howto",
+      "name": "Audit a cron schedule in five steps",
+      "description": "No install: the parser and the zone converter run in the tab, and the host check is one command.",
+      "totalTime": "PT10M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Find the clock the daemon uses",
+          "text": "Read TZ from the daemon's environment, and from the container or timer unit that starts it; on the host, date prints the zone and timedatectl prints the rest.",
+          "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read the next ten runs on that clock",
+          "text": "Paste the expression into a parser and read ten upcoming runs, not the next one, so a monthly or weekday mistake has room to appear.",
+          "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Convert the boundary runs to the business zone",
+          "text": "Take the first, the tenth and any run near midnight, and convert them to the zone the report's readers use and to UTC.",
+          "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the two DST transition dates",
+          "text": "Look at the spring-forward and fall-back dates in the relevant zone, and move any job that lands in the missing or repeated hour.",
+          "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Add an absence alert and record the expected next run",
+          "text": "A dead-man check notices a job that never started, and the recorded next run is what you compare after a migration.",
+          "url": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does cron follow daylight saving time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It follows the clock it is given. If the daemon runs in a zone with DST, the expression is read against the local wall clock, so the job's UTC time moves by an hour twice a year. A job at 02:30 local is skipped on the spring-forward day, because 02:30 does not exist, and a job in the 01:00-02:00 window on the fall-back day can run twice. Running the job in UTC avoids both, at the cost of a local hour that changes twice a year instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run a job at 09:00 Seoul time regardless of the server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run it on a clock that is Seoul time, or compute from UTC. Asia/Seoul is a fixed +09:00 with no DST, so 09:00 KST is 00:00 UTC every day of the year: <code>0 0 * * *</code> on a UTC host. Writing the job as <code>0 9 * * *</code> on a UTC host runs it at 18:00 KST. If the host's zone is uncertain, set the zone explicitly in the timer or the crontab's TZ line where the implementation supports it, and verify with the next ten runs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my 02:30 job not run in March?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the local clock went from 02:00 to 03:00 that day and 02:30 never happened. Most cron implementations skip a run in the gap rather than fire it at 03:00, and none of them report the skip. Move the job to 03:30 local, or run it in UTC and accept that its local hour shifts by one on each side of the transition."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is '0 9 * * *' UTC or local time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the daemon, and that is the whole problem. On a Linux host whose TZ is UTC — the default on most servers and containers — it is 09:00 UTC. On a laptop or a server left on local time it is 09:00 in that zone. GitHub Actions and many hosted schedulers run only in UTC. The expression cannot tell you which; the host's environment can, and the next ten runs confirm it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/cron-timezone-and-dst-next-run-audit.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Cron, time zones and DST: audit the next ten runs, not the expression</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 27 · Scheduling</p>
+      <h1>Cron, time zones and DST: audit the next ten runs, not the expression</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A cron expression describes a wall clock, and the wall clock belongs to the machine that runs it. Most &quot;the job fired at the wrong time&quot; reports are a time-zone mismatch, not a syntax error.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Next 10 runs</span>
+        <span class="cmp-badge free">5 clocks</span>
+        <span class="cmp-badge free">Runs in the tab</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Find the clock first, then read the runs</h2>
+      <ul>
+        <li><b>Cron has no time-zone field.</b> The five fields are read on the host's clock, which is UTC on most servers and local time on a laptop.</li>
+        <li><b>DST makes an hour disappear and an hour repeat.</b> A 02:30 job does not run on the spring-forward day; an hourly job can run twice on the fall-back day.</li>
+        <li><b>KST has no DST.</b> Asia/Seoul is a fixed +09:00, so a job pinned to it keeps its hour all year — and drifts against a UTC schedule only if someone changes one of them.</li>
+        <li><b>Read the next ten runs in two zones</b> before trusting the expression; the tenth run is where a monthly or yearly mistake shows up.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Cron has no time-zone field</h2>
+      <p>The five fields are minute, hour, day of month, month and day of week. There is no sixth field for a zone, no suffix for an offset and no way to write "09:00 in Seoul" in the expression itself. The clock comes from the process: the daemon's <code>TZ</code>, the container's environment, or the platform's own default.</p>
+      <p>Some implementations read a zone from the crontab, as a <code>CRON_TZ</code> or <code>TZ</code> line above the entries, and some ignore both. systemd timers have their own <code>OnCalendar</code> syntax with an explicit zone. A hosted scheduler usually runs everything in UTC and lets the UI show a local preview, which is a different clock again.</p>
+      <table>
+        <thead><tr><th>Where the job runs</th><th>What the clock usually is</th><th>The trap</th></tr></thead>
+        <tbody>
+          <tr><td>a VPS crontab</td><td>the machine's local time, often UTC</td><td>installed as a local-time image, then changed to UTC later</td></tr>
+          <tr><td>a container</td><td>UTC unless TZ is set</td><td>the image sets TZ in one layer and the entrypoint overrides it</td></tr>
+          <tr><td>systemd timer</td><td><code>OnCalendar</code> in local time unless a zone is given</td><td>the host zone changes at a migration</td></tr>
+          <tr><td>GitHub Actions</td><td>UTC only</td><td>the expression looks local and is not</td></tr>
+          <tr><td>a hosted cron UI</td><td>UTC behind a local preview</td><td>the preview is right and the schedule is not</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three clocks in one job</h2>
+      <p>A scheduled job usually touches three clocks, and the bug is almost always a disagreement between two of them. The scheduler decides when to start; the application decides what "today" means; the database decides how a timestamp is stored.</p>
+      <ul>
+        <li><b>The scheduler clock</b> is the one the expression is read on.</li>
+        <li><b>The application clock</b> is whatever the runtime's default zone is — often UTC, sometimes the host's, occasionally a hard-coded local zone in a framework config.</li>
+        <li><b>The database clock</b> may store UTC while a query groups by a local date, which shifts the daily boundary by nine hours in Seoul.</li>
+        <li><b>The report clock</b> is the reader's, and it is the one that decides whether yesterday's numbers look complete.</li>
+      </ul>
+      <div class="note"><p>A job that runs at 00:05 UTC reports "yesterday" for a reader in Seoul at 09:05, and "today" for a reader in New York at 19:05 the previous evening. Neither is wrong; the schedule and the audience are simply on different clocks.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What DST does to a schedule</h2>
+      <p>Daylight saving moves the wall clock, not the timeline. In the spring the clock jumps from 02:00 to 03:00 local, so a job set for 02:30 has no 02:30 that day and most cron implementations simply skip it. In the autumn the clock falls back from 02:00 to 01:00, so the hour between 01:00 and 02:00 happens twice and an hourly job can run twice — or the second pass is skipped, depending on the daemon.</p>
+      <p>Korea does not observe daylight saving: Asia/Seoul has been a fixed +09:00 since 1988, so a schedule written for a Korean audience keeps its hour every day of the year. A job that must follow a US or European business day is the one that needs the audit, because its local time moves twice a year while UTC does not.</p>
+      <ul>
+        <li><b>US Eastern:</b> second Sunday in March and first Sunday in November.</li>
+        <li><b>Europe:</b> last Sunday in March and last Sunday in October.</li>
+        <li><b>Neither zone appears in the cron expression.</b> The transition is applied by the system's zone database, which is why an outdated tzdata package can move a job by a week.</li>
+        <li><b>A finance or payroll job tied to a local hour</b> should either run in UTC with the mapping written down, or run a few hours away from the transition.</li>
+      </ul>
+      <div class="warn"><p>A missed 02:30 run on the spring-forward day is silent. There is no error, no retry and no log line unless the job itself writes one, so the first sign is a report that never arrived.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Six fields, seconds and the day-of-week rule</h2>
+      <p>Not every cron is five fields. Quartz-style expressions add seconds as the first field and a year as an optional seventh, which is why an expression pasted from a Java scheduler into a Linux crontab fires at a surprising rate. The weekday numbering also differs: Quartz counts 1 as Sunday and 7 as Saturday, while a Linux crontab counts 0 as Sunday.</p>
+      <p>The day-of-month and day-of-week fields are ORed when both are restricted, not ANDed. <code>0 0 13 * 5</code> fires on every 13th and every Friday — 627 runs across 2027-2036 — rather than on the 15 Fridays that fall on a 13th. Reading the expression as "Friday the 13th" is a common reason a job runs ten times more often than expected.</p>
+      <ul>
+        <li><code>*/5</code> in the minute field means every five minutes; a bare <code>5</code> means five minutes past the hour.</li>
+        <li><code>0 9 * * *</code> is 09:00 on whatever clock the daemon uses — not 09:00 for your reader.</li>
+        <li>A restricted day-of-month with a restricted day-of-week runs on either match.</li>
+        <li>Seconds in the first field turn a five-minute schedule into a five-second one.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Read the next ten runs, in two zones</h2>
+      <ol>
+        <li>Write down the clock the job actually runs on, not the one you assume.</li>
+        <li>Paste the expression into a parser and read the next ten runs in that clock.</li>
+        <li>Convert the boundary runs — the first, the tenth and any that land near midnight — into the business zone and into UTC.</li>
+        <li>Check a monthly expression across a month boundary, and a yearly one across the transition dates.</li>
+        <li>If a run lands in a DST gap, move the job to 03:30 local or run it in UTC and document the local hour it corresponds to.</li>
+      </ol>
+      <p>Ten runs is the smallest number that exposes the usual mistakes: a monthly job that only fires on the 31st, a weekly job whose weekday numbering is off by one, and a daily job whose local hour shifts twice a year.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A quarterly audit that takes ten minutes</h2>
+      <ul>
+        <li><b>List every job with the clock it runs on.</b> The list is the inventory; the expressions are details.</li>
+        <li><b>Pin critical jobs to UTC</b> and write the local hour beside them, so a host migration cannot move them.</li>
+        <li><b>Alert on absence, not only on failure.</b> A job that never started writes no error; a dead-man check notices the missing heartbeat.</li>
+        <li><b>Record the expected next run</b> for the jobs that matter, and compare it after any infrastructure change.</li>
+        <li><b>Check tzdata with the rest of the image.</b> An outdated zone database moves a DST transition or a historical offset without touching your code.</li>
+      </ul>
+      <p class="fine">Everything here can be checked without a shell: a parser, a zone converter and the expression are enough to see the next ten runs. What no parser can tell you is which clock the production host is really on — that is a one-line check on the host itself.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Audit a cron schedule in five steps</h2>
+      <p>No install: the parser and the zone converter run in the tab, and the host check is one command. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Find the clock the daemon uses.</b> Read TZ from the daemon's environment, and from the container or timer unit that starts it; on the host, date prints the zone and timedatectl prints the rest.</li>
+        <li id="step-2"><b>Read the next ten runs on that clock.</b> Paste the expression into a parser and read ten upcoming runs, not the next one, so a monthly or weekday mistake has room to appear.</li>
+        <li id="step-3"><b>Convert the boundary runs to the business zone.</b> Take the first, the tenth and any run near midnight, and convert them to the zone the report's readers use and to UTC.</li>
+        <li id="step-4"><b>Check the two DST transition dates.</b> Look at the spring-forward and fall-back dates in the relevant zone, and move any job that lands in the missing or repeated hour.</li>
+        <li id="step-5"><b>Add an absence alert and record the expected next run.</b> A dead-man check notices a job that never started, and the recorded next run is what you compare after a migration.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Read the schedule, free</h2>
+      <p>The parser gives the next ten runs in plain English; the converter puts them on the reader's clock, and the two answers explain the fields people misread.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/cron-parser.html">Cron parser</a></b><span>Any five-field expression in plain English with the next ten run times, in the tab.</span></div>
+        <div class="tool"><b><a href="/dev/timezone-converter.html">Time-zone converter</a></b><span>One instant across UTC, KST, JST, IST, EST, PST and your own zone.</span></div>
+        <div class="tool"><b><a href="/qa/cron-five-vs-six-fields-seconds.html">Five fields or six</a></b><span>Why a Quartz expression fires every second in a Linux crontab, and the weekday numbering difference.</span></div>
+        <div class="tool"><b><a href="/qa/cron-day-of-month-day-of-week-or-rule.html">Day-of-month OR day-of-week</a></b><span>Why "Friday the 13th" runs 627 times in ten years instead of 15.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Audit a cron schedule: questions people ask</h2>
+      <div class="qa"><b>Does cron follow daylight saving time?</b><p>It follows the clock it is given. If the daemon runs in a zone with DST, the expression is read against the local wall clock, so the job's UTC time moves by an hour twice a year. A job at 02:30 local is skipped on the spring-forward day, because 02:30 does not exist, and a job in the 01:00-02:00 window on the fall-back day can run twice. Running the job in UTC avoids both, at the cost of a local hour that changes twice a year instead.</p></div>
+      <div class="qa"><b>How do I run a job at 09:00 Seoul time regardless of the server?</b><p>Run it on a clock that is Seoul time, or compute from UTC. Asia/Seoul is a fixed +09:00 with no DST, so 09:00 KST is 00:00 UTC every day of the year: &lt;code&gt;0 0 * * *&lt;/code&gt; on a UTC host. Writing the job as &lt;code&gt;0 9 * * *&lt;/code&gt; on a UTC host runs it at 18:00 KST. If the host's zone is uncertain, set the zone explicitly in the timer or the crontab's TZ line where the implementation supports it, and verify with the next ten runs.</p></div>
+      <div class="qa"><b>Why did my 02:30 job not run in March?</b><p>Because the local clock went from 02:00 to 03:00 that day and 02:30 never happened. Most cron implementations skip a run in the gap rather than fire it at 03:00, and none of them report the skip. Move the job to 03:30 local, or run it in UTC and accept that its local hour shifts by one on each side of the transition.</p></div>
+      <div class="qa"><b>Is '0 9 * * *' UTC or local time?</b><p>It depends on the daemon, and that is the whole problem. On a Linux host whose TZ is UTC — the default on most servers and containers — it is 09:00 UTC. On a laptop or a server left on local time it is 09:00 in that zone. GitHub Actions and many hosted schedulers run only in UTC. The expression cannot tell you which; the host's environment can, and the next ten runs confirm it.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="onchain-timestamps-to-local-time.html"><b>Slot time to your clock</b><span>432,000 slots an epoch</span></a></li>
+          <li><a href="convert-large-json-csv-locally.html"><b>Convert big JSON/CSV</b><span>No upload, no lost digits</span></a></li>
+          <li><a href="utm-links-for-a-token-launch.html"><b>Tag every campaign link</b><span>One launch, one vocabulary</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airdrop List Checks Before You Send: Dedupe, Sum and Decode | AutoCat</title>
+<meta name="description" content="A distribution list fails in four places: duplicates, text that a spreadsheet turned into a number, a sum that does not match the supply, and addresses nobody decoded. A check for each.">
+<meta name="keywords" content="airdrop list checks, airdrop csv dedupe, solana address list excel, token distribution csv, airdrop decimals supply, base58 list validation">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Airdrop List Checks Before You Send: Dedupe, Sum and Decode">
+<meta property="og:description" content="A distribution list fails in four places: duplicates, text that a spreadsheet turned into a number, a sum that does not match the supply, and addresses nobody decoded. A check for each.">
+<meta property="og:url" content="https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Airdrop List Checks Before You Send: Dedupe, Sum and Decode">
+<meta name="twitter:description" content="A distribution list fails in four places: duplicates, text that a spreadsheet turned into a number, a sum that does not match the supply, and addresses nobody decoded. A check for each.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#webpage",
+      "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html",
+      "name": "Airdrop List Checks Before You Send: Dedupe, Sum and Decode",
+      "description": "A distribution list fails in four places: duplicates, text that a spreadsheet turned into a number, a sum that does not match the supply, and addresses nobody decoded. A check for each.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Airdrop lists on Solana",
+        "description": "Before the airdrop: four checks on the list, not on the tool"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Before the airdrop: four checks on the list, not on the tool",
+          "item": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#howto",
+      "name": "Check an airdrop list in five steps",
+      "description": "A converter, a decoder and a spreadsheet; all of it local and free.",
+      "totalTime": "PT15M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Store every address as text",
+          "text": "Format the column as text before pasting, reject scientific notation, and check the first rows against the source by eye.",
+          "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Dedupe on the exact string",
+          "text": "Sort, compare neighbours, trim whitespace, and never lowercase or fuzzy-match an address; count rows against distinct values.",
+          "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Decode every address to 32 bytes",
+          "text": "Convert the list to JSON and loop, flagging anything whose decoded length is not 32 or whose characters are outside the base58 alphabet.",
+          "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Multiply by 10^decimals and sum",
+          "text": "Read the mint's decimals, convert every amount to base units once, sum the integers and compare the total with the supply the wallet holds.",
+          "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Save the copy each reader needs",
+          "text": "Write UTF-8 without a BOM for the script and a BOM copy for Excel, keep the original, and check the header names before the batch runs.",
+          "url": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Excel break wallet addresses?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It can. A cell that looks like a number is converted to one, rounded to fifteen significant digits and displayed in scientific notation, and saving the file keeps the damaged value. A base58 address that contains letters is usually safe, but an all-digit identifier or an address pasted into a column already formatted as a number is not. Format the column as text before pasting, and compare a few rows with the source."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I dedupe by wallet or by person?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By wallet, because the chain pays addresses and one person can legitimately hold several. Deduping by person requires identifying people, which a list of addresses cannot do. If a single person should not receive twice, that rule has to come from the allocation rules — one address per verified account — rather than from a guess about who owns which wallet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my airdrop total look a million times too big?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the amount was multiplied by 10^decimals and then multiplied or displayed again, or because a list in whole tokens was compared with a supply in base units. A six-decimal token sends 1.5 tokens as 1,500,000 units; a total of 1,500,000 tokens against a supply of 1,000,000,000 units is the same number written twice. Convert every amount once, keep integers, and compare like with like."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a wrong airdrop be undone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by the chain. A confirmed transfer is final, so a mistaken recipient keeps what it received unless they choose to send it back. What can be limited is the size of the mistake: send a small test batch first, verify the amounts arrived as intended, then run the rest from the same checked file. A list is cheaper to check than a distribution is to reverse."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/airdrop-list-csv-checks-before-sending.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Before the airdrop: four checks on the list, not on the tool</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 32 · Airdrop lists</p>
+      <h1>Before the airdrop: four checks on the list, not on the tool</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A token distribution is one transaction per recipient and one chance per address. The mistakes that cost tokens are in the spreadsheet, not in the signing.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">4 checks</span>
+        <span class="cmp-badge free">Base58</span>
+        <span class="cmp-badge free">CSV</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>One address per row, as text, decoded, summed</h2>
+      <ul>
+        <li><b>A wallet address is text, not a number.</b> A spreadsheet that stores it as a number loses characters that no formula brings back.</li>
+        <li><b>Duplicates cost twice.</b> A wallet listed on two rows receives two transfers, and an exact-match dedupe is one script, not a review.</li>
+        <li><b>Decode every address to 32 bytes.</b> It catches the typo, the truncation and the pasted zero in one pass.</li>
+        <li><b>Compare the sum with the supply.</b> Base units and decimals decide whether the total is one token or a millionth of one.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>One address per row, stored as text</h2>
+      <p>A spreadsheet decides what a cell is from its contents. Paste a base58 address and most will keep it as text because it contains letters; paste an all-digit identifier or paste addresses into a column already formatted as a number and the value is converted, rounded and displayed in scientific notation. The original string is still in the cell's text only until it is saved.</p>
+      <ul>
+        <li><b>Format the column as text before pasting.</b> A column formatted after a value was rounded cannot restore it.</li>
+        <li><b>Watch for scientific notation:</b> <code>1.23457E+17</code> is a number that no longer holds the digits.</li>
+        <li><b>Watch for a leading zero or a leading apostrophe</b> in exported data; one is dropped and the other is a marker, not a character.</li>
+        <li><b>Paste as plain text, then check the first three rows by eye</b> before filling the column.</li>
+      </ul>
+      <p>The same problem appears with long IDs in a JSON export: a numeric field is rounded on parse, which is why an address list should be text end to end — in the export, in the sheet and in the script that reads it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Duplicates, exact and near</h2>
+      <p>Base58 is case-sensitive, so two strings that differ only in case are two different addresses, not a duplicate. That is also why a case-insensitive dedupe is dangerous: it merges two real wallets and leaves one of them unpaid.</p>
+      <ol>
+        <li>Sort the column and compare neighbours for an exact match.</li>
+        <li>Count rows against distinct values, and investigate every difference.</li>
+        <li>Trim whitespace and count again, because a trailing space is invisible and makes a duplicate look distinct.</li>
+        <li>Never lowercase before comparing, and never fuzzy-match an address.</li>
+        <li>Decide once what to do with a duplicate — merge, keep the first, or drop both — and apply it in the script, not by hand.</li>
+      </ol>
+      <div class="note"><p>A duplicate in a list of a thousand is usually a person who entered twice, and a duplicate in a list of ten thousand is usually a join that ran twice. Both cost the same at signing time.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Decode every address to 32 bytes</h2>
+      <p>A decode catches what the eye cannot: a character that is not in the base58 alphabet, a string that is one character short, and a value pasted with a zero from a screenshot. The check is mechanical and complete, which is what a list of thousands needs.</p>
+      <ul>
+        <li><b>32 bytes exactly.</b> A decoded length of 31 or 33 stops the row.</li>
+        <li><b>No <code>0</code>, <code>O</code>, <code>I</code> or <code>l</code></b> anywhere in a base58 address; a click-to-copy from a wallet never produces one.</li>
+        <li><b>43 or 44 characters</b> is the usual length, and a shorter string can still be valid if it decodes to 32 bytes.</li>
+        <li><b>Compare against a known-good list</b> when one exists, by bytes rather than by display.</li>
+      </ul>
+      <p>A conversion of the CSV to JSON and a loop over the rows is the practical way to do this at scale; a page that decodes one address at a time is for checking the ones the loop flags.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The sum, the decimals and the supply</h2>
+      <p>Token amounts are integers in the token's smallest unit. A token with six decimals sends one whole token as 1,000,000 units, and one with nine sends 1,000,000,000. A list that says 1.5 and a program that reads 1.5 as 1.5 units distributes a millionth of the intent.</p>
+      <table>
+        <thead><tr><th>Decimals</th><th>1 token in base units</th><th>1,000 recipients at 1.5 tokens</th></tr></thead>
+        <tbody>
+          <tr><td>6</td><td>1,000,000</td><td>1,500,000,000 units</td></tr>
+          <tr><td>9</td><td>1,000,000,000</td><td>1,500,000,000,000 units</td></tr>
+          <tr><td>0</td><td>1</td><td>1,500 units</td></tr>
+        </tbody>
+      </table>
+      <ol>
+        <li>Read the mint's decimals from the mint account, not from a chart.</li>
+        <li>Multiply every amount by 10^decimals in the same place, once, and store integers.</li>
+        <li>Sum the result and compare it with the supply the distributing wallet holds.</li>
+        <li>Keep the remainder, and decide where rounding leaves a fraction of a unit.</li>
+        <li>Check the total again after the file is written, because a conversion can round.</li>
+      </ol>
+      <div class="warn"><p>A total that exceeds the supply does not fail politely at signing time — it fails partway through the batch, after some recipients have been paid and the rest have not.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Encoding and the file a person receives</h2>
+      <p>The list usually travels twice: into a script and into a person's spreadsheet. Those two readers want different bytes. A script wants UTF-8 without a BOM and quoted fields; a Korean Excel wants a BOM so it reads UTF-8 instead of the system code page.</p>
+      <ul>
+        <li><b>Quote any field with a comma, a quote or a line break</b>, and do not put a line break in an address cell.</li>
+        <li><b>Save two copies</b> if both readers exist — <code>list.csv</code> for the script, <code>list-excel.csv</code> with a BOM for the person.</li>
+        <li><b>Check the header names</b> against what the script expects, with no invisible BOM in the first one.</li>
+        <li><b>Keep the source list</b> as it was received; every correction belongs in a new file with a date in the name.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the list cannot tell you</h2>
+      <ul>
+        <li><b>Whether an address is a person.</b> A valid address can be an exchange deposit address, a contract, a bot or a wallet nobody holds the key to.</li>
+        <li><b>Whether a centralised exchange will credit it.</b> A deposit address for a token the exchange does not list may swallow the transfer.</li>
+        <li><b>Whether the holder still controls the wallet.</b> An address that once held a token may be abandoned.</li>
+        <li><b>Whether the distribution is fair.</b> The list is arithmetic; the allocation behind it is a decision, and the chain will show it.</li>
+      </ul>
+      <p class="fine">Four checks, no upload: count, decode, sum, encode. The signing tool can only be as careful as the file it was given.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Check an airdrop list in five steps</h2>
+      <p>A converter, a decoder and a spreadsheet; all of it local and free. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Store every address as text.</b> Format the column as text before pasting, reject scientific notation, and check the first rows against the source by eye.</li>
+        <li id="step-2"><b>Dedupe on the exact string.</b> Sort, compare neighbours, trim whitespace, and never lowercase or fuzzy-match an address; count rows against distinct values.</li>
+        <li id="step-3"><b>Decode every address to 32 bytes.</b> Convert the list to JSON and loop, flagging anything whose decoded length is not 32 or whose characters are outside the base58 alphabet.</li>
+        <li id="step-4"><b>Multiply by 10^decimals and sum.</b> Read the mint's decimals, convert every amount to base units once, sum the integers and compare the total with the supply the wallet holds.</li>
+        <li id="step-5"><b>Save the copy each reader needs.</b> Write UTF-8 without a BOM for the script and a BOM copy for Excel, keep the original, and check the header names before the batch runs.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check the list, free</h2>
+      <p>The converter turns the CSV into rows a script can check, the decoder proves the bytes, and the two answers cover the spreadsheet and the encoding.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/csv-json-converter.html">CSV and JSON converter</a></b><span>CSV to JSON and back with quoted cells, three delimiters and a table preview — in the tab.</span></div>
+        <div class="tool"><b><a href="/dev/base58.html">Base58 to bytes</a></b><span>One address to hex and [u8; 32], with the bad character named where it is.</span></div>
+        <div class="tool"><b><a href="/qa/utf8-bom-excel-garbled-korean-csv.html">Excel, UTF-8 and the BOM</a></b><span>Why a Korean CSV opens as mojibake, and the three bytes that fix it.</span></div>
+        <div class="tool"><b><a href="/guides/how-to-spot-fake-solana-contract-address.html">Spot a fake address</a></b><span>The lookalike and substitution patterns that a list of addresses invites.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Checks before an airdrop: questions people ask</h2>
+      <div class="qa"><b>Does Excel break wallet addresses?</b><p>It can. A cell that looks like a number is converted to one, rounded to fifteen significant digits and displayed in scientific notation, and saving the file keeps the damaged value. A base58 address that contains letters is usually safe, but an all-digit identifier or an address pasted into a column already formatted as a number is not. Format the column as text before pasting, and compare a few rows with the source.</p></div>
+      <div class="qa"><b>Should I dedupe by wallet or by person?</b><p>By wallet, because the chain pays addresses and one person can legitimately hold several. Deduping by person requires identifying people, which a list of addresses cannot do. If a single person should not receive twice, that rule has to come from the allocation rules — one address per verified account — rather than from a guess about who owns which wallet.</p></div>
+      <div class="qa"><b>Why does my airdrop total look a million times too big?</b><p>Because the amount was multiplied by 10^decimals and then multiplied or displayed again, or because a list in whole tokens was compared with a supply in base units. A six-decimal token sends 1.5 tokens as 1,500,000 units; a total of 1,500,000 tokens against a supply of 1,000,000,000 units is the same number written twice. Convert every amount once, keep integers, and compare like with like.</p></div>
+      <div class="qa"><b>Can a wrong airdrop be undone?</b><p>Not by the chain. A confirmed transfer is final, so a mistaken recipient keeps what it received unless they choose to send it back. What can be limited is the size of the mistake: send a small test batch first, verify the amounts arrived as intended, then run the rest from the same checked file. A list is cheaper to check than a distribution is to reverse.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="convert-large-json-csv-locally.html"><b>Convert big JSON/CSV</b><span>No upload, no lost digits</span></a></li>
+          <li><a href="base58-address-typo-and-checksum-limits.html"><b>Catch an address typo</b><span>32 bytes, no checksum</span></a></li>
+          <li><a href="solana-scam-patterns-address-poisoning-airdrops.html"><b>Five Solana scams</b><span>One check for each</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

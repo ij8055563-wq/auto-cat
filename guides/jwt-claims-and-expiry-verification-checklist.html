@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT Claims and Expiry: a Verification Checklist for Developers | AutoCat</title>
+<meta name="description" content="A seven-point JWT check: decode without trusting, read exp and nbf as seconds, compare aud and iss, refuse alg none, and verify the signature where it can actually be verified.">
+<meta name="keywords" content="jwt claims checklist, jwt expiration verification, decode jwt exp nbf iat, jwt alg none, jwt audience issuer check, jwt clock tolerance, verify jwt signature">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides32a">
+<link rel="canonical" href="https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JWT Claims and Expiry: a Verification Checklist for Developers">
+<meta property="og:description" content="A seven-point JWT check: decode without trusting, read exp and nbf as seconds, compare aud and iss, refuse alg none, and verify the signature where it can actually be verified.">
+<meta property="og:url" content="https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JWT Claims and Expiry: a Verification Checklist for Developers">
+<meta name="twitter:description" content="A seven-point JWT check: decode without trusting, read exp and nbf as seconds, compare aud and iss, refuse alg none, and verify the signature where it can actually be verified.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#webpage",
+      "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html",
+      "name": "JWT Claims and Expiry: a Verification Checklist for Developers",
+      "description": "A seven-point JWT check: decode without trusting, read exp and nbf as seconds, compare aud and iss, refuse alg none, and verify the signature where it can actually be verified.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "JWT verification on Solana",
+        "description": "JWT claims and expiry: the checklist a decoder cannot do for you"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "JWT claims and expiry: the checklist a decoder cannot do for you",
+          "item": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#howto",
+      "name": "Check a JWT in six steps",
+      "description": "Decoding takes a second; the decisions about the claims are what the six steps are for.",
+      "totalTime": "PT6M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Split the token and count the parts",
+          "text": "Require three dot-separated segments, or an explicitly allowed unsigned token, and reject anything else before decoding.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Decode the header and check the algorithm",
+          "text": "Read alg and kid, compare alg with the list your verifier accepts, and refuse anything the key material cannot check.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Decode the payload and convert the dates",
+          "text": "Print exp, nbf and iat as UTC times and confirm they are ten-digit seconds, not thirteen-digit milliseconds.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare audience, issuer and subject",
+          "text": "Check aud against your service, iss against the issuer you trust, and sub and scope against the resource being asked for.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Verify the signature where the key is",
+          "text": "Verify server-side over header.payload as received, with the key selected by kid from a set you fetched yourself.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Decide what a revoked token does",
+          "text": "If the token can be revoked before exp, store jti and check it; if not, say so and shorten the lifetime.",
+          "url": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is it safe to paste a JWT into an online decoder?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if the tool runs entirely in your browser and you trust the page. A JWT is a bearer credential: whoever holds the string can use it until it expires, without any further proof. A decoder that runs in the tab sends nothing, and the one on this site has no upload endpoint, but the token still sits in the page's memory and could be read by an extension with access. For a token from a production system, decode it on your own machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my JWT show an expiry in 1970?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a ten-digit seconds value was compared with milliseconds. January 1970 is what a value like 1,796,858,291 looks like when it is read as milliseconds since the epoch. The token is fine; the comparison is not. Divide by 1,000 before comparing, or compare seconds with seconds. The reverse mistake — a 13-digit millisecond value read as seconds — does not fail loudly; it puts the expiry tens of thousands of years away, which is worse."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a client-side expiry check replace server verification?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A client check is a convenience that stops the app from sending a request it knows will fail; the server still has to verify the signature, the audience and the issuer, because the client and everything it holds can be modified. A token with a valid-looking <code>exp</code> and a forged payload passes every client check there is. Treat the client as a display, the server as the gate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does clock tolerance do in a JWT verifier?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It widens the window around <code>nbf</code> and <code>exp</code> so small clock differences between machines do not reject a valid token. With zero tolerance, a token whose <code>nbf</code> is two seconds ahead raises <code>NotBeforeError: jwt not active</code>; with five seconds of tolerance the same token verifies. The value should be small and written down — a large tolerance is an expired token with extra steps."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/jwt-claims-and-expiry-verification-checklist.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>JWT claims and expiry: the checklist a decoder cannot do for you</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 24 · Auth</p>
+      <h1>JWT claims and expiry: the checklist a decoder cannot do for you</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A JWT decoder answers what a token says. It never answers whether the token is real, current or meant for you — and those three questions are the ones that decide access.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">7 checks</span>
+        <span class="cmp-badge free">Runs in the tab</span>
+        <span class="cmp-badge free">No key needed</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Decode first, verify second, never the other way round</h2>
+      <ul>
+        <li><b>The three parts are base64url, not encryption.</b> Anyone holding a token can read its header and payload; the signature is a third part that a decoder does not touch.</li>
+        <li><b><code>exp</code>, <code>nbf</code> and <code>iat</code> are NumericDate seconds.</b> A 13-digit millisecond value used as seconds lands in the year 58,910.</li>
+        <li><b>Verification needs a key and an algorithm you chose.</b> A page that prints "valid" without either is telling you it parsed some JSON.</li>
+        <li><b>Access is decided by <code>aud</code>, <code>iss</code> and scope as well.</b> A correctly signed token issued for another service is still the wrong token.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the three parts are</h2>
+      <p>A JWT is three base64url strings joined by dots: header, payload, signature. The first two are readable by anyone who has the string — base64url is an alphabet, not a lock — and the third is a digest over the first two, made with a key the issuer holds.</p>
+      <p>base64url differs from ordinary base64 in three characters: <code>+</code> becomes <code>-</code>, <code>/</code> becomes <code>_</code>, and the trailing <code>=</code> padding is dropped. That is why a token can travel in a URL or a header without escaping, and why pasting one into a decoder that expects standard base64 can fail on a character that is perfectly valid.</p>
+      <div class="note"><p>A token with two dots and an empty third segment is not a JWT with no signature. It is an unsigned token, and whether that is acceptable is a decision your verifier has to make explicitly — never one the token gets to make.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The claims that decide access</h2>
+      <table>
+        <thead><tr><th>Claim</th><th>What it says</th><th>How it is misread</th></tr></thead>
+        <tbody>
+          <tr><td><code>exp</code></td><td>the instant the token stops being valid, in seconds</td><td>compared with <code>Date.now()</code> in milliseconds, so it reads as expired in 1970 or valid until year 58,910</td></tr>
+          <tr><td><code>nbf</code></td><td>the instant the token starts being valid</td><td>ignored by verifiers that only look at <code>exp</code>, so a token minted for later is accepted now</td></tr>
+          <tr><td><code>iat</code></td><td>when it was issued</td><td>trusted as proof of freshness by a client, though it is written by the issuer</td></tr>
+          <tr><td><code>aud</code></td><td>the service the token is for</td><td>not checked, so a token for the billing API opens the admin API</td></tr>
+          <tr><td><code>iss</code></td><td>who issued it</td><td>not checked, so a token from any tenant of a shared identity provider is accepted</td></tr>
+          <tr><td><code>sub</code></td><td>the subject, usually a user id</td><td>read as a display name, or as an email address it does not promise to be</td></tr>
+          <tr><td><code>jti</code></td><td>an id for this token</td><td>never stored, so a revoked token stays valid until it expires</td></tr>
+        </tbody>
+      </table>
+      <p>The first four are the ones a bug usually touches. <code>aud</code> and <code>iss</code> are the ones a correctly working implementation usually forgets, because a single-service setup passes every test without them and a second service exposes the gap.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Clock and units: the 13-digit mistake</h2>
+      <p>NumericDate is seconds since the epoch. JavaScript's <code>Date.now()</code> is milliseconds, and mixing the two is the most common JWT bug there is, because the two values look like the same kind of number.</p>
+      <p>A token issued at <code>1796858291</code> with <code>nbf</code> two seconds later and <code>exp</code> sixty seconds after that is three ten-digit numbers. Multiply a millisecond timestamp by one more thousand — <code>1796859184997</code> — and read it as seconds, and the verifier places the expiry at <code>+058910-03-15T07:23:17.000Z</code>. The token is then valid until the year 58,910, which is the same as never expiring.</p>
+      <p>The opposite direction fails loudly instead: a ten-digit value compared with milliseconds reads as January 1970, so a developer sees "expired at 1970-01-01" and starts looking at the issuer rather than at the units.</p>
+      <ul>
+        <li><b>Compare seconds with seconds.</b> <code>Math.floor(Date.now() / 1000)</code>, or the library's own clock.</li>
+        <li><b>Allow a small tolerance, and make it explicit.</b> A <code>nbf</code> two seconds in the future raises <code>NotBeforeError: jwt not active</code> at zero tolerance and passes at five; both behaviours are correct, but only one is written down in your config.</li>
+        <li><b>Watch the server clock.</b> A container without NTP drifts, and a drifted clock rejects valid tokens before it ever accepts an invalid one.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Algorithm, key and the alg:none trap</h2>
+      <p>The header's <code>alg</code> tells a verifier how to check the signature. If the verifier takes that value from the token instead of from its own configuration, the token chooses its own lock. <code>alg: none</code> is the historical version: a naive verifier reads "no signature required" and accepts, and every well-known library has refused it for years.</p>
+      <p>The subtler version is key confusion between symmetric and asymmetric algorithms. A verifier configured for RS256 that accepts HS256 from the token will use the public key as an HMAC secret, and the public key is public — so anyone can mint a token that verifies.</p>
+      <ol>
+        <li>Pin the accepted algorithms in the verifier, and reject anything else before reading the payload.</li>
+        <li>Select the key by <code>kid</code> from a key set you fetched yourself, and cache it with its own expiry.</li>
+        <li>Verify the signature over <code>header.payload</code> exactly as it arrived, before any JSON parsing of the payload.</li>
+        <li>Reject a token whose header names an algorithm your key material cannot check.</li>
+      </ol>
+      <div class="warn"><p>A decoder in a browser tab can show you <code>alg</code>, and nothing more. It has no key, so it cannot tell you whether the signature is right — only whether the token's own header claims an algorithm you expect.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a browser decoder can and cannot prove</h2>
+      <p>The free JWT decoder on this site turns the header and payload into readable JSON and prints <code>exp</code>, <code>nbf</code> and <code>iat</code> as UTC times, which is the fastest way to answer "has this token expired, and when does it start". It never claims the signature is verified, because it has nothing to verify with.</p>
+      <ul>
+        <li><b>It proves the token parses and what the claims say.</b> That is useful when debugging an integration or pasting a token from a bug report.</li>
+        <li><b>It cannot prove the issuer issued it.</b> A forged payload decodes exactly as well as a real one.</li>
+        <li><b>It cannot tell you whether the audience is right</b> unless you know which service the token was meant for.</li>
+        <li><b>A token is a bearer credential.</b> Anyone who reads it can use it until it expires, so paste it only into a tool that runs on your own machine and treat a token in a chat message as already leaked.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The seven-point checklist</h2>
+      <ol>
+        <li>Split the token on dots and require exactly three parts, or an explicitly allowed unsigned form.</li>
+        <li>Decode the header and check <code>alg</code> against the algorithms your verifier accepts.</li>
+        <li>Decode the payload and read <code>exp</code>, <code>nbf</code> and <code>iat</code> as seconds, with a tolerance you chose.</li>
+        <li>Check <code>aud</code> against your own identifier and <code>iss</code> against the issuer you trust.</li>
+        <li>Check <code>sub</code> and scope against the resource being requested — an authenticated user is not an authorised one.</li>
+        <li>Verify the signature server-side with the key for that <code>kid</code>, over the bytes as received.</li>
+        <li>Record <code>jti</code> if revocation matters, and decide what happens to a token that is still within <code>exp</code> but has been revoked.</li>
+      </ol>
+      <div class="note"><p>Six of the seven checks are cheap and local. The one that needs a key is the only one a client cannot do for the server, which is exactly why the client must not be the one deciding access.</p></div>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>Check a JWT in six steps</h2>
+      <p>Decoding takes a second; the decisions about the claims are what the six steps are for. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Split the token and count the parts.</b> Require three dot-separated segments, or an explicitly allowed unsigned token, and reject anything else before decoding.</li>
+        <li id="step-2"><b>Decode the header and check the algorithm.</b> Read alg and kid, compare alg with the list your verifier accepts, and refuse anything the key material cannot check.</li>
+        <li id="step-3"><b>Decode the payload and convert the dates.</b> Print exp, nbf and iat as UTC times and confirm they are ten-digit seconds, not thirteen-digit milliseconds.</li>
+        <li id="step-4"><b>Compare audience, issuer and subject.</b> Check aud against your service, iss against the issuer you trust, and sub and scope against the resource being asked for.</li>
+        <li id="step-5"><b>Verify the signature where the key is.</b> Verify server-side over header.payload as received, with the key selected by kid from a set you fetched yourself.</li>
+        <li id="step-6"><b>Decide what a revoked token does.</b> If the token can be revoked before exp, store jti and check it; if not, say so and shorten the lifetime.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Decode it in the tab, verify it on the server</h2>
+      <p>The decoder reads claims and dates; the two answers below explain why that is not verification, and where the clock breaks.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/jwt-decoder.html">JWT decoder</a></b><span>Header, payload and claims, with exp, nbf and iat printed as UTC — in the tab, and honest about the signature.</span></div>
+        <div class="tool"><b><a href="/qa/jwt-decode-vs-verify-security.html">Decoding is not verifying</a></b><span>What a decoder does not touch, with the forged-payload example and the verifier that catches it.</span></div>
+        <div class="tool"><b><a href="/qa/jwt-exp-nbf-timezone-utc-bug.html">The exp and nbf time-zone bug</a></b><span>Two seconds of nbf, a 43-second token and the 9-hour gap between a UTC day and a local one.</span></div>
+        <div class="tool"><b><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">JWT claims cheat sheet</a></b><span>The registered claims and headers on one page, for the moment the token is open beside the code.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Verify a JWT: questions people ask</h2>
+      <div class="qa"><b>Is it safe to paste a JWT into an online decoder?</b><p>Only if the tool runs entirely in your browser and you trust the page. A JWT is a bearer credential: whoever holds the string can use it until it expires, without any further proof. A decoder that runs in the tab sends nothing, and the one on this site has no upload endpoint, but the token still sits in the page's memory and could be read by an extension with access. For a token from a production system, decode it on your own machine.</p></div>
+      <div class="qa"><b>Why does my JWT show an expiry in 1970?</b><p>Because a ten-digit seconds value was compared with milliseconds. January 1970 is what a value like 1,796,858,291 looks like when it is read as milliseconds since the epoch. The token is fine; the comparison is not. Divide by 1,000 before comparing, or compare seconds with seconds. The reverse mistake — a 13-digit millisecond value read as seconds — does not fail loudly; it puts the expiry tens of thousands of years away, which is worse.</p></div>
+      <div class="qa"><b>Can a client-side expiry check replace server verification?</b><p>No. A client check is a convenience that stops the app from sending a request it knows will fail; the server still has to verify the signature, the audience and the issuer, because the client and everything it holds can be modified. A token with a valid-looking &lt;code&gt;exp&lt;/code&gt; and a forged payload passes every client check there is. Treat the client as a display, the server as the gate.</p></div>
+      <div class="qa"><b>What does clock tolerance do in a JWT verifier?</b><p>It widens the window around &lt;code&gt;nbf&lt;/code&gt; and &lt;code&gt;exp&lt;/code&gt; so small clock differences between machines do not reject a valid token. With zero tolerance, a token whose &lt;code&gt;nbf&lt;/code&gt; is two seconds ahead raises &lt;code&gt;NotBeforeError: jwt not active&lt;/code&gt;; with five seconds of tolerance the same token verifies. The value should be small and written down — a large tolerance is an expired token with extra steps.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 32 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="convert-large-json-csv-locally.html"><b>Convert big JSON/CSV</b><span>No upload, no lost digits</span></a></li>
+          <li><a href="merge-and-split-pdf-without-uploading.html"><b>Merge and split PDFs</b><span>Order first, no upload</span></a></li>
+          <li><a href="cron-timezone-and-dst-next-run-audit.html"><b>Audit a cron schedule</b><span>Clock, DST, next runs</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
