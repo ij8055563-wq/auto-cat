@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test a Regex Before It Ships: Flags, Groups and Backtracking | AutoCat</title>
+<meta name="description" content="How to test a JavaScript regular expression properly: what each flag changes, why a global regex remembers its last match, how to read capture groups, and how to spot catastrophic backtracking.">
+<meta name="keywords" content="regex tester, javascript regex flags, capture group test, regex replace preview, redos catastrophic backtracking, regex lastindex bug">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/test-a-regex-before-it-ships.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Test a Regex Before It Ships: Flags, Groups and Backtracking">
+<meta property="og:description" content="How to test a JavaScript regular expression properly: what each flag changes, why a global regex remembers its last match, how to read capture groups, and how to spot catastrophic backtracking.">
+<meta property="og:url" content="https://autocatsol.com/guides/test-a-regex-before-it-ships.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Test a Regex Before It Ships: Flags, Groups and Backtracking">
+<meta name="twitter:description" content="How to test a JavaScript regular expression properly: what each flag changes, why a global regex remembers its last match, how to read capture groups, and how to spot catastrophic backtracking.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#webpage",
+      "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html",
+      "name": "Test a Regex Before It Ships: Flags, Groups and Backtracking",
+      "description": "How to test a JavaScript regular expression properly: what each flag changes, why a global regex remembers its last match, how to read capture groups, and how to spot catastrophic backtracking.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Regex testing on Solana",
+        "description": "Testing a regular expression before it ships"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Testing a regular expression before it ships",
+          "item": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#howto",
+      "name": "How to test a regular expression before shipping it",
+      "description": "Match the valid cases, reject the invalid ones, count the substitutions, then try one hostile string and switch each flag off in turn.",
+      "totalTime": "PT7M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Paste the pattern itself",
+          "text": "Not a string literal: one backslash for \\d, not two. Copying from source code usually leaves an extra layer of escaping.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Set the flags and watch what changes",
+          "text": "g, i, m, s, u and y are the six that matter. The match list shows at once whether a pattern is finding one match or every match.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Test what must not match",
+          "text": "Real rejections: an empty string, a value one character too long, the same value with a newline in the middle. A pattern that only passes its own example is untested.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Read the capture groups",
+          "text": "Check that the group you are using participated. An unmatched group is undefined, and undefined interpolated into a string prints the word.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Preview the replacement and count it",
+          "text": "The counter under the result is how many matches were replaced. One means a missing g; a wrong value means a wrong group number.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Try one hostile string",
+          "text": "A long run of the repeated unit followed by a character that cannot complete the pattern. If the result is not instant, the pattern has a backtracking problem.",
+          "url": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my regex work once and fail the second time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a global or sticky regular expression carries state: lastIndex records where the previous match ended, and the next call starts there. A shared /x/g object tested twice against the same string returns true and then false. Reset lastIndex to zero before reusing it, create the regex inside the function so each call gets its own, or drop the g flag when the only question is whether the string matches at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is catastrophic backtracking and how do I avoid it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is a pattern that can match the same text in exponentially many ways, so an engine that backtracks tries all of them before failing. Nested quantifiers such as (a+)+ are the classic shape, and the trigger is a long run of the repeated character followed by something that cannot complete the pattern. Avoid it by bounding quantifiers to a real maximum, removing nested quantifiers, anchoring the pattern, and capping the length of the input you match against."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my capture group print undefined?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the group exists in the pattern but did not participate in the match — it was the other branch of an alternation, or an optional part that was absent. Its value is undefined rather than an empty string, and undefined interpolated into a template becomes the word undefined. The match list in the tester shows such a group as unmatched, which is the fastest way to see that a field you expected to be blank will not be."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I paste a real pattern with a real token in it into a tester?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The test runs in the tab and sends nothing, so the risk is what happened before the paste: the clipboard, the editor's undo history, and any sync that watches the file. Replace a real token with a dummy of the same shape — the pattern's behaviour usually depends on the shape rather than the value — and keep the real one out of chat windows and screenshots entirely."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/test-a-regex-before-it-ships.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Testing a regular expression before it ships</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 39 · Text patterns</p>
+      <h1>Testing a regular expression before it ships</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A regex that matches your one example is not tested. What makes it safe is knowing which flag it depends on, what it does with the input it should reject, and how long it takes on an input designed to be hostile.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Real JS engine</span>
+        <span class="cmp-badge free">Match and group list</span>
+        <span class="cmp-badge free">Replace preview</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Test the rejections, not the match</h2>
+      <ul>
+        <li><b>Six flags, six behaviours.</b> g finds every match, i folds case, m moves the anchors to each line, s lets a dot cross a newline, u reads code points, y matches only at <code>lastIndex</code>.</li>
+        <li><b>A global regex remembers.</b> A <code>/x/g</code> object carries <code>lastIndex</code> between calls, which is why the second call returns a different answer than the first.</li>
+        <li><b>An unmatched group is undefined, not empty.</b> Building a string from a group that did not participate in the match produces the word undefined, in code that looked correct.</li>
+        <li><b>Nested quantifiers can take exponential time.</b> <code>(a+)+b</code> against a long run of a's is the standard shape of a pattern that hangs a server.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the tool is actually running</h2>
+      <p>A regex tester is only useful if it runs the same engine as your code, because the same pattern is a different language in JavaScript, PCRE, Python and Go. This page runs the browser's own <code>RegExp</code> and <code>String.prototype.replace</code>, so a match list or a replacement preview here is the result your script would produce, not an approximation of it.</p>
+      <p>That distinction is worth taking seriously. Backreferences, lookbehind, named groups, possessive quantifiers and recursion support differ between engines, and a pattern that works in one can be a syntax error in another. If the code runs in Node, a test in a browser tab runs the same V8 engine. If it runs in PostgreSQL, it does not.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The six flags, and what each one silently changes</h2>
+      <table>
+        <thead><tr><th>Flag</th><th>What it does</th><th>How you notice it is missing</th></tr></thead>
+        <tbody>
+          <tr><td>g</td><td>Finds every non-overlapping match instead of the first</td><td>One row in the match list; replace changes one occurrence</td></tr>
+          <tr><td>i</td><td>Case-insensitive comparison, Unicode-aware with u</td><td>A log line beginning Error never matches a pattern for error</td></tr>
+          <tr><td>m</td><td>Anchors match at every line break</td><td>Only the first line of a multi-line input matches</td></tr>
+          <tr><td>s</td><td>A dot also matches a newline</td><td>A pattern like start.*end stops at the end of the first line</td></tr>
+          <tr><td>u</td><td>Reads code points instead of UTF-16 units</td><td>An emoji is split in half, or a property escape throws</td></tr>
+          <tr><td>y</td><td>Matches only at lastIndex and does not skip ahead</td><td>The pattern matches nothing at all when tested by hand</td></tr>
+        </tbody>
+      </table>
+      <p>Two of these cause bugs that survive review. Without <code>s</code>, a dot stops at a newline, which is the answer to almost every question that begins with why does my pattern stop at the first line. Without <code>u</code>, a pattern that counts characters counts UTF-16 code units, so an emoji is two of them and any index or length taken from the match is wrong for text a user typed.</p>
+      <p class="fine">The <code>u</code> flag has a second effect that arrives as a surprise: a pattern that is legal without it can be a syntax error with it, because escapes such as <code>\p</code> or a lone brace were quietly tolerated as literal characters before. Turning it on is correct; turning it on and shipping without re-testing is how a working form breaks.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The global regex that remembers</h2>
+      <p>A regular expression object carries state. With the global or sticky flag, <code>lastIndex</code> records where the previous match ended, and the next call starts there. That is what makes a <code>while (m = re.exec(s))</code> loop work, and it is also why the same pattern gives a different answer on the second call in a function that was called twice.</p>
+      <ul>
+        <li><b><code>test()</code> alternates.</b> A shared <code>/x/g</code> tested twice against the same string returns true and then false, because the second call starts after the first match.</li>
+        <li><b>A fresh literal is a fresh object.</b> A regex literal inside a function body is created on each call in modern engines, which is why the bug shows up with a module-level constant and not with a local one.</li>
+        <li><b>Resetting is explicit.</b> Set <code>lastIndex = 0</code>, or drop the g flag when the question is only whether the string matches at all.</li>
+      </ul>
+      <p>The sticky flag turns this from a quirk into a feature. <code>y</code> matches only at <code>lastIndex</code> and never skips ahead, so a loop that advances the index by hand becomes a tokenizer that is easy to reason about — which is why parsers use it and forms do not.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Capture groups, and the undefined that gets printed</h2>
+      <p>Groups are numbered from 1 in the order their opening parenthesis appears in the pattern, which is not always the order they appear in the text: in <code>(\d{4})-(\d{2})</code> the year is the first group even though both are on the same line. A group that exists in the pattern but did not take part in the match — the other branch of an alternation, an optional part — has the value undefined, not the empty string.</p>
+      <p>The difference matters the moment a template is built from the result. A group that is undefined interpolated into a string becomes the word undefined, so a form that was meant to leave a field blank prints the word instead; an empty string would have printed nothing. That is the bug a match list makes visible, because the tester shows the group as unmatched rather than as a blank.</p>
+      <table>
+        <thead><tr><th>Replacement token</th><th>Inserts</th></tr></thead>
+        <tbody>
+          <tr><td>$1 … $99</td><td>The text of that numbered group</td></tr>
+          <tr><td>$&amp;</td><td>The whole match</td></tr>
+          <tr><td>$&lt;name&gt;</td><td>A named group</td></tr>
+          <tr><td>$`</td><td>Everything before the match</td></tr>
+          <tr><td>$'</td><td>Everything after the match</td></tr>
+          <tr><td>$$</td><td>A literal dollar sign</td></tr>
+        </tbody>
+      </table>
+      <p>Named groups are the readable form of the same thing: <code>(?&lt;year&gt;\d{4})</code> is reachable as <code>m.groups.year</code> and as <code>$&lt;year&gt;</code> in a replacement. When a pattern has more than three groups, the names are what stop the next edit from swapping two of them.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Catastrophic backtracking, and how to test for it</h2>
+      <p>A backtracking engine tries alternatives, and a pattern that can match the same text in many different ways makes it try them all. Nested quantifiers are the standard shape: <code>(a+)+b</code> against a string of a hundred a's and no b has exponentially many ways to divide those a's between the two quantifiers, and the engine explores each one before reporting that there is no match. The input is short, the pattern looks harmless, and the request does not return.</p>
+      <p>It is worth being precise about which input triggers it, because that is what a test is for. The pattern is usually fine on the strings it was written for; the failure needs a long run of the repeated character followed by something that cannot match. So a test suite built from valid examples will never find it, and a test built from a hostile one always will.</p>
+      <ul>
+        <li><b>Bound the quantifiers.</b> <code>{1,64}</code> instead of <code>+</code> where the format has a real maximum turns an exponential search into a fixed one.</li>
+        <li><b>Remove the nesting.</b> <code>(a+)+</code> and <code>(a*)*</code> are almost always rewritable as a single quantified unit.</li>
+        <li><b>Anchor the pattern.</b> An unanchored pattern is tried at every starting position, which multiplies whatever cost the pattern already has.</li>
+        <li><b>Cap the input.</b> A regex is the wrong tool for an unbounded document; check the length before you match if the text comes from a user.</li>
+        <li><b>Test with the hostile string.</b> Twenty characters of the repeated unit plus one that fails is enough to show the difference between linear and exponential.</li>
+      </ul>
+      <div class="warn"><p>An email-validation regex is the usual place this lands, because the pattern that tries to implement the whole specification is long, nested and reachable from a public form. A shorter pattern that rejects the obviously wrong and leaves the truly valid to a confirmation mail is both faster and more accurate.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A test order that finds the real problem</h2>
+      <ol>
+        <li>Paste the pattern, not a string literal. Write <code>\d</code>, not <code>\\d</code>; a copy from source code carries one layer of escaping too many.</li>
+        <li>Test the strings that must match, then the ones that must not. A matcher with no rejection test has tested nothing.</li>
+        <li>Add one hostile string: the repeated unit, then a character that cannot complete the pattern. Watch whether the result appears instantly or the tab stalls.</li>
+        <li>Read the group list, not only the highlights. An unmatched group is where the undefined will come from.</li>
+        <li>Try the replacement and count the substitutions. A typo in $1 shows up as a wrong value, and a missing g flag shows up as a count of one.</li>
+        <li>Turn each flag off in turn and see what breaks. The flag a pattern depends on is the flag someone will remove in a refactor.</li>
+      </ol>
+      <p>The last step is the one that pays. A pattern whose correctness silently depends on a flag is a pattern that will break in the next edit, and the only defence is knowing which flag it was.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to test a regular expression before shipping it</h2>
+      <p>Match the valid cases, reject the invalid ones, count the substitutions, then try one hostile string and switch each flag off in turn. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Paste the pattern itself.</b> Not a string literal: one backslash for \d, not two. Copying from source code usually leaves an extra layer of escaping.</li>
+        <li id="step-2"><b>Set the flags and watch what changes.</b> g, i, m, s, u and y are the six that matter. The match list shows at once whether a pattern is finding one match or every match.</li>
+        <li id="step-3"><b>Test what must not match.</b> Real rejections: an empty string, a value one character too long, the same value with a newline in the middle. A pattern that only passes its own example is untested.</li>
+        <li id="step-4"><b>Read the capture groups.</b> Check that the group you are using participated. An unmatched group is undefined, and undefined interpolated into a string prints the word.</li>
+        <li id="step-5"><b>Preview the replacement and count it.</b> The counter under the result is how many matches were replaced. One means a missing g; a wrong value means a wrong group number.</li>
+        <li id="step-6"><b>Try one hostile string.</b> A long run of the repeated unit followed by a character that cannot complete the pattern. If the result is not instant, the pattern has a backtracking problem.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Test the pattern, then read the cases around it</h2>
+      <p>The tester runs the engine; the pages below explain the two failures it is best at catching.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>Live matches, every numbered and named group, all six flags, and a replacement preview from the browser's own replace.</span></div>
+        <div class="tool"><b><a href="/qa/regex-catastrophic-backtracking.html">Catastrophic backtracking</a></b><span>The nested-quantifier shape that turns a short input into exponential work, and the rewrites that remove it.</span></div>
+        <div class="tool"><b><a href="/qa/javascript-regex-global-lastindex.html">Global regex and lastIndex</a></b><span>Why a shared /x/g test alternates between true and false, and what resetting the index changes.</span></div>
+        <div class="tool"><b><a href="/cheatsheets/javascript-regex-cheatsheet.html">JavaScript regex cheat sheet</a></b><span>Groups, lookarounds, escapes and replacement tokens on one page, including the ones that need the u flag.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Test a regex: questions people ask</h2>
+      <div class="qa"><b>Why does my regex work once and fail the second time?</b><p>Because a global or sticky regular expression carries state: lastIndex records where the previous match ended, and the next call starts there. A shared /x/g object tested twice against the same string returns true and then false. Reset lastIndex to zero before reusing it, create the regex inside the function so each call gets its own, or drop the g flag when the only question is whether the string matches at all.</p></div>
+      <div class="qa"><b>What is catastrophic backtracking and how do I avoid it?</b><p>It is a pattern that can match the same text in exponentially many ways, so an engine that backtracks tries all of them before failing. Nested quantifiers such as (a+)+ are the classic shape, and the trigger is a long run of the repeated character followed by something that cannot complete the pattern. Avoid it by bounding quantifiers to a real maximum, removing nested quantifiers, anchoring the pattern, and capping the length of the input you match against.</p></div>
+      <div class="qa"><b>Why does my capture group print undefined?</b><p>Because the group exists in the pattern but did not participate in the match — it was the other branch of an alternation, or an optional part that was absent. Its value is undefined rather than an empty string, and undefined interpolated into a template becomes the word undefined. The match list in the tester shows such a group as unmatched, which is the fastest way to see that a field you expected to be blank will not be.</p></div>
+      <div class="qa"><b>Should I paste a real pattern with a real token in it into a tester?</b><p>The test runs in the tab and sends nothing, so the risk is what happened before the paste: the clipboard, the editor's undo history, and any sync that watches the file. Replace a real token with a dummy of the same shape — the pattern's behaviour usually depends on the shape rather than the value — and keep the real one out of chat windows and screenshots entirely.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="format-sql-without-rewriting-it.html"><b>Format a SQL query</b><span>Without changing what it says</span></a></li>
+          <li><a href="review-a-diff-before-you-commit.html"><b>Review a diff</b><span>The marks, and what they leave out</span></a></li>
+          <li><a href="verify-a-checksum-before-you-run-a-file.html"><b>Verify a checksum</b><span>SHA-256 before you run it</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

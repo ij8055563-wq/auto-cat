@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formatting SQL Without Rewriting It: Strings, Comments, Case | AutoCat</title>
+<meta name="description" content="How a SQL formatter should treat string literals, dollar-quoted bodies, comments and keyword case, where a tidy-up can change a name, and what a formatter cannot validate.">
+<meta name="keywords" content="sql formatter, format sql query, sql keyword case, postgres dollar quoted string, sql comment minify, readable where clause, sql formatter online">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/format-sql-without-rewriting-it.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Formatting SQL Without Rewriting It: Strings, Comments, Case">
+<meta property="og:description" content="How a SQL formatter should treat string literals, dollar-quoted bodies, comments and keyword case, where a tidy-up can change a name, and what a formatter cannot validate.">
+<meta property="og:url" content="https://autocatsol.com/guides/format-sql-without-rewriting-it.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Formatting SQL Without Rewriting It: Strings, Comments, Case">
+<meta name="twitter:description" content="How a SQL formatter should treat string literals, dollar-quoted bodies, comments and keyword case, where a tidy-up can change a name, and what a formatter cannot validate.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#webpage",
+      "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html",
+      "name": "Formatting SQL Without Rewriting It: Strings, Comments, Case",
+      "description": "How a SQL formatter should treat string literals, dollar-quoted bodies, comments and keyword case, where a tidy-up can change a name, and what a formatter cannot validate.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "SQL formatting on Solana",
+        "description": "Formatting a SQL query without rewriting what it says"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Formatting a SQL query without rewriting what it says",
+          "item": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#howto",
+      "name": "How to format a SQL query safely",
+      "description": "Paste the query, choose formatting, check that literals and comments came through untouched, then read the clause order before rewriting anything.",
+      "totalTime": "PT5M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Paste the query as it arrived",
+          "text": "Any dialect and any length. The page tokenizes the text, so a comma or a comment marker inside a value is not read as SQL.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Format before you read",
+          "text": "One clause per line, subqueries indented, each AND and OR in a condition on its own line, with the AND of a BETWEEN range left alone.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check the literals came through",
+          "text": "Find each string, quoted name and dollar-quoted body in the output and compare it with the input. If one of them moved, changed case or gained a space, stop.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Set the keyword case",
+          "text": "Uppercase for house style, or leave as typed when the query uses a reserved word as a column name. Quoting the name is the better long-term answer.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Read the query in clause order",
+          "text": "FROM, joins, WHERE, GROUP BY, ORDER BY, LIMIT. Ask of each join whether it multiplies rows and of each condition whether it narrows or widens.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Export or minify a copy",
+          "text": "Copy the formatted query into the ticket; minify only the copy that has to travel without line breaks, and keep the readable one for the error message.",
+          "url": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does formatting a SQL query change how it runs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not if the formatter only moves whitespace and changes keyword case. SQL keywords are case-insensitive, the parser does not care about indentation, and the plan is chosen from the query's structure rather than its layout. What can change how it runs is a formatter that also edits strings, quoted identifiers, dollar-quoted bodies or comments, because those are content rather than layout. That is why the check after formatting is always the same: find every literal in the output and compare it with the input."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my column named order come back as ORDER?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a formatter without your schema cannot tell a reserved word used as a name from the keyword itself. ORDER, GROUP, KEY, DESC and LIMIT are all reserved in most engines and all common column names. Either choose the leave-as-typed keyword option, or quote the name so the formatter treats it as an identifier — quoting is the durable fix, because it also stops the next tool from making the same guess."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I minify a query that has comments in it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if you keep them, and as block comments rather than line comments. A line comment ends at the newline that minifying removes, so everything after it on that line — including the rest of the query — becomes comment text. Dropping comments entirely is the safer default; keeping them is for the case where a comment carries a ticket number someone will search for later."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the formatter check that my query is correct?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It counts brackets, which catches the most common paste accident, and it does nothing else: it does not parse grammar, does not know your tables or columns, and does not tell you that a construct belongs to another dialect. It is a layout tool. Correctness is checked by the server that runs the query, and by reading the clauses in order before you send it there."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/format-sql-without-rewriting-it.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Formatting a SQL query without rewriting what it says</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 34 · Data queries</p>
+      <h1>Formatting a SQL query without rewriting what it says</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A formatter has one job: decide where the spaces and line breaks go. The moment it touches anything else — a string, a quoted name, a comment — it is editing your query on your behalf, which is the one thing a reviewer will not notice.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Dialect-neutral</span>
+        <span class="cmp-badge free">Literals preserved</span>
+        <span class="cmp-badge free">One clause per line</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Whitespace is safe to move; everything else is not</h2>
+      <ul>
+        <li><b>A formatter should tokenize, not pattern-replace.</b> A value containing a comma, a semicolon or <code>--</code> must survive as one token, not be mistaken for SQL.</li>
+        <li><b>Keyword case is the only place it can change a name.</b> ORDER, GROUP and KEY are reserved words and also common column names; when in doubt, leave the case as typed.</li>
+        <li><b>Minifying is not free.</b> A line comment ends at the line break, so dropping that break can swallow the clause that followed it.</li>
+        <li><b>A formatted query is not a fixed query.</b> Balanced brackets are checked; grammar, missing commas and unknown columns are not.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a one-line query is hard to review</h2>
+      <p>Queries arrive as one long line for the same reason logs do: somewhere in the chain a newline was cheap to remove. A four-hundred-character SELECT pasted into a chat message or a ticket is not unreadable because it is long, but because the structure that a person reads — clause, condition, subquery, join — has been flattened into a single level.</p>
+      <p>Formatting restores that structure. One clause per line, a subquery indented one level inside its brackets, each AND and OR in a five-condition WHERE on its own line. Nothing about the query changed; what changed is that a reader can now see the condition that is wrong, which is usually the fourth one and usually a filter that turns a left join into an inner join.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What has to survive untouched</h2>
+      <p>The naive way to format SQL is to replace patterns in the text: a regular expression that finds keywords and puts line breaks around them. It works on the sample and fails on real code, because SQL puts its own keywords inside strings all the time. A tokenizer that reads the query in order knows the difference between the word <code>SELECT</code> and the characters <code>'SELECT'</code>.</p>
+      <table>
+        <thead><tr><th>Construct</th><th>What breaks a naive formatter</th><th>What this page does</th></tr></thead>
+        <tbody>
+          <tr><td>String literal</td><td>A comma or a keyword inside it is rewritten</td><td>Kept character for character, doubled quotes and escapes included</td></tr>
+          <tr><td>Quoted identifier</td><td>Case and quotes are normalised, so a quoted name changes</td><td>Quotes and case kept: <code>"order"</code> stays itself</td></tr>
+          <tr><td>PostgreSQL dollar quote</td><td><code>$$ … $$</code> body is split at its semicolons</td><td>One token from opening to closing tag</td></tr>
+          <tr><td>Line comment</td><td>Moved, or its terminating newline dropped, swallowing code</td><td>Text kept and the line it ended on still ends there</td></tr>
+          <tr><td>Prefixed literal</td><td><code>E'…'</code> and <code>U&amp;'…'</code> are read as a word and a string</td><td>Prefix stays attached, in formatted and minified output</td></tr>
+          <tr><td>BETWEEN range</td><td>The AND inside it is broken onto its own line</td><td>The range stays on one line, because it reads as one condition</td></tr>
+        </tbody>
+      </table>
+      <p>The prefixed literal is worth a second look, because it is quiet. <code>E'line1\nline2'</code> is a PostgreSQL escape string whose backslash is part of the literal. A formatter that reads <code>E</code> as a word and the quoted part as an ordinary string will print <code>E 'line1\nline2'</code> with a space in it — and that space makes it a different query, since the server no longer sees an escape string there. Any formatter that can do that cannot be trusted with a migration script.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Keyword case is a formatting choice with one sharp edge</h2>
+      <p>Upper-casing keywords is the usual house style and it makes a query easier to scan, because the words the engine owns stand out from the names you chose. It also changes nothing about how the query runs: SQL keywords are case-insensitive in every engine this page targets, so <code>select</code>, <code>Select</code> and <code>SELECT</code> are the same instruction.</p>
+      <p>The sharp edge is a name that is also a keyword. <code>order</code>, <code>group</code>, <code>desc</code>, <code>key</code> and <code>limit</code> are reserved in most engines and are also the most natural column names in a schema someone else designed. A formatter that does not know your schema cannot tell the column from the clause, so a column named <code>order</code> comes back as <code>ORDER</code>. Unquoted identifiers are folded by the engine, which is why this usually still runs — and why the reviewer who reads the diff sees a change they did not make.</p>
+      <div class="note"><p>Two safe habits: leave the case as typed when the query is somebody else's, and quote a name that collides with a keyword in the first place. A quoted identifier keeps its quotes and its case through any formatter worth using, and the next person cannot break it by reformatting.</p></div>
+      <div class="warn"><p>A formatter is not a linter and not a validator. It will tell you that a bracket does not balance, because that is a count it can do while tokenizing. It will not tell you that a comma is missing between two select items, that the function you called has no such signature, or that a construct you used belongs to MySQL and not to PostgreSQL. A broken query formats beautifully and fails on the server.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Minify, and where it costs you</h2>
+      <p>Minifying is the reverse job: one line, no comments, no indentation. It has two honest uses. It makes a before-and-after comparison of two queries possible in a narrow window, and it removes the line breaks that a driver or a shell mangles. It is not a form of optimisation — the engine's parser is indifferent to your whitespace, and a query that is slow formatted is exactly as slow on one line.</p>
+      <ul>
+        <li><b>A line comment ends at the newline.</b> Remove the newline and the comment continues to the end of the query, taking the rest with it. That is why this page drops comments when it minifies, and offers to keep them as block comments if you need them.</li>
+        <li><b>Error messages point at line numbers.</b> A minified query that fails gives you one enormous line; keep the formatted version for debugging and minify a copy.</li>
+        <li><b>Two statements need a separator.</b> Semicolons are the only structural punctuation the minifier must keep, which is a good reason not to hand-edit the output afterwards.</li>
+      </ul>
+      <p>A migration script is the case where both directions matter. Statements separated by semicolons are laid out with a blank line between them when formatted, which makes a file of forty statements reviewable. Minified, that same file is one line and a reviewer will not read it. Format the file you store, and minify only what you have to paste somewhere that cannot take a newline.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a query you did not write</h2>
+      <p>Most queries a formatter is pointed at are not yours. The order below is what makes someone else's query legible in a couple of minutes, and it is the same order whether the query came from a log, a support ticket or a codebase you have just been handed.</p>
+      <ol>
+        <li>Format it and find the outermost FROM. That is the starting table and the scale of everything else.</li>
+        <li>Read the joins in order and ask of each one whether it multiplies or filters: a join that can match several rows per input row is how a report doubles.</li>
+        <li>Read the WHERE as a set of separate claims about one row, not as prose. Each AND narrows; each OR can widen the result back out.</li>
+        <li>Find every aggregate and check what else is in the select list, then check the GROUP BY against it.</li>
+        <li>Look at the ORDER BY and the LIMIT together. A LIMIT without a deterministic order returns an arbitrary slice, which changes run to run.</li>
+        <li>Read the subqueries last, and ask of each whether it could be a join — and whether it returns NULL, which is where NOT IN goes wrong.</li>
+      </ol>
+      <p>None of that is formatting, and that is the point: the formatter's whole contribution is to make the six questions askable at all. The rest of the reading is done by the person who knows what the result is supposed to be.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to format a SQL query safely</h2>
+      <p>Paste the query, choose formatting, check that literals and comments came through untouched, then read the clause order before rewriting anything. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Paste the query as it arrived.</b> Any dialect and any length. The page tokenizes the text, so a comma or a comment marker inside a value is not read as SQL.</li>
+        <li id="step-2"><b>Format before you read.</b> One clause per line, subqueries indented, each AND and OR in a condition on its own line, with the AND of a BETWEEN range left alone.</li>
+        <li id="step-3"><b>Check the literals came through.</b> Find each string, quoted name and dollar-quoted body in the output and compare it with the input. If one of them moved, changed case or gained a space, stop.</li>
+        <li id="step-4"><b>Set the keyword case.</b> Uppercase for house style, or leave as typed when the query uses a reserved word as a column name. Quoting the name is the better long-term answer.</li>
+        <li id="step-5"><b>Read the query in clause order.</b> FROM, joins, WHERE, GROUP BY, ORDER BY, LIMIT. Ask of each join whether it multiplies rows and of each condition whether it narrows or widens.</li>
+        <li id="step-6"><b>Export or minify a copy.</b> Copy the formatted query into the ticket; minify only the copy that has to travel without line breaks, and keep the readable one for the error message.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Read the query, then check what it does</h2>
+      <p>The formatter does the layout; the pages below ask the questions that layout makes possible.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/sql-formatter.html">SQL formatter</a></b><span>One clause per line, indented subqueries, a readable condition, or a single-line minify that keeps literals intact.</span></div>
+        <div class="tool"><b><a href="/qa/sql-join-fanout-double-count.html">Join fan-out check</a></b><span>Why a join that matches several rows per input doubles a sum, and how to prove it before the number reaches a report.</span></div>
+        <div class="tool"><b><a href="/qa/sql-left-join-filter-where-becomes-inner.html">LEFT JOIN that became inner</a></b><span>The WHERE clause that silently converts an outer join, and the shape of the filter that keeps it outer.</span></div>
+        <div class="tool"><b><a href="/cheatsheets/sql-cheat-sheet.html">SQL cheat sheet</a></b><span>Clause order, join types, NULL behaviour and the aggregate rules on one page you can paste into a review comment.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Format a SQL query: questions people ask</h2>
+      <div class="qa"><b>Does formatting a SQL query change how it runs?</b><p>Not if the formatter only moves whitespace and changes keyword case. SQL keywords are case-insensitive, the parser does not care about indentation, and the plan is chosen from the query's structure rather than its layout. What can change how it runs is a formatter that also edits strings, quoted identifiers, dollar-quoted bodies or comments, because those are content rather than layout. That is why the check after formatting is always the same: find every literal in the output and compare it with the input.</p></div>
+      <div class="qa"><b>Why did my column named order come back as ORDER?</b><p>Because a formatter without your schema cannot tell a reserved word used as a name from the keyword itself. ORDER, GROUP, KEY, DESC and LIMIT are all reserved in most engines and all common column names. Either choose the leave-as-typed keyword option, or quote the name so the formatter treats it as an identifier — quoting is the durable fix, because it also stops the next tool from making the same guess.</p></div>
+      <div class="qa"><b>Can I minify a query that has comments in it?</b><p>Only if you keep them, and as block comments rather than line comments. A line comment ends at the newline that minifying removes, so everything after it on that line — including the rest of the query — becomes comment text. Dropping comments entirely is the safer default; keeping them is for the case where a comment carries a ticket number someone will search for later.</p></div>
+      <div class="qa"><b>Does the formatter check that my query is correct?</b><p>No. It counts brackets, which catches the most common paste accident, and it does nothing else: it does not parse grammar, does not know your tables or columns, and does not tell you that a construct belongs to another dialect. It is a layout tool. Correctness is checked by the server that runs the query, and by reading the clauses in order before you send it there.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="convert-large-json-csv-locally.html"><b>Convert big JSON/CSV</b><span>No upload, no lost digits</span></a></li>
+          <li><a href="review-a-diff-before-you-commit.html"><b>Review a diff</b><span>The marks, and what they leave out</span></a></li>
+          <li><a href="verify-a-checksum-before-you-run-a-file.html"><b>Verify a checksum</b><span>SHA-256 before you run it</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -6,7 +6,7 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   thirty-two long-tail guides (data: tools/guides-pages.data.js
+     guides/<slug>.html   forty-two long-tail guides (data: tools/guides-pages.data.js
                           and its batch2-7 files)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
@@ -40,7 +40,7 @@ const { ftMore } = require("./footer-more.js");
 const POPULAR_SCANS = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-guides32a";
+const BUILD = "2026-12-12-guides42a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -510,7 +510,7 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${seeAlso}
-          <li><a href="/guides/"><b>All guides</b><span>Thirty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
       <h3 class="rel-h">Popular token scans</h3>
@@ -567,7 +567,7 @@ function intlCards() {
 function hub() {
   const url = SITE + "/guides/";
   const title = "Free Solana & Developer Guides: " + GUIDES.length + " Checklists, No Wallet | AutoCat";
-  const desc = "Thirty-two free, in-depth guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows — PDF, JWT, cron, JSON/CSV and campaign links. No sign-up, no wallet connection.";
+  const desc = "Forty-two free, in-depth guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows — PDF, JWT, cron, JSON/CSV, diffs, SQL, WCAG contrast and hashing. No sign-up, no wallet connection.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -681,7 +681,7 @@ ${headerNav(true)}
       <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Thirty-two guides for two kinds of question: the ones that come up between seeing a ticker and pressing buy — is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost — and the ones that come up while the data is already in your hands: merging a PDF without uploading it, reading a JWT's claims and expiry, auditing a cron schedule across time zones, converting a large JSON or CSV file on your own machine, and tagging the links a launch sends traffic through. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Forty-two guides for two kinds of question: the ones that come up between seeing a ticker and pressing buy — is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost — and the ones that come up while the data is already in your hands: merging a PDF without uploading it, reading a JWT's claims and expiry, auditing a cron schedule across time zones, converting a large JSON or CSV file on your own machine, tagging the links a launch sends traffic through, reading a diff before it is committed, formatting a query without rewriting it, checking a contrast ratio through a translucent layer, counting a password in bits, verifying a SHA-256 before a file runs, previewing a README, testing a regex against a hostile string, choosing a UUID version, re-encoding a photo, and converting a unit without inventing digits. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${GUIDES.length} guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -694,7 +694,7 @@ ${headerNav(true)}
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>Every method here is a check you can run free, before you press buy.</h2>
       <ul>
-        <li><b>Thirty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what does this JWT actually grant, which clock does this cron job run on, and how large a file can this browser convert.</li>
+        <li><b>Forty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what does this JWT actually grant, which clock does this cron job run on, how large a file can this browser convert, and does this diff, query, colour pair or checksum say what I think it says.</li>
         <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
         <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
       </ul>
@@ -705,7 +705,7 @@ ${headerNav(true)}
       <ul class="hub-grid">
 ${cards}
       </ul>
-      <p class="fine">The last ten guides are the developer side of the same site: each one links a free tool that does the job in your tab — a PDF merge, a JWT decoder, a cron parser, a JSON/CSV converter, a UTM builder, a lamports and rent calculator — and each one names what that tool cannot prove.</p>
+      <p class="fine">The last twenty guides are the developer side of the same site: each one links a free tool that does the job in your tab — a PDF merge, a JWT decoder, a cron parser, a JSON/CSV converter, a UTM builder, a lamports and rent calculator, a diff checker, a SQL formatter, a WCAG contrast checker, a password generator, a SHA-256 hash, a Markdown preview, a regex tester, a UUID generator, an image compressor and a unit converter — and each one names what that tool cannot prove.</p>
     </section>
 
     <section class="cmp-section">
@@ -872,7 +872,22 @@ function updateSitemap() {
     <priority>${e.priority}</priority>
   </url>`).join("\n");
   if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
-  xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  /* The guide rows belong inside the guide block, not at the end of the file:
+     tools/build-scan-pages.js regenerates the whole sitemap from the data
+     files in its own block order (root, scans, compare, guides.html, the
+     guide cluster, glossary…), and tests/sitemap-300.test.js compares a
+     rebuild with the committed file byte for byte. Appending here would
+     leave a file that agrees with nothing, so a missing row is inserted
+     after the last row whose <loc> is under /guides/, or before </urlset>
+     when the cluster is not in the file yet. */
+  let insertAt = -1;
+  const rowRe = /<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g;
+  let m;
+  while ((m = rowRe.exec(xml)) !== null) {
+    if (m[1].indexOf(SITE + "/guides/") === 0) insertAt = m.index + m[0].length;
+  }
+  if (insertAt === -1) xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
+  else xml = xml.slice(0, insertAt) + "\n" + block + xml.slice(insertAt);
   if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " guide URLs)"); }
 }
 

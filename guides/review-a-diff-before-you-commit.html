@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewing a Diff: What the Marks Show and What They Hide | AutoCat</title>
+<meta name="description" content="How to read a diff before you commit: what added, removed and changed lines really count, why ignoring whitespace can hide a broken file, and what no diff can tell you.">
+<meta name="keywords" content="review a diff, diff checker, unified diff, ignore whitespace diff, no newline at end of file, word diff, code review checklist">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/review-a-diff-before-you-commit.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Reviewing a Diff: What the Marks Show and What They Hide">
+<meta property="og:description" content="How to read a diff before you commit: what added, removed and changed lines really count, why ignoring whitespace can hide a broken file, and what no diff can tell you.">
+<meta property="og:url" content="https://autocatsol.com/guides/review-a-diff-before-you-commit.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Reviewing a Diff: What the Marks Show and What They Hide">
+<meta name="twitter:description" content="How to read a diff before you commit: what added, removed and changed lines really count, why ignoring whitespace can hide a broken file, and what no diff can tell you.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#webpage",
+      "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html",
+      "name": "Reviewing a Diff: What the Marks Show and What They Hide",
+      "description": "How to read a diff before you commit: what added, removed and changed lines really count, why ignoring whitespace can hide a broken file, and what no diff can tell you.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Diff review on Solana",
+        "description": "How to review a diff before you commit it"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to review a diff before you commit it",
+          "item": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#howto",
+      "name": "How to review a diff in six steps",
+      "description": "Compare the two versions with the filters off first, read the counts, then the deletions, then the code the marks cannot see.",
+      "totalTime": "PT6M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Paste both versions",
+          "text": "Put the old file on the left and the new one on the right. The comparison runs as you type; there is no compare button to forget.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Read the counts with no filters on",
+          "text": "Added, removed and changed lines and the similarity score, before any option is switched on. This is the shape of the change, and it is what you quote in the review.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Turn on one filter at a time",
+          "text": "Ignore whitespace or blank lines for text pasted from a document, never for code whose indentation means something. If the result changes, note which lines the filter hid.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Check the line endings and the final newline",
+          "text": "A whole-file diff on a one-line edit is almost always an ending. Confirm it here before you ask anyone what they changed.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Read every deletion",
+          "text": "The removed guard, limit or error branch is the part a reviewer skims past. Read the minus lines before the plus lines.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Export the patch and name the change",
+          "text": "Copy the unified diff into the ticket or pull request, and write the one sentence that says what changed and why. If the sentence does not match the diff, stop.",
+          "url": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does a diff checker upload my code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not this one. The comparison runs in the browser: the two texts are read from the boxes, compared in JavaScript and drawn on the page, and there is no upload endpoint behind the tool. What leaves your machine is whatever you did before the paste — the clipboard, the editor's undo history and any sync service that watches the folder the file came from. For a file that holds a live key, replace the value before pasting; the diff of the surrounding lines is just as useful."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my diff show every line changed after a small edit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Almost always a line-ending or encoding change rather than a content change. A file saved on Windows ends its lines with a carriage return plus a line feed, and the same file saved on macOS or Linux ends them with a line feed alone, so every line differs by one invisible character. Confirm it by comparing with whitespace ignored, which treats the stray carriage return as trailing space, and then fix the cause rather than the file: normalise the ending in its own commit, or record the expected ending in .gitattributes so the next person does not repeat it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a high similarity score a sign the change is safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Similarity is twice the shared lines divided by the total lines of both versions, so it measures how much text the two files have in common and nothing else. A one-character change to a comparison operator, a port number or a permission mask scores 99% and can be the most consequential edit in the release. Read the marks at the point of change and the context around them; use the score to judge size and noise, never risk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should I look for that a diff will not show me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Anything that is not a character in the file: whether the code compiles and runs, whether the renamed key is read anywhere, whether the migration has been applied, whether the environment variable exists in production, whether a script kept its executable bit, and whether a file that looks moved was actually deleted and recreated. A diff is a measurement of text, so the review still has to ask the questions that are about behaviour."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/review-a-diff-before-you-commit.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>How to review a diff before you commit it</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 33 · Code review</p>
+      <h1>How to review a diff before you commit it</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A diff is the shortest list of edits that turns one text into another. It is very good at showing what changed and completely silent about whether the result works, so the review is the part a tool cannot do for you.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Two versions</span>
+        <span class="cmp-badge free">Word-level marks</span>
+        <span class="cmp-badge free">Patch export</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Read the counts first, then the comments, then the code</h2>
+      <ul>
+        <li><b>The counts are the honest number.</b> Added, removed and changed lines are counted separately; a line whose words changed counts once, not twice.</li>
+        <li><b>Ignoring whitespace is a filter, not a fix.</b> In a Makefile a recipe line must begin with a tab, and collapsing whitespace hides the change that breaks it.</li>
+        <li><b>One differing byte is still a difference.</b> A final newline and a CRLF ending are outside the line list, which is exactly where a whole-file diff usually comes from.</li>
+        <li><b>Nothing in the marks says the code runs.</b> A green diff of a config file proves the text changed, not that the service reads the new value.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a diff actually computes</h2>
+      <p>A line-by-line comparison is not a summary written by a person. It is a shortest edit script: the smallest set of deletions and insertions that turns the first text into the second. Everything you see on the page is that script, painted. Removed lines are deletions, added lines are insertions, and the pairing of a deletion with the insertion that replaced it is a display decision made afterwards, so the script stays as short as it can be.</p>
+      <p>That is why the counts matter more than the colours. Two texts with one identical line, one removed line and one added line score 50% similarity — the score is twice the shared lines divided by the total lines of both sides — even though a reader looking at the marks would call the file rewritten. A similarity figure is a property of the text; a risk figure it is not.</p>
+      <div class="note"><p>A unified diff is the format you meet in a pull request, a patch file and a support ticket. Lines starting with a minus exist only in the old version, a plus only in the new one, a space in both, and <code>@@</code> opens each hunk with the line numbers it covers. The diff tool on this site exports the same shape, so a patch pasted into a ticket is readable by the person who receives it.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The whitespace option that hides the change you are looking for</h2>
+      <p>Ignoring whitespace collapses every run of spaces and tabs to a single space and trims both ends of each line. For text pasted out of a PDF or an email this removes the noise that makes every line look different. For source code it removes something else as well: the difference between indentation that a language assigns meaning to and indentation that is decoration.</p>
+      <p>The classic case is a Makefile. A recipe line has to start with a tab, and a tab replaced by spaces gives <code>missing separator</code> on the next run. With whitespace ignored, that edit produces no marks at all — the reviewer approves a file whose every recipe line is now broken. Python is the milder version of the same trap: an indentation change that moves a statement between a loop and its body is a real change of behaviour that a whitespace filter treats as none.</p>
+      <table>
+        <thead><tr><th>Option</th><th>What it does</th><th>What it can hide</th></tr></thead>
+        <tbody>
+          <tr><td>Ignore case</td><td>Treats Total and total as the same line</td><td>A renamed identifier, or a value that is now a different string</td></tr>
+          <tr><td>Ignore whitespace</td><td>Collapses runs of spaces and tabs, trims both ends</td><td>Indentation that carries meaning: Makefile tabs, Python blocks</td></tr>
+          <tr><td>Ignore blank lines</td><td>Drops empty lines before comparing</td><td>A blank line is a paragraph break in Markdown and a record separator in some data formats</td></tr>
+          <tr><td>Word highlights</td><td>Marks the words that moved inside a changed line</td><td>Nothing — the line is still counted as changed</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A useful habit: run the comparison twice, once with the filter on and once with it off. If the two results differ, the filter was hiding something and you now know which lines it was hiding.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>One byte outside the line list</h2>
+      <p>Two files can hold the same characters and still differ in their last byte. A text file that ends with a newline and the same file without one compare as identical by line in most tools, so a saved file that lost its terminator looks like no change at all. The tool here counts that ending as a differing line end on each side, so the file falls below 100% and the result ends with the same note git prints: <code>\ No newline at end of file</code>.</p>
+      <p>The same thing happens with line endings. A file saved on Windows ends every line with a carriage return and a line feed; the same code saved on macOS or Linux ends with a line feed alone. Compared character by character, every single line differs. That is the most common reason a one-line edit shows up as a whole-file rewrite, and it is worth spending thirty seconds confirming it before you ask a colleague what they did.</p>
+      <div class="warn"><p>Do not fix a line-ending diff by rewriting the file in another editor. That produces one commit in which every line changed, and the actual edit is now impossible to find in the history. Normalise the ending in its own commit, or tell the repository which ending it expects — in git that is a line in <code>.gitattributes</code>, not a setting each developer remembers to apply.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a patch the way a reviewer reads it</h2>
+      <p>A patch arrives with a few lines of context above and below each change, so you can see the change in the code it lives in. Read the context first: it tells you which function, which class or which block of a config file you are looking at, and a change that looks harmless in isolation can be obviously wrong there. Then read the marks themselves, then the lines the marks do not touch but the change depends on.</p>
+      <ul>
+        <li><b>Count the hunks before you read them.</b> A patch that claims to edit one function but opens nine hunks is not the change it says it is.</li>
+        <li><b>Look for what is missing.</b> A new function with no caller, a new column with no migration, an error branch with no log — absences do not appear in a diff.</li>
+        <li><b>Read the deletions twice.</b> A removed line is easy to skim because it is gone, and the guard, the null check or the timeout you removed is exactly what the marks are asking you to notice.</li>
+        <li><b>Check the file list, not just the text.</b> A file you did not expect, at a path with a plausible name, is how a secret or a build artefact joins a commit.</li>
+      </ul>
+      <p>Word-level marks help most where lines are long: minified JSON, a single-line config value, a paragraph of documentation. They do not change the line counts, so a line with one word replaced still counts as one changed line, which is the number a reviewer should be quoting when they say how big the change is.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What no diff can show you</h2>
+      <p>A text comparison sees text. Everything a change does outside the bytes is invisible to it, and those are the failures that reach production.</p>
+      <ul>
+        <li><b>Whether the program runs.</b> A syntax-valid edit, a renamed key nothing reads, an environment variable that is set in staging and not in production: the marks are identical either way.</li>
+        <li><b>Encoding.</b> A file re-saved from UTF-8 to a legacy Korean or Western encoding can produce lines that look like noise, or in the worst case the same characters in the editor and different bytes on disk.</li>
+        <li><b>File mode and ownership.</b> A script that lost its executable bit shows no textual change at all. Git has a mode line for this; a plain text diff does not.</li>
+        <li><b>Renames and moves.</b> A file moved and a file deleted plus a file created look the same in a text diff, and review attention is not the same for each.</li>
+        <li><b>Generated files.</b> A lockfile or a compiled bundle can change by thousands of lines because one dependency moved. Reviewing it line by line is not review; reading the one line that caused it is.</li>
+      </ul>
+      <p>There is a second limit that matters to anyone pasting code into a comparison page: whatever you paste leaves your clipboard, sits in an undo buffer, and may sit in a sync history. The comparison runs in the tab and sends nothing, but the paste happened before the page saw it. For a file with a live key in it, redact the value first — the diff of everything around it is just as informative.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A review order that catches the expensive mistakes</h2>
+      <p>The order below is the one that fails cheapest. Each step takes seconds and each one can stop the review before the slow part starts.</p>
+      <ol>
+        <li>Open the file list. Any path you did not expect is the first question.</li>
+        <li>Read the counts. A change that is ten times larger than described needs its description fixed before its code is read.</li>
+        <li>Compare once with filters off. Confirm that the noise is noise and not indentation that carries meaning.</li>
+        <li>Read the deletions. Guards, limits and error handling are removed far more often than they are added.</li>
+        <li>Read the additions in their context lines, then check the thing the diff cannot show: does the caller exist, does the migration run, is the value actually read anywhere.</li>
+        <li>Write the one sentence the commit message needs, naming what changed and why. If the sentence does not fit the diff, one of the two is wrong.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to review a diff in six steps</h2>
+      <p>Compare the two versions with the filters off first, read the counts, then the deletions, then the code the marks cannot see. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Paste both versions.</b> Put the old file on the left and the new one on the right. The comparison runs as you type; there is no compare button to forget.</li>
+        <li id="step-2"><b>Read the counts with no filters on.</b> Added, removed and changed lines and the similarity score, before any option is switched on. This is the shape of the change, and it is what you quote in the review.</li>
+        <li id="step-3"><b>Turn on one filter at a time.</b> Ignore whitespace or blank lines for text pasted from a document, never for code whose indentation means something. If the result changes, note which lines the filter hid.</li>
+        <li id="step-4"><b>Check the line endings and the final newline.</b> A whole-file diff on a one-line edit is almost always an ending. Confirm it here before you ask anyone what they changed.</li>
+        <li id="step-5"><b>Read every deletion.</b> The removed guard, limit or error branch is the part a reviewer skims past. Read the minus lines before the plus lines.</li>
+        <li id="step-6"><b>Export the patch and name the change.</b> Copy the unified diff into the ticket or pull request, and write the one sentence that says what changed and why. If the sentence does not match the diff, stop.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Compare, read and export the change</h2>
+      <p>Four free pages that do the comparison, the export and the review of the review.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Two texts compared line by line, word marks inside a changed line, ignore options and a unified patch you can download.</span></div>
+        <div class="tool"><b><a href="/alternatives/diff-checker-ignore-whitespace.html">Ignore-whitespace comparison</a></b><span>The same job when the only real change is indentation or spacing, and what that filter costs you.</span></div>
+        <div class="tool"><b><a href="/alternatives/unified-diff-patch.html">Unified patch reader</a></b><span>How a patch file is laid out: hunks, context lines and the header a reviewer reads first.</span></div>
+        <div class="tool"><b><a href="/alternatives/json-diff-checker.html">JSON diff</a></b><span>Compare two JSON documents by key and path instead of by line, which is the readable version for config files.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Review a diff: questions people ask</h2>
+      <div class="qa"><b>Does a diff checker upload my code?</b><p>Not this one. The comparison runs in the browser: the two texts are read from the boxes, compared in JavaScript and drawn on the page, and there is no upload endpoint behind the tool. What leaves your machine is whatever you did before the paste — the clipboard, the editor's undo history and any sync service that watches the folder the file came from. For a file that holds a live key, replace the value before pasting; the diff of the surrounding lines is just as useful.</p></div>
+      <div class="qa"><b>Why does my diff show every line changed after a small edit?</b><p>Almost always a line-ending or encoding change rather than a content change. A file saved on Windows ends its lines with a carriage return plus a line feed, and the same file saved on macOS or Linux ends them with a line feed alone, so every line differs by one invisible character. Confirm it by comparing with whitespace ignored, which treats the stray carriage return as trailing space, and then fix the cause rather than the file: normalise the ending in its own commit, or record the expected ending in .gitattributes so the next person does not repeat it.</p></div>
+      <div class="qa"><b>Is a high similarity score a sign the change is safe?</b><p>No. Similarity is twice the shared lines divided by the total lines of both versions, so it measures how much text the two files have in common and nothing else. A one-character change to a comparison operator, a port number or a permission mask scores 99% and can be the most consequential edit in the release. Read the marks at the point of change and the context around them; use the score to judge size and noise, never risk.</p></div>
+      <div class="qa"><b>What should I look for that a diff will not show me?</b><p>Anything that is not a character in the file: whether the code compiles and runs, whether the renamed key is read anywhere, whether the migration has been applied, whether the environment variable exists in production, whether a script kept its executable bit, and whether a file that looks moved was actually deleted and recreated. A diff is a measurement of text, so the review still has to ask the questions that are about behaviour.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="convert-large-json-csv-locally.html"><b>Convert big JSON/CSV</b><span>No upload, no lost digits</span></a></li>
+          <li><a href="preview-a-readme-before-you-publish-it.html"><b>Preview a README</b><span>Before it goes public</span></a></li>
+          <li><a href="format-sql-without-rewriting-it.html"><b>Format a SQL query</b><span>Without changing what it says</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

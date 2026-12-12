@@ -218,8 +218,8 @@ const TOOLS = [
   ["/errors/", "110 error messages"],
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
-  ["/cheatsheets/", "18 cheat sheets"],
-  ["/guides/", "32 guides in English"]
+  ["/cheatsheets/", "40 cheat sheets"],
+  ["/guides/", "42 guides in English"]
 ];
 
 const GA4 = "G-HHENTPNWC8";

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUID v4 or v7 for a New Table: Ordering, Size, Collisions | AutoCat</title>
+<meta name="description" content="Choosing between a random and a time-ordered UUID: what the 128 bits hold, how a random key fragments a B-tree index, what v7 leaks, and the collision arithmetic at real row counts.">
+<meta name="keywords" content="uuid v4 vs v7, uuid primary key, index locality uuid, uuid collision probability, rfc 9562 uuid, sortable uuid database key">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="UUID v4 or v7 for a New Table: Ordering, Size, Collisions">
+<meta property="og:description" content="Choosing between a random and a time-ordered UUID: what the 128 bits hold, how a random key fragments a B-tree index, what v7 leaks, and the collision arithmetic at real row counts.">
+<meta property="og:url" content="https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="UUID v4 or v7 for a New Table: Ordering, Size, Collisions">
+<meta name="twitter:description" content="Choosing between a random and a time-ordered UUID: what the 128 bits hold, how a random key fragments a B-tree index, what v7 leaks, and the collision arithmetic at real row counts.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#webpage",
+      "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html",
+      "name": "UUID v4 or v7 for a New Table: Ordering, Size, Collisions",
+      "description": "Choosing between a random and a time-ordered UUID: what the 128 bits hold, how a random key fragments a B-tree index, what v7 leaks, and the collision arithmetic at real row counts.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "UUID versions on Solana",
+        "description": "UUID v4 or v7 for a new table"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "UUID v4 or v7 for a new table",
+          "item": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#howto",
+      "name": "How to choose and generate a UUID for a new table",
+      "description": "Decide between random and time-ordered from how the rows arrive and who can see the id, then generate in the version and format the destination expects.",
+      "totalTime": "PT4M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Write down how the rows arrive",
+          "text": "Mostly appends in time order points to v7. Mostly arbitrary, or with a creation time that must not be public, points to v4.",
+          "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the type you will store",
+          "text": "Sixteen bytes natively, or 36 characters as text. The choice is a per-row and per-index cost and it is hard to change later.",
+          "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Generate a batch in the right version",
+          "text": "Up to a hundred at a time, with the case, hyphens and braces the destination expects. Copy the batch rather than pasting one value at a time.",
+          "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Read one value back",
+          "text": "Confirm the version nibble and the variant bits, and for v7 confirm the timestamp is the moment you generated it.",
+          "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Test the insert pattern",
+          "text": "Load a thousand rows and look at the index: appends at the end are what v7 was chosen for, and scattered writes mean the key is random in practice.",
+          "url": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is v7 better than v4?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is better for one specific thing: keeping inserts at the end of a sorted index, which keeps a large table's write path cheap. It is worse for another: the identifier publishes the millisecond the row was created to anyone who holds it. Choose on which of those two facts matters more for the table in front of you, and do not switch versions inside one table, because a key that is half random and half ordered is ordered by neither."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can two UUIDs collide?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In principle, and not in practice at these scales. A v4 carries 122 random bits, so the chance of even one collision stays below one in a billion until about 10 to the 14 values have been generated, and a fifty-fifty chance needs around 2.7 × 10 to the 18. The realistic risk is not the arithmetic, it is the source of randomness: a value built from a predictable generator can be guessed, which matters far more than a collision in any table you will build."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a UUID have to be stored as text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and storing it as a 36-character string is the more expensive choice. A UUID is 16 bytes, and most engines have a native type that stores exactly those bytes; a string column stores 36 plus the length, and every index entry carries that overhead. The canonical hyphenated form is a display format. Pick the native type on day one, because changing it later rewrites the table and every index on it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should I use if I need invoice numbers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not a UUID. A UUID that sorts by time is convenient for the index, but it is not a sequence: two values created in the same millisecond are ordered by their random bits, and a timestamp can be recovered and predicted. A number with a business meaning wants a database sequence or an explicit counter, with the uniqueness enforced by the database rather than assumed from the identifier."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/uuid-v4-or-v7-for-a-new-table.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>UUID v4 or v7 for a new table</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 40 · Identifiers</p>
+      <h1>UUID v4 or v7 for a new table</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">Both are 128 bits and both will be accepted by every library you have. The choice is not about correctness, it is about what the next ten million inserts do to an index, and what the identifier tells anyone who reads it.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">v4 and v7</span>
+        <span class="cmp-badge free">Bulk generate</span>
+        <span class="cmp-badge free">Read an existing UUID</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Random is private, ordered is cheap</h2>
+      <ul>
+        <li><b>A UUID is 128 bits in five groups.</b> Four bits record the version and two record the variant, so v4 carries 122 random bits and v7 carries a 48-bit millisecond timestamp plus 74 random ones.</li>
+        <li><b>Random keys scatter inserts.</b> A v4 key lands anywhere in a B-tree index, so a busy table ends up writing across every page instead of at the end.</li>
+        <li><b>v7 sorts by time as text.</b> Its first bits are the millisecond, so lexicographic order is creation order — and it also publishes when the row was made.</li>
+        <li><b>Collisions are not the deciding factor.</b> At a billion rows, 122 random bits still give odds around one in ten billion billion; v7's ordering is the reason to choose it, not its uniqueness.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the 128 bits actually hold</h2>
+      <p>A UUID is 128 bits written as 32 hexadecimal digits in five groups: 8-4-4-4-12. Two of those bit groups are not data at all. The version nibble says which version produced the value, and the variant bits tell a reader that the layout is the one the standard defines. Everything else is either random or derived from a clock, depending on the version.</p>
+      <table>
+        <thead><tr><th>Version</th><th>Layout</th><th>Use it for</th><th>The cost</th></tr></thead>
+        <tbody>
+          <tr><td>v4</td><td>122 random bits</td><td>Row ids, request ids, file names, anything</td><td>Does not sort; random insert order</td></tr>
+          <tr><td>v7</td><td>48-bit ms timestamp plus 74 random bits</td><td>Primary keys and event ids read in creation order</td><td>Publishes the creation time</td></tr>
+          <tr><td>v1</td><td>60-bit timestamp, clock sequence, node</td><td>Legacy systems that expect it</td><td>Older generators exposed the MAC address</td></tr>
+          <tr><td>v5 / v3</td><td>Hash of a namespace and a name</td><td>The same input must always give the same id</td><td>Deterministic, so guessable and enumerable</td></tr>
+        </tbody>
+      </table>
+      <p>For a new table the answer is essentially always v4 or v7, and the version nibble is what lets a reader tell them apart later. A pasted UUID that looks like it belongs to a v1 is worth a second look, because a v1 built by an old generator can carry the machine's network address in its last six bytes.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a random key is expensive to insert</h2>
+      <p>A database index is a tree kept in sorted order, and its pages are read and written as whole units. An insert that belongs at the end of the order touches the rightmost page and is cheap; an insert that belongs in the middle touches a page somewhere far away, which is not in memory, and may split it. A v4 key is random, so every insert belongs somewhere else.</p>
+      <p>The effect compounds. A table with ten million rows and random keys ends up with a working set of index pages spread across the whole index rather than a hot region at the end, so the cache holds a smaller fraction of what the writes need. A time-ordered key puts a batch of inserts on the same page, with a shared prefix, which is also why range queries by id become range queries by time.</p>
+      <div class="note"><p>The same reasoning is why the size of the type matters. A UUID stored as a 36-character string occupies more bytes per row than the 16 bytes it represents, and every index entry carries that overhead — which is why most engines offer a native 16-byte type, and why the choice of type is worth making on day one rather than at the first migration.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What v7 gives up</h2>
+      <p>The timestamp is the whole point of v7 and also its leak. Anyone holding the identifier knows the millisecond the row was created, to the millisecond, without querying anything. For an order id in a URL, that is a small disclosure; for an internal record whose existence at a particular moment is sensitive, it is a real one.</p>
+      <p>There is a second, subtler trap: within one millisecond the remaining bits are random, so two v7 values created in the same millisecond do not necessarily sort in creation order. A generator that claims monotonicity has to make the counter inside the millisecond increase, borrowing a millisecond if the counter wraps, which is what the standard's guidance allows and what the page here does.</p>
+      <div class="warn"><p>Do not build a business rule on the order of two identifiers. If the requirement is a sequence number — an invoice number, a ticket position — that is a sequence, not a UUID, and a database sequence or an explicit ordering column answers the question properly. A UUID that sorts by time is a convenience for the index, not a promise about two rows inserted in the same millisecond.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The collision arithmetic, at the scale you will reach</h2>
+      <p>With 122 random bits there are 2 to the 122 possible v4 values. The birthday bound says the chance of any collision among n values is roughly n squared divided by twice that number, which is why the answer stays uninteresting for a very long time.</p>
+      <table>
+        <thead><tr><th>Values generated</th><th>Rough chance of one collision</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>1 million</td><td>about 1 in 10 to the 25</td><td>Nothing to plan for</td></tr>
+          <tr><td>1 billion</td><td>about 1 in 10 to the 19</td><td>Still nothing</td></tr>
+          <tr><td>10 to the 14</td><td>about 1 in a billion</td><td>Where the standard's own guidance draws the line</td></tr>
+          <tr><td>2.7 × 10 to the 18</td><td>about fifty-fifty</td><td>More values than any application creates</td></tr>
+        </tbody>
+      </table>
+      <p>The honest conclusion is that collision risk is not why anyone picks a version. What does matter is the source of the randomness: a v4 built from a non-cryptographic generator is predictable, and a predictable id in a URL is an enumeration. Every serious library draws from the operating system's cryptographic source; a hand-rolled one may not.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a UUID you were handed</h2>
+      <p>Half the time the question is not which to generate but what a value already means. The canonical form has hyphens in the five groups, but uppercase, braces and the hyphen-free form are all the same 128 bits, and a value copied out of a log may be any of them.</p>
+      <ul>
+        <li><b>The version is the first hex digit of the third group.</b> 4 means random, 7 means time-ordered, 1 means a timestamp and node.</li>
+        <li><b>The variant is the first digit of the fourth group.</b> 8, 9, a or b marks the standard layout; anything else is a legacy or non-standard value.</li>
+        <li><b>A nil UUID is all zeros</b> and a max UUID is all f's; both are sentinels rather than identifiers, and a table that contains one has a bug upstream.</li>
+        <li><b>For v7 the timestamp is readable.</b> The first 48 bits are milliseconds since the Unix epoch, so the creation time can be recovered without asking the database.</li>
+      </ul>
+      <p>Reading a value is also how you find a mistake. A hyphen-free v4 that a reader treats as a SHA-256 by length, a v1 whose timestamp does not match anything in the logs, a nil where an id should be — each of those is visible in one paste, and each of them is cheaper to notice there than in a join.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A decision you can write down</h2>
+      <ol>
+        <li>If the rows arrive in time order and the table is large, choose v7 and store it as 16 bytes.</li>
+        <li>If the creation time is sensitive, or the id is shown to users, choose v4 and accept the insert cost.</li>
+        <li>If two rows per millisecond must sort correctly, do not rely on the id: add an ordering column.</li>
+        <li>If the same input must always produce the same id, that is v5, and it is a different tool for a different job.</li>
+        <li>Whichever you pick, take the value from a library that draws on the cryptographic source, and keep the format one form everywhere — uppercase and braces are for displays, not for storage.</li>
+      </ol>
+      <p>The one thing not to do is to switch versions halfway. Two key shapes in one table means the index is ordered by neither, and the migration to fix it is the expensive part. The decision is cheap on day one and awkward in month six, which is the whole reason it is worth ten minutes now.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to choose and generate a UUID for a new table</h2>
+      <p>Decide between random and time-ordered from how the rows arrive and who can see the id, then generate in the version and format the destination expects. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Write down how the rows arrive.</b> Mostly appends in time order points to v7. Mostly arbitrary, or with a creation time that must not be public, points to v4.</li>
+        <li id="step-2"><b>Check the type you will store.</b> Sixteen bytes natively, or 36 characters as text. The choice is a per-row and per-index cost and it is hard to change later.</li>
+        <li id="step-3"><b>Generate a batch in the right version.</b> Up to a hundred at a time, with the case, hyphens and braces the destination expects. Copy the batch rather than pasting one value at a time.</li>
+        <li id="step-4"><b>Read one value back.</b> Confirm the version nibble and the variant bits, and for v7 confirm the timestamp is the moment you generated it.</li>
+        <li id="step-5"><b>Test the insert pattern.</b> Load a thousand rows and look at the index: appends at the end are what v7 was chosen for, and scattered writes mean the key is random in practice.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Generate the value, then read what it says</h2>
+      <p>The generator and reader handle the format; the pages below cover the index behaviour and the randomness behind it.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/uuid-hash.html">UUID and hash tool</a></b><span>v4 and v7 in bulk with the case, hyphen and brace options, plus a reader that reports version, variant and, for v7, the creation millisecond.</span></div>
+        <div class="tool"><b><a href="/qa/uuid-v4-vs-v7-index-locality.html">v4 versus v7 index locality</a></b><span>Why a random key fragments a B-tree and how a time-ordered one keeps inserts at the end of the index.</span></div>
+        <div class="tool"><b><a href="/qa/uuid-v4-collision-and-crypto-randomuuid.html">v4 collisions and the random source</a></b><span>The birthday arithmetic behind the safety margin, and why the generator must not be Math.random.</span></div>
+        <div class="tool"><b><a href="/alternatives/uuid-validator.html">UUID validator</a></b><span>Whether a value you were handed is a UUID at all, and which version it claims to be.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Choose v4 or v7: questions people ask</h2>
+      <div class="qa"><b>Is v7 better than v4?</b><p>It is better for one specific thing: keeping inserts at the end of a sorted index, which keeps a large table's write path cheap. It is worse for another: the identifier publishes the millisecond the row was created to anyone who holds it. Choose on which of those two facts matters more for the table in front of you, and do not switch versions inside one table, because a key that is half random and half ordered is ordered by neither.</p></div>
+      <div class="qa"><b>Can two UUIDs collide?</b><p>In principle, and not in practice at these scales. A v4 carries 122 random bits, so the chance of even one collision stays below one in a billion until about 10 to the 14 values have been generated, and a fifty-fifty chance needs around 2.7 × 10 to the 18. The realistic risk is not the arithmetic, it is the source of randomness: a value built from a predictable generator can be guessed, which matters far more than a collision in any table you will build.</p></div>
+      <div class="qa"><b>Does a UUID have to be stored as text?</b><p>No, and storing it as a 36-character string is the more expensive choice. A UUID is 16 bytes, and most engines have a native type that stores exactly those bytes; a string column stores 36 plus the length, and every index entry carries that overhead. The canonical hyphenated form is a display format. Pick the native type on day one, because changing it later rewrites the table and every index on it.</p></div>
+      <div class="qa"><b>What should I use if I need invoice numbers?</b><p>Not a UUID. A UUID that sorts by time is convenient for the index, but it is not a sequence: two values created in the same millisecond are ordered by their random bits, and a timestamp can be recovered and predicted. A number with a business meaning wants a database sequence or an explicit counter, with the uniqueness enforced by the database rather than assumed from the identifier.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="password-entropy-and-passphrases.html"><b>Measure a password</b><span>Entropy in bits, not vibes</span></a></li>
+          <li><a href="format-sql-without-rewriting-it.html"><b>Format a SQL query</b><span>Without changing what it says</span></a></li>
+          <li><a href="verify-a-checksum-before-you-run-a-file.html"><b>Verify a checksum</b><span>SHA-256 before you run it</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

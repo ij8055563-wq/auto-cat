@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify a SHA-256 Checksum Before You Run the File | AutoCat</title>
+<meta name="description" content="How to check a download against its published SHA-256: where the digest has to come from, why hex and Base64 spellings are the same digest, and what a hash cannot prove.">
+<meta name="keywords" content="verify sha256 checksum, sha256sum compare, file integrity check, hash vs signature, base64 vs hex digest, checksum mismatch download">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Verify a SHA-256 Checksum Before You Run the File">
+<meta property="og:description" content="How to check a download against its published SHA-256: where the digest has to come from, why hex and Base64 spellings are the same digest, and what a hash cannot prove.">
+<meta property="og:url" content="https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Verify a SHA-256 Checksum Before You Run the File">
+<meta name="twitter:description" content="How to check a download against its published SHA-256: where the digest has to come from, why hex and Base64 spellings are the same digest, and what a hash cannot prove.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#webpage",
+      "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html",
+      "name": "Verify a SHA-256 Checksum Before You Run the File",
+      "description": "How to check a download against its published SHA-256: where the digest has to come from, why hex and Base64 spellings are the same digest, and what a hash cannot prove.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Checksum verification on Solana",
+        "description": "Verifying a checksum before you run the file"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Verifying a checksum before you run the file",
+          "item": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#howto",
+      "name": "How to verify a download against its SHA-256",
+      "description": "Hash the file you actually have, then compare the result with the published digest after normalising the spelling.",
+      "totalTime": "PT4M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Get the digest from the publisher's own page",
+          "text": "Over HTTPS, from the project's domain or a signed package registry. A digest that arrived with the download link proves less than one you went and looked up.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check its length and alphabet",
+          "text": "64 hex characters for SHA-256, 40 for SHA-1, 128 for SHA-512. A value of another length is a different algorithm or a truncated paste.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Hash the file where it sits",
+          "text": "Drop it on the page for a local digest, or run sha256sum, shasum -a 256 or Get-FileHash. Do not open and re-save the file first.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare the bytes, not the characters",
+          "text": "Paste both into the compare boxes: case, a sha256: prefix, padding and Base64 versus hex are all normalised to the bytes behind them, so a match is a real match.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Resolve a mismatch in order",
+          "text": "Length, then the file itself, then the spelling, then a fresh download. Treat an unexplained difference as a reason not to run the file.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Move to a signature if one exists",
+          "text": "A hash ties the file to a string; a signature ties it to a key. Check the signature when the publisher publishes one, and say which of the two you verified.",
+          "url": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is SHA-256 enough to know a download is safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is enough to know the file is the one the digest describes, which is a different sentence. Anyone can compute a digest of anything, so a matching hash proves the bytes were not corrupted or substituted between the publisher and you — as long as the digest itself reached you by a trustworthy route. It says nothing about whether the publisher is who the page claims, whether their site was compromised, or whether the program behaves. A signature over the hash is what adds the who."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do two tools show different hashes for the same file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because one of them is not hashing the same bytes. A text editor that saved with different line endings, a terminal that appended a newline to a pasted value, or a tool that hashed the file name rather than its content will all produce a different digest. The other possibility is the algorithm: a 40-character SHA-1 value and a 64-character SHA-256 value are different measurements of the same file, and neither is wrong."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "My checksum does not match — is the file malicious?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not necessarily, and the cheap explanations come first. A truncated download, a saved error page with the right name, an outdated digest on the page, a different release version, or a hex value compared against a Base64 one account for most mismatches. Check the length and spelling of the digest, re-download from the original link and hash again. If it still differs, treat it as unanswered rather than safe, and do not run the file while it is."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I verify a hash with nothing installed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — a browser tab can read a dropped file and hash it through the Web Crypto API without sending it anywhere, which is the useful property when the file is a document you would rather not upload to a third-party checker. The page caps a file at 64 MB because it holds the bytes in memory to hash them; for anything larger, the shell command that streams the file is the better tool."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/verify-a-checksum-before-you-run-a-file.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>Verifying a checksum before you run the file</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 37 · File integrity</p>
+      <h1>Verifying a checksum before you run the file</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A checksum answers one question honestly: are these the exact bytes someone published a digest for. It does not answer who published it, and the difference between those two questions is where most of the risk lives.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">SHA-1 · 256 · 512</span>
+        <span class="cmp-badge free">64 MB local hashing</span>
+        <span class="cmp-badge free">Digest compare</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Hash the file you have, compare it with the digest you were given</h2>
+      <ul>
+        <li><b>A digest is fixed-size.</b> SHA-1 is 160 bits and 40 hex characters, SHA-256 is 256 bits and 64, SHA-512 is 512 bits and 128. A value of the wrong length is not that digest.</li>
+        <li><b>Spellings are not values.</b> Hex and Base64 of the same digest are the same bytes; a comparison should normalise case, padding and a <code>sha256:</code> prefix before it decides.</li>
+        <li><b>The channel matters more than the algorithm.</b> A digest published next to the file it verifies proves the download completed, not that the publisher is who the page says.</li>
+        <li><b>A hash is not a signature.</b> Only a signature ties a file to a key you already trust; SHA-256 ties it to a string you were handed.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the digest is</h2>
+      <p>A cryptographic hash takes any input — a text, a 4 GB image, a whole disk — and returns a fixed-length value. Change one bit of the input and the output changes completely and unpredictably; the same input always gives the same output. That is all a checksum is, and it is enough for two jobs: detecting corruption, and confirming that two files are byte-identical.</p>
+      <table>
+        <thead><tr><th>Algorithm</th><th>Output</th><th>Hex characters</th><th>Where you still meet it</th></tr></thead>
+        <tbody>
+          <tr><td>SHA-1</td><td>160 bits</td><td>40</td><td>Old release pages, git object ids, legacy signatures</td></tr>
+          <tr><td>SHA-256</td><td>256 bits</td><td>64</td><td>Almost every download page and package registry today</td></tr>
+          <tr><td>SHA-512</td><td>512 bits</td><td>128</td><td>Long-lived archives and some signing tools</td></tr>
+          <tr><td>MD5</td><td>128 bits</td><td>32</td><td>Checksums for accidental corruption only — collisions are trivial to construct</td></tr>
+        </tbody>
+      </table>
+      <p>Length is the first check, and it catches the most common mistake: comparing a SHA-1 digest with a SHA-256 one, or pasting a truncated value out of a table that wrapped the line. The second check is that the value is hexadecimal at all — a Base64 digest uses letters beyond F and often ends in padding, and the two spellings of the same digest are not the same characters.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the digest has to come from</h2>
+      <p>A hash proves integrity against a reference. If the reference travelled the same way as the file, the pair proves only that the trip did not corrupt either — an attacker who can replace one can replace both. This is the part a checksum page cannot fix, and it is worth saying plainly rather than implying that a green match means safe.</p>
+      <ul>
+        <li><b>Best:</b> a digest on a page served over HTTPS from the project's own domain, read in a browser you trust, ideally cross-checked against a second source.</li>
+        <li><b>Reasonable:</b> a digest from a package manager's signing key, because the manager verifies a signature rather than a string.</li>
+        <li><b>Weak:</b> a digest in the same forum post, mirror or email that delivered the link. It confirms the download completed; it does not confirm who wrote the file.</li>
+        <li><b>Not a check:</b> the file's name, its size, or a screenshot of its properties. All three are easy to reproduce.</li>
+      </ul>
+      <div class="note"><p>Signatures are the next step up, and they answer the other question. A signed release is verified with the publisher's public key — the file is hashed, the signature is checked against the hash, and the result says that whoever holds that key produced this file. The hash is still doing the work; the signature is what makes the hash mean something about a person.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Computing it in the tab versus in a shell</h2>
+      <p>Both are the same arithmetic. A shell has the advantage of size and scriptability; a browser tab has the advantage of not needing anything installed and of never sending the file anywhere, which matters for a document you would rather not upload.</p>
+      <ul>
+        <li><b>In the tab:</b> the file is read with the File API, hashed through <code>crypto.subtle.digest</code> and printed as hex and Base64. The page caps a dropped file at 64 MB, which is a memory decision rather than a cryptographic one.</li>
+        <li><b>On Linux and macOS:</b> <code>sha256sum file</code> or <code>shasum -a 256 file</code>, and <code>sha256sum -c</code> against a published list.</li>
+        <li><b>On Windows:</b> <code>Get-FileHash -Algorithm SHA256 file</code> in PowerShell, or <code>certutil -hashfile file SHA256</code>.</li>
+        <li><b>In a script:</b> compare in code rather than by eye — a 64-character value is not something a person compares reliably, and a partial match is not a match.</li>
+      </ul>
+      <div class="warn"><p>Hash the file, not a copy of its text. A text editor that saves with a different line ending, or a terminal that appends a newline when you paste, produces different bytes and therefore a different digest. If a text file's checksum disagrees and the file looks fine, check the endings and the trailing newline before assuming the download is broken.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading a mismatch without panicking</h2>
+      <p>Most mismatches are not attacks. The order below resolves nearly all of them, cheapest first.</p>
+      <ol>
+        <li>Check the length and the alphabet of the digest you were given. A 40-character value compared against a 64-character one is a mismatch by construction.</li>
+        <li>Confirm you hashed the file and not a stub: a failed download often leaves a small HTML error page with the right file name.</li>
+        <li>Normalise the spellings. Upper and lower case are the same digest, a <code>sha256:</code> prefix is a label, and Base64 is the same 32 bytes in a different notation.</li>
+        <li>Re-download from the original link and hash again. A truncated transfer is the single most common cause.</li>
+        <li>Only then treat it as a real difference: an intercepted download, a modified mirror, or a version that was replaced without the page being updated.</li>
+      </ol>
+      <p>A mismatch you cannot explain is a reason not to run the file, and that decision costs nothing. There is no version of this where running it first and finding out later is the better order.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a matching digest still does not prove</h2>
+      <p>It is worth being precise here, because a green match invites more confidence than the arithmetic supports.</p>
+      <ul>
+        <li><b>Not who made it.</b> Anyone can publish a digest of anything. Without a signature or a trusted registry, the match says the bytes are the ones the digest describes.</li>
+        <li><b>Not that it is safe.</b> A correctly hashed installer can be malware if the publisher's page or account was compromised. The hash does not have an opinion about behaviour.</li>
+        <li><b>Not that it is the version you meant.</b> An old, correctly hashed release with a known bug matches its digest perfectly.</li>
+        <li><b>Not that nothing else changed.</b> A hash covers one file. A package that installs twelve files needs twelve checks, or one signature over the set.</li>
+      </ul>
+      <p>So the practical rule is short. Verify the hash every time a download page publishes one, because it is cheap and it catches corruption and mirror substitution. Verify a signature when the publisher offers one, because that is the part that answers who. And keep the two sentences separate when you tell someone else what you checked.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to verify a download against its SHA-256</h2>
+      <p>Hash the file you actually have, then compare the result with the published digest after normalising the spelling. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Get the digest from the publisher's own page.</b> Over HTTPS, from the project's domain or a signed package registry. A digest that arrived with the download link proves less than one you went and looked up.</li>
+        <li id="step-2"><b>Check its length and alphabet.</b> 64 hex characters for SHA-256, 40 for SHA-1, 128 for SHA-512. A value of another length is a different algorithm or a truncated paste.</li>
+        <li id="step-3"><b>Hash the file where it sits.</b> Drop it on the page for a local digest, or run sha256sum, shasum -a 256 or Get-FileHash. Do not open and re-save the file first.</li>
+        <li id="step-4"><b>Compare the bytes, not the characters.</b> Paste both into the compare boxes: case, a sha256: prefix, padding and Base64 versus hex are all normalised to the bytes behind them, so a match is a real match.</li>
+        <li id="step-5"><b>Resolve a mismatch in order.</b> Length, then the file itself, then the spelling, then a fresh download. Treat an unexplained difference as a reason not to run the file.</li>
+        <li id="step-6"><b>Move to a signature if one exists.</b> A hash ties the file to a string; a signature ties it to a key. Check the signature when the publisher publishes one, and say which of the two you verified.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Hash it, compare it, read what it means</h2>
+      <p>One page computes and compares; the others cover the shell commands and the signature above the hash.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/uuid-hash.html">UUID and hash tool</a></b><span>SHA-1, SHA-256 and SHA-512 of text or a dropped file, in hex and Base64, with a compare box that normalises both spellings.</span></div>
+        <div class="tool"><b><a href="/alternatives/file-checksum-sha256-no-upload.html">File checksum, no upload</a></b><span>The same file hashing explained for the case where the file must not leave the machine at all.</span></div>
+        <div class="tool"><b><a href="/alternatives/text-sha256-hash.html">Text SHA-256</a></b><span>Hashing a string rather than a file, and why a trailing newline changes the answer.</span></div>
+        <div class="tool"><b><a href="/cheatsheets/openssl-x509-cheatsheet.html">OpenSSL and X.509 sheet</a></b><span>The commands behind a signature, the certificate that carries the key, and how verification reports a failure.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Verify a checksum: questions people ask</h2>
+      <div class="qa"><b>Is SHA-256 enough to know a download is safe?</b><p>It is enough to know the file is the one the digest describes, which is a different sentence. Anyone can compute a digest of anything, so a matching hash proves the bytes were not corrupted or substituted between the publisher and you — as long as the digest itself reached you by a trustworthy route. It says nothing about whether the publisher is who the page claims, whether their site was compromised, or whether the program behaves. A signature over the hash is what adds the who.</p></div>
+      <div class="qa"><b>Why do two tools show different hashes for the same file?</b><p>Usually because one of them is not hashing the same bytes. A text editor that saved with different line endings, a terminal that appended a newline to a pasted value, or a tool that hashed the file name rather than its content will all produce a different digest. The other possibility is the algorithm: a 40-character SHA-1 value and a 64-character SHA-256 value are different measurements of the same file, and neither is wrong.</p></div>
+      <div class="qa"><b>My checksum does not match — is the file malicious?</b><p>Not necessarily, and the cheap explanations come first. A truncated download, a saved error page with the right name, an outdated digest on the page, a different release version, or a hex value compared against a Base64 one account for most mismatches. Check the length and spelling of the digest, re-download from the original link and hash again. If it still differs, treat it as unanswered rather than safe, and do not run the file while it is.</p></div>
+      <div class="qa"><b>Can I verify a hash with nothing installed?</b><p>Yes — a browser tab can read a dropped file and hash it through the Web Crypto API without sending it anywhere, which is the useful property when the file is a document you would rather not upload to a third-party checker. The page caps a file at 64 MB because it holds the bytes in memory to hash them; for anything larger, the shell command that streams the file is the better tool.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="password-entropy-and-passphrases.html"><b>Measure a password</b><span>Entropy in bits, not vibes</span></a></li>
+          <li><a href="review-a-diff-before-you-commit.html"><b>Review a diff</b><span>The marks, and what they leave out</span></a></li>
+          <li><a href="preview-a-readme-before-you-publish-it.html"><b>Preview a README</b><span>Before it goes public</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

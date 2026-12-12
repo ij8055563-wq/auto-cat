@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCAG Contrast With Transparency: Blend First, Then Measure | AutoCat</title>
+<meta name="description" content="How to check WCAG AA and AAA contrast when one colour is translucent: composite the alpha over what sits behind it, then use the relative-luminance formula on the result.">
+<meta name="keywords" content="wcag contrast checker, contrast ratio alpha, aa aaa text contrast, relative luminance formula, translucent text accessibility, color converter hex alpha">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-guides42a">
+<link rel="canonical" href="https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="WCAG Contrast With Transparency: Blend First, Then Measure">
+<meta property="og:description" content="How to check WCAG AA and AAA contrast when one colour is translucent: composite the alpha over what sits behind it, then use the relative-luminance formula on the result.">
+<meta property="og:url" content="https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="WCAG Contrast With Transparency: Blend First, Then Measure">
+<meta name="twitter:description" content="How to check WCAG AA and AAA contrast when one colour is translucent: composite the alpha over what sits behind it, then use the relative-luminance formula on the result.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#webpage",
+      "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html",
+      "name": "WCAG Contrast With Transparency: Blend First, Then Measure",
+      "description": "How to check WCAG AA and AAA contrast when one colour is translucent: composite the alpha over what sits behind it, then use the relative-luminance formula on the result.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Contrast and alpha on Solana",
+        "description": "WCAG contrast when one of the two colours is translucent"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "WCAG contrast when one of the two colours is translucent",
+          "item": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#howto",
+      "name": "How to check contrast when a colour is translucent",
+      "description": "Flatten the alpha onto what sits behind it, then measure the resulting pair at both text sizes, and check the design cases the ratio cannot see.",
+      "totalTime": "PT5M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Write both colours down as they are computed",
+          "text": "The text colour including its alpha, and the colour actually behind it — not the page colour if a card sits in between.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Flatten from the bottom up",
+          "text": "Blend the background onto the page, then blend the text onto that result. A translucent pair read top down gives a different, usually kinder, number.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Measure the flattened pair",
+          "text": "Linearize each channel, apply the 0.2126, 0.7152 and 0.0722 weights, and divide the brighter luminance plus 0.05 by the darker plus 0.05.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Compare at both sizes",
+          "text": "4.5:1 for body text and 3:1 for large text at AA; 7:1 and 4.5:1 at AAA. The same number appears twice in the verdict for a reason.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Check the cases a number cannot see",
+          "text": "Thin weights, text over a photograph or gradient, focus rings against their own background, and the dark-mode version of the same pair.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Take the palette, not just the pair",
+          "text": "Store the value as HEX, use the eleven-step scale for surfaces and text, and re-check the pairs you actually ship rather than the one you tested.",
+          "url": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does my transparent text colour pass the contrast check but look invisible?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the checker measured the RGB channels and skipped the alpha. A colour at zero alpha has whatever RGB the hex says, and the formula happily reports 21:1 for black on white while the reader sees nothing at all. The measurement has to be taken on the composited colour: blend the text colour onto the background by its alpha, blend the background onto the page if it is translucent too, and measure the two opaque results."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What ratio do I need for normal body text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "4.5:1 for WCAG AA and 7:1 for AAA. Large text — around 24px regular, or 18.66px bold and above — needs 3:1 at AA and 4.5:1 at AAA, and non-text parts such as icons and focus rings need 3:1 at both levels. The size rule is not an exemption for small text on a large screen: it is about stroke thickness, so a thin font at a large size should still be judged closer to the body-text threshold."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 21:1 the maximum, and what is 1:1?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "21:1 is black against white, the widest pair the formula can produce. 1:1 is a colour against itself, or anything that ends up compositing to the same colour — which is what a fully transparent layer measures once the alpha is taken into account. A ratio never falls below 1 because luminance is never negative, so a result of 0.8 in a tool means the tool is measuring something other than a contrast ratio."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does passing WCAG mean the text is readable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It means the two colours have enough luminance difference at that size. Readability also depends on weight, letter-spacing, the background behind the text — a photograph, a gradient, a busy pattern — and on whether two states can be told apart by a reader with colour-vision deficiency. Use the ratio as the floor, not the finish, and check the lightest and darkest part of an image background separately and take the worse result."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/wcag-contrast-and-alpha-blending.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "26 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>WCAG contrast when one of the two colours is translucent</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 35 · Accessibility</p>
+      <h1>WCAG contrast when one of the two colours is translucent</h1>
+      <p class="lg-meta">Published 12 December 2026 · Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A contrast ratio is measured between two solid colours. Put a translucent layer in front of one of them and the pair you think you are checking is not the pair a reader sees — the number comes out generous exactly when the text is hardest to see.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">AA and AAA</span>
+        <span class="cmp-badge free">Alpha aware</span>
+        <span class="cmp-badge free">HEX · RGB · HSL</span>
+        <span class="cmp-badge free">Free</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Composite the alpha first, then run the formula</h2>
+      <ul>
+        <li><b>The formula is fixed.</b> Linearize each channel, weight them 0.2126, 0.7152 and 0.0722, then divide the brighter luminance plus 0.05 by the darker plus 0.05.</li>
+        <li><b>The thresholds depend on size.</b> Body text needs 4.5:1 for AA and 7:1 for AAA; large text — about 24px, or 18.66px bold — needs 3:1 and 4.5:1.</li>
+        <li><b>Transparency is not a colour.</b> A text colour at 50% alpha over white is a lighter colour, and that lighter colour is what has to pass.</li>
+        <li><b>A passing ratio can still fail.</b> Thin weights, coloured text on a photograph and focus rings on a busy background all lose contrast the ratio does not see.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the ratio is actually measuring</h2>
+      <p>WCAG's contrast ratio is a comparison of relative luminance: how much light a colour reflects, from 0 for black to 1 for white. Each sRGB channel is made linear — divided by 12.92 below a small threshold, and otherwise raised to the power 2.4 after adding 0.055 and dividing by 1.055 — then the three are weighted by the eye's sensitivity: 0.2126 red, 0.7152 green, 0.0722 blue. The ratio is the brighter result plus 0.05, divided by the darker plus 0.05, which is why it runs from 1:1 to 21:1 and never below 1.</p>
+      <p>The same pair can pass or fail depending on the size of the type, and that is by design rather than a loophole. Large text is defined as roughly 18pt, or 14pt bold — 24px and 18.66px at the usual 96 dpi — and its thresholds are lower because thick strokes carry more edge information to the eye. The four numbers worth memorising are 4.5:1 and 3:1 for AA, and 7:1 and 4.5:1 for AAA, in that order for body and large text. Non-text interface parts — icons, borders, focus rings — sit at 3:1.</p>
+      <div class="note"><p>Nothing about this is a browser feature. It is arithmetic over the two colours you chose, which is why it can be checked in a tab on a static file and why the answer does not depend on the operating system's colour settings, a night-light filter or the display's brightness.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why alpha breaks the number</h2>
+      <p>A colour with an alpha channel is not a colour; it is a recipe for modifying whatever is behind it. <code>#00000000</code> over white produces white. Over black it produces black. The same value measures 21:1 in one place and 1:1 in the other, and a checker that ignores the alpha and reads the RGB channels will confidently report the first while the page shows the second.</p>
+      <p>The fix is one extra step: composite before measuring. Each channel of the text colour is blended onto the background colour by its alpha, giving an opaque colour, and that result is blended onto the page colour if the background itself is translucent. Only then does the luminance formula apply. In practice the order matters — a translucent card over a translucent overlay has to be flattened from the bottom up, not top down.</p>
+      <table>
+        <thead><tr><th>Text colour</th><th>Behind it</th><th>Ratio if alpha is ignored</th><th>Ratio actually shown</th></tr></thead>
+        <tbody>
+          <tr><td>#00000000 (fully transparent)</td><td>White</td><td>21:1, the ratio of black</td><td>1:1 — nothing is visible</td></tr>
+          <tr><td>#00000080 (black at 50%)</td><td>White</td><td>21:1</td><td>about 4.0:1</td></tr>
+          <tr><td>#FFFFFF80 (white at 50%)</td><td>Black</td><td>21:1</td><td>about 4.0:1</td></tr>
+          <tr><td>#14F195 (opaque)</td><td>White</td><td>its own honest value</td><td>the same value</td></tr>
+        </tbody>
+      </table>
+      <div class="warn"><p>Disabled controls are the usual place this hides. A grey button label at 60% opacity over a tinted card is three blends deep, and it often lands near 2:1. That may be an accepted pattern for a disabled state — WCAG exempts inactive components — but it must be a decision, not the result of a checker that read the hex and skipped the alpha.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Colour on a photograph or a gradient</h2>
+      <p>A ratio needs a single background colour. Banner text over a photo does not have one, so a single number is either the best case or the worst case and neither is the answer. The honest method is to check the lightest and the darkest part of the image behind the text and take the worse of the two, then fix the design until the worse case passes.</p>
+      <p>Two fixes work better than picking a better colour. A scrim — a semi-transparent dark layer between the image and the text — turns a photograph into one translucent colour, which can then be checked like any other pair. A solid text plate around the text does the same thing with a harder edge. Both are checkable; a text shadow is not, because a shadow improves perceived legibility without changing any measured colour pair.</p>
+      <p class="fine">A gradient is the same problem in one dimension. Sample it at both ends, and at the point where the text sits, not at the middle of the element — centered text on a radial gradient is exactly where the lightest value usually is.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where a passing ratio is still not enough</h2>
+      <p>The ratio describes two colours, and text is more than two colours. These are the cases where a page can be formally compliant and still hard to read, and they are worth checking before a complaint arrives.</p>
+      <ul>
+        <li><b>Thin weights.</b> The same colour pair at 300 weight has thinner strokes than at 600, and the perceived contrast drops with the stroke width. A pair that just passes at 4.5:1 is not the pair to use for the lightest weight on the page.</li>
+        <li><b>Small caps and letter-spacing.</b> Tracking opens gaps inside a word, which reduces the density of the glyph mass a reader's eye integrates.</li>
+        <li><b>Focus rings.</b> A ring that passes against the page but not against the button behind it disappears exactly when it matters. Check it against both.</li>
+        <li><b>Dark mode.</b> The same palette inverted is a different pair of colours with a different ratio, and the accent that passed on white rarely passes on near-black at the same weight.</li>
+      </ul>
+      <p>There is also a colour-vision angle the ratio does not cover. Two colours can sit at 6:1 and still be indistinguishable to a reader with deuteranopia, which is why a link colour inside body text should be distinguished by more than hue — an underline, a weight change or a marker. The ratio answers whether the text can be seen, not whether two states can be told apart.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Picking a palette that stays checkable</h2>
+      <p>The practical reason teams fail this check is not one bad colour, it is a palette built by eye and tested at the end. The eleven-step scale the colour page generates — 50 through 950, the brand colour at 500 — makes the testing cheap, because the light background and the dark text already come from the same scale and their ratio is predictable.</p>
+      <ul>
+        <li>500 is the brand colour; 50 to 200 are the tinted surfaces; 700 to 950 are the text and border values.</li>
+        <li>Put body text at 900 or 950 on a 50 surface, not 500 on 50. The accent is for large text and non-text parts.</li>
+        <li>Check the pair, not the swatch: the same 500 reads differently on 50 than on 900.</li>
+        <li>Keep the HEX value as the source of truth. HSL is for choosing a shade by eye, and a round-tripped HSL value can land one step away from where it started.</li>
+      </ul>
+      <p>That last point saves a real argument. HSL is easier for a person to adjust — keep the hue, lower the lightness — which is exactly why a designer will hand back a value that has been through HSL and come back slightly different. Storing the HEX and using HSL for choosing keeps the measured number and the designed colour the same thing.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to check contrast when a colour is translucent</h2>
+      <p>Flatten the alpha onto what sits behind it, then measure the resulting pair at both text sizes, and check the design cases the ratio cannot see. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Write both colours down as they are computed.</b> The text colour including its alpha, and the colour actually behind it — not the page colour if a card sits in between.</li>
+        <li id="step-2"><b>Flatten from the bottom up.</b> Blend the background onto the page, then blend the text onto that result. A translucent pair read top down gives a different, usually kinder, number.</li>
+        <li id="step-3"><b>Measure the flattened pair.</b> Linearize each channel, apply the 0.2126, 0.7152 and 0.0722 weights, and divide the brighter luminance plus 0.05 by the darker plus 0.05.</li>
+        <li id="step-4"><b>Compare at both sizes.</b> 4.5:1 for body text and 3:1 for large text at AA; 7:1 and 4.5:1 at AAA. The same number appears twice in the verdict for a reason.</li>
+        <li id="step-5"><b>Check the cases a number cannot see.</b> Thin weights, text over a photograph or gradient, focus rings against their own background, and the dark-mode version of the same pair.</li>
+        <li id="step-6"><b>Take the palette, not just the pair.</b> Store the value as HEX, use the eleven-step scale for surfaces and text, and re-check the pairs you actually ship rather than the one you tested.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Measure the pair, then build the scale</h2>
+      <p>Four pages that turn one colour into the three notations, a verdict and a palette you can test.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/color-converter.html">Color converter and contrast checker</a></b><span>HEX, RGB and HSL both ways with alpha, and a WCAG AA/AAA verdict on the real text pair, flattened before it is measured.</span></div>
+        <div class="tool"><b><a href="/alternatives/wcag-contrast-checker.html">WCAG contrast checker</a></b><span>The same thresholds stated as a single pass-or-fail page, useful when the question is only whether the pair passes.</span></div>
+        <div class="tool"><b><a href="/alternatives/color-shades-generator.html">Colour shades generator</a></b><span>An eleven-step tint and shade scale from one brand colour, which is what makes the surfaces testable in the first place.</span></div>
+        <div class="tool"><b><a href="/alternatives/color-converter-online.html">HEX, RGB and HSL converter</a></b><span>The conversion on its own, when a value has to move between a design file and a stylesheet.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Check WCAG contrast: questions people ask</h2>
+      <div class="qa"><b>Why does my transparent text colour pass the contrast check but look invisible?</b><p>Because the checker measured the RGB channels and skipped the alpha. A colour at zero alpha has whatever RGB the hex says, and the formula happily reports 21:1 for black on white while the reader sees nothing at all. The measurement has to be taken on the composited colour: blend the text colour onto the background by its alpha, blend the background onto the page if it is translucent too, and measure the two opaque results.</p></div>
+      <div class="qa"><b>What ratio do I need for normal body text?</b><p>4.5:1 for WCAG AA and 7:1 for AAA. Large text — around 24px regular, or 18.66px bold and above — needs 3:1 at AA and 4.5:1 at AAA, and non-text parts such as icons and focus rings need 3:1 at both levels. The size rule is not an exemption for small text on a large screen: it is about stroke thickness, so a thin font at a large size should still be judged closer to the body-text threshold.</p></div>
+      <div class="qa"><b>Is 21:1 the maximum, and what is 1:1?</b><p>21:1 is black against white, the widest pair the formula can produce. 1:1 is a colour against itself, or anything that ends up compositing to the same colour — which is what a fully transparent layer measures once the alpha is taken into account. A ratio never falls below 1 because luminance is never negative, so a result of 0.8 in a tool means the tool is measuring something other than a contrast ratio.</p></div>
+      <div class="qa"><b>Does passing WCAG mean the text is readable?</b><p>It means the two colours have enough luminance difference at that size. Readability also depends on weight, letter-spacing, the background behind the text — a photograph, a gradient, a busy pattern — and on whether two states can be told apart by a reader with colour-vision deficiency. Use the ratio as the floor, not the finish, and check the lightest and darkest part of an image background separately and take the worse result.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 42 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="preview-a-readme-before-you-publish-it.html"><b>Preview a README</b><span>Before it goes public</span></a></li>
+          <li><a href="compress-a-photo-without-losing-its-context.html"><b>Compress a photo</b><span>EXIF, colour and the real size</span></a></li>
+          <li><a href="review-a-diff-before-you-commit.html"><b>Review a diff</b><span>The marks, and what they leave out</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 12 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
