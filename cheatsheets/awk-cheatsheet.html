@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>awk Cheat Sheet: Sums, Joins, Dedupe and mawk Traps | AutoCat</title>
+<meta name="description" content="awk in one page: the field model behind $0, NF and NR, a column sum and a two-file join that work, and the four traps — string comparison, -v escapes, \d, and printf rounding.">
+<meta name="keywords" content="awk cheat sheet, awk sum column, awk if, awk NR NF, awk join two files, awk associative array, awk uniq by column, awk printf, awk -v, mawk vs gawk, awk delete array, awk string comparison, awk substring">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/awk-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="awk Cheat Sheet: Sums, Joins, Dedupe and mawk Traps | AutoCat">
+<meta property="og:description" content="awk in one page: the field model behind $0, NF and NR, a column sum and a two-file join that work, and the four traps — string comparison, -v escapes, \d, and printf rounding.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/awk-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="awk Cheat Sheet: Sums, Joins, Dedupe and mawk Traps | AutoCat">
+<meta name="twitter:description" content="awk in one page: the field model behind $0, NF and NR, a column sum and a two-file join that work, and the four traps — string comparison, -v escapes, \d, and printf rounding.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html",
+      "name": "awk cheat sheet: column sums, joins, dedupe and the four lines mawk will not run",
+      "description": "awk in one page: the field model behind $0, NF and NR, a column sum and a two-file join that work, and the four traps — string comparison, -v escapes, \\d, and printf rounding.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "awk cheat sheet: column sums, joins, dedupe and the four lines mawk will not run",
+          "item": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/awk-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does awk print 0 instead of an error for a column that does not exist?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a field past NF, like an array key never set, reads as the empty string, and the empty string is also numeric 0. $3 on a two-field record is \"\", so s+=$3 adds nothing and $3==0 is true. Guard with NF>=3 when the input is not uniform."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is 10 less than 9 in awk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because awk compares two strings as text. \"10\" and \"9\" are both string constants, so \"10\" < \"9\" is true, while 10 < 9 with number constants is false. A field from the input is a <em>numeric string</em> and is compared as a number, which is why $4 &gt; 1000 works without converting anything."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is \\d a digit class in awk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. POSIX extended regular expressions have no \\d, \\s or \\b, and mawk reads \\d as the letter d: on the input d5, $0 ~ /\\d/ is true. Use [[:digit:]], [[:space:]] and a word boundary written as (^|[^[:alnum:]_]) around the word."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did awk -i inplace fail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because -i inplace is a gawk extension (4.1 and later) and the awk on Debian, Ubuntu and many containers is mawk, which answers awk: not an option: -i. The portable form is awk '...' file &gt; tmp &amp;&amp; mv tmp file, which also keeps the original inode question visible instead of hiding it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can awk sum a column that has thousands separators or a currency sign?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not directly: 1,200 splits at the comma if -F, is set and is otherwise a string, and $4+0 on $1,200 is 0. Strip the punctuation first — gsub(/[^0-9.-]/, \"\", $4) — then add, and remember that a decimal comma and a thousands comma cannot both be handled by one substitution."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The awk cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · awk · records and fields</p>
+    <h1>awk cheat sheet: column sums, joins, dedupe and the four lines mawk will not run</h1>
+    <p class="lg-meta">Checked 12 December 2026 · mawk 1.3.4 20250131 as awk, run on 12 December 2026; gawk-only features read from the GNU awk 5 manual · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">awk is one loop over records with two automatic variables: <code>NR</code> counts records read and <code>NF</code> counts the fields in this one. Everything useful is a small program inside that loop — a sum, a filter, a lookup into an array keyed by a column, a two-file join that fits in four lines. The trouble is never the loop; it is that awk compares <code>"10"</code> and <code>"9"</code> as text, that <code>-v</code> and the command line process backslashes differently, and that the awk on most Linux systems is mawk, which has no <code>gensub</code>, no <code>asort</code> and no <code>-i inplace</code>. Every output on this page was printed by mawk 1.3.4 on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The awk cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A record is a line and a field is a column.</b> <code>$0</code> is the whole record, <code>$1</code> to <code>$NF</code> are the fields split on <code>FS</code> (a single space by default, meaning runs of blanks), and <code>NF</code>/<code>NR</code> are already set for every record.</li>
+        <li><b>Arrays are keyed by strings.</b> <code>c[$1]=$4</code> builds a lookup without declaring anything; reading a key that was never set yields <code>""</code> and <code>0</code>, and <code>for (k in c)</code> visits keys in an order awk does not promise.</li>
+        <li><b>mawk has no gensub, asort or -i inplace.</b> It also treats <code>\d</code> and <code>\s</code> as the letters d and s, so a pattern copied from a PCRE has to become <code>[[:digit:]]</code> and <code>[[:space:]]</code> before it means anything.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The one-liners worth keeping</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Job</th><th>Line</th><th>What it prints</th></tr></thead>
+        <tbody>
+          <tr><td>Sum a column</td><td><code>awk -F, 'NR&gt;1 {s+=$4} END {print s}' data.csv</code></td><td>the total of field 4, header skipped</td></tr>
+          <tr><td>Average</td><td><code>awk -F, 'NR&gt;1 {s+=$4; n++} END {print s/n}' data.csv</code></td><td>prints nothing useful when <code>n</code> is 0 — guard it</td></tr>
+          <tr><td>Filter by a number</td><td><code>awk -F, '$4 &gt; 1000' data.csv</code></td><td>every record whose 4th field is more than 1000</td></tr>
+          <tr><td>Group and total</td><td><code>awk -F, '{c[$3]+=$4} END {for (k in c) print k, c[k]}' data.csv</code></td><td>one line per city, summed, in no particular order</td></tr>
+          <tr><td>Dedupe by a key</td><td><code>awk -F, '!seen[$1]++' data.csv</code></td><td>the first record for each distinct field 1</td></tr>
+          <tr><td>Print selected columns</td><td><code>awk -F, '{print $2, $4}' data.csv</code></td><td>two columns joined by <code>OFS</code></td></tr>
+          <tr><td>Change a field</td><td><code>awk -F, 'BEGIN{OFS=","} {$2="X"; print}' data.csv</code></td><td>the record rebuilt with field 2 replaced</td></tr>
+          <tr><td>Match a pattern in one column</td><td><code>awk -F, '$2 ~ /^A/' data.csv</code></td><td>records whose field 2 starts with A</td></tr>
+          <tr><td>Two-file join</td><td><code>awk -F, 'NR==FNR{c[$1]=$2; next} {print $0, c[$1]}' map.csv data.csv</code></td><td>each data line with the map value appended</td></tr>
+        </tbody>
+      </table></div>
+      <p>Every one of those was run against the same four-line file, so the outputs in the rest of this page line up with them: a header line and <code>1,Ann,Seoul,1200</code>, <code>2,Bob,Busan,900</code>, <code>3,Cid,Seoul,1500</code>. The sum is <code>3600</code>.</p>
+
+      <h2>The field model, measured</h2>
+      <pre><code>awk -F, '{print NR, NF, $NF, $(NF-1)}' data.csv
+1 4 amount city
+2 4 1200 Seoul
+3 4 900 Busan
+4 4 1500 Seoul
+
+printf '   a b\n' | awk '{print NF, "[" $1 "]"}'
+2 [a]
+
+echo 'a b c' | awk 'BEGIN{OFS="-"}{$1=$1; print}'
+a-b-c
+
+echo 'a b c' | awk '{NF=2; print; print NF}'
+a b
+2</code></pre>
+      <p>Three things follow from that output. <code>NF</code> is the field count of the current record, so <code>$NF</code> is the last field and <code>$(NF-1)</code> the one before it without knowing how many there are. The default <code>FS</code> of a single space means <em>runs</em> of whitespace with leading and trailing blanks ignored, which is why <code>NF</code> is 2 and not 5 for <code>   a b</code>. And assigning to a field rebuilds <code>$0</code> with <code>OFS</code> — the only reason <code>$1=$1</code> is the shortest way to normalise a delimiter — while print with commas never rebuilds anything, which is why <code>print $1, $2</code> uses <code>OFS</code> but <code>print</code> alone prints the original spacing.</p>
+
+      <h2>Two files in one pass: NR==FNR</h2>
+      <pre><code>printf '1,Ann\n' &gt; names.csv
+printf '1,Seoul\n' &gt; cities.csv
+awk -F, 'NR==FNR{c[$1]=$2; next} {print $0, c[$1]}' names.csv cities.csv
+1,Seoul Ann</code></pre>
+      <p><code>NR</code> counts all records read so far and <code>FNR</code> restarts at 1 for each file, so <code>NR==FNR</code> is true only while awk is reading the first file. <code>next</code> skips the second rule for those records. This is the whole of a lookup join; the alternative is the <code>FILENAME</code> check, which is the same thing written longer. It breaks the moment a file is empty (FNR and NR are both 0 on the first record of the second file), so a guard of <code>NR==FNR</code> plus a known non-empty first file is what the pattern assumes.</p>
+
+      <h2>The four traps</h2>
+      <pre><code>awk 'BEGIN{a="10"; b="9"; print (a&lt;b); print (a+0&lt;b+0)}'
+1
+0
+
+awk 'BEGIN{if ("08" == 8) print "eq"; else print "ne"}'
+ne
+
+awk -v s='a\tb' 'BEGIN{print length(s)}'; awk 'BEGIN{print length(ARGV[1])}' 'a\tb'
+3
+4
+
+printf 'd5\n' | awk '{print ($0 ~ /\d/); print ($0 ~ /[[:digit:]]/)}'
+1
+1
+
+awk 'BEGIN{printf "%.0f %.0f %.0f\n", 2.5, 3.5, 0.5}'
+2 4 0</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>What you write</th><th>What awk does</th><th>The fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>"10" &lt; "9"</code></td><td>true — both are strings, so it compares characters</td><td>force the number: <code>a+0 &lt; b+0</code>, or compare a field, which awk treats as numeric when it looks numeric</td></tr>
+          <tr><td><code>awk -v s='a\tb'</code></td><td>the escape is processed, so <code>length(s)</code> is 3</td><td>the same value as <code>ARGV[1]</code> is 4 characters, because a command-line operand is not unescaped</td></tr>
+          <tr><td><code>/\d/</code> or <code>/\s/</code></td><td>matches the letter d or s — POSIX ERE has no such class</td><td><code>[[:digit:]]</code>, <code>[[:space:]]</code></td></tr>
+          <tr><td><code>printf "%.0f", 2.5</code></td><td>2 — C rounding is half-to-even, so 0.5 prints 0 and 3.5 prints 4</td><td>add 0.5 or use <code>int(x+0.5)</code> when you want halves to go up</td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>\d</code> line is the one to read twice: both prints are 1 on the input <code>d5</code>, so the pattern did match — it matched the letter <code>d</code>, not the digit. A regex copied from grep -P, JavaScript or Python behaves differently here without an error, and the same is true of <code>\b</code> and <code>\w</code>.</p>
+
+      <h2>What the awk on Linux is, and is not</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Feature</th><th>mawk 1.3.4 here</th><th>gawk</th><th>Portable replacement</th></tr></thead>
+        <tbody>
+          <tr><td><code>gensub(a,b,"g",s)</code></td><td>not defined — <code>awk: function gensub never defined</code></td><td>yes</td><td><code>gsub()</code>, which edits <code>$0</code> or a variable in place and returns a count</td></tr>
+          <tr><td><code>asort(a)</code> / <code>asorti</code></td><td>not defined</td><td>yes</td><td>pipe through <code>sort</code>, or index a second array by the sort key</td></tr>
+          <tr><td><code>-i inplace</code></td><td><code>awk: not an option: -i</code></td><td>yes (4.1+)</td><td>write to a temp file and <code>mv</code> it over the original</td></tr>
+          <tr><td><code>delete a</code> (whole array)</td><td>works — <code>length(a)</code> is 0 afterwards</td><td>yes</td><td>fine to use</td></tr>
+          <tr><td><code>nextfile</code></td><td>works</td><td>yes</td><td>fine to use</td></tr>
+          <tr><td><code>strftime("%Y")</code></td><td>works — printed 2026</td><td>yes</td><td>fine to use, but BUSYBOX awk may not have it</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>awk --version</code> is how you find out which one you have: Debian and Ubuntu ship mawk as <code>awk</code>, Alpine ships BusyBox awk, macOS ships the BSD one-true-awk, and gawk is usually a separate <code>gawk</code> binary. A one-liner written on a Mac with <code>gensub</code> fails on the Ubuntu server it is meant to run on, and the error names a function nobody wrote.</p>
+
+      <h2>Numbers, formatting and the parts that surprise</h2>
+      <pre><code>awk 'BEGIN{x=1/3; print x}'
+0.333333
+
+awk 'BEGIN{print 2^53; print 2^53+1}'
+9007199254740992
+9007199254740992
+
+awk 'BEGIN{print "["x"]"; print x+0; print (x=="")}'
+[]
+0
+1
+
+awk 'BEGIN{a["b"]=1;a["a"]=2;a["c"]=3; for(k in a) printf "%s ", k; print ""}'
+c b a</code></pre>
+      <p>Numbers are doubles: <code>2^53</code> and <code>2^53+1</code> print the same string, so a 19-digit id from JSON is already lost by the time awk prints it. An unset variable is the empty string and 0 at once, which is why a missing column adds 0 instead of failing. <code>for (k in a)</code> hashes; if the order matters, print the keys and sort them.</p>
+      <div class="note"><p><code>match($0, /re/)</code> sets <code>RSTART</code> and <code>RLENGTH</code> as well as returning the position, <code>split(s, a, ",")</code> returns the number of pieces, and <code>substr($0, 0, 2)</code> is the same as <code>substr($0, 1, 2)</code> — awk clamps a zero start rather than failing.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON converter</b><span>Turn the file awk is reading into JSON on the same machine — the same tab, nothing uploaded — when a 20-line awk program is doing a parser's job.</span></a>
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The pattern from <code>$2 ~ /.../</code> before it goes into the script: it runs JavaScript's engine, so test the POSIX spelling here and expect the bracket classes to be the part that differs.</span></a>
+        <a class="rel" href="/cheatsheets/sed-cheatsheet.html"><b>The sed cheat sheet</b><span>Edits to a record rather than totals across records: addresses, the <code>-i</code> that replaces a symlink, and the newline that never reaches the output.</span></a>
+        <a class="rel" href="/cheatsheets/sort-uniq-cut-cheatsheet.html"><b>The sort, uniq and cut sheet</b><span>The pipeline awk usually replaces: keyed sorts, the collation order that decides which line comes first, and <code>uniq</code> that only removes neighbours.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does awk print 0 instead of an error for a column that does not exist?</summary>
+        <p>Because a field past <code>NF</code>, like an array key never set, reads as the empty string, and the empty string is also numeric 0. <code>$3</code> on a two-field record is <code>""</code>, so <code>s+=$3</code> adds nothing and <code>$3==0</code> is true. Guard with <code>NF>=3</code> when the input is not uniform.</p>
+      </details>
+      <details>
+        <summary>Why is 10 less than 9 in awk?</summary>
+        <p>Because awk compares two strings as text. <code>"10"</code> and <code>"9"</code> are both string constants, so <code>"10" < "9"</code> is true, while <code>10 < 9</code> with number constants is false. A field from the input is a <em>numeric string</em> and is compared as a number, which is why <code>$4 &gt; 1000</code> works without converting anything.</p>
+      </details>
+      <details>
+        <summary>Is \d a digit class in awk?</summary>
+        <p>No. POSIX extended regular expressions have no <code>\d</code>, <code>\s</code> or <code>\b</code>, and mawk reads <code>\d</code> as the letter d: on the input <code>d5</code>, <code>$0 ~ /\d/</code> is true. Use <code>[[:digit:]]</code>, <code>[[:space:]]</code> and a word boundary written as <code>(^|[^[:alnum:]_])</code> around the word.</p>
+      </details>
+      <details>
+        <summary>Why did awk -i inplace fail?</summary>
+        <p>Because <code>-i inplace</code> is a gawk extension (4.1 and later) and the awk on Debian, Ubuntu and many containers is mawk, which answers <code>awk: not an option: -i</code>. The portable form is <code>awk '...' file &gt; tmp &amp;&amp; mv tmp file</code>, which also keeps the original inode question visible instead of hiding it.</p>
+      </details>
+      <details>
+        <summary>Can awk sum a column that has thousands separators or a currency sign?</summary>
+        <p>Not directly: <code>1,200</code> splits at the comma if <code>-F,</code> is set and is otherwise a string, and <code>$4+0</code> on <code>$1,200</code> is 0. Strip the punctuation first — <code>gsub(/[^0-9.-]/, "", $4)</code> — then add, and remember that a decimal comma and a thousands comma cannot both be handled by one substitution.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

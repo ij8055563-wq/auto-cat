@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat</title>
 <meta name="description" content="curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.">
-<meta name="keywords" content="curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28">
+<meta name="keywords" content="curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28, curl Expect 100-continue, curl 1MB upload delay, curl --expect100-timeout, curl -H Expect:">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
-<meta name="autocat-build" content="2026-12-12-sheets10a">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
 <link rel="canonical" href="https://autocatsol.com/cheatsheets/curl-cheat-sheet.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
@@ -113,6 +113,14 @@
         },
         {
           "@type": "Question",
+          "name": "Why does curl pause about a second before uploading a large file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it sent Expect: 100-continue and is waiting for the server's 100 Continue. Measured here, a body of 1,048,577 bytes paused 1001-1002 ms and then sent the body anyway; a body of exactly 1,048,576 bytes did not get the header at all. Shorten the wait with --expect100-timeout 0.2, or remove the negotiation with -H &quot;Expect:&quot; when the server or a proxy mishandles it."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "How do I send a bearer token without putting it in my shell history?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -184,7 +192,7 @@
 
     <p class="lg-eyebrow">Cheat sheet · curl · HTTP from the shell</p>
     <h1>curl cheat sheet: GET, POST JSON, headers, auth, timeouts and -w</h1>
-    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all thirty sheets</a></p>
+    <p class="lg-meta">Checked 10 December 2026 · tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted · <a href="/cheatsheets/">all forty sheets</a></p>
     <p class="lg-lede">curl is one binary with a few hundred options, and most days need four answers: how to send JSON, how to send a token, how to stop it hanging, and how to see what actually happened. Every line below was run with curl 8.14.1 on 10 December 2026 against a local server written for this page, whose echo of the request is quoted, plus one HTTPS request to this site for the HTTP/2 case.</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
@@ -282,6 +290,36 @@ curl -sSI https://autocatsol.com/cheatsheets/ | head -3
 # content-type: text/html; charset=utf-8</code></pre>
       <p>Lines beginning with <code>></code> are what curl sent and <code><</code> what it received; the <code>*</code> lines are curl's own connection story, which is where a TLS, proxy or DNS problem actually appears. <code>-w '%{json}'</code> prints every variable curl knows as one JSON object, so a script can read <code>http_version</code>, <code>num_redirects</code> and <code>time_total</code> without inventing a format string per field.</p>
 
+      <h2>Expect: 100-continue, and the 1 MiB line that is not 1 KB</h2>
+      <p>Before a large body, curl asks the server whether it wants it: it sends the request headers with <code>Expect: 100-continue</code> and waits for a <code>100 Continue</code> before sending the body, so a server that would answer 401 or 413 can say so without receiving the upload. The size at which curl starts doing this is the part worth knowing precisely, because the figure repeated in most answers is wrong: it is not 1 KB. Measured here on curl 8.14.1, a body of exactly 1,048,576 bytes (1 MiB) gets no <code>Expect</code> header, and one byte more gets it.</p>
+      <pre><code># a 1 MiB body, then one byte more, against a local listener that never sends 100
+head -c 1048576 /dev/zero | tr '\0' a &gt; payload.bin
+curl -sS --data-binary @payload.bin http://127.0.0.1:PORT/up -vv 2&gt;&amp;1 | grep -i '^&gt; expect'
+# (no line: no Expect header at 1,048,576 bytes)
+
+head -c 1048577 /dev/zero | tr '\0' a &gt; payload.bin
+curl -sS --data-binary @payload.bin http://127.0.0.1:PORT/up -vv 2&gt;&amp;1 | grep -i '^&gt; expect'
+&gt; Expect: 100-continue
+# the listener's clock: headers at 1 ms, first body byte at 1002 ms
+
+curl -sS --data-binary @payload.bin -H 'Expect:' http://127.0.0.1:PORT/up
+# no Expect, body at 0 ms — the header is suppressed by an empty value
+curl -sS --data-binary @payload.bin --expect100-timeout 0.2 http://127.0.0.1:PORT/up
+# Expect still sent, first body byte at 201 ms</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Body size</th><th>Expect: 100-continue</th><th>Wait before the body when no 100 comes back</th></tr></thead>
+        <tbody>
+          <tr><td><code>1,024</code> bytes</td><td>no</td><td>sends the body at once</td></tr>
+          <tr><td><code>1,048,576</code> bytes (1 MiB)</td><td>no</td><td>sends the body at once</td></tr>
+          <tr><td><code>1,048,577</code> bytes</td><td>yes</td><td>1001-1002 ms, measured five times</td></tr>
+          <tr><td><code>1,048,577</code> bytes, server answers 100 at once</td><td>yes</td><td>0 ms — the body follows the 100</td></tr>
+          <tr><td><code>1,048,577</code> bytes, <code>-H &quot;Expect:&quot;</code></td><td>no — the header is removed</td><td>0 ms</td></tr>
+          <tr><td><code>1,048,577</code> bytes, <code>--expect100-timeout 0.2</code></td><td>yes</td><td>201 ms — the option sets the wait</td></tr>
+        </tbody>
+      </table></div>
+      <p>The threshold is in curl's own source rather than in its manual: <code>lib/http.h</code> defines <code>EXPECT_100_THRESHOLD</code> as <code>(1024 * 1024)</code>, and <code>lib/http.c</code> sends the header when <code>client_len > EXPECT_100_THRESHOLD || client_len < 0</code> — greater than 1 MiB, or a body whose size is not known yet (a chunked upload is that second case). The same constant was <code>1024</code> through curl 7.68.0 and became <code>1024*1024</code> in 7.69.0, which is where the widely copied 1 KB figure comes from and why it is now wrong by three orders of magnitude. The wait is curl's own one-second timer (<code>--expect100-timeout</code>, default 1 s), so the cost of pointing curl at a server that ignores <code>Expect</code> is a second of delay per upload, not a failure.</p>
+      <div class="warn"><p><b>Careful.</b> Removing the header with <code>-H &quot;Expect:&quot;</code> is the fix for an old proxy or a broken gateway that stalls on a 100-continue — and the cost is real: without it, a 401 or a 413 arrives after the whole body has been uploaded, which on a metered or slow link is the expensive part. <code>--expect100-timeout 0.2</code> keeps the negotiation and shortens the loss when the server stays silent.</p></div>
+
       <h2>Exit codes worth knowing</h2>
       <div class="tbl"><table>
         <thead><tr><th>Code</th><th>Means</th><th>Measured here</th></tr></thead>
@@ -330,6 +368,10 @@ curl -sSI https://autocatsol.com/cheatsheets/ | head -3
         <p>Yes. -d @body.txt sends the file with carriage returns and newlines removed: measured, a two-line file arrived as line1line2. --data-binary @body.txt sends the bytes unchanged, measured as line1\nline2\n. Use --data-binary for PEM keys, NDJSON, multipart bodies and anything where a line break is data.</p>
       </details>
       <details>
+        <summary>Why does curl pause about a second before uploading a large file?</summary>
+        <p>Because it sent <code>Expect: 100-continue</code> and is waiting for the server's <code>100 Continue</code>. Measured here, a body of 1,048,577 bytes paused 1001-1002 ms and then sent the body anyway; a body of exactly 1,048,576 bytes did not get the header at all. Shorten the wait with <code>--expect100-timeout 0.2</code>, or remove the negotiation with <code>-H &quot;Expect:&quot;</code> when the server or a proxy mishandles it.</p>
+      </details>
+      <details>
         <summary>How do I send a bearer token without putting it in my shell history?</summary>
         <p>Keep it in a file and use -H @headers.txt, or put the credentials in ~/.netrc and use --netrc, so the value never becomes a command-line argument. A token in -H "Authorization: Bearer ..." is readable from ps for the life of the process and lands in the shell's history file; curl itself sends the header exactly as given and does not validate it.</p>
       </details>
@@ -338,6 +380,16 @@ curl -sSI https://autocatsol.com/cheatsheets/ | head -3
 <section class="cross" aria-label="The other cheat sheets">
       <h2>The other cheat sheets</h2>
       <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
         <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
         <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
         <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
@@ -367,7 +419,7 @@ curl -sSI https://autocatsol.com/cheatsheets/ | head -3
         <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
         <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
         <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
-        <li><a href="/cheatsheets/">All thirty, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>
 

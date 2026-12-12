@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ssh Tunnelling Cheat Sheet: -L, -R, -D, ProxyJump | AutoCat</title>
+<meta name="description" content="Local, remote and dynamic forwarding with the listening side named for each, ProxyJump, the keepalive pair and the GatewayPorts and ExitOnForwardFailure defaults that decide when a tunnel fails.">
+<meta name="keywords" content="ssh tunnel cheat sheet, ssh -L local port forwarding, ssh -R remote forwarding, ssh -D socks proxy, ssh -J ProxyJump, ExitOnForwardFailure, GatewayPorts, ServerAliveInterval, ssh -N -f, ssh config LocalForward, ssh tunnel keeps dropping">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ssh Tunnelling Cheat Sheet: -L, -R, -D, ProxyJump | AutoCat">
+<meta property="og:description" content="Local, remote and dynamic forwarding with the listening side named for each, ProxyJump, the keepalive pair and the GatewayPorts and ExitOnForwardFailure defaults that decide when a tunnel fails.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ssh Tunnelling Cheat Sheet: -L, -R, -D, ProxyJump | AutoCat">
+<meta name="twitter:description" content="Local, remote and dynamic forwarding with the listening side named for each, ProxyJump, the keepalive pair and the GatewayPorts and ExitOnForwardFailure defaults that decide when a tunnel fails.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html",
+      "name": "ssh tunnelling cheat sheet: -L, -R, -D, ProxyJump and the keepalive that keeps it up",
+      "description": "Local, remote and dynamic forwarding with the listening side named for each, ProxyJump, the keepalive pair and the GatewayPorts and ExitOnForwardFailure defaults that decide when a tunnel fails.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ssh tunnelling cheat sheet: -L, -R, -D, ProxyJump and the keepalive that keeps it up",
+          "item": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/ssh-tunneling-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the difference between ssh -L and ssh -R?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "-L opens the listening socket on the machine you run ssh from and dials the destination from the server; -R opens it on the server and dials from your machine. The mnemonic is the direction of the arrow: -L is for reaching something the server can see, -R is for showing something you can see to the server's side."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why can nobody else reach my -R tunnel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the server binds a remote forward to its loopback interface unless the listen address says otherwise, and a non-loopback address needs the server's GatewayPorts option enabled. -R 0.0.0.0:9000:localhost:3000 on a server with GatewayPorts yes is the combination that exposes it, and that is a security decision, not a flag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my tunnel stop working after a while?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because nothing is sent over an idle connection, so a NAT table entry or a firewall state expires and the socket stays open with nothing behind it. ServerAliveInterval 30 with ServerAliveCountMax 3 sends an encrypted keepalive every 30 seconds and gives up after three unanswered ones, so the process exits and a supervisor can restart it. The TCP-level TCPKeepAlive is on by default and is spoofable, so it does not replace the pair."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I run a tunnel in the background and know it started?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ssh -f -N with -o ExitOnForwardFailure=yes: -f backgrounds just before the remote command would run, and the failure option makes it wait for every forward to be established first, so an ssh that returns successfully has a working tunnel. Without it, a port collision leaves a background process with no tunnel and exit status 0."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a -D SOCKS proxy the same as a VPN?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. -D gives a SOCKS4/SOCKS5 listener on your machine; each connection is forwarded over the ssh channel and the destination is chosen by the client that speaks SOCKS. Applications that ignore proxy settings never use it, DNS may still be resolved locally, and it is per-connection rather than per-interface — a VPN captures traffic the application did not choose to proxy."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The ssh tunnelling cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · ssh · port forwarding</p>
+    <h1>ssh tunnelling cheat sheet: -L, -R, -D, ProxyJump and the keepalive that keeps it up</h1>
+    <p class="lg-meta">Checked 12 December 2026 · OpenSSH manual pages (ssh(1), ssh_config(5), sshd_config(5)) read at man.openbsd.org on 12 December 2026; no ssh binary on the writing machine · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">Every ssh tunnel is the same three-part sentence: a socket that listens on one machine, a secure channel, and a destination the far side dials. <code>-L</code> listens on the machine you are sitting at, <code>-R</code> listens on the server you connect to, and <code>-D</code> listens locally and speaks SOCKS so the destination is decided per connection. The rest of the flags are about failing loudly instead of leaving a socket that answers nothing. This page was written from the OpenBSD manual pages for ssh(1) and ssh_config(5), read on 12 December 2026; there is no ssh client on the machine that wrote it, so nothing here is a quoted run.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The ssh tunnelling cheat sheet in three lines</h2>
+      <ul>
+        <li><b>The flag names the side that listens.</b> <code>-L 8080:db:5432</code> listens on your machine and dials <code>db:5432</code> from the server, <code>-R</code> listens on the server and dials from your machine, and <code>-D 1080</code> listens locally and picks the destination per SOCKS request.</li>
+        <li><b>A remote forward listens on loopback unless told otherwise.</b> The server binds <code>-R</code> sockets to its loopback interface by default; a non-loopback bind needs an explicit <code>bind_address</code> and the server's <code>GatewayPorts</code> enabled.</li>
+        <li><b>Without ExitOnForwardFailure a tunnel fails silently.</b> The default is <code>no</code>, so if the port is already taken the session opens anyway with no tunnel in it — <code>-o ExitOnForwardFailure=yes</code> turns that into a connection that exits.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The three shapes</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Shape</th><th>Command</th><th>Who listens</th><th>Who dials the destination</th></tr></thead>
+        <tbody>
+          <tr><td>Local forward</td><td><code>ssh -N -L 8080:db.internal:5432 bastion</code></td><td>your machine, port 8080</td><td>the bastion</td></tr>
+          <tr><td>Local forward to a socket</td><td><code>ssh -N -L 8080:/var/run/db.sock bastion</code></td><td>your machine, port 8080</td><td>the bastion, over a Unix socket</td></tr>
+          <tr><td>Remote forward</td><td><code>ssh -N -R 9000:localhost:3000 bastion</code></td><td>the bastion, port 9000 (loopback)</td><td>your machine, to its own 3000</td></tr>
+          <tr><td>Dynamic (SOCKS)</td><td><code>ssh -N -D 1080 bastion</code></td><td>your machine, port 1080</td><td>the bastion, per SOCKS request</td></tr>
+          <tr><td>Jump host</td><td><code>ssh -J user@bastion target</code></td><td>nothing is forwarded</td><td>the target, reached through the bastion</td></tr>
+          <tr><td>Stdio proxy</td><td><code>ssh -W db.internal:5432 bastion</code></td><td>nothing is forwarded</td><td>the bastion, with stdin/stdout carrying the bytes</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-W host:port</code> implies <code>-N</code>, <code>-T</code>, <code>ExitOnForwardFailure</code> and <code>ClearAllForwardings</code>, which makes it the reliable form for <code>ProxyCommand</code>-style uses: there is no listening socket to collide with, and the byte stream is the tunnel.</p></div>
+
+      <h2>The commands worth memorising</h2>
+      <pre><code># a database that is only reachable from the bastion, on localhost:5432
+ssh -N -L 5432:db.internal:5432 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 bastion
+
+# the same tunnel in the background, surviving a dropped controlling terminal
+ssh -f -N -L 5432:db.internal:5432 -o ExitOnForwardFailure=yes bastion
+
+# show a development server on the team's staging box, port chosen by the server
+ssh -N -R 0:localhost:3000 bastion -O forward
+
+# a SOCKS proxy for one browser profile
+ssh -N -D 1080 -o ExitOnForwardFailure=yes bastion
+
+# through a jump host, with the target resolved by the jump host
+ssh -J bastion target</code></pre>
+      <p><code>-N</code> says do not run a remote command, <code>-f</code> says go to the background just before the command would run (and implies <code>-n</code>, so stdin is not read), and <code>-o</code> takes any <code>ssh_config</code> keyword as a one-off. <code>ServerAliveInterval=30</code> with the default <code>ServerAliveCountMax=3</code> makes ssh give up after roughly 90 seconds of silence — the pair that turns a tunnel that looks up but forwards nothing into a process that exits, which is what a supervisor can restart.</p>
+
+      <h2>The same tunnels in ~/.ssh/config</h2>
+      <pre><code>Host db-tunnel
+    HostName bastion.example.com
+    User deploy
+    LocalForward 5432 db.internal:5432
+    ExitOnForwardFailure yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+    SessionType none
+
+Host *.internal
+    ProxyJump bastion.example.com
+    User deploy</code></pre>
+      <p><code>SessionType none</code> is the config spelling of <code>-N</code>. Once the block exists, <code>ssh db-tunnel</code> is the whole command, and <code>ssh db-tunnel -O forward</code> can add a forward at runtime on an existing master connection when <code>ControlMaster</code> is enabled — a <code>ControlPath</code> under <code>~/.ssh/</code> plus <code>ControlPersist 10m</code> turns the second, third and tenth ssh into a Unix socket connection instead of a new TCP session, which is also what makes a <code>-R</code> port persist between commands. Note the <code>Host *.internal</code> block: command-line options apply to the destination, so a jump host's own settings have to live in a separate <code>Host</code> block.</p>
+
+      <h2>The four settings that decide whether it fails loudly</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Setting</th><th>Default</th><th>What changes</th></tr></thead>
+        <tbody>
+          <tr><td><code>ExitOnForwardFailure</code></td><td><code>no</code></td><td><code>yes</code> ends the session when a requested forward cannot be set up; it does not fire for connections that fail later over a working forward</td></tr>
+          <tr><td><code>GatewayPorts</code> (client, for <code>-L</code>)</td><td><code>no</code></td><td>with <code>no</code>, a local forward listens on loopback; <code>yes</code> binds the wildcard address, and an explicit <code>bind_address</code> overrides both</td></tr>
+          <tr><td><code>GatewayPorts</code> (server, for <code>-R</code>)</td><td><code>no</code></td><td>a remote forward is bound to the server's loopback; a remote <code>bind_address</code> of <code>*</code> or an empty one only succeeds if the server has it enabled</td></tr>
+          <tr><td><code>ServerAliveInterval</code> / <code>CountMax</code></td><td><code>0</code> / <code>3</code></td><td>with the interval at 0 no keepalive is sent at all, so a half-open connection stays half-open</td></tr>
+          <tr><td><code>TCPKeepAlive</code></td><td><code>yes</code></td><td>an OS-level keepalive on the socket; it is spoofable, which is why the encrypted server-alive pair is the one to rely on</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-R</code> with port <code>0</code> is the way to ask the server to allocate a port and report it: the man page says the listen port is chosen dynamically and reported to the client at run time, and with <code>-O forward</code> it is printed on stdout. That is the only clean way to publish a port on a shared box without guessing which one is free.</p></div>
+
+      <h2>What breaks a tunnel, and the line that fixes each</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>bind: Address already in use</code></td><td>the local port is taken (a previous tunnel, a local server)</td><td><code>-L 5433:...</code> or find the holder of 5432 first; without <code>ExitOnForwardFailure</code> the session opens and the tunnel is missing</td></tr>
+          <tr><td>the tunnel answers, then dies after minutes of idle</td><td>a NAT or firewall dropped the mapping</td><td><code>ServerAliveInterval 30</code> with <code>ServerAliveCountMax 3</code></td></tr>
+          <tr><td><code>-R</code> works locally on the server but not from another host</td><td>the server bound the forward to loopback</td><td>the server's <code>GatewayPorts</code>, or an explicit remote <code>bind_address</code></td></tr>
+          <tr><td>permission denied for a port below 1024</td><td>privileged ports need root on the listening side</td><td>forward a high port and redirect, or use a socket</td></tr>
+          <tr><td>the session stays open but nothing forwards</td><td>the destination host name is resolved on the wrong side</td><td><code>-L</code> resolves the destination on the server; <code>-R</code> resolves it on your machine</td></tr>
+        </tbody>
+      </table></div>
+      <p>The last row is the one that produces the strangest errors: with <code>-L 8080:db:5432</code>, <code>db</code> is looked up by the ssh server, so a name that resolves only in your <code>/etc/hosts</code> fails there; with <code>-R 9000:localhost:3000</code>, <code>localhost</code> means your machine, which is what makes a local development server visible on the remote side. <code>-J</code> follows the same rule — the jump host resolves the target unless you say otherwise.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/ssh-keys-config-cheatsheet.html"><b>The ssh keys and config sheet</b><span>The other half of the same file: which key the client offers, the config block that picks one, and the permissions ssh refuses to work without.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>Base64 and URL, the hash generator and the rest — the small in-tab tools used while debugging a handshake or a config, with nothing uploaded.</span></a>
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>The Base64URL sheet</b><span>Where the padding in a key or a token comes from, and why the alphabets differ between a config value and a URL parameter.</span></a>
+        <a class="rel" href="/cheatsheets/nginx-config-cheatsheet.html"><b>The nginx config sheet</b><span>The other end of the same tunnel: the <code>proxy_pass</code> and <code>add_header</code> that decide what the application behind a forwarded port sees.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>What is the difference between ssh -L and ssh -R?</summary>
+        <p><code>-L</code> opens the listening socket on the machine you run ssh from and dials the destination from the server; <code>-R</code> opens it on the server and dials from your machine. The mnemonic is the direction of the arrow: <code>-L</code> is for reaching something the server can see, <code>-R</code> is for showing something you can see to the server's side.</p>
+      </details>
+      <details>
+        <summary>Why can nobody else reach my -R tunnel?</summary>
+        <p>Because the server binds a remote forward to its loopback interface unless the listen address says otherwise, and a non-loopback address needs the server's <code>GatewayPorts</code> option enabled. <code>-R 0.0.0.0:9000:localhost:3000</code> on a server with <code>GatewayPorts yes</code> is the combination that exposes it, and that is a security decision, not a flag.</p>
+      </details>
+      <details>
+        <summary>Why does my tunnel stop working after a while?</summary>
+        <p>Because nothing is sent over an idle connection, so a NAT table entry or a firewall state expires and the socket stays open with nothing behind it. <code>ServerAliveInterval 30</code> with <code>ServerAliveCountMax 3</code> sends an encrypted keepalive every 30 seconds and gives up after three unanswered ones, so the process exits and a supervisor can restart it. The TCP-level <code>TCPKeepAlive</code> is on by default and is spoofable, so it does not replace the pair.</p>
+      </details>
+      <details>
+        <summary>How do I run a tunnel in the background and know it started?</summary>
+        <p><code>ssh -f -N</code> with <code>-o ExitOnForwardFailure=yes</code>: <code>-f</code> backgrounds just before the remote command would run, and the failure option makes it wait for every forward to be established first, so an ssh that returns successfully has a working tunnel. Without it, a port collision leaves a background process with no tunnel and exit status 0.</p>
+      </details>
+      <details>
+        <summary>Is a -D SOCKS proxy the same as a VPN?</summary>
+        <p>No. <code>-D</code> gives a SOCKS4/SOCKS5 listener on your machine; each connection is forwarded over the ssh channel and the destination is chosen by the client that speaks SOCKS. Applications that ignore proxy settings never use it, DNS may still be resolved locally, and it is per-connection rather than per-interface — a VPN captures traffic the application did not choose to proxy.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

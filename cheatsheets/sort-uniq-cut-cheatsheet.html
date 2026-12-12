@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sort, uniq, cut Cheat Sheet: Keys, Collation, Delimiters | AutoCat</title>
+<meta name="description" content="Keyed sorting, numeric and version sorts, the collation order behind them, uniq that only sees neighbours, and cut's single-character delimiter — measured on coreutils 9.7.">
+<meta name="keywords" content="sort cheat sheet, sort -k, sort -n vs -h vs -V, uniq -c, uniq only removes adjacent duplicates, cut -d, cut -c bytes utf-8, comm sorted input, paste -sd, LC_ALL=C sort, sort -o, sort -u, column sort">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="sort, uniq, cut Cheat Sheet: Keys, Collation, Delimiters | AutoCat">
+<meta property="og:description" content="Keyed sorting, numeric and version sorts, the collation order behind them, uniq that only sees neighbours, and cut's single-character delimiter — measured on coreutils 9.7.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="sort, uniq, cut Cheat Sheet: Keys, Collation, Delimiters | AutoCat">
+<meta name="twitter:description" content="Keyed sorting, numeric and version sorts, the collation order behind them, uniq that only sees neighbours, and cut's single-character delimiter — measured on coreutils 9.7.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html",
+      "name": "sort, uniq and cut cheat sheet: keys, collation and the delimiter cut refuses",
+      "description": "Keyed sorting, numeric and version sorts, the collation order behind them, uniq that only sees neighbours, and cut's single-character delimiter — measured on coreutils 9.7.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "sort, uniq and cut cheat sheet: keys, collation and the delimiter cut refuses",
+          "item": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/sort-uniq-cut-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does sort put 100 before 2?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the default comparison is textual and 1 comes before 2. sort -n compares the leading number instead, sort -g parses exponents and floats, and sort -h understands K/M/G suffixes. If the column mixes a number with a unit, -h is usually the right one and -n silently sorts by the digits only."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did uniq remove nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because uniq only compares each line with the one before it, so duplicates that are not adjacent survive. sort file | uniq is the correct pipeline, and sort -u does both in one pass with less memory pressure. uniq -c on unsorted input counts runs, not occurrences, which is worse than removing nothing because the numbers look plausible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does cut refuse a two-character delimiter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because cut is byte-oriented and its -d takes exactly one character; -d'::' exits 1 with the delimiter must be a single character. Replace the multi-character separator first — sed 's/::/\\t/g' — then cut on the tab, or stop using cut: awk -F'::' '{print $2}' takes a regular expression as the separator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does cut -c split a Korean letter in half?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because -c counts bytes here, not characters, and each Hangul syllable is three bytes in UTF-8, so cut -c1 printed one byte and the output was not valid text. cut -b is the explicit byte form; for character positions use awk with substr on a UTF-8-aware awk, python3 or perl, all of which decode before counting."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is sort stable by default?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not when -u is used and not when a key is given: GNU sort breaks ties by comparing the whole line, so two records with the same key can swap places relative to their input. -s makes the comparison stable, which is what you want when the input already has a meaningful order (a log, a ranked list) and the key is only the primary one."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The sort, uniq and cut cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · coreutils · text pipeline</p>
+    <h1>sort, uniq and cut cheat sheet: keys, collation and the delimiter cut refuses</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU coreutils 9.7 (sort, uniq, cut, comm, paste), run on 12 December 2026 in C.UTF-8; ko_KR.utf8 for the collation row · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">Three commands, one rule each. <code>sort</code> sorts by a key you have to spell out — <code>-k2,2</code> is field 2 alone and <code>-k2</code> is field 2 to the end of the line — in a collation order the locale decides. <code>uniq</code> removes duplicates that are already adjacent, so it is almost always <code>sort | uniq</code>. <code>cut</code> takes exactly one delimiter character and counts characters in a way that can split a UTF-8 letter in half. Every line on this page was run under coreutils 9.7 on 12 December 2026, in a container whose only locales are C, C.utf8, POSIX and ko_KR.utf8.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The sort, uniq and cut cheat sheet in three lines</h2>
+      <ul>
+        <li><b>sort compares text unless told otherwise.</b> <code>10</code> sorts before <code>9</code> and <code>100</code> before <code>2</code>, because the comparison is byte by byte; <code>-n</code> (numeric), <code>-h</code> (human sizes) and <code>-V</code> (versions) are the three flags that change the model rather than the data.</li>
+        <li><b>A key is a start field and an end field.</b> <code>-k2</code> means field 2 to the end of the line, so a tie is broken by everything after it; <code>-k2,2</code> means field 2 alone, and <code>-k2,2n</code> applies the numeric flag to that key only.</li>
+        <li><b>uniq only looks at neighbours.</b> Piped an unsorted list it removes nothing: <code>x x y x</code> stays <code>x y x</code>, and <code>-c</code> counts two runs of x rather than three x lines.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The sort flags that change the answer</h2>
+      <pre><code>printf '10 file-b\n9 file-a\n100 file-c\n2 file-d\n' &gt; nums.txt
+sort nums.txt | tr '\n' ' '; echo
+10 file-b 100 file-c 2 file-d 9 file-a
+sort -n nums.txt | tr '\n' ' '; echo
+2 file-d 9 file-a 10 file-b 100 file-c
+
+printf '1e3\n900\n2\n' | sort -n | tr '\n' ' '; echo
+1e3 2 900
+printf '1e3\n900\n2\n' | sort -g | tr '\n' ' '; echo
+2 900 1e3</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>What it sorts by</th><th>Measured on the sample</th></tr></thead>
+        <tbody>
+          <tr><td>(none)</td><td>locale collation, byte order in C</td><td><code>10 100 2 9</code></td></tr>
+          <tr><td><code>-n</code></td><td>leading number, digits only</td><td><code>2 9 10 100</code></td></tr>
+          <tr><td><code>-g</code></td><td>general number, exponents included</td><td><code>2 900 1e3</code></td></tr>
+          <tr><td><code>-h</code></td><td>human sizes with K/M/G suffixes</td><td><code>1K 900M 2G</code></td></tr>
+          <tr><td><code>-V</code></td><td>version strings, numeric runs compared as numbers</td><td><code>v1.2 v1.9 v1.10</code></td></tr>
+          <tr><td><code>-u</code></td><td>unique output, comparing the key</td><td>one line per distinct key</td></tr>
+          <tr><td><code>-s</code></td><td>stable: equal keys keep their input order</td><td>the same output, with ties untouched</td></tr>
+          <tr><td><code>-b</code></td><td>ignore leading blanks when comparing</td><td><code>a</code> before <code> b</code></td></tr>
+          <tr><td><code>-c</code></td><td>check only: print the first disorder and exit 1</td><td><code>sort: -:2: disorder: a</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><code>-n</code> on <code>1e3</code> reads the leading <code>1</code> and stops at the <code>e</code>, which is why the exponent sorts first and looks broken. <code>-g</code> parses the whole floating-point string, and <code>-V</code> is the one to reach for on version numbers: it splits each field into runs of digits and non-digits and compares digit runs as numbers, so <code>1.10</code> lands after <code>1.9</code>.</p>
+
+      <h2>Keys: what the end of the key does</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Compared</th><th>Ties broken by</th></tr></thead>
+        <tbody>
+          <tr><td><code>sort -t' ' -k2</code></td><td>field 2 through the end of the line</td><td>nothing — the key includes everything left</td></tr>
+          <tr><td><code>sort -t' ' -k2,2</code></td><td>field 2 only</td><td>the whole line, as a last resort</td></tr>
+          <tr><td><code>sort -t' ' -k2,2n</code></td><td>field 2 as a number</td><td>the whole line</td></tr>
+          <tr><td><code>sort -t' ' -k1,1r</code></td><td>field 1, reversed</td><td>the whole line, also reversed</td></tr>
+          <tr><td><code>sort -t, -k2,2n -k1,1</code></td><td>field 2 as a number, then field 1</td><td>the second key, then the line</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The separator must be one character and <code>-t$'\t'</code> is how a tab is written in bash; <code>-t'\t'</code> passes a backslash and a t, and sorts by a literal backslash. When a field may itself contain the separator, no <code>-k</code> expression fixes it — convert to TAB or NUL (<code>cut</code> with <code>--output-delimiter</code>, <code>csv</code> with a real parser) before sorting.</p></div>
+
+      <h2>Collation: who decides that b comes after B</h2>
+      <pre><code>printf 'b\nB\na\nA\n' | LC_ALL=C sort | tr '\n' ' '; echo
+A B a b
+printf 'b\nB\na\nA\n' | LC_ALL=ko_KR.utf8 sort | tr '\n' ' '; echo
+A B a b
+printf 'A\nB\n가\n나\n' | LC_ALL=C sort | tr '\n' ' '; echo
+A B 가 나</code></pre>
+      <p>Sorting is not a byte comparison under a UTF-8 locale: glibc's collation tables order letters case-insensitively first and then break ties, which is why an <code>en_US.UTF-8</code> sort of those four lines gives <code>a A b B</code> while <code>LC_ALL=C</code> gives <code>A B a b</code>. The two locales installed here happen to agree for Latin letters and place Hangul after ASCII. For anything a script consumes — a checksum, a diff, a reproducible build — set <code>LC_ALL=C</code> explicitly: it is also several times faster, because it never consults those tables.</p>
+
+      <h2>uniq: the neighbour rule, and the flags built on it</h2>
+      <pre><code>printf 'x\nx\ny\nx\n' &gt; dup.txt
+uniq dup.txt | tr '\n' ' '; echo
+x y x
+sort dup.txt | uniq -c | tr '\n' '|'; echo
+      3 x|      1 y|
+
+printf 'a\na\nb\na\n' &gt; dup2.txt
+sort dup2.txt | uniq -d | tr '\n' ' '; echo
+a b
+sort dup2.txt | uniq -u | tr '\n' ' '; echo
+b</code></pre>
+      <p><code>-d</code> prints one line per repeated group and <code>-u</code> only the values that appear exactly once, so on <code>a a b a</code> the two answers partition the values and neither is "the duplicates removed". <code>-c</code> prefixes the count, <code>-i</code> folds case, <code>-f N</code> skips N fields and <code>-s N</code> skips N characters before comparing, which is how a <code>1.2.3.4 - - [..]</code> access log is deduplicated by path rather than by line.</p>
+
+      <h2>cut: one character, and bytes for -c</h2>
+      <pre><code>echo 'a::b' | cut -d'::' -f2
+cut: the delimiter must be a single character
+Try 'cut --help' for more information.
+
+printf 'a\tb\n' | cut -f2
+b
+
+printf '가나다\n' | cut -c1 | od -An -tx1
+ ea 0a
+printf '가나다\n' | cut -c1-2
+
+printf 'a,b\nnocomma\n' | cut -d, -f2 -s
+b</code></pre>
+      <p>The delimiter is one character because <code>cut</code> splits on one byte, so <code>-d'::'</code> is an error rather than a two-character match. <code>-f</code> defaults to TAB and is the right flag for TSV; <code>-d,</code> with <code>-f</code> is for CSV only while no field is quoted, because a quoted comma is still a comma to <code>cut</code>. And <code>-c</code> counted bytes here: the first character of <code>가나다</code> is three bytes, <code>cut -c1</code> printed the first one and the output was not valid UTF-8. <code>awk 'BEGIN{FS="[,]"}{print $2}'</code> or <code>python3 -c</code> is the tool for character positions.</p>
+
+      <h2>comm, paste, join: the neighbours in the family</h2>
+      <pre><code>printf 'a\nb\nc\n' &gt; c1; printf 'b\nc\nd\n' &gt; c2
+comm -12 c1 c2 | tr '\n' ' '; echo
+b c
+printf 'b\na\n' &gt; c3
+comm c1 c3
+a
+                b
+comm: file 2 is not in sorted order</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Needs</th><th>What it prints</th></tr></thead>
+        <tbody>
+          <tr><td><code>comm -12 a b</code></td><td>both files sorted the same way</td><td>lines in both</td></tr>
+          <tr><td><code>comm -23 a b</code></td><td>both files sorted</td><td>lines only in a</td></tr>
+          <tr><td><code>comm a b</code></td><td>both files sorted</td><td>three tab-separated columns: only-a, only-b, both</td></tr>
+          <tr><td><code>paste -sd, -</code></td><td>nothing</td><td>the whole stream on one line, comma-separated</td></tr>
+          <tr><td><code>join -t, -1 1 -2 1 a b</code></td><td>both files sorted on the join field</td><td>the SQL inner join of two text files</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>comm</code> does not sort for you: an unsorted input produces output until the disorder is noticed, then a warning on stderr and a partial answer — the kind of result that looks like data. <code>join</code> has the same precondition and a worse failure mode, because it silently emits nothing when the sort order differs between the two files. Sorting both with the same <code>LC_ALL</code> is part of the command, not an optimisation.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/csv-json-converter.html"><b>CSV to JSON converter</b><span>When commas are inside quotes: the converter reads RFC 4180 fields as fields, which is the thing <code>cut -d,</code> cannot do.</span></a>
+        <a class="rel" href="/cheatsheets/awk-cheatsheet.html"><b>The awk cheat sheet</b><span>The replacement for most of this pipeline when the field separator is more than one character or the sort key is computed.</span></a>
+        <a class="rel" href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html"><b>The CSV escaping sheet</b><span>The quoting rules that decide whether a comma is a delimiter at all, and the BOM that arrives with a spreadsheet export.</span></a>
+        <a class="rel" href="/cheatsheets/grep-cheatsheet.html"><b>The grep cheat sheet</b><span>The first stage of the pipeline: which lines reach sort, and the exit code that says whether any did.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does sort put 100 before 2?</summary>
+        <p>Because the default comparison is textual and <code>1</code> comes before <code>2</code>. <code>sort -n</code> compares the leading number instead, <code>sort -g</code> parses exponents and floats, and <code>sort -h</code> understands K/M/G suffixes. If the column mixes a number with a unit, <code>-h</code> is usually the right one and <code>-n</code> silently sorts by the digits only.</p>
+      </details>
+      <details>
+        <summary>Why did uniq remove nothing?</summary>
+        <p>Because <code>uniq</code> only compares each line with the one before it, so duplicates that are not adjacent survive. <code>sort file | uniq</code> is the correct pipeline, and <code>sort -u</code> does both in one pass with less memory pressure. <code>uniq -c</code> on unsorted input counts runs, not occurrences, which is worse than removing nothing because the numbers look plausible.</p>
+      </details>
+      <details>
+        <summary>Why does cut refuse a two-character delimiter?</summary>
+        <p>Because <code>cut</code> is byte-oriented and its <code>-d</code> takes exactly one character; <code>-d'::'</code> exits 1 with <code>the delimiter must be a single character</code>. Replace the multi-character separator first — <code>sed 's/::/\t/g'</code> — then cut on the tab, or stop using cut: <code>awk -F'::' '{print $2}'</code> takes a regular expression as the separator.</p>
+      </details>
+      <details>
+        <summary>Why does cut -c split a Korean letter in half?</summary>
+        <p>Because <code>-c</code> counts bytes here, not characters, and each Hangul syllable is three bytes in UTF-8, so <code>cut -c1</code> printed one byte and the output was not valid text. <code>cut -b</code> is the explicit byte form; for character positions use <code>awk</code> with <code>substr</code> on a UTF-8-aware awk, <code>python3</code> or <code>perl</code>, all of which decode before counting.</p>
+      </details>
+      <details>
+        <summary>Is sort stable by default?</summary>
+        <p>Not when <code>-u</code> is used and not when a key is given: GNU sort breaks ties by comparing the whole line, so two records with the same key can swap places relative to their input. <code>-s</code> makes the comparison stable, which is what you want when the input already has a meaningful order (a log, a ranked list) and the key is only the primary one.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

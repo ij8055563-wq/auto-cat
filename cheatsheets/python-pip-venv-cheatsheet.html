@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>venv and pip Cheat Sheet: activate, freeze, -r, -e | AutoCat</title>
+<meta name="description" content="Building a virtual environment, the difference between python -m pip and a bare pip3, freeze against list, the requirements errors pip prints, and the editable install — run on Python 3.12.16.">
+<meta name="keywords" content="venv cheat sheet, python -m venv, pip freeze vs pip list, pip install -r requirements.txt, pip install -e, externally-managed-environment, python3.12 venv setuptools, activate script PATH, pip check, pyvenv.cfg, pip --no-index">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="venv and pip Cheat Sheet: activate, freeze, -r, -e | AutoCat">
+<meta property="og:description" content="Building a virtual environment, the difference between python -m pip and a bare pip3, freeze against list, the requirements errors pip prints, and the editable install — run on Python 3.12.16.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="venv and pip Cheat Sheet: activate, freeze, -r, -e | AutoCat">
+<meta name="twitter:description" content="Building a virtual environment, the difference between python -m pip and a bare pip3, freeze against list, the requirements errors pip prints, and the editable install — run on Python 3.12.16.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html",
+      "name": "venv and pip cheat sheet: the environment, the activate script and what pip freeze leaves out",
+      "description": "Building a virtual environment, the difference between python -m pip and a bare pip3, freeze against list, the requirements errors pip prints, and the editable install — run on Python 3.12.16.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "venv and pip cheat sheet: the environment, the activate script and what pip freeze leaves out",
+          "item": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/python-pip-venv-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I have to activate the environment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. .venv/bin/python -m pip install x and .venv/bin/python app.py use the environment directly, which is what a cron job, a systemd unit or a Makefile should do. source .venv/bin/activate exists for the interactive case: it prepends the bin directory to PATH and exports VIRTUAL_ENV, nothing more."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did pip install into the system Python from inside a project?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the pip on PATH was the system one — /usr/local/bin/pip3 here — and pip installs into the interpreter it belongs to, not into the directory you are standing in. python -m pip removes the ambiguity: the python that runs is the one whose site-packages receives the package."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between pip freeze and pip list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "freeze prints name==version lines meant to be written into a requirements file, and it leaves out packages it considers part of the environment's bootstrap. list prints everything importable as a table, with --not-required for the top-level set and --format=freeze for the machine-readable form of the same data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is requirements.txt a lock file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if every line is pinned with == and, ideally, a --hash=. A file of loose ranges reproduces an environment on the day it is run, not the one that was tested. pip freeze produces pins but no hashes; --require-hashes makes pip refuse to install anything unpinned or unhashed, which is the setting that turns the file into a lock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a fresh 3.12 venv have no setuptools?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because 3.12's ensurepip bootstraps pip only — the setuptools and wheel that older versions installed into a new environment are gone. A project that needs setuptools at runtime (an old setup.py, a legacy build) has to install it, and a modern pyproject.toml build pulls its backend into an isolated build environment instead."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The venv and pip cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · Python · environments and packages</p>
+    <h1>venv and pip cheat sheet: the environment, the activate script and what pip freeze leaves out</h1>
+    <p class="lg-meta">Checked 12 December 2026 · CPython 3.12.16 with venv (ensurepip) and pip 25.0.1, run on 12 December 2026 · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">A virtual environment is a directory with a <code>pyvenv.cfg</code>, a <code>bin/python</code> symlink and a <code>lib/python3.12/site-packages</code> of its own; activating it changes <code>PATH</code> and nothing else, which is why <code>.venv/bin/python</code> works without activating anything. Everything else on this page is pip's own behaviour — what <code>freeze</code> prints, what <code>-r</code> accepts, what error text a bad requirement produces — as measured with Python 3.12.16 and pip 25.0.1 on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The venv and pip cheat sheet in three lines</h2>
+      <ul>
+        <li><b>The environment is a directory, not a shell state.</b> <code>python3 -m venv .venv</code> creates it; <code>.venv/bin/python -m pip install x</code> uses it; <code>source .venv/bin/activate</code> only puts its <code>bin</code> first on <code>PATH</code>.</li>
+        <li><b>Call pip as python -m pip.</b> A bare <code>pip3</code> here resolved to <code>/usr/local/bin/pip3</code> and installed into the system interpreter, while <code>.venv/bin/python -m pip</code> installed into the environment — same version, different site-packages.</li>
+        <li><b>freeze and list answer different questions.</b> <code>pip freeze</code> prints <code>name==version</code> lines that a requirements file can consume; <code>pip list</code> prints a table of everything the environment can import, and <code>--not-required</code> narrows it.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The three commands</h2>
+      <pre><code>python3 -m venv .venv
+source .venv/bin/activate        # bash/zsh; .venv\Scripts\activate on Windows
+.venv/bin/python -m pip install -r requirements.txt
+
+python3 -m venv --without-pip bare     # an environment with no pip at all
+python3 -m venv --clear .venv          # rebuild the same directory
+python3 -m venv --system-site-packages sp   # inherit the system packages</code></pre>
+      <p>On this machine the venv came with <code>pip 25.0.1</code> and nothing else — since 3.12 <code>ensurepip</code> bootstraps pip only, so a project that expects <code>setuptools</code> to be importable inside a fresh environment has to install it. <code>--without-pip</code> produced a <code>bin/</code> with <code>python</code>, <code>python3</code>, <code>python3.12</code> and the activate scripts, no pip, which is the smallest environment and the one a <code>--no-build-isolation</code> build can still use.</p>
+
+      <h2>What activate actually does</h2>
+      <pre><code>bash -c 'source .venv/bin/activate &amp;&amp; echo $VIRTUAL_ENV &amp;&amp; command -v python'
+/workspace/py/.venv
+/workspace/py/.venv/bin/python
+
+.venv/bin/python -c 'import sys; print(sys.prefix); print(sys.base_prefix)'
+/workspace/py/.venv
+/usr/local</code></pre>
+      <p><code>VIRTUAL_ENV</code> is exported, the environment's <code>bin</code> is prepended to <code>PATH</code>, and a <code>deactivate</code> function is defined that undoes both. <code>sys.base_prefix</code> still names the interpreter the environment was built from, which is how a library can tell it is in a venv. Because the change is only <code>PATH</code>, a script started from cron, a systemd unit or an IDE that runs <code>/usr/bin/python3</code> never sees it — the reliable form in automation is the absolute interpreter path, not the activate script.</p>
+
+      <h2>pip freeze, pip list, and the requirements file</h2>
+      <pre><code>pip install -r bad.txt
+ERROR: Invalid requirement: 'flask&gt;=': Expected end or semicolon (after name and no valid version specifier)
+    flask&gt;=
+         ^ (from line 1 of bad.txt)
+
+pip install nosuchpkg --no-index
+ERROR: Could not find a version that satisfies the requirement nosuchpkg (from versions: none)
+ERROR: No matching distribution found for nosuchpkg</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Command</th><th>Prints</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td><code>pip freeze</code></td><td><code>name==version</code>, one per line</td><td>a requirements file to reproduce the environment</td></tr>
+          <tr><td><code>pip list</code></td><td>a table: package, version</td><td>seeing the environment, including the bootstrap pip</td></tr>
+          <tr><td><code>pip list --format=freeze</code></td><td>the same as freeze, from the list view</td><td>when freeze is filtered and you do not want that</td></tr>
+          <tr><td><code>pip list --not-required</code></td><td>only the top-level packages</td><td>the set you actually asked for, without transitive dependencies</td></tr>
+          <tr><td><code>pip check</code></td><td><code>No broken requirements found.</code> or the conflicts</td><td>after a manual upgrade, before a deploy</td></tr>
+          <tr><td><code>pip show pkg</code></td><td>name, version, location, requires</td><td>which copy of a package is being imported</td></tr>
+        </tbody>
+      </table></div>
+      <p>The caret in the first message points at the problem: <code>flask>=</code> is a name with a dangling operator. <code>--no-index</code> in the second is how pip is told not to reach the network, which makes the failure deterministic instead of dependent on connectivity — useful in a test, and the reason the message says <code>(from versions: none)</code>. <code>pip freeze</code> also leaves out what came with the interpreter: in a fresh 3.12 environment it printed nothing at all, while <code>pip list</code> showed <code>pip 25.0.1</code>.</p>
+
+      <h2>Editing, pinning and building locally</h2>
+      <pre><code>pip install -e ./lp        # editable: site-packages gets a pointer, not a copy
+Successfully built lp
+Successfully installed lp-0.1
+
+pip install --no-index -c constraints.txt pkg   # versions constrained, no index consulted
+ERROR: Cannot install lp because these package versions have conflicting dependencies.
+
+pip install -r req.txt --require-hashes
+ERROR: Hashes are required in --require-hashes mode, but they are missing from some requirements.</code></pre>
+      <div class="note"><p><code>-e</code> is for a package you are editing, and it needs a build backend the environment can find; <code>pip install .</code> copies the built wheel instead. <code>--require-hashes</code> turns the requirements file into a lock file with integrity, and it insists on <code>==</code> pins with a <code>--hash=</code> for every line — the error above is the one a partially pinned file produces.</p></div>
+
+      <h2>The failure modes worth recognising</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Message</th><th>What it means</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td><code>error: externally-managed-environment</code></td><td>the system Python is marked off-limits by the distribution (PEP 668)</td><td>use a venv, or <code>pipx</code>, or <code>--break-system-packages</code> with full knowledge of the risk</td></tr>
+          <tr><td><code>ModuleNotFoundError</code> after a successful install</td><td>the install went to a different interpreter</td><td>compare <code>which pip</code>, <code>pip -V</code> and <code>python -c 'import sys; print(sys.executable)'</code></td></tr>
+          <tr><td><code>No module named pip</code></td><td>the environment was built with <code>--without-pip</code></td><td><code>python -m ensurepip</code>, or rebuild without that flag</td></tr>
+          <tr><td><code>error: subprocess-exited-with-error</code></td><td>a build backend failed while making the wheel</td><td>read the lines above it: usually a missing C header or a compiler</td></tr>
+          <tr><td><code>Cannot install X because these package versions have conflicting dependencies</code></td><td>two requirements pin incompatible versions of a shared dependency</td><td>loosen one pin, or install into two environments and separate the processes</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>On this machine <code>/usr/local</code> is the system prefix and carries no <code>EXTERNALLY-MANAGED</code> marker, so a bare <code>pip install</code> wrote to the system interpreter without complaint — which is exactly the accident a venv prevents. Distributions that ship Python under <code>/usr/lib</code> do add the marker, and the first error in the table is what that looks like.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/cheatsheets/python-cheat-sheet.html"><b>The Python cheat sheet</b><span>The language beside the environment: comprehensions against generators, the mutable default, and the exception text this page assumes.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The in-tab set used around a project: hashes for a lock file, the JSON formatter for a <code>pyproject.toml</code> fragment, timestamps.</span></a>
+        <a class="rel" href="/cheatsheets/git-cheat-sheet.html"><b>The git cheat sheet</b><span>What to commit from a Python project and what to ignore — the <code>.venv/</code> that must never be added, and the undo when it is.</span></a>
+        <a class="rel" href="/cheatsheets/shell-quoting-bash-cheatsheet.html"><b>The shell quoting sheet</b><span>The <code>source .venv/bin/activate</code> line, the quoting of a <code>pip install "pkg&gt;=1"</code> in a script, and the <code>set -e</code> that stops a failed install from looking like success.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Do I have to activate the environment?</summary>
+        <p>No. <code>.venv/bin/python -m pip install x</code> and <code>.venv/bin/python app.py</code> use the environment directly, which is what a cron job, a systemd unit or a Makefile should do. <code>source .venv/bin/activate</code> exists for the interactive case: it prepends the <code>bin</code> directory to <code>PATH</code> and exports <code>VIRTUAL_ENV</code>, nothing more.</p>
+      </details>
+      <details>
+        <summary>Why did pip install into the system Python from inside a project?</summary>
+        <p>Because the <code>pip</code> on <code>PATH</code> was the system one — <code>/usr/local/bin/pip3</code> here — and pip installs into the interpreter it belongs to, not into the directory you are standing in. <code>python -m pip</code> removes the ambiguity: the <code>python</code> that runs is the one whose site-packages receives the package.</p>
+      </details>
+      <details>
+        <summary>What is the difference between pip freeze and pip list?</summary>
+        <p><code>freeze</code> prints <code>name==version</code> lines meant to be written into a requirements file, and it leaves out packages it considers part of the environment's bootstrap. <code>list</code> prints everything importable as a table, with <code>--not-required</code> for the top-level set and <code>--format=freeze</code> for the machine-readable form of the same data.</p>
+      </details>
+      <details>
+        <summary>Is requirements.txt a lock file?</summary>
+        <p>Only if every line is pinned with <code>==</code> and, ideally, a <code>--hash=</code>. A file of loose ranges reproduces an environment on the day it is run, not the one that was tested. <code>pip freeze</code> produces pins but no hashes; <code>--require-hashes</code> makes pip refuse to install anything unpinned or unhashed, which is the setting that turns the file into a lock.</p>
+      </details>
+      <details>
+        <summary>Why does a fresh 3.12 venv have no setuptools?</summary>
+        <p>Because 3.12's <code>ensurepip</code> bootstraps pip only — the setuptools and wheel that older versions installed into a new environment are gone. A project that needs setuptools at runtime (an old <code>setup.py</code>, a legacy build) has to install it, and a modern <code>pyproject.toml</code> build pulls its backend into an isolated build environment instead.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

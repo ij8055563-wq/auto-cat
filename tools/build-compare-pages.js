@@ -297,6 +297,27 @@ function disclaimer() {
   return `    <p class="disclaimer-box"><b>Not financial advice.</b> This page compares public tools and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Competitor features and plan names are described as they stood on ${LAST_CHECKED} — check each product's own site for current terms.</p>`;
 }
 
+/* ---------------- 💰 sponsor row ----------------
+   2026-12-12: the /compare/ cluster was one of the two page families that
+   still carried no display ad. The block is not a variant — the section,
+   its data-sponsor attribute, the A-ADS adaptive unit 2464504 and the
+   iframe are the same characters the /qa/, /guides/, /alternatives/ and
+   /cheatsheets/ builders print, after the page's own content and above the
+   footer, so nothing a reader came for is covered. */
+function sponsorRow() {
+  return `<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>`;
+}
+
 /* ---------------- one comparison page ---------------- */
 function page(p) {
   const TABLE_COLS = p.cols || [p.key, "AutoCat (free)"];
@@ -447,6 +468,8 @@ ${["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"].map(x => `        <
 ${disclaimer()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footerNav()}
 </body>
@@ -627,6 +650,8 @@ ${fastTrade()}
 ${disclaimer()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footerNav()}
 </body>

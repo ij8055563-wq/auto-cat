@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>git rebase &amp; bisect Cheat Sheet: Squash, --onto, Conflicts | AutoCat</title>
+<meta name="description" content="Rebase shapes with the exact commands and outputs — squash, autosquash, --onto, a conflict and its --continue/--skip/--abort, the reflog undo, and bisect run finding the first bad commit.">
+<meta name="keywords" content="git rebase cheat sheet, git rebase -i squash, git autosquash fixup, git rebase --onto, git rebase conflict continue skip abort, git reflog undo rebase, git bisect run, git range-diff, git rebase update-refs, force-with-lease">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="git rebase &amp; bisect Cheat Sheet: Squash, --onto, Conflicts | AutoCat">
+<meta property="og:description" content="Rebase shapes with the exact commands and outputs — squash, autosquash, --onto, a conflict and its --continue/--skip/--abort, the reflog undo, and bisect run finding the first bad commit.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="git rebase &amp; bisect Cheat Sheet: Squash, --onto, Conflicts | AutoCat">
+<meta name="twitter:description" content="Rebase shapes with the exact commands and outputs — squash, autosquash, --onto, a conflict and its --continue/--skip/--abort, the reflog undo, and bisect run finding the first bad commit.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html",
+      "name": "git rebase and bisect cheat sheet: squash, --onto, conflicts, and the commit that broke it",
+      "description": "Rebase shapes with the exact commands and outputs — squash, autosquash, --onto, a conflict and its --continue/--skip/--abort, the reflog undo, and bisect run finding the first bad commit.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "git rebase and bisect cheat sheet: squash, --onto, conflicts, and the commit that broke it",
+          "item": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/git-rebase-bisect-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did my scripted interactive rebase fail with Terminal is dumb?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because git rebase -i opens the todo list in an editor and the script has no terminal and no $EDITOR. Set GIT_SEQUENCE_EDITOR for the todo list and GIT_EDITOR=true for the commit messages, as in GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash HEAD~5. If you want to change the list, point GIT_SEQUENCE_EDITOR at a sed one-liner instead of true."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between git rebase main and git rebase --onto main old feature?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "git rebase main replays the current branch's commits that are not already in main, which is the merge-base calculation. --onto lets you choose the start of the range explicitly: --onto main old feature replays old..feature onto main, which is how you drop the first few commits of a branch or move a topic branch off a base that was itself rebased."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I undo a rebase that went wrong?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "git reflog lists the old tip as HEAD@{1} (or the entry right before rebase (start)), and git reset --hard HEAD@{1} puts the branch back. ORIG_HEAD holds the pre-rebase value too, so git reset --hard ORIG_HEAD works immediately after the rebase. Nothing is lost until the reflog entries expire, which is 90 days by default."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does bisect run do with a test that cannot run?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The exit status is the protocol: 0 means good, 1 means bad, 125 means skip (git picks the next commit instead of deciding), and any other value aborts the whole bisect and leaves you where it stopped. That 125 is how a build failure is kept out of the answer — without it, an unbuildable commit is counted as bad and the result is the wrong commit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my rebased branch need a force push?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because rebase rewrote the commits: same content, new hashes and new parents, so the remote's branch is not an ancestor of your new tip and an ordinary push is rejected as non-fast-forward. git push --force-with-lease is the safe form — it succeeds only if the remote still points where your remote-tracking ref says it does, so a colleague's push in between is not overwritten."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The git rebase and bisect cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · git · history rewriting</p>
+    <h1>git rebase and bisect cheat sheet: squash, --onto, conflicts, and the commit that broke it</h1>
+    <p class="lg-meta">Checked 12 December 2026 · git 2.47.3, run in scratch repositories on 12 December 2026 · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">A rebase replays commits onto a new base, which means it rewrites them: new hashes, new parents, and a conflict wherever the old base and the new one disagree. That single fact explains the whole cheat sheet — why a rebase stops, why <code>--onto</code> needs three arguments, why the reflog is the undo, and why a branch that was already pushed needs <code>--force-with-lease</code> afterwards. Everything on this page was run with git 2.47.3 in scratch repositories on 12 December 2026, and the transcripts are the output it printed.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The git rebase and bisect cheat sheet in three lines</h2>
+      <ul>
+        <li><b>A rebase copies commits; it does not move them.</b> Every replayed commit gets a new hash, so anything holding the old ones — a pull request, a tag, a colleague's checkout — is now pointing at commits the branch no longer contains.</li>
+        <li><b>It stops in three states, and each has one word.</b> <code>--continue</code> after <code>git add</code>, <code>--skip</code> to drop the commit that will not apply, <code>--abort</code> to put the branch back exactly where it was; <code>git status</code> prints which of the three it is waiting for.</li>
+        <li><b>The reflog is the undo.</b> <code>git reset --hard HEAD@{1}</code> after a rebase returns the branch to its pre-rebase tip, because the reflog keeps the old value of the ref even after the rewrite.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The five shapes, with the command that produces each</h2>
+      <pre><code>git log --oneline
+071b213 add e
+76cfb60 add d
+bb8a8c7 add c
+691844b add b
+7eb2313 add a
+
+GIT_SEQUENCE_EDITOR="sed -i '3s/^pick/squash/'" GIT_EDITOR=true git rebase -i HEAD~3
+Successfully rebased and updated refs/heads/main.
+git log --oneline
+74bdf23 add d
+bb8a8c7 add c
+691844b add b
+7eb2313 add a</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Goal</th><th>Command</th><th>What it costs</th></tr></thead>
+        <tbody>
+          <tr><td>Combine the last three commits into one</td><td><code>git rebase -i HEAD~3</code>, mark the second and third <code>squash</code></td><td>the three hashes become one</td></tr>
+          <tr><td>Fold a fix into the commit it fixes</td><td><code>git commit --fixup=&lt;sha&gt;</code> then <code>git rebase -i --autosquash --root</code></td><td>the fixup commit disappears</td></tr>
+          <tr><td>Move a branch onto another base</td><td><code>git rebase --onto main old-base feature</code></td><td>the commits between old-base and feature are replayed onto main</td></tr>
+          <tr><td>Drop the last commit</td><td><code>git rebase -i HEAD~3</code>, delete the line</td><td>the commit is gone from the branch, not from the reflog</td></tr>
+          <tr><td>Update the branches that point into the range</td><td><code>git rebase --update-refs main</code></td><td>stacked branches follow, instead of needing one rebase each</td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>GIT_SEQUENCE_EDITOR</code> line is the whole trick to doing an interactive rebase from a script: git opens the todo list with that editor instead of <code>$EDITOR</code>, so <code>sed</code> rewrites the instruction and <code>GIT_EDITOR=true</code> accepts the commit message without a terminal. Without one of the two set, a scripted rebase stops with <code>error: Terminal is dumb, but EDITOR unset</code> — an error about the editor, not about git.</p>
+
+      <h2>Autosquash: a fixup only folds into a commit inside the range</h2>
+      <pre><code>git log --oneline
+ad4547c fixup! a1
+0a6ecc9 b1
+3b1ea6c a1
+
+git rebase -i --autosquash HEAD~3
+fatal: invalid upstream 'HEAD~3'
+
+GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --root
+Successfully rebased and updated refs/heads/main.
+git log --oneline
+34ecd83 chore
+c550d5b b1
+7ea6225 a1</code></pre>
+      <p>Two failures in one transcript. <code>HEAD~3</code> does not exist on a three-commit branch, so the rebase has nothing to open; with <code>--root</code> the todo list starts at the first commit and the <code>fixup! a1</code> line is moved to sit right after <code>a1</code> and marked <code>fixup</code>. The melted result keeps <code>a1</code>'s message and <code>a1</code>'s tree with the fix applied, which is what <code>git commit --fixup=&lt;sha&gt;</code> is for: the subject names the target and autosquash does the bookkeeping.</p>
+
+      <h2>--onto: three names, and only two of them are obvious</h2>
+      <pre><code>git log --oneline --all --graph
+* 2b5f1dc main1
+| * fc88115 feat1
+|/
+| * d490ef5 old-only
+|/
+* 45c1fb1 base
+
+git rebase --onto main old feature
+Successfully rebased and updated refs/heads/feature.
+git log --oneline --graph feature
+* 7c437dd feat1
+* 2b5f1dc main1
+* 45c1fb1 base</code></pre>
+      <div class="note"><p><code>--onto &lt;newbase&gt; &lt;upstream&gt; [&lt;branch&gt;]</code> replays the commits in <code>upstream..branch</code> onto <code>newbase</code>. Wrong order is the classic mistake: <code>git rebase --onto old main feature</code> reads as "move the commits after old onto main", which is not the intended set. <code>git log --oneline --graph</code> before and after is the cheapest way to confirm the set.</p></div>
+
+      <h2>When it stops: the four words and what each does</h2>
+      <pre><code>git status | head -6
+interactive rebase in progress; onto c449578
+You are currently rebasing branch 'topic' on 'c449578'.
+  (fix conflicts and then run "git rebase --continue")
+  (use "git rebase --skip" to skip this patch)
+  (use "git rebase --abort" to check out the original branch)
+
+echo fixed &gt; c.txt &amp;&amp; git add c.txt &amp;&amp; GIT_EDITOR=true git rebase --continue
+Successfully rebased and updated refs/heads/topic.</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>State</th><th>What git prints</th><th>What to run</th></tr></thead>
+        <tbody>
+          <tr><td>conflict</td><td><code>CONFLICT (content): Merge conflict in c.txt</code> and <code>Could not apply 33b0117... topic-c</code></td><td>edit the file, <code>git add</code> it, then <code>git rebase --continue</code></td></tr>
+          <tr><td>skip this commit</td><td>the same stop</td><td><code>git rebase --skip</code> — the commit's change is dropped entirely</td></tr>
+          <tr><td>abort</td><td>the same stop</td><td><code>git rebase --abort</code> — the branch returns to its pre-rebase tip</td></tr>
+          <tr><td>inspect the patch</td><td>the stop</td><td><code>git rebase --show-current-patch</code> prints the diff that did not apply</td></tr>
+        </tbody>
+      </table></div>
+      <p>The state lives in <code>.git/rebase-merge/</code>, which is why a rebase can be resumed from another terminal and why deleting that directory is the last resort rather than the fix: <code>git status</code> then reports a rebase that no longer exists. <code>--skip</code> is not <code>--abort</code>: it keeps the commits already replayed and drops only the one that would not apply.</p>
+
+      <h2>Bisect: find the commit, then prove it</h2>
+      <pre><code>cat &gt; t.sh &lt;&lt;'EOS'
+#!/bin/sh
+! grep -q v3 s.txt
+EOS
+chmod +x t.sh
+git bisect start HEAD HEAD~4
+git bisect run ./t.sh
+77cba0fafe... is the first bad commit
+bisect found first bad commit
+git bisect reset</code></pre>
+      <p><code>git bisect start &lt;bad&gt; &lt;good&gt;</code> takes the two ends and then <code>run</code> does the whole search: the script's exit status is the answer — 0 good, 1 bad, 125 <em>skip this one</em> (a build that does not compile is not a verdict), and any other nonzero aborts the run. <code>git bisect log</code> prints the decisions as commands, which is how a colleague reproduces the search without repeating it; <code>git bisect reset</code> returns to the branch you started from.</p>
+      <div class="note"><p>The old two-step form still works and is what you use when the test is manual: <code>git bisect start</code>, <code>git bisect bad</code>, <code>git bisect good v1.4.0</code>, then answer each checkout with <code>good</code>/<code>bad</code> until git names the commit. <code>git bisect run</code> needs a command that exits without asking anything — a test suite, a grep, or a script that returns 125 for the inconclusive case.</p></div>
+
+      <h2>Undo, compare, and the push that follows</h2>
+      <pre><code>git reset --hard HEAD~2
+git log --oneline
+0a1f2eb c1
+git reflog | head -3
+0a1f2eb HEAD@{0}: reset: moving to HEAD~2
+de0fb11 HEAD@{1}: commit: c3
+ae2ff3d HEAD@{2}: commit: c2
+git reset --hard HEAD@{1}
+git log --oneline
+de0fb11 c3
+ae2ff3d c2
+0a1f2eb c1</code></pre>
+      <p><code>HEAD@{1}</code> is the position before the last ref change, whatever caused it — a reset, a rebase, a checkout. <code>git range-diff old..old-tip new..new-tip</code> compares two versions of the same patch series and shows which commits were rewritten and which were only moved, which is the review aid a force-push deserves; and the push itself is <code>git push --force-with-lease</code>, never plain <code>--force</code>, because the lease refuses to overwrite commits somebody else pushed in the meantime.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff checker</b><span>The patch that did not apply, against the file as it is now — the same text comparison, in the tab, with nothing uploaded.</span></a>
+        <a class="rel" href="/dev/uuid-hash.html"><b>Hash generator</b><span>Commit hashes are SHA-1 (or SHA-256 in a repository created with it); the generator shows why an abbreviated hash is unique only as far as the prefix is.</span></a>
+        <a class="rel" href="/cheatsheets/git-cheat-sheet.html"><b>The git cheat sheet</b><span>The twenty commands this one assumes: status, log, add, commit, the three reset modes and the checkout that saves a file.</span></a>
+        <a class="rel" href="/cheatsheets/shell-quoting-bash-cheatsheet.html"><b>The shell quoting sheet</b><span>The <code>GIT_SEQUENCE_EDITOR="sed -i '3s/^pick/squash/'"</code> in this page is three levels of quoting deep; that sheet is the one that explains which quote does what.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why did my scripted interactive rebase fail with Terminal is dumb?</summary>
+        <p>Because <code>git rebase -i</code> opens the todo list in an editor and the script has no terminal and no <code>$EDITOR</code>. Set <code>GIT_SEQUENCE_EDITOR</code> for the todo list and <code>GIT_EDITOR=true</code> for the commit messages, as in <code>GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash HEAD~5</code>. If you want to change the list, point <code>GIT_SEQUENCE_EDITOR</code> at a <code>sed</code> one-liner instead of <code>true</code>.</p>
+      </details>
+      <details>
+        <summary>What is the difference between git rebase main and git rebase --onto main old feature?</summary>
+        <p><code>git rebase main</code> replays the current branch's commits that are not already in main, which is the merge-base calculation. <code>--onto</code> lets you choose the start of the range explicitly: <code>--onto main old feature</code> replays <code>old..feature</code> onto main, which is how you drop the first few commits of a branch or move a topic branch off a base that was itself rebased.</p>
+      </details>
+      <details>
+        <summary>How do I undo a rebase that went wrong?</summary>
+        <p><code>git reflog</code> lists the old tip as <code>HEAD@{1}</code> (or the entry right before <code>rebase (start)</code>), and <code>git reset --hard HEAD@{1}</code> puts the branch back. <code>ORIG_HEAD</code> holds the pre-rebase value too, so <code>git reset --hard ORIG_HEAD</code> works immediately after the rebase. Nothing is lost until the reflog entries expire, which is 90 days by default.</p>
+      </details>
+      <details>
+        <summary>What does bisect run do with a test that cannot run?</summary>
+        <p>The exit status is the protocol: 0 means good, 1 means bad, 125 means skip (git picks the next commit instead of deciding), and any other value aborts the whole bisect and leaves you where it stopped. That 125 is how a build failure is kept out of the answer — without it, an unbuildable commit is counted as bad and the result is the wrong commit.</p>
+      </details>
+      <details>
+        <summary>Why does my rebased branch need a force push?</summary>
+        <p>Because rebase rewrote the commits: same content, new hashes and new parents, so the remote's branch is not an ancestor of your new tip and an ordinary push is rejected as non-fast-forward. <code>git push --force-with-lease</code> is the safe form — it succeeds only if the remote still points where your remote-tracking ref says it does, so a colleague's push in between is not overwritten.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

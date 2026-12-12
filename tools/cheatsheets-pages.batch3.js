@@ -362,7 +362,7 @@ const PAGES3 = [
     card: "The one flag each job needs: GET with -G and --data-urlencode, POST with --json, a bearer token, a timeout that exits 28, and -w printing the status curl saw instead of the body it got.",
     title: "curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat",
     desc: "curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.",
-    keywords: "curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28",
+    keywords: "curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28, curl Expect 100-continue, curl 1MB upload delay, curl --expect100-timeout, curl -H Expect:",
     lede: "curl is one binary with a few hundred options, and most days need four answers: how to send JSON, how to send a token, how to stop it hanging, and how to see what actually happened. Every line below was run with curl 8.14.1 on 10 December 2026 against a local server written for this page, whose echo of the request is quoted, plus one HTTPS request to this site for the HTTP/2 case.",
     short: [
       { b: "-d is not JSON.", t: "`-d 'a=1'` sends `application/x-www-form-urlencoded`; for a JSON body you set the header yourself or use `--json`, which sets `Content-Type` and `Accept` to `application/json` for you." },
@@ -465,6 +465,39 @@ const PAGES3 = [
         "Lines beginning with `>` are what curl sent and `<` what it received; the `*` lines are curl's own connection story, which is where a TLS, proxy or DNS problem actually appears. `-w '%{json}'` prints every variable curl knows as one JSON object, so a script can read `http_version`, `num_redirects` and `time_total` without inventing a format string per field."
       ] },
 
+      { h: "Expect: 100-continue, and the 1 MiB line that is not 1 KB", p: [
+        "Before a large body, curl asks the server whether it wants it: it sends the request headers with `Expect: 100-continue` and waits for a `100 Continue` before sending the body, so a server that would answer 401 or 413 can say so without receiving the upload. The size at which curl starts doing this is the part worth knowing precisely, because the figure repeated in most answers is wrong: it is not 1 KB. Measured here on curl 8.14.1, a body of exactly 1,048,576 bytes (1 MiB) gets no `Expect` header, and one byte more gets it."
+      ], table: {
+        head: ["Body size", "Expect: 100-continue", "Wait before the body when no 100 comes back"],
+        rows: [
+          ["<code>1,024</code> bytes", "no", "sends the body at once"],
+          ["<code>1,048,576</code> bytes (1 MiB)", "no", "sends the body at once"],
+          ["<code>1,048,577</code> bytes", "yes", "1001-1002 ms, measured five times"],
+          ["<code>1,048,577</code> bytes, server answers 100 at once", "yes", "0 ms — the body follows the 100"],
+          ["<code>1,048,577</code> bytes, <code>-H &quot;Expect:&quot;</code>", "no — the header is removed", "0 ms"],
+          ["<code>1,048,577</code> bytes, <code>--expect100-timeout 0.2</code>", "yes", "201 ms — the option sets the wait"]
+        ]
+      }, code: {
+        lines: [
+          "# a 1 MiB body, then one byte more, against a local listener that never sends 100",
+          "head -c 1048576 /dev/zero | tr '\\0' a > payload.bin",
+          "curl -sS --data-binary @payload.bin http://127.0.0.1:PORT/up -vv 2>&1 | grep -i '^> expect'",
+          "# (no line: no Expect header at 1,048,576 bytes)",
+          "",
+          "head -c 1048577 /dev/zero | tr '\\0' a > payload.bin",
+          "curl -sS --data-binary @payload.bin http://127.0.0.1:PORT/up -vv 2>&1 | grep -i '^> expect'",
+          "> Expect: 100-continue",
+          "# the listener's clock: headers at 1 ms, first body byte at 1002 ms",
+          "",
+          "curl -sS --data-binary @payload.bin -H 'Expect:' http://127.0.0.1:PORT/up",
+          "# no Expect, body at 0 ms — the header is suppressed by an empty value",
+          "curl -sS --data-binary @payload.bin --expect100-timeout 0.2 http://127.0.0.1:PORT/up",
+          "# Expect still sent, first body byte at 201 ms"
+        ]
+      }, after: [
+        "The threshold is in curl's own source rather than in its manual: `lib/http.h` defines `EXPECT_100_THRESHOLD` as `(1024 * 1024)`, and `lib/http.c` sends the header when `client_len > EXPECT_100_THRESHOLD || client_len < 0` — greater than 1 MiB, or a body whose size is not known yet (a chunked upload is that second case). The same constant was `1024` through curl 7.68.0 and became `1024*1024` in 7.69.0, which is where the widely copied 1 KB figure comes from and why it is now wrong by three orders of magnitude. The wait is curl's own one-second timer (`--expect100-timeout`, default 1 s), so the cost of pointing curl at a server that ignores `Expect` is a second of delay per upload, not a failure."
+      ], warn: "Removing the header with `-H &quot;Expect:&quot;` is the fix for an old proxy or a broken gateway that stalls on a 100-continue — and the cost is real: without it, a 401 or a 413 arrives after the whole body has been uploaded, which on a metered or slow link is the expensive part. `--expect100-timeout 0.2` keeps the negotiation and shortens the loss when the server stays silent." },
+
       { h: "Exit codes worth knowing", table: {
         head: ["Code", "Means", "Measured here"],
         rows: [
@@ -486,6 +519,7 @@ const PAGES3 = [
       { q: "Why does curl exit with 28?", a: "Because a timeout ran out: --max-time 1 against a two-second endpoint printed curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received and exited 28. It is the only signal that separates a timeout from an empty response, since both leave stdout empty. Raise --max-time for slow uploads and use --connect-timeout to bound only the connection." },
       { q: "What is the difference between --fail and --fail-with-body?", a: "Both exit 22 on an HTTP error. --fail discards the body, so the JSON explaining the 401 is lost and the next command in the pipe complains about invalid input; --fail-with-body (curl 7.76 and later) prints the body and then exits 22, which is what you want in a script that reports the server's own error message. Both were measured on a 404 returning {\"error\":\"not found\",\"code\":404}." },
       { q: "Does -d strip newlines from a file?", a: "Yes. -d @body.txt sends the file with carriage returns and newlines removed: measured, a two-line file arrived as line1line2. --data-binary @body.txt sends the bytes unchanged, measured as line1\\nline2\\n. Use --data-binary for PEM keys, NDJSON, multipart bodies and anything where a line break is data." },
+      { q: "Why does curl pause about a second before uploading a large file?", a: "Because it sent `Expect: 100-continue` and is waiting for the server's `100 Continue`. Measured here, a body of 1,048,577 bytes paused 1001-1002 ms and then sent the body anyway; a body of exactly 1,048,576 bytes did not get the header at all. Shorten the wait with `--expect100-timeout 0.2`, or remove the negotiation with `-H &quot;Expect:&quot;` when the server or a proxy mishandles it." },
       { q: "How do I send a bearer token without putting it in my shell history?", a: "Keep it in a file and use -H @headers.txt, or put the credentials in ~/.netrc and use --netrc, so the value never becomes a command-line argument. A token in -H \"Authorization: Bearer ...\" is readable from ps for the life of the process and lands in the shell's history file; curl itself sends the header exactly as given and does not validate it." }
     ],
     links: [

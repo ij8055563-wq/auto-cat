@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>npm Cheat Sheet: ci vs install, Scripts, Exit Codes | AutoCat</title>
+<meta name="description" content="What npm ci does differently from npm install, the lifecycle order around npm run, exit codes that pass through, --omit=dev, --save-exact and the package-lock rules — measured on npm 10.9.2.">
+<meta name="keywords" content="npm cheat sheet, npm ci vs npm install, npm run lifecycle pre post, npm exit code, npm run --silent, npm pkg get, npm install --omit dev, save-exact, package-lock, npm EUSAGE, node_modules/.bin PATH, npm exec">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/npm-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="npm Cheat Sheet: ci vs install, Scripts, Exit Codes | AutoCat">
+<meta property="og:description" content="What npm ci does differently from npm install, the lifecycle order around npm run, exit codes that pass through, --omit=dev, --save-exact and the package-lock rules — measured on npm 10.9.2.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/npm-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="npm Cheat Sheet: ci vs install, Scripts, Exit Codes | AutoCat">
+<meta name="twitter:description" content="What npm ci does differently from npm install, the lifecycle order around npm run, exit codes that pass through, --omit=dev, --save-exact and the package-lock rules — measured on npm 10.9.2.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html",
+      "name": "npm cheat sheet: ci against install, the lifecycle order and the exit code npm passes through",
+      "description": "What npm ci does differently from npm install, the lifecycle order around npm run, exit codes that pass through, --omit=dev, --save-exact and the package-lock rules — measured on npm 10.9.2.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "npm cheat sheet: ci against install, the lifecycle order and the exit code npm passes through",
+          "item": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/npm-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When should I use npm ci instead of npm install?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In CI, in a deploy, and any time you want the tree that the lock file describes and nothing else. npm ci requires a lock file, deletes node_modules first, never edits package.json or the lock, and fails when the two disagree — all of which turn a drifting dependency tree into an error instead of a surprise. Use npm install while you are actually adding or changing dependencies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does npm ci complain about package-lock.json?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it has nothing to install from: the command is defined as a clean install of the lock, so without package-lock.json or npm-shrinkwrap.json it exits with EUSAGE and that message. Run npm install once, or npm install --package-lock-only if you do not want node_modules on that machine, and commit the file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does npm run stop when a script fails?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — the pre script's failure stops the run before the named script, and the named script's exit code becomes npm's exit code. That is what makes npm test usable in CI. A post script that fails also makes the whole run fail, even though the work the named script did has already happened."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I pass arguments to a script?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "After --: npm run build -- --watch appends --watch to the script's own command line, and npm does not interpret it. The arguments go only to the named script, not to its pre or post scripts. Positional arguments without -- are also passed, but any flag starting with a dash is consumed by npm unless it is after the separator."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between --omit=dev and NODE_ENV=production?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "--omit=dev decides what gets installed and, as a side effect, sets NODE_ENV=production for lifecycle scripts during that install. NODE_ENV on its own changes what a program does at runtime — many libraries switch behaviour on it — but installs nothing differently. Setting only NODE_ENV in a Dockerfile is the classic reason a container ships with its dev dependencies."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The npm cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · npm · installs and scripts</p>
+    <h1>npm cheat sheet: ci against install, the lifecycle order and the exit code npm passes through</h1>
+    <p class="lg-meta">Checked 12 December 2026 · npm 10.9.2 with node v22.14.0, run offline on 12 December 2026; npm's own man pages as shipped in the CLI · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">npm has two install commands that are not variants of each other and one script runner that is a small shell with rules of its own. <code>npm ci</code> refuses to run without a lock file, deletes <code>node_modules</code>, and never writes <code>package.json</code>; <code>npm run</code> puts <code>node_modules/.bin</code> on <code>PATH</code>, runs <code>pre</code>/<code>post</code> around the named script, and passes the script's exit code out unchanged. Every result on this page came from npm 10.9.2 with node v22.14.0 on 12 December 2026, and the rules quoted are from the man pages that ship inside that npm.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The npm cheat sheet in three lines</h2>
+      <ul>
+        <li><b>npm ci is a fresh install from the lock file.</b> It needs <code>package-lock.json</code> or <code>npm-shrinkwrap.json</code>, removes <code>node_modules</code> before it starts, and exits with an error instead of updating the lock when <code>package.json</code> and the lock disagree.</li>
+        <li><b>npm run wraps the script in pre and post.</b> <code>npm run build</code> runs <code>prebuild</code>, then <code>build</code>, then <code>postbuild</code>; <code>--silent</code> hides npm's banner but not those scripts, and <code>--</code> passes arguments only to the named script.</li>
+        <li><b>The exit code comes back unchanged.</b> A script that exits 7 makes <code>npm run</code> exit 7, which is what a CI pipeline reads; a missing script exits 1 with <code>Missing script: "name"</code>.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>ci and install, side by side</h2>
+      <pre><code>npm ci
+npm error code EUSAGE
+npm error The npm ci command can only install with an existing package-lock.json or
+npm error npm-shrinkwrap.json with lockfileVersion &gt;= 1. Run an install with npm@5 or
+npm error later to generate a package-lock.json file, then try again.
+
+npm install --package-lock-only   # writes the lock without node_modules
+npm ci
+up to date, audited 1 package in 2s</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th><code>npm ci</code></th><th><code>npm install</code></th></tr></thead>
+        <tbody>
+          <tr><td>Lock file</td><td>required; errors with <code>EUSAGE</code> without one</td><td>created or updated as needed</td></tr>
+          <tr><td><code>node_modules</code></td><td>deleted before installing</td><td>reused and reconciled</td></tr>
+          <tr><td><code>package.json</code></td><td>never written</td><td>may update ranges or add a dependency</td></tr>
+          <tr><td><code>package-lock.json</code></td><td>never written; a mismatch is an error</td><td>written when the tree changes</td></tr>
+          <tr><td>Adding one package</td><td>not possible — the whole project only</td><td><code>npm install pkg</code></td></tr>
+          <tr><td>Intended for</td><td>CI, deploy, a reproducible build</td><td>development, adding or changing dependencies</td></tr>
+        </tbody>
+      </table></div>
+      <p>The message prints the command in backticks, as npm does with every command name. <code>npm install --package-lock-only</code> is the bridge between the two: it resolves and writes the lock without touching <code>node_modules</code>, which is how a lock file gets committed from a machine that never runs the project. The man page adds a rule that bites later: if the lock was created with <code>--legacy-peer-deps</code> or <code>--install-links</code>, <code>npm ci</code> needs the same flags — the recommendation is <code>npm config set legacy-peer-deps=true --location=project</code> and committing the <code>.npmrc</code>.</p>
+
+      <h2>The lifecycle, in order</h2>
+      <pre><code>npm run build
+
+&gt; demo@1.0.0 prebuild
+&gt; echo prebuild
+
+&gt; demo@1.0.0 build
+&gt; echo build
+
+&gt; demo@1.0.0 postbuild
+&gt; echo postbuild</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Script</th><th>When npm runs it</th></tr></thead>
+        <tbody>
+          <tr><td><code>preinstall</code>, <code>install</code>, <code>postinstall</code></td><td>around an <code>npm install</code> of the package itself</td></tr>
+          <tr><td><code>prepare</code></td><td>after install, and before <code>npm publish</code> or a git install</td></tr>
+          <tr><td><code>pre&lt;name&gt;</code>, <code>&lt;name&gt;</code>, <code>post&lt;name&gt;</code></td><td>around <code>npm run &lt;name&gt;</code></td></tr>
+          <tr><td><code>prepublishOnly</code></td><td>before <code>npm publish</code> only</td></tr>
+          <tr><td><code>test</code>, <code>start</code>, <code>restart</code>, <code>stop</code></td><td>also reachable as <code>npm test</code>, <code>npm start</code>, and by <code>npm run</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>A <code>pre</code> or <code>post</code> script that fails stops the run: <code>prebuild</code> exiting 1 means <code>build</code> never starts. Arguments after <code>--</code> go to the named script only, not to its <code>pre</code>/<code>post</code> neighbours, and <code>node_modules/.bin</code> is on <code>PATH</code> for all of them — which is why <code>"test": "tap test/*.js"</code> works without a relative path.</p></div>
+
+      <h2>Exit codes, silence and arguments</h2>
+      <pre><code>npm run fail        # the script is: exit 7
+npm run fail; echo $?
+7
+npm run nope; echo $?
+1
+npm run --silent build
+prebuild
+build
+postbuild
+
+npm exec -- node -e 'console.log("exec ok")'
+exec ok</code></pre>
+      <p><code>npm run nope</code> prints <code>npm error Missing script: "nope"</code> and exits 1, which in a shell with <code>set -e</code> is indistinguishable from a script that ran and failed — read the message, not only the status. <code>--silent</code> suppresses the <code>> package@version script</code> banner that npm prints, so the output of a CI step is the script's own; <code>npm exec</code> runs a binary from the local tree or the cache with the same <code>PATH</code> rules.</p>
+
+      <h2>The flags that change what gets installed</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Effect</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>--omit=dev</code></td><td>skip <code>devDependencies</code>; sets <code>NODE_ENV=production</code> for lifecycle scripts</td><td>dev dependencies installed</td></tr>
+          <tr><td><code>--save-exact</code></td><td>write the exact version, no <code>^</code> range</td><td><code>false</code> — a caret range is saved</td></tr>
+          <tr><td><code>--strict-peer-deps</code></td><td>treat any conflicting peer dependency as a failure</td><td>conflicts are resolved from non-peer relations</td></tr>
+          <tr><td><code>--package-lock-only</code></td><td>resolve and write the lock, do not touch <code>node_modules</code></td><td>off</td></tr>
+          <tr><td><code>--no-audit</code>, <code>--no-fund</code></td><td>skip the audit and funding steps</td><td>both on</td></tr>
+          <tr><td><code>--dry-run</code></td><td>report what would change</td><td>off</td></tr>
+          <tr><td><code>--workspace &lt;name&gt;</code> / <code>--workspaces</code></td><td>run the command in one or all workspaces</td><td>the root project</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>--omit=dev</code> is the current spelling of <code>--production</code>, and the man page is explicit that omitting dev also sets <code>NODE_ENV=production</code> for every lifecycle script — which is why a build script that behaves differently in production starts behaving differently in CI.</p></div>
+
+      <h2>Editing package.json from a script</h2>
+      <pre><code>npm pkg get scripts.build
+"echo build"
+npm pkg set version=1.0.1
+npm config get registry
+https://registry.npmjs.org/
+npm config get cache
+/workspace/.npm
+npm prefix
+/workspace/npmt</code></pre>
+      <p><code>npm pkg get</code> and <code>npm pkg set</code> edit <code>package.json</code> through npm's own parser, which keeps the key order and the indentation instead of rewriting the file the way a <code>sed</code> would. <code>npm prefix</code> prints the directory npm treats as the project root — the nearest ancestor with a <code>package.json</code> or a <code>node_modules</code> — and is the quickest answer to "why is npm installing here".</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON formatter</b><span>A <code>package.json</code> or a <code>package-lock.json</code> that arrived as one long line, formatted in the tab with nothing uploaded.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The rest of the in-tab set: hashes, timestamps, the diff checker for two versions of a lock file.</span></a>
+        <a class="rel" href="/cheatsheets/git-cheat-sheet.html"><b>The git cheat sheet</b><span>What to commit from a Node project — <code>package.json</code> and <code>package-lock.json</code> yes, <code>node_modules</code> no — and the undo when the wrong one is in.</span></a>
+        <a class="rel" href="/cheatsheets/semver-versioning-cheatsheet.html"><b>The semver sheet</b><span>What the caret npm saves by default actually allows, and why a 0.x range behaves differently.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>When should I use npm ci instead of npm install?</summary>
+        <p>In CI, in a deploy, and any time you want the tree that the lock file describes and nothing else. <code>npm ci</code> requires a lock file, deletes <code>node_modules</code> first, never edits <code>package.json</code> or the lock, and fails when the two disagree — all of which turn a drifting dependency tree into an error instead of a surprise. Use <code>npm install</code> while you are actually adding or changing dependencies.</p>
+      </details>
+      <details>
+        <summary>Why does npm ci complain about package-lock.json?</summary>
+        <p>Because it has nothing to install from: the command is defined as a clean install of the lock, so without <code>package-lock.json</code> or <code>npm-shrinkwrap.json</code> it exits with <code>EUSAGE</code> and that message. Run <code>npm install</code> once, or <code>npm install --package-lock-only</code> if you do not want <code>node_modules</code> on that machine, and commit the file.</p>
+      </details>
+      <details>
+        <summary>Does npm run stop when a script fails?</summary>
+        <p>Yes — the <code>pre</code> script's failure stops the run before the named script, and the named script's exit code becomes npm's exit code. That is what makes <code>npm test</code> usable in CI. A <code>post</code> script that fails also makes the whole run fail, even though the work the named script did has already happened.</p>
+      </details>
+      <details>
+        <summary>How do I pass arguments to a script?</summary>
+        <p>After <code>--</code>: <code>npm run build -- --watch</code> appends <code>--watch</code> to the script's own command line, and npm does not interpret it. The arguments go only to the named script, not to its <code>pre</code> or <code>post</code> scripts. Positional arguments without <code>--</code> are also passed, but any flag starting with a dash is consumed by npm unless it is after the separator.</p>
+      </details>
+      <details>
+        <summary>What is the difference between --omit=dev and NODE_ENV=production?</summary>
+        <p><code>--omit=dev</code> decides what gets installed and, as a side effect, sets <code>NODE_ENV=production</code> for lifecycle scripts during that install. <code>NODE_ENV</code> on its own changes what a program does at runtime — many libraries switch behaviour on it — but installs nothing differently. Setting only <code>NODE_ENV</code> in a Dockerfile is the classic reason a container ships with its dev dependencies.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

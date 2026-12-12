@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4 Subnet Cheat Sheet: CIDR, Host Counts, /31 | AutoCat</title>
+<meta name="description" content="Prefix lengths with total and usable addresses, netmask and wildcard, the /31 exception, host bits set errors, CIDR aggregation, and the reserved ranges — computed with Python's ipaddress.">
+<meta name="keywords" content="subnet cheat sheet, cidr cheat sheet, /24 how many hosts, /30 hosts, /31 point to point, netmask wildcard, subnet aggregation, 172.16.0.0/12 range, 169.254 link local, 100.64 cgnat, host bits set, docker default bridge subnet">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="IPv4 Subnet Cheat Sheet: CIDR, Host Counts, /31 | AutoCat">
+<meta property="og:description" content="Prefix lengths with total and usable addresses, netmask and wildcard, the /31 exception, host bits set errors, CIDR aggregation, and the reserved ranges — computed with Python's ipaddress.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="IPv4 Subnet Cheat Sheet: CIDR, Host Counts, /31 | AutoCat">
+<meta name="twitter:description" content="Prefix lengths with total and usable addresses, netmask and wildcard, the /31 exception, host bits set errors, CIDR aggregation, and the reserved ranges — computed with Python's ipaddress.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html",
+      "name": "IPv4 subnet cheat sheet: CIDR, host counts and the two addresses a /31 keeps",
+      "description": "Prefix lengths with total and usable addresses, netmask and wildcard, the /31 exception, host bits set errors, CIDR aggregation, and the reserved ranges — computed with Python's ipaddress.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "IPv4 subnet cheat sheet: CIDR, host counts and the two addresses a /31 keeps",
+          "item": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/ipv4-subnet-cidr-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many hosts are in a /24?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "256 addresses and 254 usable ones, under the rule that reserves the lowest address for the network and the highest for the directed broadcast. The formula is 2^(32-prefix) - 2, so a /25 gives 126, a /28 gives 14 and a /30 gives 2. A /31 and a /32 are the exceptions: both addresses of a /31 are usable on a point-to-point link (RFC 3021) and a /32 is a single host."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did ipaddress refuse 10.0.0.1/24?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the address has host bits set: 10.0.0.1 is inside 10.0.0.0/24 but is not the network address, so the value is ambiguous between a host and a block. ip_network(..., strict=False) masks it to 10.0.0.0/24; ip_interface('10.0.0.1/24') is the type that keeps the host and the mask together, which is what an interface actually has."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a netmask and a wildcard?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are bitwise complements: /24 is 255.255.255.0 as a mask and 0.0.0.255 as a wildcard. Operating systems and routing tables use the mask; Cisco-style ACLs use the wildcard, and a rule written with the mask where a wildcard was expected matches a different set of addresses — usually a much larger one, which is why it is worth checking twice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 172.32.0.0 a private address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The private block is 172.16.0.0/12, which ends at 172.31.255.255; 172.32.0.0 is public. The /12 is 1,048,576 addresses, not the 65,536 that the more common 192.168 block leads people to expect, and the boundary is a bit boundary — the third octet starts at 16 and stops at 31."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many usable addresses does a Docker network have?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The default bridge is 172.17.0.0/16: 65,536 addresses and 65,534 usable after the network and broadcast reservations, though the daemon reserves more of them for its own use. A user-defined bridge gets a /16 from the same pool by default, which is why a VPN claiming 172.16.0.0/12 on the host breaks container DNS with no error — only timeouts."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The IPv4 subnet cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · networking · IPv4 and CIDR</p>
+    <h1>IPv4 subnet cheat sheet: CIDR, host counts and the two addresses a /31 keeps</h1>
+    <p class="lg-meta">Checked 12 December 2026 · CPython 3.12.16 ipaddress module, computed on 12 December 2026 · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">A CIDR block is an address and a number of leading bits fixed: <code>/24</code> means the first 24 bits are the network and the last 8 are free, which is 256 addresses. The minus-two rule for the network and broadcast address is real for every prefix from /24 to /30, and false for /31 and /32, which is why point-to-point links use /31 and a single host uses /32. Every number on this page was computed with Python 3.12.16's ipaddress module on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The IPv4 subnet cheat sheet in three lines</h2>
+      <ul>
+        <li><b>The prefix is the number of fixed bits.</b> <code>192.168.1.0/24</code> fixes 24 bits and leaves 8 free: 2^8 = 256 addresses, of which 254 are usable under the classic rule.</li>
+        <li><b>A /31 has two addresses and no reservation.</b> RFC 3021 made point-to-point links /31: both addresses are hosts, because nothing needs a broadcast on a link with two ends; a /32 is one address and is used for a loopback or a host route.</li>
+        <li><b>The netmask and the wildcard are the same bits, inverted.</b> <code>/24</code> is <code>255.255.255.0</code> and <code>0.0.0.255</code>; ACLs and some firewalls want the wildcard where an operating system wants the mask, and swapping them silently widens or narrows the rule.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Prefix lengths, counted</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Prefix</th><th>Total addresses</th><th>Usable (/24-/30 rule)</th><th>Netmask</th><th>Wildcard</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><code>/24</code></td><td>256</td><td>254</td><td><code>255.255.255.0</code></td><td><code>0.0.0.255</code></td><td>a small LAN, a Docker bridge</td></tr>
+          <tr><td><code>/25</code></td><td>128</td><td>126</td><td><code>255.255.255.128</code></td><td><code>0.0.0.127</code></td><td>half of a /24, split by a router</td></tr>
+          <tr><td><code>/26</code></td><td>64</td><td>62</td><td><code>255.255.255.192</code></td><td><code>0.0.0.63</code></td><td>a small subnet per team</td></tr>
+          <tr><td><code>/27</code></td><td>32</td><td>30</td><td><code>255.255.255.224</code></td><td><code>0.0.0.31</code></td><td>a rack or a floor</td></tr>
+          <tr><td><code>/28</code></td><td>16</td><td>14</td><td><code>255.255.255.240</code></td><td><code>0.0.0.15</code></td><td>the smallest block most cloud providers hand out</td></tr>
+          <tr><td><code>/29</code></td><td>8</td><td>6</td><td><code>255.255.255.248</code></td><td><code>0.0.0.7</code></td><td>six hosts between two routers</td></tr>
+          <tr><td><code>/30</code></td><td>4</td><td>2</td><td><code>255.255.255.252</code></td><td><code>0.0.0.3</code></td><td>a classic point-to-point link</td></tr>
+          <tr><td><code>/31</code></td><td>2</td><td>2 (RFC 3021)</td><td><code>255.255.255.254</code></td><td><code>0.0.0.1</code></td><td>a point-to-point link without waste</td></tr>
+          <tr><td><code>/32</code></td><td>1</td><td>1</td><td><code>255.255.255.255</code></td><td><code>0.0.0.0</code></td><td>one host: a loopback, a host route, a VIP</td></tr>
+        </tbody>
+      </table></div>
+      <p>The usable count is <code>2^(32-prefix) - 2</code> because the first address names the network and the last is the directed broadcast; the exception at /31 is deliberate and the exception at /32 is arithmetic — there is no room for either reservation. A /0 is the whole IPv4 space, 4,294,967,296 addresses, and is what a default route matches.</p>
+
+      <h2>Read one block from four sides</h2>
+      <pre><code>python3 -c "import ipaddress as ip; i=ip.ip_interface('10.1.2.3/24'); n=i.network; print(n, n.network_address, n.broadcast_address, n.netmask, n.hostmask)"
+10.1.2.0/24 10.1.2.0 10.1.2.255 255.255.255.0 0.0.0.255
+
+python3 -c "import ipaddress as ip; n=ip.ip_network('10.0.0.0/30'); print(n.num_addresses, [str(h) for h in n.hosts()])"
+4 ['10.0.0.1', '10.0.0.2']
+
+python3 -c "import ipaddress as ip; n=ip.ip_network('10.0.0.0/31'); print(n.num_addresses, [str(h) for h in n.hosts()])"
+2 ['10.0.0.0', '10.0.0.1']</code></pre>
+      <p><code>ip_interface</code> takes an address with a prefix — what <code>ip addr</code> shows — and <code>.network</code> masks it to the block, which is the calculation people do by hand and get wrong at the boundary. <code>hosts()</code> on a /31 returns both addresses, which is the library encoding RFC 3021 rather than a bug: there is no network and no broadcast on a two-address link.</p>
+
+      <h2>The errors that catch a script</h2>
+      <pre><code>python3 -c "import ipaddress as ip; print(ip.ip_network('10.0.0.1/24'))"
+ValueError: 10.0.0.1/24 has host bits set
+python3 -c "import ipaddress as ip; print(ip.ip_network('10.0.0.1/24', strict=False))"
+10.0.0.0/24
+
+python3 -c "import ipaddress as ip; print(ip.ip_network('192.168.1.0/24').overlaps(ip.ip_network('192.168.1.128/25')))"
+True</code></pre>
+      <p><code>has host bits set</code> is the check that catches a typo like <code>10.0.0.1/24</code> in a routing table or a firewall rule: the address is inside the block but is not its first address, and the library refuses to guess whether you meant the block or the host. <code>strict=False</code> says you meant the block. <code>overlaps</code> and <code>subnet_of</code> are the two predicates a scheduler needs when allocating subnets from a pool.</p>
+
+      <h2>Aggregation and splitting</h2>
+      <pre><code>python3 -c "import ipaddress as ip; print([str(n) for n in ip.collapse_addresses([ip.ip_network('10.0.0.0/24'), ip.ip_network('10.0.1.0/24')])])"
+['10.0.0.0/23']
+python3 -c "import ipaddress as ip; print([str(s) for s in ip.ip_network('10.0.0.0/23').subnets(new_prefix=25)])"
+['10.0.0.0/25', '10.0.0.128/25', '10.0.1.0/25', '10.0.1.128/25']
+python3 -c "import ipaddress as ip; print(ip.ip_network('10.0.0.0/24').broadcast_address, ip.ip_network('10.0.0.0/23').broadcast_address)"
+10.0.0.255 10.0.1.255</code></pre>
+      <p>Two adjacent /24s collapse into one /23 only when the pair is aligned: <code>10.0.0.0/24</code> and <code>10.0.1.0/24</code> do, <code>10.0.0.0/24</code> and <code>10.0.2.0/24</code> do not — the library checks the bits and returns them as two blocks. The third line is the answer to "does 10.0.0.0/23 reach .1.255": it does, because the prefix is a bit boundary, not a decimal one, and only the block boundary at 10.0.1.255 ends it.</p>
+
+      <h2>The reserved ranges that explain a surprise</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Range</th><th>Addresses</th><th>What it is</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td><code>10.0.0.0/8</code></td><td>16,777,216</td><td>private</td><td>the largest private block; also the one that collides with VPNs at home</td></tr>
+          <tr><td><code>172.16.0.0/12</code></td><td>1,048,576</td><td>private</td><td>172.16.0.0 through 172.31.255.255 — not 172.32</td></tr>
+          <tr><td><code>192.168.0.0/16</code></td><td>65,536</td><td>private</td><td>the home router default; 192.168.1.0/24 is one /24 inside it</td></tr>
+          <tr><td><code>127.0.0.0/8</code></td><td>16,777,216</td><td>loopback</td><td>the whole /8 is loopback, not just 127.0.0.1</td></tr>
+          <tr><td><code>169.254.0.0/16</code></td><td>65,536</td><td>link-local</td><td>what an interface self-assigns when DHCP fails</td></tr>
+          <tr><td><code>100.64.0.0/10</code></td><td>4,194,304</td><td>shared address space (CGNAT)</td><td>carrier NAT; not private in Python's classification</td></tr>
+          <tr><td><code>224.0.0.0/4</code></td><td>268,435,456</td><td>multicast</td><td>a unicast route to it is a mistake</td></tr>
+          <tr><td><code>0.0.0.0/0</code></td><td>4,294,967,296</td><td>the default route</td><td>everything, and the block a firewall rule should rarely name</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The Docker default bridge is <code>172.17.0.0/16</code>, which has 65,534 usable addresses and sits inside 172.16.0.0/12 — so a VPN that also claims 172.16.0.0/12 breaks container networking without any error message, only timeouts. <code>ip_network('172.16.0.0/12').broadcast_address</code> is 172.31.255.255, which is the number that decides whether a route covers a given address.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The in-tab set used around network work: hashes, Base64, timestamps, and the JSON formatter for the config a subnet goes into.</span></a>
+        <a class="rel" href="/cheatsheets/base64-url-encoding-cheatsheet.html"><b>The Base64URL sheet</b><span>The other encoding that turns up in a network config or a token beside an address.</span></a>
+        <a class="rel" href="/cheatsheets/ssh-tunneling-cheatsheet.html"><b>The ssh tunnelling sheet</b><span>The practical use of most of these blocks: forwarding that passes through loopback and private ranges, and the bind address that decides who reaches it.</span></a>
+        <a class="rel" href="/cheatsheets/nginx-config-cheatsheet.html"><b>The nginx config sheet</b><span>Where CIDR appears in a server config — an allow/deny rule, a trusted proxy list — and the directive scope that decides whether it applies.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>How many hosts are in a /24?</summary>
+        <p>256 addresses and 254 usable ones, under the rule that reserves the lowest address for the network and the highest for the directed broadcast. The formula is 2^(32-prefix) - 2, so a /25 gives 126, a /28 gives 14 and a /30 gives 2. A /31 and a /32 are the exceptions: both addresses of a /31 are usable on a point-to-point link (RFC 3021) and a /32 is a single host.</p>
+      </details>
+      <details>
+        <summary>Why did ipaddress refuse 10.0.0.1/24?</summary>
+        <p>Because the address has host bits set: 10.0.0.1 is inside 10.0.0.0/24 but is not the network address, so the value is ambiguous between a host and a block. <code>ip_network(..., strict=False)</code> masks it to 10.0.0.0/24; <code>ip_interface('10.0.0.1/24')</code> is the type that keeps the host and the mask together, which is what an interface actually has.</p>
+      </details>
+      <details>
+        <summary>What is the difference between a netmask and a wildcard?</summary>
+        <p>They are bitwise complements: /24 is 255.255.255.0 as a mask and 0.0.0.255 as a wildcard. Operating systems and routing tables use the mask; Cisco-style ACLs use the wildcard, and a rule written with the mask where a wildcard was expected matches a different set of addresses — usually a much larger one, which is why it is worth checking twice.</p>
+      </details>
+      <details>
+        <summary>Is 172.32.0.0 a private address?</summary>
+        <p>No. The private block is 172.16.0.0/12, which ends at 172.31.255.255; 172.32.0.0 is public. The /12 is 1,048,576 addresses, not the 65,536 that the more common 192.168 block leads people to expect, and the boundary is a bit boundary — the third octet starts at 16 and stops at 31.</p>
+      </details>
+      <details>
+        <summary>How many usable addresses does a Docker network have?</summary>
+        <p>The default bridge is 172.17.0.0/16: 65,536 addresses and 65,534 usable after the network and broadcast reservations, though the daemon reserves more of them for its own use. A user-defined bridge gets a /16 from the same pool by default, which is why a VPN claiming 172.16.0.0/12 on the host breaks container DNS with no error — only timeouts.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

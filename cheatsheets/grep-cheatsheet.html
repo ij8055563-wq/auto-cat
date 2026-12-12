@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grep Cheat Sheet: -E, -P, -r, -o, Exit Codes and CRLF | AutoCat</title>
+<meta name="description" content="grep flags that matter, measured on GNU grep 3.11: BRE against ERE against -P, the 1 and 2 exit codes, -c that counts lines, -o that counts matches, and the CRLF and BOM that break ^.">
+<meta name="keywords" content="grep cheat sheet, grep -E vs -P, grep exit code 1, grep -o, grep -r --include, grep -c counts lines, grep binary file matches, grep CRLF, grep word boundary, grep -F fixed string, grep -m1, grep -Z null, grep lookbehind">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/grep-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="grep Cheat Sheet: -E, -P, -r, -o, Exit Codes and CRLF | AutoCat">
+<meta property="og:description" content="grep flags that matter, measured on GNU grep 3.11: BRE against ERE against -P, the 1 and 2 exit codes, -c that counts lines, -o that counts matches, and the CRLF and BOM that break ^.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/grep-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="grep Cheat Sheet: -E, -P, -r, -o, Exit Codes and CRLF | AutoCat">
+<meta name="twitter:description" content="grep flags that matter, measured on GNU grep 3.11: BRE against ERE against -P, the 1 and 2 exit codes, -c that counts lines, -o that counts matches, and the CRLF and BOM that break ^.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html",
+      "name": "grep cheat sheet: -E, -P, -r, -o and the exit codes a script depends on",
+      "description": "grep flags that matter, measured on GNU grep 3.11: BRE against ERE against -P, the 1 and 2 exit codes, -c that counts lines, -o that counts matches, and the CRLF and BOM that break ^.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "grep cheat sheet: -E, -P, -r, -o and the exit codes a script depends on",
+          "item": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/grep-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does grep return 1 when the file is right there?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Exit 1 is grep's way of saying it read everything and nothing matched — a successful run with an empty result. Exit 2 is the failure code, for a missing file, an unreadable directory or a pattern the chosen dialect cannot parse. if grep -q ... treats both 1 and 2 as false, so a script that must tell them apart has to check $? -eq 2."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does -c give 1 when the pattern appears twice on one line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because -c counts matching lines, not occurrences. Add -o and count the output lines instead: grep -o pat file | wc -l. grep -oc does not help — -c still wins and prints the line count."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my ^ pattern miss the first line of a CSV?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the file starts with a UTF-8 BOM, three bytes that belong to the first line but are not visible, so ^Name is looking at a byte sequence that begins with the BOM. Strip it (sed '1s/^\\xef\\xbb\\xbf//') or match it explicitly; the other common cause is CRLF, where $ sits before the carriage return."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did grep say binary file matches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the file contains a NUL byte somewhere and grep decided it is not text. With -a it prints the matching line as text, with -I it skips the file entirely, and with --binary-files=text it behaves like -a for the whole run. Exit 0 in that case means grep matched, even though nothing readable was printed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is -P always available?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. -P is built against PCRE2 and it is compiled in on Debian, Ubuntu, Fedora and Homebrew grep, but not on BusyBox grep, not on macOS's BSD grep, and not on a build that was configured without it — where the flag fails with an error rather than falling back. The portable spelling of \\d is [0-9], of \\b a bracket expression around the word, and of lookbehind nothing at all."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The grep cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · grep · search and exit codes</p>
+    <h1>grep cheat sheet: -E, -P, -r, -o and the exit codes a script depends on</h1>
+    <p class="lg-meta">Checked 12 December 2026 · GNU grep 3.11, run on 12 December 2026 in a C.UTF-8 container (the only installed locales: C, C.utf8, POSIX, ko_KR.utf8) · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">grep answers three different questions with three different exit codes, and most of the trouble with it comes from mixing them up: did anything match, did the command work, and how many things matched. The pattern dialect is the second source — <code>-E</code>, <code>-P</code> and the default BRE disagree about braces, <code>\d</code> and lookarounds, and a regex copied from a programming language is usually a PCRE. Every result on this page came from GNU grep 3.11 on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The grep cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Exit 1 means no match, exit 2 means the command failed.</b> A missing file, a bad pattern and an unreadable directory all exit 2, so <code>if grep -q pat f; then</code> reads a typo in the filename as "did not match" unless the <code>-s</code> and error handling are considered.</li>
+        <li><b>-c counts lines and -o counts pieces.</b> <code>grep -c</code> prints the number of matching <em>lines</em> however many times the pattern occurs on each; <code>grep -o</code> splits a line into one output line per match, and <code>-c -o</code> together still counts lines.</li>
+        <li><b>The default pattern is BRE, not ERE.</b> <code>-E</code> gives you alternation, <code>+</code>, <code>?</code> and unescaped braces; <code>-P</code> adds <code>\d</code>, <code>\s</code> and looking around, which the other two dialects do not have at all.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One flag per job</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Job</th><th>Flag</th><th>What it does that the obvious form does not</th></tr></thead>
+        <tbody>
+          <tr><td>Literal string</td><td><code>-F</code></td><td><code>a.b</code> matches only <code>a.b</code>; without it the dot matches any character</td></tr>
+          <tr><td>Alternation and +</td><td><code>-E</code></td><td><code>cat|dog</code>, <code>a+</code>, <code>(x)</code> without backslashes; the default BRE needs <code>\|</code>, <code>\+</code>, <code>\(</code></td></tr>
+          <tr><td>PCRE</td><td><code>-P</code></td><td><code>\d</code>, <code>\s</code>, <code>\b</code>, lookbehind, non-greedy — a separate library, not always compiled in</td></tr>
+          <tr><td>Only the matched text</td><td><code>-o</code></td><td>one line per match instead of the whole line</td></tr>
+          <tr><td>Count matches, not lines</td><td><code>-o | wc -l</code></td><td><code>-c</code> alone answers a different question</td></tr>
+          <tr><td>Recursive, by file type</td><td><code>-r --include='*.md'</code></td><td>skips binaries and every other extension</td></tr>
+          <tr><td>Stop at the first hit</td><td><code>-m1</code></td><td>does not read the rest of a multi-gigabyte file</td></tr>
+          <tr><td>Whole word / whole line</td><td><code>-w</code> / <code>-x</code></td><td><code>-w cat</code> misses <code>concatenate</code>; <code>-x</code> needs the whole line to match</td></tr>
+          <tr><td>Null after each filename</td><td><code>-Z</code></td><td>safe to pipe to <code>xargs -0</code> when a filename has a space</td></tr>
+          <tr><td>Files without a match</td><td><code>-L</code></td><td>the inverse of <code>-l</code>, not of the match</td></tr>
+          <tr><td>Quiet</td><td><code>-q</code></td><td>no output at all, and it stops at the first match</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>The three exit codes</h2>
+      <pre><code>grep -q zzz g1.txt; echo $?
+1
+grep zzz missing.txt; echo $?
+2
+echo 'ab' | grep -E '(?&lt;=a)b'; echo $?
+grep: warning: ? at start of expression
+1
+echo 'ab' | grep -P '(?&lt;=a)b'; echo $?
+ab
+0</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Code</th><th>Meaning</th><th>What produces it</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>something matched</td><td>at least one line, in at least one file</td></tr>
+          <tr><td><code>1</code></td><td>nothing matched</td><td>the pattern is fine and the files were read</td></tr>
+          <tr><td><code>2</code></td><td>trouble</td><td>a missing file, an unreadable directory, an invalid pattern like <code>(?&lt;=a)b</code> without <code>-P</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The lookbehind line is the cleanest demonstration of the dialect problem: the same pattern is a warning and no match under <code>-E</code>, and a match under <code>-P</code>. A script that checks <code>$?</code> sees 1 in both cases and cannot tell a missing hit from a pattern grep did not understand — which is exactly the class of bug that <code>-s</code> and an explicit error check are for.</p>
+
+      <h2>Counting: -c is lines, -o is pieces</h2>
+      <pre><code>printf 'alpha 1\nBeta 2\ngamma 3\nBeta 4\n' &gt; g1.txt
+grep -c Beta g1.txt
+2
+echo 'a1 b2 c3' | grep -oE '[a-z][0-9]'
+a1
+b2
+c3
+echo 'a1 b2' | grep -oc '[a-z][0-9]'
+1</code></pre>
+      <p><code>-o</code> is the flag that turns grep into a scanner: one match per output line, in order, so <code>grep -o</code> piped to <code>sort | uniq -c</code> is a frequency count. It also makes <code>-n</code> misleading, because the line number printed beside each match is the line the match came from, not the match's position in the output.</p>
+
+      <h2>The two bytes that stop ^ from matching</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>File bytes</th><th>Pattern</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>a\r\n</code> (CRLF)</td><td><code>'a$'</code></td><td>no match: <code>$</code> is before the <code>\n</code>, and <code>\r</code> sits between</td></tr>
+          <tr><td><code>a\r\n</code> (CRLF)</td><td><code>$'a\r$'</code></td><td>match — the carriage return written into the pattern</td></tr>
+          <tr><td><code>\xEF\xBB\xBFbomline\n</code></td><td><code>'^bomline'</code></td><td>no match: the BOM is three bytes before the b</td></tr>
+          <tr><td><code>\xEF\xBB\xBFbomline\n</code></td><td><code>$'\xef\xbb\xbfbomline'</code></td><td>match, with the BOM spelled out</td></tr>
+          <tr><td><code>x\0y match\n</code></td><td><code>match</code></td><td><code>grep: file: binary file matches</code>, exit 0, and no line printed</td></tr>
+        </tbody>
+      </table></div>
+      <p>A file that arrived from Windows or from Excel is the usual reason a <code>^</code> pattern silently fails on the first line but works on the rest — the BOM only exists at the start. <code>-a</code> treats a binary file as text and prints the line; <code>-I</code> (capital i) is the opposite, skipping binary files entirely, and it is what makes a recursive search over a repository readable.</p>
+
+      <h2>Recursive search that behaves</h2>
+      <pre><code>grep -rl --include='*.md' found sub/
+sub/t.md
+grep -lZ Beta g1.txt | od -c | head -1
+0000000   g   1   .   t   x   t  \0
+
+grep -A1 -B1 gamma g1.txt
+Beta 2
+gamma 3
+Beta 4</code></pre>
+      <p><code>-r</code> follows the directory tree but not symlinks it meets on the way (that is <code>-R</code>), and it writes <code>path:line</code> with a colon unless <code>-h</code> suppresses the name or <code>-Z</code> replaces the separator with a NUL — the pairing to remember when the next command is <code>xargs</code>. <code>-A</code>/<code>-B</code> count lines of context, not matches, so two adjacent matches produce an overlapping block with no separator between them.</p>
+
+      <h2>Where grep and ripgrep divide</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Behaviour</th><th>GNU grep</th><th>ripgrep</th></tr></thead>
+        <tbody>
+          <tr><td>Default dialect</td><td>BRE</td><td>Rust regex — <code>\d</code>, <code>\b</code>, no backreferences</td></tr>
+          <tr><td>Respects .gitignore</td><td>no</td><td>yes, by default (<code>-u</code> to stop)</td></tr>
+          <tr><td>Binary files</td><td>prints <code>binary file matches</code></td><td>skips them unless asked</td></tr>
+          <tr><td>Parallel search</td><td>no</td><td>yes, one thread per core</td></tr>
+          <tr><td>Line numbers</td><td><code>-n</code></td><td>on by default when searching a tty</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The two are not interchangeable in a script: <code>grep -E '\d+'</code> matches the letter d, ripgrep's <code>\d</code> matches a digit, and a pattern that works in one can silently mean something else in the other. Pick the dialect deliberately and write the <code>\d</code> case as <code>[0-9]</code> when both tools may receive it.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The pattern before it goes into the script, against real lines: it runs JavaScript's engine, so use it to design the expression and then translate <code>\d</code> and <code>\b</code> for the grep dialect.</span></a>
+        <a class="rel" href="/cheatsheets/sed-cheatsheet.html"><b>The sed cheat sheet</b><span>What to run once grep has found the line: addresses, the substitution that edits in place, and the symlink <code>sed -i</code> replaces.</span></a>
+        <a class="rel" href="/cheatsheets/awk-cheatsheet.html"><b>The awk cheat sheet</b><span>When the work moves from finding a line to summing a column of it — the same records, a different model.</span></a>
+        <a class="rel" href="/cheatsheets/sort-uniq-cut-cheatsheet.html"><b>The sort, uniq and cut sheet</b><span>The next command in the pipeline: deduplication that depends on sorted input, and the delimiter cut cannot take.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why does grep return 1 when the file is right there?</summary>
+        <p>Exit 1 is grep's way of saying it read everything and nothing matched — a successful run with an empty result. Exit 2 is the failure code, for a missing file, an unreadable directory or a pattern the chosen dialect cannot parse. <code>if grep -q ...</code> treats both 1 and 2 as false, so a script that must tell them apart has to check <code>$? -eq 2</code>.</p>
+      </details>
+      <details>
+        <summary>Why does -c give 1 when the pattern appears twice on one line?</summary>
+        <p>Because <code>-c</code> counts matching lines, not occurrences. Add <code>-o</code> and count the output lines instead: <code>grep -o pat file | wc -l</code>. <code>grep -oc</code> does not help — <code>-c</code> still wins and prints the line count.</p>
+      </details>
+      <details>
+        <summary>Why does my ^ pattern miss the first line of a CSV?</summary>
+        <p>Because the file starts with a UTF-8 BOM, three bytes that belong to the first line but are not visible, so <code>^Name</code> is looking at a byte sequence that begins with the BOM. Strip it (<code>sed '1s/^\xef\xbb\xbf//'</code>) or match it explicitly; the other common cause is CRLF, where <code>$</code> sits before the carriage return.</p>
+      </details>
+      <details>
+        <summary>Why did grep say binary file matches?</summary>
+        <p>Because the file contains a NUL byte somewhere and grep decided it is not text. With <code>-a</code> it prints the matching line as text, with <code>-I</code> it skips the file entirely, and with <code>--binary-files=text</code> it behaves like <code>-a</code> for the whole run. Exit 0 in that case means grep matched, even though nothing readable was printed.</p>
+      </details>
+      <details>
+        <summary>Is -P always available?</summary>
+        <p>No. <code>-P</code> is built against PCRE2 and it is compiled in on Debian, Ubuntu, Fedora and Homebrew grep, but not on BusyBox grep, not on macOS's BSD grep, and not on a build that was configured without it — where the flag fails with an error rather than falling back. The portable spelling of <code>\d</code> is <code>[0-9]</code>, of <code>\b</code> a bracket expression around the word, and of lookbehind nothing at all.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

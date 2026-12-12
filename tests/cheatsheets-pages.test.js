@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /cheatsheets/ — thirty developer cheat sheets and their hub.
+   /cheatsheets/ — forty developer cheat sheets and their hub.
 
    What this cluster is for (playbook 1209 #116): a developer searching
    "cron expressions cheat sheet", "javascript regex cheat sheet" or "jwt
@@ -11,11 +11,13 @@
 
    This test holds down what makes those four safe to publish:
 
-     1. Thirty-one files, and only thirty-one: the hub, the thirty
+     1. Forty-one files, and only forty-one: the hub, the forty
         sheets (TypeScript, Python, curl and Linux added 2026-12-10, beside
         the Git, Docker, SQL and Bash of the same day; jq, OpenSSH, Compose,
         journalctl, OpenSSL, tar/gzip, psql, chmod, sed and find added
-        2026-12-12), and cheatsheets.css.
+        2026-12-12; awk, grep, sort/uniq/cut, git rebase and bisect, ssh
+        tunnelling, ffmpeg, venv and pip, IPv4 subnets, npm and redis-cli
+        added later the same day), and cheatsheets.css.
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
         Open Graph card whose image exists in the repo, a Twitter card,
@@ -34,9 +36,9 @@
         has — the sheet itself still sells nothing.
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
-     7. Sitemap and hub agree: 929 URLs, the thirty-one /cheatsheets/ URLs once
-        each with 2026-12-12 as lastmod, the hub listing all thirty, and each
-        sheet linking the hub and the other twenty-nine.
+     7. Sitemap and hub agree: 939 URLs, the forty-one /cheatsheets/ URLs once
+        each with 2026-12-12 as lastmod, the hub listing all forty, and each
+        sheet linking the hub and the other thirty-nine.
      8. The builders are reproducible and the scan builder owns the rows:
         build-cheatsheets-pages.js --check passes, and build-scan-pages.js
         reads cheatsheets/ at build time and prints its block before the
@@ -68,6 +70,16 @@ function ok(label, cond, extra) {
 const files = fs.readdirSync(SHEETS).sort();
 const htmls = files.filter(f => f.endsWith(".html")).sort();
 const SLUGS = [
+  "awk-cheatsheet",
+  "grep-cheatsheet",
+  "sort-uniq-cut-cheatsheet",
+  "git-rebase-bisect-cheatsheet",
+  "ssh-tunneling-cheatsheet",
+  "ffmpeg-cheatsheet",
+  "python-pip-venv-cheatsheet",
+  "ipv4-subnet-cidr-cheatsheet",
+  "npm-cheatsheet",
+  "redis-cli-cheatsheet",
   "jq-cheatsheet",
   "ssh-keys-config-cheatsheet",
   "docker-compose-cheatsheet",
@@ -99,8 +111,8 @@ const SLUGS = [
   "http-headers-security-cheatsheet",
   "nginx-config-cheatsheet"
 ];
-ok("cheatsheets/ holds the hub and thirty sheets", htmls.length === 31, htmls);
-ok("the thirty sheets are the ones the brief named",
+ok("cheatsheets/ holds the hub and forty sheets", htmls.length === 41, htmls);
+ok("the forty sheets are the ones the brief named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("cheatsheets/ holds one stylesheet and nothing else",
@@ -108,6 +120,16 @@ ok("cheatsheets/ holds one stylesheet and nothing else",
 
 /* each sheet points at the free tool the brief paired it with */
 const TARGET = {
+  "awk-cheatsheet": "/dev/csv-json-converter.html",
+  "grep-cheatsheet": "/dev/regex-tester.html",
+  "sort-uniq-cut-cheatsheet": "/dev/csv-json-converter.html",
+  "git-rebase-bisect-cheatsheet": "/dev/diff-checker.html",
+  "ssh-tunneling-cheatsheet": "/dev-tools/",
+  "ffmpeg-cheatsheet": "/dev/image-compressor.html",
+  "python-pip-venv-cheatsheet": "/dev-tools/",
+  "ipv4-subnet-cidr-cheatsheet": "/dev-tools/",
+  "npm-cheatsheet": "/dev/json-formatter.html",
+  "redis-cli-cheatsheet": "/dev-tools/",
   "jq-cheatsheet": "/dev/json-formatter.html",
   "ssh-keys-config-cheatsheet": "/dev/base64-url.html",
   "docker-compose-cheatsheet": "/dev/diff-checker.html",
@@ -290,7 +312,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/cheatsheets/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/cheatsheets/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other twenty-nine sheets", sisters.length === 29, sisters);
+  ok(slug + ": the page links the other thirty-nine sheets", sisters.length === 39, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -305,23 +327,24 @@ ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' +
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
 ok("the hub names the subjects it covers in its head",
   ["TypeScript", "Python", "curl", "Linux", "Git", "Docker", "SQL", "Bash", "Cron", "Regex", "JWT", "Base64", "HTTP", "SemVer", "CSV",
-    "jq", "OpenSSH", "Compose", "journalctl", "OpenSSL", "tar", "psql", "chmod", "sed", "find"]
+    "jq", "OpenSSH", "Compose", "journalctl", "OpenSSL", "tar", "psql", "chmod", "sed", "find",
+    "awk", "grep", "sort", "rebase", "tunnelling", "ffmpeg", "pip", "subnets", "npm", "redis-cli"]
     .every(w => hubHead.indexOf(w) !== -1));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/cheatsheets\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per sheet", hubCards.length === 30, hubCards);
-ok("the hub's h1 names the thirty subjects", ["typescript","python","curl","linux","git","docker","sql","bash","cron","regex","JWT","Base64","time","HTTP","SemVer","CSV","shell","jq","OpenSSH","Compose","journalctl","OpenSSL","tar","psql","chmod","sed","find"].every(w => hub.indexOf(w) !== -1));
-ok("the hub's cards are the thirty sheets",
+ok("the hub carries one card per sheet", hubCards.length === 40, hubCards);
+ok("the hub's h1 names the forty subjects", ["typescript","python","curl","linux","git","docker","sql","bash","cron","regex","JWT","Base64","time","HTTP","SemVer","CSV","shell","jq","OpenSSH","Compose","journalctl","OpenSSL","tar","psql","chmod","sed","find","awk","grep","sort","rebase","tunnelling","ffmpeg","pip","subnets","npm","redis-cli"].every(w => hub.indexOf(w) !== -1));
+ok("the hub's cards are the forty sheets",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 30 && cardDescs.every(d => d.length > 60 && !/[<>`]/.test(d)), cardDescs);
+  cardDescs.length === 40 && cardDescs.every(d => d.length > 60 && !/[<>`]/.test(d)), cardDescs);
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
 try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts thirty", !!list && list.numberOfItems === 30, list && list.numberOfItems);
+ok("the hub's ItemList counts forty", !!list && list.numberOfItems === 40, list && list.numberOfItems);
 ok("the hub's ItemList lists the same URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/cheatsheets/" + s + ".html").sort()),
@@ -339,15 +362,15 @@ ok("the hub marks every desk link sponsored",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 929 URLs", locs.length === 929, locs.length);
+ok("sitemap.xml holds 939 URLs", locs.length === 939, locs.length);
 const sheetUrls = locs.filter(l => l.indexOf(SITE + "/cheatsheets/") === 0);
-ok("the sitemap lists the thirty-one /cheatsheets/ URLs", sheetUrls.length === 31, sheetUrls);
-ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 31, sheetUrls.length - new Set(sheetUrls).size);
+ok("the sitemap lists the forty-one /cheatsheets/ URLs", sheetUrls.length === 41, sheetUrls);
+ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 41, sheetUrls.length - new Set(sheetUrls).size);
 ok("the hub is listed as a directory URL", sheetUrls.indexOf(SITE + "/cheatsheets/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /cheatsheets/" + s + ".html",
   sheetUrls.indexOf(SITE + "/cheatsheets/" + s + ".html") !== -1));
 ok("every /cheatsheets/ row carries the 2026-12-12 lastmod",
-  (sitemap.match(new RegExp("<loc>https://autocatsol\\.com/cheatsheets/[^<]*</loc>\\n    <lastmod>" + TODAY + "</lastmod>", "g")) || []).length === 31);
+  (sitemap.match(new RegExp("<loc>https://autocatsol\\.com/cheatsheets/[^<]*</loc>\\n    <lastmod>" + TODAY + "</lastmod>", "g")) || []).length === 41);
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-cheatsheets-pages.js"), "--check"],
@@ -380,4 +403,4 @@ if (failures) {
   console.error("\n" + failures + " /cheatsheets/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /cheatsheets/ checks passed (hub + 30 sheets, FAQPage matches the page, 31 sitemap URLs, llms.txt carries both clusters).");
+console.log("\nAll /cheatsheets/ checks passed (hub + 40 sheets, FAQPage matches the page, 41 sitemap URLs, llms.txt carries both clusters).");

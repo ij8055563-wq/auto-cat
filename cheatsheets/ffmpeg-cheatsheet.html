@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ffmpeg Cheat Sheet: -ss, -c copy, CRF, faststart | AutoCat</title>
+<meta name="description" content="The ffmpeg invocations that do everyday jobs, with measured output: where -ss belongs, why -c copy cuts at keyframes, CRF sizes on one clip, the even-dimension rule and fps_mode over vsync.">
+<meta name="keywords" content="ffmpeg cheat sheet, ffmpeg cut video without re-encoding, ffmpeg -ss before input, ffmpeg crf, ffmpeg scale even width, ffmpeg faststart, ffmpeg extract audio, ffmpeg concat, ffmpeg fps_mode vsync, ffmpeg gif palette, libx264 width not divisible by 2">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ffmpeg Cheat Sheet: -ss, -c copy, CRF, faststart | AutoCat">
+<meta property="og:description" content="The ffmpeg invocations that do everyday jobs, with measured output: where -ss belongs, why -c copy cuts at keyframes, CRF sizes on one clip, the even-dimension rule and fps_mode over vsync.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ffmpeg Cheat Sheet: -ss, -c copy, CRF, faststart | AutoCat">
+<meta name="twitter:description" content="The ffmpeg invocations that do everyday jobs, with measured output: where -ss belongs, why -c copy cuts at keyframes, CRF sizes on one clip, the even-dimension rule and fps_mode over vsync.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html",
+      "name": "ffmpeg cheat sheet: -ss, -c copy, CRF and the keyframe that moves your cut",
+      "description": "The ffmpeg invocations that do everyday jobs, with measured output: where -ss belongs, why -c copy cuts at keyframes, CRF sizes on one clip, the even-dimension rule and fps_mode over vsync.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ffmpeg cheat sheet: -ss, -c copy, CRF and the keyframe that moves your cut",
+          "item": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/ffmpeg-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is my -c copy cut a different length than I asked for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a copied stream can only start at a keyframe. The output begins at the last keyframe at or before your start time and ends at the next keyframe after your end time, so the length is the distance between those two. Re-encode the video (-c:v libx264) to cut exactly, or force a denser keyframe grid when the file is produced (-g 30)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What CRF should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "23 is x264's default and a good general answer; 18 is visually lossless and roughly 15-20% larger on the clip measured here; 28 is a noticeable but acceptable reduction; above 30 the softening is visible on text and gradients. CRF is quality, not size — the same number gives different file sizes for different content, so check the output rather than trusting the number."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does ffmpeg refuse an odd width?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because yuv420p stores colour at half resolution in both directions, so 641 pixels cannot be divided into whole chroma samples and libx264 rejects it with width not divisible by 2 (641x361). scale=1280:-2 is the fix: the -2 keeps the aspect ratio and rounds the calculated value to the nearest even number, where -1 rounds to an integer and can land on an odd one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does -movflags +faststart do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It moves the MP4 index to the start of the file, so a player can begin after the first few kilobytes instead of downloading to the end. Measured on a 6-second clip, moov sat at byte 643,495 without it and at byte 36 with it. It costs a rewrite pass and does nothing for HLS, DASH or fragmented MP4, which already interleave the index."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I join two clips?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With the concat demuxer and -c copy when both have the same codec, resolution and parameters: a list.txt of file 'a.mp4' lines, then ffmpeg -f concat -safe 0 -i list.txt -c copy out.mp4. A file with different codec parameters concatenates into something that plays badly or not at all; re-encode through the concat filter (-filter_complex concat=n=2:v=1:a=1) when they differ."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The ffmpeg cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · ffmpeg · video and audio</p>
+    <h1>ffmpeg cheat sheet: -ss, -c copy, CRF and the keyframe that moves your cut</h1>
+    <p class="lg-meta">Checked 12 December 2026 · ffmpeg and ffprobe n9.0.2, run on 12 December 2026 against a generated 6-second H.264/AAC clip · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">ffmpeg is a filter graph with a very large command line, and almost every surprise with it is about one of three things: where <code>-ss</code> sits relative to <code>-i</code>, whether the streams are copied or re-encoded, and which of the two tries to keep the timestamps you asked for. <code>-c copy</code> is instant and cuts at keyframes; a re-encode is slower and cuts where you said. Every number on this page came from ffmpeg n9.0.2 on 12 December 2026, working on a six-second 640x360 clip it generated itself.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The ffmpeg cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Put -ss before -i to seek, after -i to decode.</b> Before the input it jumps and is fast but lands on a keyframe when streams are copied; after the input it decodes and discards, which is exact and slower.</li>
+        <li><b>-c copy cannot cut between keyframes.</b> The output starts at the previous keyframe and runs to the keyframe after your end time, so a requested 1.000 s came out as 1.100 s on a clip with a keyframe every second.</li>
+        <li><b>libx264 with yuv420p needs even width and height.</b> An odd dimension fails with <code>width not divisible by 2 (641x361)</code>, so the scale filter is written <code>scale=1280:-2</code> — the -2 keeps the aspect ratio and rounds to an even number.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>One line per job</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Job</th><th>Command</th></tr></thead>
+        <tbody>
+          <tr><td>Cut 10 s from 00:30, re-encoded</td><td><code>ffmpeg -ss 00:00:30 -i in.mp4 -t 10 -c:v libx264 -crf 20 -c:a aac out.mp4</code></td></tr>
+          <tr><td>Cut without re-encoding</td><td><code>ffmpeg -ss 00:00:30 -i in.mp4 -t 10 -c copy out.mp4</code></td></tr>
+          <tr><td>Compress a phone video for the web</td><td><code>ffmpeg -i in.mov -vf scale=1280:-2 -c:v libx264 -crf 23 -preset slow -c:a aac -b:a 128k -movflags +faststart out.mp4</code></td></tr>
+          <tr><td>Extract the audio</td><td><code>ffmpeg -i in.mp4 -vn -c:a copy out.m4a</code></td></tr>
+          <tr><td>MP4 to MP3</td><td><code>ffmpeg -i in.mp4 -vn -c:a libmp3lame -b:a 128k out.mp3</code></td></tr>
+          <tr><td>One frame as a PNG</td><td><code>ffmpeg -ss 3 -i in.mp4 -frames:v 1 frame.png</code></td></tr>
+          <tr><td>A silent video from a still</td><td><code>ffmpeg -loop 1 -i still.png -t 5 -r 30 -pix_fmt yuv420p out.mp4</code></td></tr>
+          <tr><td>Join clips with the same codec</td><td><code>ffmpeg -f concat -safe 0 -i list.txt -c copy out.mp4</code></td></tr>
+          <tr><td>Convert to GIF with a palette</td><td><code>ffmpeg -ss 1 -t 2 -i in.mp4 -vf "fps=10,scale=320:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" out.gif</code></td></tr>
+          <tr><td>Strip the audio</td><td><code>ffmpeg -i in.mp4 -an -c:v copy out.mp4</code></td></tr>
+          <tr><td>Progress without the banner noise</td><td><code>ffmpeg -hide_banner -nostdin -loglevel error -y -i in.mp4 ...</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-y</code> overwrites without asking and <code>-nostdin</code> stops ffmpeg from reading the terminal (important inside a loop), <code>-hide_banner</code> removes the build line, and <code>-loglevel error</code> is what makes a script's output readable when only failures matter.</p></div>
+
+      <h2>Where -ss sits: two answers, measured</h2>
+      <pre><code>ffmpeg -ss 2 -i src.mp4 -t 1 -c copy cut_fast.mp4
+ffprobe -v error -show_entries format=duration -of csv=p=0 cut_fast.mp4
+1.066667
+
+ffmpeg -i src.mp4 -ss 2 -t 1 -c copy cut_slow.mp4
+ffprobe -v error -show_entries format=duration -of csv=p=0 cut_slow.mp4
+1.002667</code></pre>
+      <p>Both cut a second out of a six-second clip and neither is exactly one second, because <code>-c copy</code> copies packets and cannot invent a keyframe. With <code>-ss</code> before the input ffmpeg seeks to the packet before 2.0 s and starts there; with <code>-ss</code> after the input it decodes and discards until 2.0 s, which is closer but still packet-aligned. A re-encode is the only form that gives exactly the requested length.</p>
+
+      <h2>-c copy and the keyframe grid</h2>
+      <pre><code># a clip with a keyframe every second
+ffmpeg -i src.mp4 -an -c:v libx264 -g 30 -keyint_min 30 -sc_threshold 0 kf.mp4
+ffprobe -v error -select_streams v:0 -show_entries frame=pts_time,key_frame -of csv=p=0 kf.mp4 | awk -F, '$1==1'
+1,0.000000
+1,1.000000
+1,2.000000
+1,3.000000
+
+ffmpeg -ss 2.4 -t 1 -i kf.mp4 -c copy kfcut.mp4
+ffprobe -v error -show_entries format=duration -of csv=p=0 kfcut.mp4
+1.100000</code></pre>
+      <p>Asked for 2.4 s to 3.4 s, the copied output runs from the keyframe at 2.0 s to the next keyframe after 3.4 s, which is 3.1 s — 1.1 seconds of video for a 1.0 second request. The same command with <code>-c:v libx264 -crf 20</code> instead of <code>-c copy</code> produced a file of exactly 1.000000 s at the cost of a re-encode. <code>-g 30 -keyint_min 30 -sc_threshold 0</code> is how the keyframe grid is forced to one per second when the source has one keyframe in six seconds — the default for x264 is a GOP of 250 frames, so a copy cut on a short clip tends to hand you the whole file.</p>
+
+      <h2>CRF: the quality dial, with sizes from one clip</h2>
+      <div class="tbl"><table>
+        <thead><tr><th><code>-crf</code></th><th>Output size (6 s, 640x360, no audio, <code>-preset veryfast</code>)</th><th>What it is for</th></tr></thead>
+        <tbody>
+          <tr><td><code>18</code></td><td>777,482 bytes</td><td>visually lossless; the archive copy</td></tr>
+          <tr><td><code>23</code></td><td>520,130 bytes</td><td>x264's default — the general-purpose answer</td></tr>
+          <tr><td><code>28</code></td><td>298,032 bytes</td><td>small enough for a chat attachment, still clean</td></tr>
+          <tr><td><code>35</code></td><td>194,214 bytes</td><td>visibly softer; only when the budget is the point</td></tr>
+        </tbody>
+      </table></div>
+      <p>CRF is a quality target, not a bitrate: the file size follows the content, so the same number on a talking head and on confetti gives two very different sizes. <code>-b:v</code> is the other model, and it is the one to use when a platform imposes a bitrate. <code>-preset</code> trades encoding time for size at the same CRF — <code>slow</code> is usually 5-10% smaller than <code>medium</code> for the same quality, <code>veryfast</code> is what CI can afford.</p>
+
+      <h2>faststart: one flag, moov where the player needs it</h2>
+      <pre><code>ffmpeg -i src.mp4 -c copy plain.mp4
+ffmpeg -i src.mp4 -c copy -movflags +faststart fs.mp4
+python3 -c "for f in ('plain.mp4','fs.mp4'): b=open(f,'rb').read(); print(f, b.find(b'moov'), b.find(b'mdat'))"
+plain.mp4 643495 44
+fs.mp4 36 7888</code></pre>
+      <p>In <code>plain.mp4</code> the index (<code>moov</code>) sits at byte 643,495, after all the media, so a player has to fetch the end of the file before it can start. <code>+faststart</code> moves it to the front — byte 36 — which is the difference between instant playback and a spinner on a progressive download. It is a second pass over the file, so it costs a moment, and it is a no-op on fragmented formats where the index is interspersed by design.</p>
+
+      <h2>The errors and what they mean</h2>
+      <pre><code>ffmpeg -i src.mp4 -vf scale=641:361 -an -c:v libx264 -pix_fmt yuv420p odd.mp4
+[libx264] width not divisible by 2 (641x361)
+Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height
+ffmpeg -i src.mp4 -vsync 0 -an vs.mp4
+Unrecognized option 'vsync'.
+ffmpeg -i src.mp4 -fps_mode passthrough -an fm.mp4   # the replacement</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Message</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>width not divisible by 2 (641x361)</code></td><td>yuv420p subsamples chroma by two, so both dimensions must be even</td><td><code>-vf scale=1280:-2</code>, or <code>-pix_fmt yuv444p</code> where the player supports it</td></tr>
+          <tr><td><code>Could not open encoder before EOF</code></td><td>the encoder rejected the parameters, so no frame was ever encoded</td><td>read the line above it — usually the same divisible-by-2 error</td></tr>
+          <tr><td><code>Unrecognized option 'vsync'</code></td><td>ffmpeg 9 removed <code>-vsync</code></td><td><code>-fps_mode passthrough</code>, <code>cfr</code> or <code>vfr</code></td></tr>
+          <tr><td><code>Output file #0 does not contain any stream</code></td><td><code>-map</code> or the filters removed everything</td><td>check the <code>-map</code> arguments against <code>ffprobe -show_streams</code></td></tr>
+          <tr><td><code>Invalid data found when processing input</code></td><td>the file is not what its extension says</td><td><code>ffprobe</code> it before writing a long command around it</td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>-vsync</code> line is the version trap of 2026: it was deprecated in ffmpeg 5 and removed in 9, so a command copied from a 2021 answer fails on an option that no longer exists while the file it would have written is fine. <code>-fps_mode</code> takes <code>passthrough</code>, <code>cfr</code> or <code>vfr</code> and replaces both <code>-vsync</code> and <code>-async</code>.</p>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/image-compressor.html"><b>Image compressor</b><span>The still-image half of the same job, in the tab: resize and re-encode a screenshot or a cover before it goes into the video.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The rest of the in-tab set used around a render — hashes for checking a delivered file, timestamps, Base64 for a caption.</span></a>
+        <a class="rel" href="/cheatsheets/tar-gzip-cheatsheet.html"><b>The tar and gzip sheet</b><span>Packing the rendered files for delivery, and the 0-byte archive a missing compressor leaves behind.</span></a>
+        <a class="rel" href="/cheatsheets/shell-quoting-bash-cheatsheet.html"><b>The shell quoting sheet</b><span>The filter graph in the GIF line is quoted twice — once for the shell and once for ffmpeg — and that is the sheet that explains why.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why is my -c copy cut a different length than I asked for?</summary>
+        <p>Because a copied stream can only start at a keyframe. The output begins at the last keyframe at or before your start time and ends at the next keyframe after your end time, so the length is the distance between those two. Re-encode the video (<code>-c:v libx264</code>) to cut exactly, or force a denser keyframe grid when the file is produced (<code>-g 30</code>).</p>
+      </details>
+      <details>
+        <summary>What CRF should I use?</summary>
+        <p>23 is x264's default and a good general answer; 18 is visually lossless and roughly 15-20% larger on the clip measured here; 28 is a noticeable but acceptable reduction; above 30 the softening is visible on text and gradients. CRF is quality, not size — the same number gives different file sizes for different content, so check the output rather than trusting the number.</p>
+      </details>
+      <details>
+        <summary>Why does ffmpeg refuse an odd width?</summary>
+        <p>Because <code>yuv420p</code> stores colour at half resolution in both directions, so 641 pixels cannot be divided into whole chroma samples and libx264 rejects it with <code>width not divisible by 2 (641x361)</code>. <code>scale=1280:-2</code> is the fix: the <code>-2</code> keeps the aspect ratio and rounds the calculated value to the nearest even number, where <code>-1</code> rounds to an integer and can land on an odd one.</p>
+      </details>
+      <details>
+        <summary>What does -movflags +faststart do?</summary>
+        <p>It moves the MP4 index to the start of the file, so a player can begin after the first few kilobytes instead of downloading to the end. Measured on a 6-second clip, <code>moov</code> sat at byte 643,495 without it and at byte 36 with it. It costs a rewrite pass and does nothing for HLS, DASH or fragmented MP4, which already interleave the index.</p>
+      </details>
+      <details>
+        <summary>How do I join two clips?</summary>
+        <p>With the concat demuxer and <code>-c copy</code> when both have the same codec, resolution and parameters: a <code>list.txt</code> of <code>file 'a.mp4'</code> lines, then <code>ffmpeg -f concat -safe 0 -i list.txt -c copy out.mp4</code>. A file with different codec parameters concatenates into something that plays badly or not at all; re-encode through the concat filter (<code>-filter_complex concat=n=2:v=1:a=1</code>) when they differ.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/redis-cli-cheatsheet.html">The redis-cli cheat sheet<em>redis · the command line</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

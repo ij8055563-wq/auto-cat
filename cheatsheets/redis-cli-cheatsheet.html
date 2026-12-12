@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>redis-cli Cheat Sheet: --scan, --bigkeys, -e, --pipe | AutoCat</title>
+<meta name="description" content="redis-cli options with what each does: --scan against KEYS, --bigkeys and --memkeys, -x, -r -i, --pipe, --raw when not a tty, and -e which turns a failed command into a nonzero exit.">
+<meta name="keywords" content="redis-cli cheat sheet, redis-cli --scan, redis keys vs scan, redis-cli --bigkeys, redis-cli -x, redis-cli --pipe, redis-cli -e exit code, redis-cli -a password warning, redis-cli --no-auth-warning, redis cluster -c MOVED, redis INFO keyspace">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets40b">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="redis-cli Cheat Sheet: --scan, --bigkeys, -e, --pipe | AutoCat">
+<meta property="og:description" content="redis-cli options with what each does: --scan against KEYS, --bigkeys and --memkeys, -x, -r -i, --pipe, --raw when not a tty, and -e which turns a failed command into a nonzero exit.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="redis-cli Cheat Sheet: --scan, --bigkeys, -e, --pipe | AutoCat">
+<meta name="twitter:description" content="redis-cli options with what each does: --scan against KEYS, --bigkeys and --memkeys, -x, -r -i, --pipe, --raw when not a tty, and -e which turns a failed command into a nonzero exit.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html",
+      "name": "redis-cli cheat sheet: --scan instead of KEYS, -e for exit codes, and the modes that read the whole key space",
+      "description": "redis-cli options with what each does: --scan against KEYS, --bigkeys and --memkeys, -x, -r -i, --pipe, --raw when not a tty, and -e which turns a failed command into a nonzero exit.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "redis-cli cheat sheet: --scan instead of KEYS, -e for exit codes, and the modes that read the whole key space",
+          "item": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/redis-cli-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is KEYS a problem in production?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it walks the entire database in one command and blocks the server while it does, so every other client waits. The reference measures roughly 40 milliseconds for a million keys on an entry-level laptop and still says to use extreme care in production, because a larger database or a slower disk turns that into a visible stall. SCAN with MATCH and a COUNT hint is the cursor-based alternative, and it is what the CLI's --scan mode uses."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does redis-cli exit 0 when the command failed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because an error reply is a normal protocol message, not a process failure. -e changes that: it returns an error exit code when command execution fails, which is what a script needs. Without it, check the reply text, or use --raw and grep for the ERR  prefix — both worse than the flag."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is --scan the same as KEYS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. --scan performs a SCAN loop: each call returns a cursor and a small batch, costs O(1) per call, and may return the same key twice, so the full iteration is O(N) overall without ever blocking the server for the duration. KEYS returns everything at once, in one blocking call, with a different pattern-matching cost. --count sets the per-call hint (default 10) and -i adds a delay per cycle."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I load a million keys quickly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "redis-cli --pipe with the commands in RESP form on stdin: it sends them in bulk without waiting for each reply, and --pipe-timeout (default 30 seconds) decides how long it waits for the last one. The interactive form, one command per line through cat file | redis-cli, round-trips per line and is orders of magnitude slower. The mass-insertion page in the Redis docs has the generator that produces the RESP stream."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does --hotkeys return nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it needs the server to be tracking access frequency, which means maxmemory-policy allkeys-lfu — with any other policy there is no hotness to sample and the mode has nothing to report. --bigkeys and --memkeys have no such requirement: they read sizes, not counters."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The redis-cli cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · redis · the command line</p>
+    <h1>redis-cli cheat sheet: --scan instead of KEYS, -e for exit codes, and the modes that read the whole key space</h1>
+    <p class="lg-meta">Checked 12 December 2026 · redis.io CLI reference and the KEYS/SCAN/TTL command reference, read on 12 December 2026; no redis-server or redis-cli on the writing machine · <a href="/cheatsheets/">all forty sheets</a></p>
+    <p class="lg-lede">redis-cli is a REPL and a scriptable client in one binary, and the options are what separate the two: interactive typing, <code>-x</code> for a value from stdin, <code>-r -i</code> for a loop, <code>--scan</code> and <code>--bigkeys</code> for reading a key space without blocking the server. The one rule worth learning first is that <code>KEYS</code> is O(N) over the whole database and the command reference says not to use it in regular application code — <code>SCAN</code> is the cursor-based alternative, and it is what every <code>--</code> mode in the CLI uses. This page was written from the redis.io CLI and command reference, read on 12 December 2026; there is no Redis server on the machine that wrote it, so nothing here is a quoted run.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The redis-cli cheat sheet in three lines</h2>
+      <ul>
+        <li><b>SCAN instead of KEYS.</b> <code>KEYS pattern</code> is O(N) over the whole database and blocks the server while it runs; <code>SCAN cursor MATCH pattern COUNT n</code> takes O(1) per call and the CLI's <code>--scan</code> walks it for you.</li>
+        <li><b>-e turns a failed command into a nonzero exit.</b> Without it redis-cli exits 0 after an error reply, so a shell script sees success; <code>-e</code> is the flag that makes <code>redis-cli -e SET k v</code> fail loudly.</li>
+        <li><b>A password on the command line is visible to ps.</b> Use <code>REDISCLI_AUTH</code> or <code>--askpass</code> instead of <code>-a</code>, and <code>--no-auth-warning</code> only silences the warning — it does not hide the argument.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Connecting</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Flag</th><th>Meaning</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td><code>-h host -p port</code></td><td>server address</td><td>defaults 127.0.0.1 and 6379</td></tr>
+          <tr><td><code>-s /path/sock</code></td><td>Unix socket</td><td>overrides host and port</td></tr>
+          <tr><td><code>-u redis://user:pass@host:port/db</code></td><td>everything in one URI</td><td><code>rediss://</code> for TLS</td></tr>
+          <tr><td><code>-a pass</code></td><td>password</td><td>visible in <code>ps</code>; prefer <code>REDISCLI_AUTH</code></td></tr>
+          <tr><td><code>--user name</code></td><td>ACL user, with <code>-a</code></td><td>the default user is <code>default</code></td></tr>
+          <tr><td><code>--no-auth-warning</code></td><td>hide the warning about <code>-a</code></td><td>it does not hide the password</td></tr>
+          <tr><td><code>-n 2</code></td><td>database number</td><td>ignored by a cluster, which has one database</td></tr>
+          <tr><td><code>-c</code></td><td>follow MOVED and ASK redirections</td><td>what makes a command work against a cluster</td></tr>
+          <tr><td><code>--tls --cacert ca.pem</code></td><td>TLS with a trusted bundle</td><td><code>--cert</code> and <code>--key</code> for client certificates</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-c</code> is not optional in a cluster: without it a key that lives on another node answers <code>MOVED 3999 10.0.0.4:6379</code> and the client prints the error instead of following it. <code>redis-cli --cluster check host:port</code> is the cluster-aware entry point when the question is about the cluster rather than one key.</p></div>
+
+      <h2>Reading the key space without blocking it</h2>
+      <pre><code>redis-cli --scan --pattern 'user:*' | head -5
+redis-cli --scan --pattern 'user:*' | wc -l
+redis-cli --bigkeys -i 0.1
+# Scanning the entire keyspace to find biggest keys as well as
+# average sizes per key type.
+# Keys sampled: 55
+
+redis-cli -r 5 -i 0.2 INCR counter_value
+(integer) 1
+(integer) 2</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Mode</th><th>What it does</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td><code>--scan --pattern 'user:*'</code></td><td>lists keys through SCAN</td><td>O(1) per call; <code>-i 0.1</code> slows it deliberately</td></tr>
+          <tr><td><code>--bigkeys</code></td><td>samples the key space and reports the biggest key per type</td><td>SCAN-based, safe on a busy server</td></tr>
+          <tr><td><code>--memkeys</code></td><td>the same, ranked by memory rather than element count</td><td>SCAN-based</td></tr>
+          <tr><td><code>--keystats</code></td><td>size and length together</td><td>SCAN-based</td></tr>
+          <tr><td><code>--hotkeys</code></td><td>keys with the most hits</td><td>only works with <code>maxmemory-policy</code> <code>allkeys-lfu</code></td></tr>
+          <tr><td><code>--stat</code></td><td>rolling memory, client and request counters</td><td>reads INFO on a timer</td></tr>
+          <tr><td><code>--latency</code></td><td>samples round-trip latency</td><td>the number a slow client complains about</td></tr>
+          <tr><td><code>KEYS *</code></td><td>every key in one reply</td><td>O(N) and it blocks the server while it runs</td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>-i</code> interval applies in <code>--scan</code> per cycle and in <code>--bigkeys</code>, <code>--memkeys</code>, <code>--keystats</code> and <code>--hotkeys</code> per 100 cycles, which is how a scan is made to cost the server almost nothing. <code>-r -1</code> with <code>-i 1</code> is the other useful loop: it repeats a command until interrupted, and the documented example is watching <code>used_memory_rss_human</code> once a second.</p>
+
+      <h2>Values, scripts and mass insertion</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Form</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>redis-cli -x SET key &lt; file</code></td><td>takes the last argument from stdin — the whole file as the value</td></tr>
+          <tr><td><code>cat commands.txt | redis-cli</code></td><td>runs the file line by line, with quoted arguments allowed</td></tr>
+          <tr><td><code>redis-cli --pipe &lt; data.txt</code></td><td>sends raw RESP from stdin, the way a bulk load is done</td></tr>
+          <tr><td><code>redis-cli --pipe-timeout 60</code></td><td>waits up to 60 s for a reply in pipe mode (default 30, 0 waits forever)</td></tr>
+          <tr><td><code>redis-cli --eval script.lua key , arg</code></td><td>runs a Lua script, comma-separating keys from arguments</td></tr>
+          <tr><td><code>redis-cli --rdb dump.rdb</code></td><td>pulls an RDB snapshot from the server to a local file</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>-x</code> is the flag for a value that is too big or too quoted to type: <code>redis-cli -x SET net_services &lt; /etc/services</code> is the documented example. <code>--json</code> is the modern output form and it defaults to RESP3, so <code>-2</code> is the pairing when the server or the client in the middle speaks RESP2; <code>--raw</code> is already the default whenever stdout is not a terminal, which is why a piped <code>redis-cli GET k</code> has no quotes around the value.</p></div>
+
+      <h2>Exit codes and the shell</h2>
+      <pre><code>redis-cli SET k v; echo $?        # an OK reply
+OK
+0
+redis-cli GETT k; echo $?         # unknown command
+ERR unknown command 'GETT'
+0
+redis-cli -e GETT k; echo $?      # with -e
+1</code></pre>
+      <p>The middle block is the trap: an error reply is printed to stdout and the process exits 0, so a shell script that checks <code>$?</code> cannot tell a wrong command from a successful one. <code>-e</code> returns an error exit code when command execution fails, and it is the flag that belongs in every scripted call. The interactive prompt shows the same distinction — it prints <code>(error) ERR unknown command</code> — but a script never sees the prompt.</p>
+
+      <h2>What the answers mean</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Reply</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>(integer) 3</code></td><td>a number: a count, a length, or 0/1 from a boolean-ish command</td></tr>
+          <tr><td><code>"value"</code></td><td>a bulk string; the quotes are the CLI's, not part of the value</td></tr>
+          <tr><td><code>(nil)</code></td><td>the key does not exist, or the command returned null</td></tr>
+          <tr><td><code>(empty array)</code></td><td>a command that returns a list found nothing</td></tr>
+          <tr><td><code>-1</code> from <code>TTL</code></td><td>the key exists and has no expiry</td></tr>
+          <tr><td><code>-2</code> from <code>TTL</code></td><td>the key does not exist</td></tr>
+          <tr><td><code>MOVED 3999 10.0.0.4:6379</code></td><td>the key lives on another node; use <code>-c</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p><code>TTL</code> is the reply worth knowing by heart, because -1 and -2 look like numbers and mean opposite things: -1 is a key that will live forever and -2 is a key that is already gone. <code>INFO keyspace</code> gives the per-database count in the form <code>db0:keys=1234,expires=12,avg_ttl=0</code>, which is the cheap way to size a key space before deciding whether a scan is reasonable.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/json-formatter.html"><b>JSON formatter</b><span>A value that was stored as JSON and came back as one long line, formatted in the tab with nothing uploaded.</span></a>
+        <a class="rel" href="/dev-tools/"><b>The developer tools</b><span>The in-tab set around a Redis session: hashes for a key id, timestamps for a TTL, Base64 for a cached payload.</span></a>
+        <a class="rel" href="/cheatsheets/postgres-psql-cheatsheet.html"><b>The psql cheat sheet</b><span>The other client with meta-commands: the backslash commands that are not SQL, and the exit-status check that catches a failed statement.</span></a>
+        <a class="rel" href="/cheatsheets/nginx-config-cheatsheet.html"><b>The nginx config sheet</b><span>Where a Redis upstream appears in a config, and the <code>proxy_pass</code> that decides whether the client sees the path it sent.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why is KEYS a problem in production?</summary>
+        <p>Because it walks the entire database in one command and blocks the server while it does, so every other client waits. The reference measures roughly 40 milliseconds for a million keys on an entry-level laptop and still says to use extreme care in production, because a larger database or a slower disk turns that into a visible stall. <code>SCAN</code> with <code>MATCH</code> and a <code>COUNT</code> hint is the cursor-based alternative, and it is what the CLI's <code>--scan</code> mode uses.</p>
+      </details>
+      <details>
+        <summary>Why does redis-cli exit 0 when the command failed?</summary>
+        <p>Because an error reply is a normal protocol message, not a process failure. <code>-e</code> changes that: it returns an error exit code when command execution fails, which is what a script needs. Without it, check the reply text, or use <code>--raw</code> and grep for the <code>ERR </code> prefix — both worse than the flag.</p>
+      </details>
+      <details>
+        <summary>Is --scan the same as KEYS?</summary>
+        <p>No. <code>--scan</code> performs a SCAN loop: each call returns a cursor and a small batch, costs O(1) per call, and may return the same key twice, so the full iteration is O(N) overall without ever blocking the server for the duration. <code>KEYS</code> returns everything at once, in one blocking call, with a different pattern-matching cost. <code>--count</code> sets the per-call hint (default 10) and <code>-i</code> adds a delay per cycle.</p>
+      </details>
+      <details>
+        <summary>How do I load a million keys quickly?</summary>
+        <p><code>redis-cli --pipe</code> with the commands in RESP form on stdin: it sends them in bulk without waiting for each reply, and <code>--pipe-timeout</code> (default 30 seconds) decides how long it waits for the last one. The interactive form, one command per line through <code>cat file | redis-cli</code>, round-trips per line and is orders of magnitude slower. The mass-insertion page in the Redis docs has the generator that produces the RESP stream.</p>
+      </details>
+      <details>
+        <summary>Why does --hotkeys return nothing?</summary>
+        <p>Because it needs the server to be tracking access frequency, which means <code>maxmemory-policy allkeys-lfu</code> — with any other policy there is no hotness to sample and the mode has nothing to report. <code>--bigkeys</code> and <code>--memkeys</code> have no such requirement: they read sizes, not counters.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/awk-cheatsheet.html">The awk cheat sheet<em>awk · records and fields</em></a></li>
+        <li><a href="/cheatsheets/grep-cheatsheet.html">The grep cheat sheet<em>grep · search and exit codes</em></a></li>
+        <li><a href="/cheatsheets/sort-uniq-cut-cheatsheet.html">The sort, uniq and cut cheat sheet<em>coreutils · text pipeline</em></a></li>
+        <li><a href="/cheatsheets/git-rebase-bisect-cheatsheet.html">The git rebase and bisect cheat sheet<em>git · history rewriting</em></a></li>
+        <li><a href="/cheatsheets/ssh-tunneling-cheatsheet.html">The ssh tunnelling cheat sheet<em>ssh · port forwarding</em></a></li>
+        <li><a href="/cheatsheets/ffmpeg-cheatsheet.html">The ffmpeg cheat sheet<em>ffmpeg · video and audio</em></a></li>
+        <li><a href="/cheatsheets/python-pip-venv-cheatsheet.html">The venv and pip cheat sheet<em>Python · environments and packages</em></a></li>
+        <li><a href="/cheatsheets/ipv4-subnet-cidr-cheatsheet.html">The IPv4 subnet cheat sheet<em>networking · IPv4 and CIDR</em></a></li>
+        <li><a href="/cheatsheets/npm-cheatsheet.html">The npm cheat sheet<em>npm · installs and scripts</em></a></li>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All forty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
