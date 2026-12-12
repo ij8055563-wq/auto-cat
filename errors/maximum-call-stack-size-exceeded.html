@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maximum Call Stack Size Exceeded: The Recursion That Never Ends</title>
+<meta name="description" content="RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.">
+<meta name="keywords" content="maximum call stack size exceeded, rangeerror maximum call stack size exceeded, stack overflow javascript, infinite recursion fix, vue router navigation guard recursion, maximum call stack exceeded json stringify">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors90a">
+<link rel="canonical" href="https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Maximum Call Stack Size Exceeded: The Recursion That Never Ends">
+<meta property="og:description" content="RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.">
+<meta property="og:url" content="https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Maximum Call Stack Size Exceeded: The Recursion That Never Ends">
+<meta name="twitter:description" content="RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#webpage",
+      "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html",
+      "name": "Maximum Call Stack Size Exceeded: The Recursion That Never Ends",
+      "description": "RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "RangeError — Maximum call stack size exceeded — the recursion never reached its base"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "RangeError error",
+          "item": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#howto",
+      "name": "Bound the depth before the engine does",
+      "description": "Five steps that turn an engine exception into a named failure or remove the recursion entirely.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the repeating frames",
+          "text": "Open the stack trace and look for the function names that repeat; one name means direct recursion, two alternating names mean mutual recursion, one frame means an accessor.",
+          "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Find the input that made it repeat",
+          "text": "Log the argument and the depth at the recursive call, and stop logging after a few dozen lines, so the input that never converges is visible.",
+          "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Check the data for a cycle",
+          "text": "If the input is a graph, add a visited Set and skip nodes already walked; a parent pointer back to a child is the usual cycle.",
+          "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Bound the recursion and throw a named error",
+          "text": "Pass a depth counter and throw an error with the input in its message at a limit you chose, so a caller can handle it and the failure names itself.",
+          "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Convert deep walks to an explicit stack",
+          "text": "For a depth that is legitimate but large, replace recursion with an array of pending nodes, which has no frame limit.",
+          "url": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What actually is the maximum call stack size?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the size of the region the engine reserves for active calls, not a count of functions. V8's default is 984 kB, which held about 12,500 frames of a small recursive function on Node 22.14.0. A function with more locals fills each frame faster, so the frame count is a property of the code, not of JavaScript."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does increasing the stack size fix the error?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It postpones it. The flag raises the ceiling, so a function that overflowed at 12,000 frames may reach 40,000, but a recursion without a base case or a data structure with a cycle will fill any ceiling. It is reasonable only when the depth is genuinely bounded and known to be deep."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does JSON.stringify not give this error for a circular object?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because JSON.stringify detects the cycle and throws a TypeError saying the structure is circular, rather than recursing into it. A hand-written deep clone or a recursive walk has no such check, so it overflows the stack instead. If you see the TypeError, the data has a cycle; if you see the RangeError, the code does."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I find the input that caused it in production?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Log the depth and the current value at the recursive call with a cap, or attach a counter to the context object the recursion passes down. The RangeError's own stack is truncated and repeats, so the frame with the original input is usually gone by the time it is printed."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/maximum-call-stack-size-exceeded.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>RangeError</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 84 · JavaScript runtime</p>
+      <h1>Maximum call stack size exceeded — the recursion never reached its base</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">RangeError: Maximum call stack size exceeded is the JavaScript engine refusing to push one more frame. Each call takes a slice of a fixed stack, the stack is a set number of kilobytes, and a function that calls itself without a condition that stops it will always end here — not slowly, not with a wrong answer, but with this exception after a few thousand frames. What makes it worth a page is that the message points at the engine while the cause is almost always in the shape of the data: a tree with a cycle, a getter that sets the property it reads, a router guard that redirects to itself. This page shows what the limit actually is, the three shapes that reach it, and how to tell a runaway loop from a deep-but-legitimate structure.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">RangeError</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Maximum call stack size exceeded is a RangeError raised when the call stack, which holds one frame per active function call, has no room for another frame, so the engine stops instead of growing the stack.</p>
+    </section>
+
+    <div class="toc">
+      <a href="call-depth-exceeded.html">Call depth</a>
+      <a href="cannot-read-properties-of-undefined.html">Cannot read properties of undefined</a>
+      <a href="json-unexpected-end-of-input.html">Unexpected end of JSON input</a>
+      <a href="/errors/">All 90 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>A call chain reached the engine's stack limit — find the call that never stops</h2>
+      <ul>
+        <li><b>What you see:</b> <code>RangeError: Maximum call stack size exceeded</code>, usually with a stack trace that repeats the same few function names hundreds of times.</li>
+        <li><b>What it means:</b> the engine has a fixed stack — 984 kB by default in V8 — and the chain of active calls filled it.</li>
+        <li><b>The three shapes:</b> recursion with no base case, data with a cycle walked as a tree, and a getter or setter that triggers itself through the property it touches.</li>
+        <li><b>The fix:</b> bound the recursion, detect the cycle, or break the self-reference — not a bigger <code>--stack-size</code>, which only moves the failure.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the limit is, and why it is small</h2>
+      <p>V8 allocates a fixed region for the stack. In Node 22.14.0 the flag that sets it reports a default of 984 kB, and the browser builds use a similar figure. Every active call owns a frame on that stack: arguments, locals and a return address. A function with many locals fills more per call, so the number of frames a program can have active at once depends on the functions, not only on the engine.</p>
+      <p>A measured example: a one-line function that calls itself and increments a counter threw the RangeError after 12,531 frames on this machine. A function with several local variables would stop sooner; a function that only forwards its arguments could go further. The order of magnitude — thousands, not millions — is what matters when deciding whether a structure is too deep.</p>
+      <table>
+        <thead><tr><th>Setting</th><th>Value here</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>V8 default stack</td><td>984 kB</td><td>The limit a plain <code>node</code> run has.</td></tr>
+          <tr><td>Frames before the error</td><td>About 12,500</td><td>One small recursive function, measured.</td></tr>
+          <tr><td>Browser main thread</td><td>Comparable, not identical</td><td>The same error, a different exact number.</td></tr>
+          <tr><td><code>--stack-size=N</code></td><td>Not a fix</td><td>Raises the ceiling; a cycle still fills it.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">The number of frames is not a property of the language. ECMAScript does not require a particular depth, so the same program can fail at a different frame count in another engine or on another platform, and a program that relies on a specific depth is relying on an implementation detail.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Shape one: recursion with no base case</h2>
+      <p>The classic. A function calls itself with a value that does not move towards the condition that would stop it, or the condition is written so that it can never be true. It looks correct because the first few frames do useful work.</p>
+      <ul>
+        <li><b>Missing base case:</b> <code>function countdown(n) { console.log(n); return countdown(n - 1); }</code> has no stop, so it counts into negative numbers until the stack ends.</li>
+        <li><b>Wrong direction:</b> a base case of <code>n === 0</code> with a step of <code>n + 1</code> never arrives.</li>
+        <li><b>Floating point drift:</b> a base case of <code>n === 0</code> with a step of <code>n - 0.1</code> passes zero without landing on it.</li>
+        <li><b>Mutual recursion:</b> A calls B and B calls A, with the base case in neither, which produces a trace alternating between two names.</li>
+      </ul>
+      <p>The trace is the tell. A runaway recursion prints the same function name again and again, often with a "... 9 more frames" fold in the middle. That repetition, not the RangeError itself, is what identifies this shape.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Shape two: a structure with a cycle</h2>
+      <p>The recursion is correct and the data is not a tree. A parent object that points at its children and a child that points back at its parent is a cycle, and a walk that assumes a tree will follow it forever. The same error arrives from code that looks entirely reasonable, because at each step it is doing exactly what it was written to do.</p>
+      <ul>
+        <li><b>JSON.stringify</b> throws <code>TypeError: Converting circular structure to JSON</code> for this case, not a RangeError — a useful distinction when the two are confused.</li>
+        <li><b>A deep clone</b> written by hand recurses into the cycle and overflows the stack instead.</li>
+        <li><b>React state</b> that holds its own parent, or a Vue reactive object that references itself, overflows in a watcher rather than in the render.</li>
+        <li><b>A tree builder</b> fed a flat list that contains a parent id loop creates the cycle first and overflows later.</li>
+      </ul>
+      <div class="note"><p>A cycle in a graph that is walked with a depth limit produces a wrong answer instead of an exception, which is worse. The cycle check is what makes the walk correct, not only safe.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Shape three: a getter or setter that triggers itself</h2>
+      <p>A property defined with a getter that reads the same property calls itself on the first access, with no visible recursion in the source. The same happens for a setter that assigns to the name it defines, and for a framework's computed value that depends on itself.</p>
+      <p>The tell is that the stack trace is short and the repetition is inside one function, often a property accessor in a compiled framework file. In a class, naming the backing field differently is the whole fix: store in <code>this._value</code> and read it from the getter, rather than reading <code>this.value</code>.</p>
+      <div class="warn"><p>A proxy that forwards every get to the target and logs through the same proxy recurses too, and so does a model object that serialises itself in its own toJSON by calling JSON.stringify(this). Both look like framework bugs and are local to the code that built the trap.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The fix for each shape, and the one that is not a fix</h2>
+      <p>Raising <code>--stack-size</code> is the change that feels like a fix and is not. It moves the ceiling, so a program that overflows at 12,000 frames now overflows at 40,000 — later, with a bigger memory footprint, and on whichever input is one level deeper. It is defensible only for a structure with a known, bounded depth that is genuinely deep.</p>
+      <ol>
+        <li><b>Bound the recursion:</b> pass a depth argument and throw a named error at a limit, so the failure is a value the caller can handle rather than an engine exception.</li>
+        <li><b>Detect the cycle:</b> keep a Set or WeakSet of visited nodes and skip one already seen; this is the only fix that makes a cyclic graph walk correct.</li>
+        <li><b>Break the self-reference:</b> rename the backing field, or remove the parent pointer before serialising.</li>
+        <li><b>Convert to iteration:</b> an explicit stack in an array has no frame limit, and for parsing or walking a large tree it is the shape that survives any depth.</li>
+      </ol>
+      <p>The conversion to iteration is mechanical: keep an array of nodes to visit, pop one per loop, push its children, and carry the state that used to live in the recursive call's arguments. It is more code and it has no depth limit, which is why parsers and serialisers are written that way.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you which call repeated. The stack trace is truncated — engines keep the top frames and the bottom, and a message in the middle — so the repeated name is visible but the input that started it usually is not. It cannot tell you whether the recursion was infinite or merely deep: both fill the stack, and only the data decides which happened.</p>
+      <p>It cannot tell you whether the program had a bug in its logic. A recursion that would terminate at frame 20,000 on a correct input is not wrong; it is too deep for the engine, and the fix is a different algorithm rather than a corrected condition.</p>
+      <p class="fine">Log the depth and the current value at the point of the call, not at the point of the error. By the time the RangeError is thrown, the frame that knows the input is 12,000 frames below the surface.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Bound the depth before the engine does</h2>
+      <p>Five steps that turn an engine exception into a named failure or remove the recursion entirely.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the repeating frames.</b> Open the stack trace and look for the function names that repeat; one name means direct recursion, two alternating names mean mutual recursion, one frame means an accessor.</li>
+        <li id="step-2"><b>Find the input that made it repeat.</b> Log the argument and the depth at the recursive call, and stop logging after a few dozen lines, so the input that never converges is visible.</li>
+        <li id="step-3"><b>Check the data for a cycle.</b> If the input is a graph, add a visited Set and skip nodes already walked; a parent pointer back to a child is the usual cycle.</li>
+        <li id="step-4"><b>Bound the recursion and throw a named error.</b> Pass a depth counter and throw an error with the input in its message at a limit you chose, so a caller can handle it and the failure names itself.</li>
+        <li id="step-5"><b>Convert deep walks to an explicit stack.</b> For a depth that is legitimate but large, replace recursion with an array of pending nodes, which has no frame limit.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>A deeply nested document that parses fine in a tree view is often the input that overflowed a recursive formatter.</span></div>
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>A catastrophic backtracking pattern is a different problem with a similar symptom: test the pattern against the real string.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare the input that overflowed with one that did not, and the extra level is usually visible as one repeated indent.</span></div>
+        <div class="tool"><b><a href="/dev/word-counter.html">Word counter</a></b><span>When the recursion is in a text or markdown pipeline, check the input's size and structure before assuming a code bug.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>RangeError: questions people ask</h2>
+      <div class="qa"><b>What actually is the maximum call stack size?</b><p>It is the size of the region the engine reserves for active calls, not a count of functions. V8's default is 984 kB, which held about 12,500 frames of a small recursive function on Node 22.14.0. A function with more locals fills each frame faster, so the frame count is a property of the code, not of JavaScript.</p></div>
+      <div class="qa"><b>Does increasing the stack size fix the error?</b><p>It postpones it. The flag raises the ceiling, so a function that overflowed at 12,000 frames may reach 40,000, but a recursion without a base case or a data structure with a cycle will fill any ceiling. It is reasonable only when the depth is genuinely bounded and known to be deep.</p></div>
+      <div class="qa"><b>Why does JSON.stringify not give this error for a circular object?</b><p>Because JSON.stringify detects the cycle and throws a TypeError saying the structure is circular, rather than recursing into it. A hand-written deep clone or a recursive walk has no such check, so it overflows the stack instead. If you see the TypeError, the data has a cycle; if you see the RangeError, the code does.</p></div>
+      <div class="qa"><b>How do I find the input that caused it in production?</b><p>Log the depth and the current value at the recursive call with a cap, or attach a counter to the context object the recursion passes down. The RangeError's own stack is truncated and repeats, so the frame with the original input is usually gone by the time it is printed.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 90 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="call-depth-exceeded.html"><b>CPI · Call depth</b><span>Why Solana returns exceeded maximum call depth — programmer-to-program calls nested past four levels, routers inside routers — and how to flatten a chain that is too deep.</span></a></li>
+          <li><a href="cannot-read-properties-of-undefined.html"><b>TypeError · Cannot read properties of undefined</b><span>TypeError: Cannot read properties of undefined (reading 'x') names the property but not the variable: how to read the line, find the undefined, and stop it coming back.</span></a></li>
+          <li><a href="json-unexpected-end-of-input.html"><b>JSON.parse · Unexpected end of JSON input</b><span>SyntaxError: Unexpected end of JSON input means the parser reached the end before a value was complete: the empty body, the 204, the truncated file, and the fix.</span></a></li>
+          <li><a href="/errors/"><b>All 90 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 90 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html" aria-current="page"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

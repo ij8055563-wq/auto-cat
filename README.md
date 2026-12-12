@@ -93,13 +93,13 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 
 ## The static site behind the terminal — 761 pages
 
-`sitemap.xml` lists **887 pages**, all static, no build step:
+`sitemap.xml` lists **897 pages**, all static, no build step:
 
 | Family | Pages | What it is |
 | --- | --- | --- |
 | `/scan/` | 289 + hub | One page per token with the reads for that mint, plus the searchable scan index |
 | `/glossary/` | 60 + hub | Solana term by term, from bonding curve to Token-2022 |
-| `/errors/` | 80 + hub | Explorer, wallet, RPC and Anchor error messages in plain language, plus the browser, build and cron messages the `/dev/` tools answer |
+| `/errors/` | 90 + hub | Explorer, wallet, RPC and Anchor error messages in plain language, plus the browser, build and cron messages the `/dev/` tools answer |
 | `/compare/` | 31 + hub | Head-to-head tool comparisons |
 | `/alternatives/` | 115 + hub | Free alternatives for the jobs where the incumbent asks you to upload, sign up or hold an API key — PDF, JSON, timestamp, regex, Base64, diff, images, QR, JWT, cron, SQL, UUID, Markdown, word count, CSV, password, time zone, units, BMI, UTM, date, colour, FDV, Base58, priority fee, percentage, loan payment, compound interest, tip split, Pomodoro timer, slippage, Solana rent, file checksum, WebP, PDF page removal, JSON minify, JSON diff, cron builder, character limit, image to Base64, Markdown to HTML, MB to GB, TDEE, colour shades, vCard QR, regex replace, SQL minify, UTM decode, current time in a city, loan payoff, date to epoch, URL encode, text SHA-256, image resize, random string, JWT expiry, exact age, market cap, percent off, doubling time, SOL to lamports, compute unit limit, 50-minute timer, rent split, slippage tolerance, keyword density, email regex, UUID validation, PNG to JPG, SMS QR, a Solana address check, base58 keypair bytes, pyeong, a patch export, the current epoch, splitting a PDF into pages, VAT added or removed, a due date 280 days out, Excel cells to JSON, an APR as an APY, a diff past its whitespace, a ten-minute timer, a QR code on a tagged link, keys sorted before a comparison, a six-digit PIN, a calorie deficit, a cron time zone, a car payment, a tab-separated file, a Bearer token, a pool fee tier, a diluted stock market cap, the tip basis, a lamport in dollars, a markdown cheat sheet you can paste into, a PDF page extraction, an ISO 8601 date, a phone-number pattern, an every-five-minutes cron, a weight range for a height, the UTM parameter list, a token unlock, a five-minute timer, UTC to KST and a Solana transaction fee |
 | `/guides/` | 20 + hub | Long-form research guides |
@@ -112,7 +112,7 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 
 ## What it does
 
-AutoCat is a static site — the terminal page, 887 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
+AutoCat is a static site — the terminal page, 897 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
 
 | Tool | What you get |
 | --- | --- |

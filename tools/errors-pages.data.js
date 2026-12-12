@@ -21,8 +21,12 @@
    developer messages the /dev/ tools answer (btoa Latin1, JSON from an
    HTML page, JWT malformed and invalid signature, base58, PDF header,
    cron fields, Failed to fetch, Can't resolve, hydration, EADDRINUSE)
-   in tools/errors-pages.batch8.js. All eight are merged into the same
-   export.
+   in tools/errors-pages.batch8.js; and the ten messages of batches 9 and
+   10 (an empty or cut JSON body, a refused connection, the CORS check,
+   the call stack, a property read on undefined, ENOENT, an invalid date,
+   the OpenSSL 3 digest failure, the heap limit and a replaced chunk) in
+   tools/errors-pages.batch9.js and batch10.js. All ten are merged into
+   the same export.
 
    Shape of one entry (the builder validates every field):
 
@@ -55,6 +59,8 @@ const { ERRORS5 } = require("./errors-pages.batch5.js");
 const { ERRORS6 } = require("./errors-pages.batch6.js");
 const { ERRORS7 } = require("./errors-pages.batch7.js");
 const { ERRORS8 } = require("./errors-pages.batch8.js");
+const { ERRORS9 } = require("./errors-pages.batch9.js");
+const { ERRORS10 } = require("./errors-pages.batch10.js");
 
 const TODAY = "2026-12-10";
 const MODIFIED = "2026-12-12";
@@ -1156,4 +1162,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8), TODAY, MODIFIED, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10), TODAY, MODIFIED, LAST_CHECKED };

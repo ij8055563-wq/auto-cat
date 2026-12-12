@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript Heap Out of Memory: Where the Allocation Went</title>
+<meta name="description" content="FATAL ERROR: Reached heap limit, Allocation failed — JavaScript heap out of memory: what Node's default cap is, how to read the GC trace, and the fix order.">
+<meta name="keywords" content="javascript heap out of memory, fatal error reached heap limit allocation failed, ineffective mark-compacts near heap limit, node max-old-space-size, node out of memory build, heap snapshot near heap limit">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors90a">
+<link rel="canonical" href="https://autocatsol.com/errors/javascript-heap-out-of-memory.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JavaScript Heap Out of Memory: Where the Allocation Went">
+<meta property="og:description" content="FATAL ERROR: Reached heap limit, Allocation failed — JavaScript heap out of memory: what Node's default cap is, how to read the GC trace, and the fix order.">
+<meta property="og:url" content="https://autocatsol.com/errors/javascript-heap-out-of-memory.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="JavaScript Heap Out of Memory: Where the Allocation Went">
+<meta name="twitter:description" content="FATAL ERROR: Reached heap limit, Allocation failed — JavaScript heap out of memory: what Node's default cap is, how to read the GC trace, and the fix order.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#webpage",
+      "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html",
+      "name": "JavaScript Heap Out of Memory: Where the Allocation Went",
+      "description": "FATAL ERROR: Reached heap limit, Allocation failed — JavaScript heap out of memory: what Node's default cap is, how to read the GC trace, and the fix order.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "Heap OOM — JavaScript heap out of memory — the cap, the allocation and the trace"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Heap OOM error",
+          "item": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#howto",
+      "name": "Find what is retained, then decide about the cap",
+      "description": "Five steps from the fatal line to a change that keeps the process inside its budget.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the pair of numbers in the trace",
+          "text": "A collection that frees almost nothing means retention; a large drop followed by a climb means churn. The two lead to different fixes.",
+          "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Log heapUsed over time",
+          "text": "Print process.memoryUsage() on a timer and watch heapUsed, external and rss; the one that climbs names the kind of memory.",
+          "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Take a snapshot near the limit",
+          "text": "Run with --heapsnapshot-near-heap-limit=1 and compare two snapshots; the retainers of the growing objects are the answer.",
+          "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Stream instead of buffering",
+          "text": "Replace readFile with a stream for large files, page database results, and put a bound and an eviction policy on every cache.",
+          "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Then raise the cap if the workload needs it",
+          "text": "For builds and batch jobs set --max-old-space-size deliberately and keep it below the container's memory limit; for services, fix the retention first.",
+          "url": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Node's default heap limit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is derived from the machine's available memory rather than a fixed number. Node 22.14.0 reported a heap size limit of 2,013 MB on a machine with 3.8 GB of memory. That is why the same application can abort on a small container and run on a laptop, and why the limit has to be chosen together with the container's memory limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does --max-old-space-size fix it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It raises the ceiling, so the process survives longer. For a build or a batch job whose working set is genuinely large, that is the right change. For a service whose memory grows over time it only postpones the abort, and it may turn a clean fatal error into a container kill by the kernel, which leaves no V8 message at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between the two fatal messages?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ineffective mark-compacts near heap limit is the older wording, common on Node 12 to 14, and Reached heap limit Allocation failed is the current one. Both mean the same thing: the collector ran, freed almost nothing, and the heap could not grow. The numbers before and after each collection tell you whether it was retention or churn."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the process exit instead of throwing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the failure happens in the allocator, not in JavaScript. There is no frame to throw from and no value to return, so V8 calls abort and the process ends. That is why no try/catch sees it and why the only in-process signal is the trace printed before the abort."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/javascript-heap-out-of-memory.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>Heap OOM</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 89 · Node runtime</p>
+      <h1>JavaScript heap out of memory — the cap, the allocation and the trace</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The line is fatal and Node exits: FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory. Nothing was thrown into your code and nothing can be caught; V8 tried to grow the heap for one more allocation, the heap was already at its limit, and the process aborted. The two things worth knowing before changing anything are that the limit is a number you can read and that the line above the fatal one names which generation filled: old space means long-lived data accumulated, new space means allocation churn outran collection. This page shows the measured limits, the trace the collector prints just before the abort, and the order of fixes that keeps the ceiling where it is.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">Heap OOM</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">JavaScript heap out of memory is V8's fatal error when an allocation cannot be satisfied within the heap size limit, which by default depends on the machine's memory and can be raised with --max-old-space-size.</p>
+    </section>
+
+    <div class="toc">
+      <a href="maximum-call-stack-size-exceeded.html">Maximum call stack size exceeded</a>
+      <a href="chunk-load-error.html">ChunkLoadError: Loading chunk failed</a>
+      <a href="enoent-no-such-file-or-directory.html">ENOENT: no such file or directory</a>
+      <a href="/errors/">All 90 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The heap reached its cap — find what is retained before raising the cap</h2>
+      <ul>
+        <li><b>What you see:</b> <code>FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory</code>, and the process exits rather than throwing.</li>
+        <li><b>What it means:</b> V8's old space is full and the collector could not free enough; this is retained data, not a slow leak in the abstract.</li>
+        <li><b>The numbers here:</b> Node 22.14.0 reported a heap limit of 2,013 MB on a 3.8 GB machine; a 48 MB cap was enough to reproduce the fatal line in under a second.</li>
+        <li><b>The fix order:</b> stop loading everything into memory, then find the retention with a heap snapshot, and raise <code>--max-old-space-size</code> only after that.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The limit is a number, and it is not the machine's memory</h2>
+      <p>V8 divides its heap into spaces and puts a cap on the whole. On Node 22.14.0 on a machine with 3.8 GB of memory, <code>v8.getHeapStatistics().heap_size_limit</code> reported 2,013 MB. The same script on a larger machine reports a larger number, because the default is derived from available memory rather than fixed — which is why a container with a low memory limit crashes where a laptop does not.</p>
+      <table>
+        <thead><tr><th>Space</th><th>What lives there</th><th>Symptom when it fills</th></tr></thead>
+        <tbody>
+          <tr><td>Old space</td><td>Objects that survived a few collections</td><td>Reached heap limit: retained data grew.</td></tr>
+          <tr><td>New space</td><td>Short-lived allocations</td><td>Allocation failed during churn; often a loop creating objects.</td></tr>
+          <tr><td>Large object space</td><td>Objects above a size threshold</td><td>A few huge buffers or strings count against the heap.</td></tr>
+          <tr><td>External memory</td><td>Buffers outside the heap</td><td>Counted separately; a Buffer flood can exhaust the process without filling old space.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>The default cap is a safety feature. A process that grows without a limit takes the whole machine down, including whatever else runs on it; a process that aborts at a known ceiling leaves a clear failure and a log line. Raising the ceiling is a decision about the machine, not a fix for the code.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Reading the fatal output</h2>
+      <p>Node prints the collector's last few cycles before it aborts. The lines are dense, and three parts matter: the size before and after a collection, the words that say why the collection ran, and the type of collection.</p>
+      <table>
+        <thead><tr><th>Fragment</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>Mark-Compact 41.6 (58.5) -&gt; 41.5 (58.5) MB</code></td><td>41.6 MB used before, 41.5 after — almost nothing was freed.</td></tr>
+          <tr><td><code>allocation failure</code></td><td>The collection ran because an allocation could not be satisfied.</td></tr>
+          <tr><td><code>Ineffective mark-compacts near heap limit</code></td><td>Older wording: repeated collections freed almost nothing.</td></tr>
+          <tr><td><code>Reached heap limit Allocation failed</code></td><td>Current wording of the same end state.</td></tr>
+          <tr><td><code>&lt;--- JS stacktrace ---&gt;</code></td><td>The frames that were allocating when the limit was hit.</td></tr>
+        </tbody>
+      </table>
+      <p>A before-and-after pair that barely moves is the signature of retention: the collector is working and the objects are reachable, so it cannot free them. A pair that drops sharply and then climbs again is a churn problem, where the process allocates faster than it can collect.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The five shapes that fill a heap</h2>
+      <p>Most production cases are one of these, and each has a different remedy. The heap snapshot is what tells them apart, but the shape of the code usually points at the answer first.</p>
+      <ol>
+        <li><b>Reading a whole file into memory.</b> <code>readFile</code> on a 2 GB log builds a 2 GB string, and a JSON.parse of it doubles that. Streaming is the fix and it is the same code with a different reader.</li>
+        <li><b>An unbounded collection.</b> A Map or array that accumulates one entry per request, per token, per socket — a cache with no eviction policy is the most common single cause.</li>
+        <li><b>A build compiling a large project.</b> Webpack and TypeScript hold the module graph in memory; the answer is a bigger cap for the build process, not a code change.</li>
+        <li><b>A leak through listeners or timers.</b> A listener added per request on a shared emitter, or an interval that captures a large object, keeps the object alive forever.</li>
+        <li><b>One enormous string or buffer.</b> Repeated concatenation in a loop, or a Buffer per row, can exhaust either the heap or external memory depending on where it lives.</li>
+      </ol>
+      <div class="warn"><p>External memory is not the heap. A process that dies while <code>heap_size_limit</code> looks fine may have exhausted Buffer or ArrayBuffer memory, and the fatal line for that is different. Check <code>external_memory</code> in the same statistics before concluding the heap is the problem.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Finding the retention with a snapshot</h2>
+      <p>A heap snapshot is a file that lists every reachable object and who holds it. Taking one at the moment of failure is the difference between guessing and knowing, and Node can do it automatically when the heap approaches its limit.</p>
+      <ul>
+        <li><b><code>--heapsnapshot-near-heap-limit=1</code></b> writes a snapshot when the heap nears the limit, before the process aborts.</li>
+        <li><b><code>--inspect</code> plus a snapshot from the DevTools Memory panel</b> works interactively for a reproducible workload.</li>
+        <li><b><code>process.memoryUsage()</code></b> logged on a timer shows the trend and which component — heapUsed, external, rss — is climbing.</li>
+        <li><b>Compare two snapshots</b> taken minutes apart: the objects that grew are the retention, and the retainer path names the variable holding them.</li>
+      </ul>
+      <p>The snapshot is a large file — often several times the heap size — so write it to a volume with room and delete it after reading. A snapshot on a full disk turns an out-of-memory incident into a disk incident.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Raising the cap, and when that is the answer</h2>
+      <p><code>--max-old-space-size=4096</code>, or <code>NODE_OPTIONS=--max-old-space-size=4096</code>, raises the old-space limit to 4 GB. It is the correct answer for a batch job that legitimately needs to hold a large dataset, and the wrong answer for a service whose retention grows over time: the same leak now aborts an hour later, on a machine under more pressure.</p>
+      <table>
+        <thead><tr><th>Situation</th><th>Reasonable action</th></tr></thead>
+        <tbody>
+          <tr><td>A build or a one-off script needs more room</td><td>Raise the cap for that process only, and note it in the script.</td></tr>
+          <tr><td>A long-running service grows steadily</td><td>Find the retention; the cap only moves the failure.</td></tr>
+          <tr><td>A container is killed instead of aborting</td><td>The container memory limit is lower than the heap limit; set both deliberately.</td></tr>
+          <tr><td>Node aborts with the default cap on a small machine</td><td>Check the machine's memory first — the default already scales with it.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">For a container, the heap limit and the container memory limit have to be chosen together: a heap that can reach 4 GB inside a 1 GB container is killed by the kernel before V8 ever prints its fatal line, and the log shows nothing.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you what allocated the memory. The fatal line names the last allocation, not the one that started the growth, and the stack it prints is where the process died rather than where the data was retained. It also cannot distinguish a leak from a legitimate peak: both fill the heap, and only the trend over time separates them.</p>
+      <p>It cannot tell you whether the memory was heap, external or resident. A process can die for any of the three, and the first two have their own fatal lines. It cannot tell you the container's limit either, which is often the number that actually killed the process.</p>
+      <p class="fine">One number answers more than any trace: heapUsed over time, logged every few seconds. A rising line is retention, a flat line with spikes is a peak, and a line that follows requests is churn.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Find what is retained, then decide about the cap</h2>
+      <p>Five steps from the fatal line to a change that keeps the process inside its budget.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the pair of numbers in the trace.</b> A collection that frees almost nothing means retention; a large drop followed by a climb means churn. The two lead to different fixes.</li>
+        <li id="step-2"><b>Log heapUsed over time.</b> Print process.memoryUsage() on a timer and watch heapUsed, external and rss; the one that climbs names the kind of memory.</li>
+        <li id="step-3"><b>Take a snapshot near the limit.</b> Run with --heapsnapshot-near-heap-limit=1 and compare two snapshots; the retainers of the growing objects are the answer.</li>
+        <li id="step-4"><b>Stream instead of buffering.</b> Replace readFile with a stream for large files, page database results, and put a bound and an eviction policy on every cache.</li>
+        <li id="step-5"><b>Then raise the cap if the workload needs it.</b> For builds and batch jobs set --max-old-space-size deliberately and keep it below the container's memory limit; for services, fix the retention first.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>A JSON document parsed whole is one of the largest single allocations in Node; check its size before parsing it into memory.</span></div>
+        <div class="tool"><b><a href="/dev/csv-json-converter.html">CSV to JSON converter</a></b><span>A large CSV converted to objects multiplies in memory; convert a sample and measure the ratio.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare two heap summaries or two log excerpts when a memory trend changed on a particular deploy.</span></div>
+        <div class="tool"><b><a href="/dev/word-counter.html">Word counter</a></b><span>For text pipelines, measure the input's real size before a split or a regex pass holds it all in memory.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Heap OOM: questions people ask</h2>
+      <div class="qa"><b>What is Node's default heap limit?</b><p>It is derived from the machine's available memory rather than a fixed number. Node 22.14.0 reported a heap size limit of 2,013 MB on a machine with 3.8 GB of memory. That is why the same application can abort on a small container and run on a laptop, and why the limit has to be chosen together with the container's memory limit.</p></div>
+      <div class="qa"><b>Does --max-old-space-size fix it?</b><p>It raises the ceiling, so the process survives longer. For a build or a batch job whose working set is genuinely large, that is the right change. For a service whose memory grows over time it only postpones the abort, and it may turn a clean fatal error into a container kill by the kernel, which leaves no V8 message at all.</p></div>
+      <div class="qa"><b>What is the difference between the two fatal messages?</b><p>Ineffective mark-compacts near heap limit is the older wording, common on Node 12 to 14, and Reached heap limit Allocation failed is the current one. Both mean the same thing: the collector ran, freed almost nothing, and the heap could not grow. The numbers before and after each collection tell you whether it was retention or churn.</p></div>
+      <div class="qa"><b>Why does the process exit instead of throwing?</b><p>Because the failure happens in the allocator, not in JavaScript. There is no frame to throw from and no value to return, so V8 calls abort and the process ends. That is why no try/catch sees it and why the only in-process signal is the trace printed before the abort.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 90 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="maximum-call-stack-size-exceeded.html"><b>RangeError · Maximum call stack size exceeded</b><span>RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.</span></a></li>
+          <li><a href="chunk-load-error.html"><b>ChunkLoad · ChunkLoadError: Loading chunk failed</b><span>ChunkLoadError means the browser asked for a hashed chunk file that the deploy had already replaced: the stale tab, the CDN cache, and the fix on both sides.</span></a></li>
+          <li><a href="enoent-no-such-file-or-directory.html"><b>ENOENT · ENOENT: no such file or directory</b><span>ENOENT is errno 2 from the operating system: Node opened a path that is not there, often one that is relative to a working directory you did not expect.</span></a></li>
+          <li><a href="/errors/"><b>All 90 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 90 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html" aria-current="page"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

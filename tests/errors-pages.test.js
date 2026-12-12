@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — eighty error pages plus a hub: seventy
-   from Solana's runtime, RPC and Anchor layers and ten from the browser,
-   the bundler and cron.
+   Tests for the /errors/ cluster — ninety error pages plus a hub: seventy
+   from Solana's runtime, RPC and Anchor layers and twenty from the browser,
+   JavaScript, Node, the bundler and cron.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -42,7 +42,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 80 entries", ERRORS.length === 80, ERRORS.length);
+ok("the error data has exactly 90 entries", ERRORS.length === 90, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -166,6 +166,28 @@ ok("the eighth wave repeats no slug, code label or title — against all seventy
   before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
   var mine = {};
   return EIGHTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
+    mine[e.code] = 1; mine[e.title] = 1;
+    return true;
+  });
+})());
+var NINTH = ["json-unexpected-end-of-input", "err-connection-refused",
+  "cors-missing-allow-origin", "maximum-call-stack-size-exceeded",
+  "cannot-read-properties-of-undefined"];
+var TENTH = ["enoent-no-such-file-or-directory", "rangeerror-invalid-time-value",
+  "err-ossl-evp-unsupported", "javascript-heap-out-of-memory", "chunk-load-error"];
+ok("the five data and network messages are the ninth wave", NINTH.length === 5 &&
+  NINTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the five file, date and build messages are the tenth wave", TENTH.length === 5 &&
+  TENTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the last ten repeat no slug, code label or title — against all eighty before them", (function () {
+  var LATE = NINTH.concat(TENTH);
+  var before = ERRORS.filter(function (e) { return LATE.indexOf(e.slug) === -1; });
+  var codes = {}, titles = {};
+  before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
+  var mine = {};
+  return LATE.every(function (s) {
     var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
     if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
     mine[e.code] = 1; mine[e.title] = 1;

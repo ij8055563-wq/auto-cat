@@ -151,7 +151,7 @@ GUIDES.forEach(s => {
 });
 
 /* ---------- 4. the live counts ---------- */
-[["176", /176/], ["32 /dev/ tools", /32개|32종/], ["80 errors", /80개|80/],
+[["176", /176/], ["32 /dev/ tools", /32개|32종/], ["90 errors", /90개|90/],
  ["289 scans", /289/], ["100 Q&A", /100/]].forEach(([label, re]) => {
   ok("the door names the live count: " + label, re.test(body));
 });

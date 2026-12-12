@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChunkLoadError: Loading Chunk Failed After a Deploy</title>
+<meta name="description" content="ChunkLoadError means the browser asked for a hashed chunk file that the deploy had already replaced: the stale tab, the CDN cache, and the fix on both sides.">
+<meta name="keywords" content="chunkloaderror, loading chunk failed, chunkloaderror nextjs, webpack chunk load error, chunk load error after deploy, lazy route reload, stale chunk 404">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors90a">
+<link rel="canonical" href="https://autocatsol.com/errors/chunk-load-error.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ChunkLoadError: Loading Chunk Failed After a Deploy">
+<meta property="og:description" content="ChunkLoadError means the browser asked for a hashed chunk file that the deploy had already replaced: the stale tab, the CDN cache, and the fix on both sides.">
+<meta property="og:url" content="https://autocatsol.com/errors/chunk-load-error.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ChunkLoadError: Loading Chunk Failed After a Deploy">
+<meta name="twitter:description" content="ChunkLoadError means the browser asked for a hashed chunk file that the deploy had already replaced: the stale tab, the CDN cache, and the fix on both sides.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/chunk-load-error.html#webpage",
+      "url": "https://autocatsol.com/errors/chunk-load-error.html",
+      "name": "ChunkLoadError: Loading Chunk Failed After a Deploy",
+      "description": "ChunkLoadError means the browser asked for a hashed chunk file that the deploy had already replaced: the stale tab, the CDN cache, and the fix on both sides.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ChunkLoad — ChunkLoadError — the chunk file was replaced before it was fetched"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/chunk-load-error.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/chunk-load-error.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/chunk-load-error.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ChunkLoad error",
+          "item": "https://autocatsol.com/errors/chunk-load-error.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/chunk-load-error.html#howto",
+      "name": "Reload once, and stop caching the HTML that names the chunks",
+      "description": "Five steps that recover the open tab and close the window for the next deploy.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the suffix and the URL",
+          "text": "Check whether the message says missing, error or timeout, and whether the hash belongs to the current build; that decides whether it is a deploy race or a serving problem.",
+          "url": "https://autocatsol.com/errors/chunk-load-error.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Check the chunk request in the Network tab",
+          "text": "A 404 for a hashed file that the current build does not contain is the deploy window; a 403 or a CORS block is a server or CDN rule.",
+          "url": "https://autocatsol.com/errors/chunk-load-error.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Catch the import and reload once",
+          "text": "Wrap lazy imports or the router's loader, reload the document on success of no retry, and guard the reload with sessionStorage so a broken deploy cannot loop.",
+          "url": "https://autocatsol.com/errors/chunk-load-error.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Serve index.html with no-cache",
+          "text": "Set Cache-Control: no-cache on the HTML and immutable long-lived caching on the hashed assets, so an open page never keeps an obsolete manifest.",
+          "url": "https://autocatsol.com/errors/chunk-load-error.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Keep old assets briefly and update the service worker",
+          "text": "Leave the previous build's files in place for a deploy or two if storage allows, and make the service worker drop stale caches on activate.",
+          "url": "https://autocatsol.com/errors/chunk-load-error.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/chunk-load-error.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does ChunkLoadError appear only for some users?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because it depends on when a tab was loaded relative to a deploy. A user whose page was open before the deploy holds an old manifest and asks for files that no longer exist; a user who loads the page after the deploy gets the new build and never sees it. That timing is also why the reports cluster right after each release."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to reload automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Once, yes, and it usually works because the reload fetches the current HTML and its manifest. Guard it with a flag in sessionStorage so a build that is genuinely broken cannot reload forever, and show a message with a manual reload button when the guard is already set."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does (missing: ...) mean compared with (error: ...)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The suffix is the event type the loader saw. error means the script failed to load, which is the 404 or network case. missing means the script fired its load event but did not register the chunk, which often happens when a server returns an HTML error page with a 200, or when the chunk executes and throws. timeout means neither event fired."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does caching the assets longer help?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, for the hashed files: their names change with their content, so a year-long immutable cache is correct and makes reloads cheap. The HTML is the piece that must not be cached, because it is what names the current build's files. Caching both for the same duration is what creates the mismatch."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/chunk-load-error.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>ChunkLoad</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 90 · Browser build</p>
+      <h1>ChunkLoadError — the chunk file was replaced before it was fetched</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The console shows ChunkLoadError: Loading chunk 8123 failed, sometimes with (missing: https://app.example.com/_next/static/chunks/8123.4f3a9c.js) after it, and the page was fine a minute ago. What happened is a race between a deploy and a tab. The page was built with one set of hashed filenames; the deploy replaced the server's files with a new set; the tab then tried to load a route it had not visited yet and asked for a chunk whose name only the old build knew. The server answered 404 because the file no longer exists, and the loader reported it as this error. The fix is partly in the app — handle the failure and reload — and partly in how the server and CDN serve index.html and hashed assets.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">ChunkLoad</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ChunkLoadError is the error a code-splitting loader raises when a dynamically imported chunk cannot be loaded, which after a deploy usually means the hashed file the page expects no longer exists.</p>
+    </section>
+
+    <div class="toc">
+      <a href="hydration-failed-text-content.html">Hydration failed: UI does not match</a>
+      <a href="module-not-found-cant-resolve.html">Module not found: Can't resolve</a>
+      <a href="err-ossl-evp-unsupported.html">error:0308010C:digital envelope routines</a>
+      <a href="/errors/">All 90 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The old build's chunk is gone — reload the page, and stop caching the HTML that names it</h2>
+      <ul>
+        <li><b>What you see:</b> <code>ChunkLoadError: Loading chunk 8123 failed</code>, with <code>(missing: ...)</code>, <code>(error: ...)</code> or <code>(timeout: ...)</code> after it.</li>
+        <li><b>What it means:</b> the browser requested a chunk file by a hashed name, and the server no longer has a file with that name.</li>
+        <li><b>Why after a deploy:</b> a new build replaced the files, and the open tab still holds the old manifest that names them.</li>
+        <li><b>The two fixes:</b> catch the error and reload once, and serve index.html uncached while caching hashed assets as immutable.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The runtime that raises it</h2>
+      <p>Webpack's JSONP chunk loader is a small function in every bundle. For a dynamic import it builds the URL from a public path and a chunk id, appends a script tag, and listens for load and error. When the script fails, it fills in an Error object it created earlier and rejects the promise.</p>
+      <p>The message and the fields are visible in webpack's own example bundles, which print the loader's source. The message is <code>'Loading chunk ' + chunkId + ' failed.\n(' + errorType + ': ' + realSrc + ')'</code>, and the name is set to <code>'ChunkLoadError'</code>, with <code>error.type</code> holding the errorType and <code>error.request</code> the URL. That is why the console line names a chunk number and a URL rather than a file and a line of code.</p>
+      <table>
+        <thead><tr><th>Suffix</th><th>errorType</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><code>(missing: url)</code></td><td><code>missing</code></td><td>The script fired load but did not register the chunk — often a 404 page served with 200, or a runtime error in the chunk.</td></tr>
+          <tr><td><code>(error: url)</code></td><td><code>error</code></td><td>The script failed to load — a network error, a 404, a CORS or integrity failure.</td></tr>
+          <tr><td><code>(timeout: url)</code></td><td><code>timeout</code></td><td>Neither load nor error fired within the loader's timeout.</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>Not every bundler uses this name. Vite reports a failed dynamic import as a TypeError about a module script, and Next.js wraps the same failure in its own error. The shape of the cause — a hashed file that the server no longer has — is the same, and so is the fix.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a deploy causes it</h2>
+      <p>A production build names its chunks after a hash of their contents: 8123.4f3a9c.js. The page's HTML references a small set of entry files, and those files contain the manifest that knows all the other hashed names. When a new build is deployed, every filename can change, and the old files are usually deleted.</p>
+      <ol>
+        <li>The user opens the app and loads index.html and the entry bundle from build A.</li>
+        <li>A deploy publishes build B and removes build A's files.</li>
+        <li>The user navigates to a route that is lazily loaded; the manifest from build A asks for a chunk with build A's hash.</li>
+        <li>The server has no such file and answers 404, so the loader raises ChunkLoadError.</li>
+      </ol>
+      <p>The window is as wide as the time between a user loading the page and the deploy. A user who leaves a tab open overnight has a very wide window; a user who loads the page after the deploy gets build B and never sees the error. That is why the reports cluster right after each release.</p>
+      <div class="warn"><p>The same error without a deploy usually means a cache problem instead: the HTML was cached from an old build, or a CDN served a stale index.html while the assets were replaced. The cause is the same mismatch, reached by a different path.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The caching rule that prevents most of it</h2>
+      <p>The filenames carry content hashes, so a given URL's contents never change. That makes two different caching policies correct, and applying the same one to both is what breaks. HTML must be revalidated; hashed assets can be cached for a year.</p>
+      <table>
+        <thead><tr><th>Resource</th><th>Cache-Control</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td><code>index.html</code></td><td><code>no-cache</code> (revalidate every time)</td><td>It names the current build's files.</td></tr>
+          <tr><td>Hashed JS and CSS</td><td><code>public, max-age=31536000, immutable</code></td><td>The URL changes when the content does.</td></tr>
+          <tr><td>A service worker script</td><td><code>no-cache</code></td><td>The browser checks it for updates on navigation.</td></tr>
+          <tr><td>An API response</td><td>Depends on the data</td><td>Not part of the build's naming scheme.</td></tr>
+        </tbody>
+      </table>
+      <p>An index.html cached for an hour keeps serving a page from a build that no longer exists for up to an hour after every deploy, and every lazily loaded route in it fails. That single header accounts for a large share of the reports that are not the deploys themselves.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Handling it in the app</h2>
+      <p>A failed chunk load is recoverable: the file may exist under a new name by the time the page reloads. The standard handling is to catch the error at the router or the import boundary, reload once, and show a message rather than a blank screen.</p>
+      <ul>
+        <li><b>Reload once, with a guard:</b> store a flag in sessionStorage and reload if it is not set, so a genuinely broken deploy does not reload in a loop.</li>
+        <li><b>Reload the document, not the route:</b> location.reload() fetches the current index.html and with it the current manifest.</li>
+        <li><b>Wrap the lazy import:</b> a helper that retries the import once and then reloads is the least invasive place for this logic.</li>
+        <li><b>Keep a boundary:</b> an error boundary around the routed area keeps the rest of the app usable while one chunk fails.</li>
+      </ul>
+      <p>A retry of the same URL is usually pointless — the file is gone — but a retry of the import after a reload uses the new build's manifest, which is exactly what is needed. That is why the fix is a reload rather than an exponential backoff on the fetch.</p>
+      <div class="note"><p>A service worker that precaches old chunks can reproduce this error on every navigation after a deploy. If the app has one, check that it updates its cache on activate and does not serve chunks from a stale cache.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Telling it apart from the neighbours</h2>
+      <p>Three errors look similar in a console and have different causes: a chunk that 404s, a chunk that loads but throws, and a request the browser blocked before it was made.</p>
+      <table>
+        <thead><tr><th>Symptom</th><th>What it is</th><th>Where to look</th></tr></thead>
+        <tbody>
+          <tr><td>ChunkLoadError (error: url)</td><td>The chunk request failed</td><td>Network tab: status 404, 403 or a CORS block</td></tr>
+          <tr><td>ChunkLoadError (missing: url)</td><td>The chunk loaded and did not register</td><td>The chunk's own console error; often a mismatched runtime</td></tr>
+          <tr><td>ChunkLoadError (timeout: url)</td><td>No event fired</td><td>Slow network, a proxy that stalls, an extension blocking the script</td></tr>
+          <tr><td>A stack trace inside a chunk</td><td>The chunk loaded and threw</td><td>The source map for that chunk</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">One common mismatch: a runtime chunk from one build alongside chunks from another, which happens when the HTML and the entry bundle come from different caches. The runtime then loads names that were never emitted, and every lazy route fails with the same message.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you the HTTP status of the chunk request, because the loader only sees that the script element failed. A 404, a 403 from a WAF and a CORS rejection look identical to it. The Network tab holds the status, and it is the first place to look.</p>
+      <p>It cannot tell you whether the deploy is the cause. A stale cache, a misconfigured proxy, an ad blocker and an integrity mismatch all produce the same failure. The URL in the message distinguishes them only when it shows a hash that no longer exists in the build output.</p>
+      <p class="fine">Compare the hash in the message with the current build's asset manifest. A hash from a previous build is a deploy race; a hash that is in the current build is a serving problem, and the two need different people to fix them.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Reload once, and stop caching the HTML that names the chunks</h2>
+      <p>Five steps that recover the open tab and close the window for the next deploy.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the suffix and the URL.</b> Check whether the message says missing, error or timeout, and whether the hash belongs to the current build; that decides whether it is a deploy race or a serving problem.</li>
+        <li id="step-2"><b>Check the chunk request in the Network tab.</b> A 404 for a hashed file that the current build does not contain is the deploy window; a 403 or a CORS block is a server or CDN rule.</li>
+        <li id="step-3"><b>Catch the import and reload once.</b> Wrap lazy imports or the router's loader, reload the document on success of no retry, and guard the reload with sessionStorage so a broken deploy cannot loop.</li>
+        <li id="step-4"><b>Serve index.html with no-cache.</b> Set Cache-Control: no-cache on the HTML and immutable long-lived caching on the hashed assets, so an open page never keeps an obsolete manifest.</li>
+        <li id="step-5"><b>Keep old assets briefly and update the service worker.</b> Leave the previous build's files in place for a deploy or two if storage allows, and make the service worker drop stale caches on activate.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare the current asset manifest with the hash in the error message to prove which build the tab was on.</span></div>
+        <div class="tool"><b><a href="/dev/uuid-hash.html">UUID / hash generator</a></b><span>Hash a chunk to see the digest shape your build emits, and compare it with the name in the error.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Read the build manifest or the router's route table when a lazy route's chunk id does not match what the server serves.</span></div>
+        <div class="tool"><b><a href="/dev/base64-url.html">Base64 encoder</a></b><span>For inline chunk loaders or data URLs, decode the payload to see which chunk name it references.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>ChunkLoad: questions people ask</h2>
+      <div class="qa"><b>Why does ChunkLoadError appear only for some users?</b><p>Because it depends on when a tab was loaded relative to a deploy. A user whose page was open before the deploy holds an old manifest and asks for files that no longer exist; a user who loads the page after the deploy gets the new build and never sees it. That timing is also why the reports cluster right after each release.</p></div>
+      <div class="qa"><b>Is it safe to reload automatically?</b><p>Once, yes, and it usually works because the reload fetches the current HTML and its manifest. Guard it with a flag in sessionStorage so a build that is genuinely broken cannot reload forever, and show a message with a manual reload button when the guard is already set.</p></div>
+      <div class="qa"><b>What does (missing: ...) mean compared with (error: ...)?</b><p>The suffix is the event type the loader saw. error means the script failed to load, which is the 404 or network case. missing means the script fired its load event but did not register the chunk, which often happens when a server returns an HTML error page with a 200, or when the chunk executes and throws. timeout means neither event fired.</p></div>
+      <div class="qa"><b>Does caching the assets longer help?</b><p>Yes, for the hashed files: their names change with their content, so a year-long immutable cache is correct and makes reloads cheap. The HTML is the piece that must not be cached, because it is what names the current build's files. Caching both for the same duration is what creates the mismatch.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 90 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="hydration-failed-text-content.html"><b>hydrate · Hydration failed: UI does not match</b><span>Hydration failed because the initial UI does not match means the server and the browser rendered different HTML: the six causes, from Date.now to invalid nesting.</span></a></li>
+          <li><a href="module-not-found-cant-resolve.html"><b>module · Module not found: Can't resolve</b><span>Webpack's Module not found and Node's Cannot find module come from three things: the package is not installed, the path case is wrong, or the resolver never heard of the alias.</span></a></li>
+          <li><a href="err-ossl-evp-unsupported.html"><b>OpenSSL 3 · error:0308010C:digital envelope routines</b><span>ERR_OSSL_EVP_UNSUPPORTED on Node 17 and later: OpenSSL 3 dropped md4 from its default provider, so webpack 4's hash fails. Three fixes, and why the flag is last.</span></a></li>
+          <li><a href="/errors/"><b>All 90 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 90 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html" aria-current="page"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
