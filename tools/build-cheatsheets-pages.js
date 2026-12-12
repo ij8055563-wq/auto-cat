@@ -251,6 +251,27 @@ ${fastTradeFoot()}
 </footer>`;
 }
 
+/* ---------------- 💰 sponsor row ----------------
+   2026-12-12: the /cheatsheets/ shelf was the last cluster that carried no
+   display ad. The block below is not a second variant — the section, its
+   data-sponsor attribute, the A-ADS adaptive unit 2464504 and the iframe
+   are copied character for character from the /alternatives/ builder, which
+   in turn took them from the /dev/ tool pages. It sits after the page's own
+   content and above the footer, so nothing a reader came for is covered. */
+function sponsorRow() {
+  return `<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>`;
+}
+
 /* ---------------- ⚡ fast trade & snipe --------------
    2026-12-11: the sheet was referral-free on purpose when it shipped; the
    owner asked for the trading path on every page that was still missing it.
@@ -386,6 +407,8 @@ ${disclaimer(p)}
 ${fastTrade()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footer()}
 </body>
@@ -577,6 +600,8 @@ ${disclaimer()}
 ${fastTrade()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footer()}
 </body>
