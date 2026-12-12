@@ -61,6 +61,10 @@ const NUMWORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
   "one hundred three", "one hundred four", "one hundred five", "one hundred six",
   "one hundred seven", "one hundred eight", "one hundred nine", "one hundred ten"];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
+/* The hub speaks for the whole cluster, so the day it says its answers were
+   checked is the newest date any of them carries — not the day the first
+   hundred were written. */
+const HUB_DATE = PAGES.map(p => p.date || TODAY).sort().pop();
 const COUNT_CAP = COUNT.charAt(0).toUpperCase() + COUNT.slice(1);
 
 /* ---------------- validation ---------------- */
@@ -469,7 +473,7 @@ function hub() {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        dateModified: HUB_DATE,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -593,7 +597,7 @@ ${header("/qa/", true)}
       <a href="/">AutoCat</a><span class="sep">/</span><span>Q&amp;A</span>
     </nav>
 
-    <p class="lg-eyebrow">Q&amp;A · ${PAGES.length} answers · checked ${TODAY}</p>
+    <p class="lg-eyebrow">Q&amp;A · ${PAGES.length} answers · checked ${HUB_DATE}</p>
     <h1>${COUNT_CAP} developer questions, one page each</h1>
     <p class="lg-meta">Updated 12 December 2026 · free · no wallet, no sign-up · every answer links the tool that does the work</p>
     <p class="lg-lede">${inline(HUB.lede)}</p>
