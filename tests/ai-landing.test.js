@@ -211,7 +211,7 @@ var scripts = all(html, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>
      the page's own behaviour script is the one that is neither of those */
   .filter(function (s) { return s.indexOf("googletagmanager") === -1 && s.indexOf("gtag('config'") === -1; })
   /* 2026-12-11: the Meta pixel block rides in the head of every ad landing
-     page (pixel ID written in by .work_cro1211/apply_patch.py). It is named
+     page (pixel ID written in by the pixel patch script). It is named
      here by its own URL so the behaviour script is still the only other one */
   .filter(function (s) { return s.indexOf("connect.facebook.net") === -1; });
 check("one inline behaviour script", scripts.length, 1);
