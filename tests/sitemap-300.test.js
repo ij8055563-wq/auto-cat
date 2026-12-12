@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 949 URLs", locs.length === 949, locs.length);
+ok("sitemap has exactly 959 URLs", locs.length === 959, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -130,7 +130,7 @@ except the number.
    announcement, holders/index.html, which describes a feature that is not
    switched on yet, and 404.html, the error page GitHub Pages serves for an
    address that does not exist — it carries noindex,follow on purpose. None
-   of the three may ever be added to the sitemap, which stays at 949 URLs.
+   of the three may ever be added to the sitemap, which stays at 959 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -282,17 +282,18 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The one hundred and ten long-tail answers and their hub, written by
-   tools/build-qa-pages.js — one hundred on 2026-12-10 and ten more on
-   2026-12-12. The folder is read by tools/build-scan-pages.js at build time,
-   so these one hundred and eleven rows survive any rebuild of the scan
-   cluster; tests/qa-pages.test.js holds the pages themselves. */
+/* The one hundred and twenty long-tail answers and their hub, written by
+   tools/build-qa-pages.js — one hundred on 2026-12-10, ten more on 2026-12-12
+   and ten more that day. The folder is read by tools/build-scan-pages.js at
+   build time, so these one hundred and twenty-one rows survive any rebuild of
+   the scan cluster; tests/qa-pages.test.js holds the pages themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
 const QA_EXPECT = [
   "base64-vs-base64url-jwt-padding.html",
   "bash-double-bracket-vs-single-bracket.html",
   "bash-kill-sigquit-background-ignored.html",
+  "bash-subshell-pipe-variable-lost.html",
   "btoa-throws-utf8-base64.html",
   "cors-preflight-options-403-404-fix.html",
   "cron-day-of-month-day-of-week-or-rule.html",
@@ -305,6 +306,7 @@ const QA_EXPECT = [
   "git-cherry-pick-new-commit-hash.html",
   "git-detached-head-commit-recovery.html",
   "git-rebase-rewrites-commit-hashes.html",
+  "git-reset-soft-mixed-hard-reflog.html",
   "git-revert-vs-reset-soft.html",
   "http-206-content-range-vs-416.html",
   "http-301-302-vs-307-308-post-body.html",
@@ -329,12 +331,18 @@ const QA_EXPECT = [
   "jwt-decode-vs-verify-security.html",
   "jwt-exp-nbf-timezone-utc-bug.html",
   "linux-chmod-x-directory-traversal.html",
+  "linux-symlink-relative-target-resolution.html",
   "linux-timeout-kill-signal-exit-code.html",
+  "node-buffer-alloc-vs-allocunsafe.html",
   "node-event-loop-microtask-timer-order.html",
   "node-fetch-timeout-abortsignal.html",
+  "node-json-parse-prototype-pollution-proto.html",
+  "node-path-join-vs-resolve.html",
   "node-readfile-eisdir-no-path.html",
   "node-readfile-vs-createreadstream.html",
   "python-dict-insertion-order-defaultdict.html",
+  "python-dict-iteration-runtimeerror-changed-size.html",
+  "python-json-dumps-ensure-ascii-korean.html",
   "python-mutable-default-argument.html",
   "python-round-half-even.html",
   "regex-catastrophic-backtracking.html",
@@ -389,12 +397,14 @@ const QA_EXPECT = [
   "solana-version1-transaction-config.html",
   "solana-versioned-transaction-v0-address-lookup-table.html",
   "sql-count-star-vs-count-column-null.html",
+  "sql-having-vs-where-grouping.html",
   "sql-join-fanout-double-count.html",
   "sql-left-join-filter-where-becomes-inner.html",
   "sql-limit-without-order-by.html",
   "sql-not-in-null-subquery.html",
   "sql-order-by-nulls-first-last.html",
   "sql-union-vs-union-all.html",
+  "sqlite-wal-checkpoint-concurrent-reader.html",
   "unix-timestamp-seconds-vs-milliseconds-bug.html",
   "url-encode-percent20-vs-plus-query.html",
   "utf8-bom-excel-garbled-korean-csv.html",
@@ -402,9 +412,9 @@ const QA_EXPECT = [
   "uuid-v4-vs-v7-index-locality.html",
   "why-json-parse-breaks-18-digit-ids.html"
 ];
-ok("the /qa/ cluster is the hub and one hundred and ten answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and one hundred and twenty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds one hundred and eleven URLs", count("/qa/") === 111, count("/qa/"));
+ok("the /qa/ cluster holds one hundred and twenty-one URLs", count("/qa/") === 121, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
 });

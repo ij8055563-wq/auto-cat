@@ -83,7 +83,7 @@ ok("the only script block is the JSON-LD", (html.match(/<script/g) || []).length
 console.log("\n== the page is in the sitemap once");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 949 URLs", locs.length === 949, locs.length);
+ok("sitemap.xml holds 959 URLs", locs.length === 959, locs.length);
 ok("lists /ext/privacy.html once", locs.filter(l => l === SITE + "/ext/privacy.html").length === 1);
 ok("reports 2026-12-12 as its lastmod",
   /<loc>https:\/\/autocatsol\.com\/ext\/privacy\.html<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/.test(sitemap));

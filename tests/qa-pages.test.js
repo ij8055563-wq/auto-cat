@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the one hundred and ten long-tail answer pages and their hub.
+   /qa/ — the one hundred and twenty long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -10,8 +10,8 @@
 
    This test holds down what makes those pages safe to publish:
 
-     1. One hundred and eleven files, and only that: the hub and the one
-        hundred and ten questions the briefs named (sixty-four developer,
+     1. One hundred and twenty-one files, and only that: the hub and the one
+        hundred and twenty questions the briefs named (seventy-four developer,
         forty-six Solana).
         qa.css is the only other file.
      2. The head a search result and a link preview read: title, a
@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 949 URLs, the one hundred and eleven /qa/ URLs
+     7. Sitemap and hub agree: 959 URLs, the one hundred and twenty-one /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and ten, and each answer linking the hub and the other hundred and nine.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -78,13 +78,30 @@ const MODIFIED = {
   "git-cherry-pick-new-commit-hash": "2026-12-12",
   "sql-not-in-null-subquery": "2026-12-12",
   "python-round-half-even": "2026-12-12",
-  "linux-chmod-x-directory-traversal": "2026-12-12"
+  "linux-chmod-x-directory-traversal": "2026-12-12",
+  /* Batch 11 was written and measured on 2026-12-12 as well, so their
+     datePublished and dateModified are both that day. */
+  "node-json-parse-prototype-pollution-proto": "2026-12-12",
+  "node-buffer-alloc-vs-allocunsafe": "2026-12-12",
+  "node-path-join-vs-resolve": "2026-12-12",
+  "bash-subshell-pipe-variable-lost": "2026-12-12",
+  "git-reset-soft-mixed-hard-reflog": "2026-12-12",
+  "sqlite-wal-checkpoint-concurrent-reader": "2026-12-12",
+  "python-dict-iteration-runtimeerror-changed-size": "2026-12-12",
+  "python-json-dumps-ensure-ascii-korean": "2026-12-12",
+  "linux-symlink-relative-target-resolution": "2026-12-12",
+  "sql-having-vs-where-grouping": "2026-12-12"
 };
-const NEW10 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
+const NEW20 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
   "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
   "execve-arg-max-single-argument-limit", "javascript-array-at-negative-index",
   "git-cherry-pick-new-commit-hash", "sql-not-in-null-subquery",
-  "python-round-half-even", "linux-chmod-x-directory-traversal"];
+  "python-round-half-even", "linux-chmod-x-directory-traversal",
+  "node-json-parse-prototype-pollution-proto", "node-buffer-alloc-vs-allocunsafe",
+  "node-path-join-vs-resolve", "bash-subshell-pipe-variable-lost",
+  "git-reset-soft-mixed-hard-reflog", "sqlite-wal-checkpoint-concurrent-reader",
+  "python-dict-iteration-runtimeerror-changed-size", "python-json-dumps-ensure-ascii-korean",
+  "linux-symlink-relative-target-resolution", "sql-having-vs-where-grouping"];
 
 /* The four desks, exactly as the 578 other pages on the site print them
    (scan/, errors/, glossary/, compare/, guides/, badge/). The href strings
@@ -228,10 +245,21 @@ const SLUGS = [
   "git-cherry-pick-new-commit-hash",
   "sql-not-in-null-subquery",
   "python-round-half-even",
-  "linux-chmod-x-directory-traversal"
+  "linux-chmod-x-directory-traversal",
+  /* batch 11, 2026-12-12: the ten that take the cluster to one hundred and twenty */
+  "node-json-parse-prototype-pollution-proto",
+  "node-buffer-alloc-vs-allocunsafe",
+  "node-path-join-vs-resolve",
+  "bash-subshell-pipe-variable-lost",
+  "git-reset-soft-mixed-hard-reflog",
+  "sqlite-wal-checkpoint-concurrent-reader",
+  "python-dict-iteration-runtimeerror-changed-size",
+  "python-json-dumps-ensure-ascii-korean",
+  "linux-symlink-relative-target-resolution",
+  "sql-having-vs-where-grouping"
 ];
-ok("qa/ holds the hub and one hundred and ten answer pages", htmls.length === 111, htmls);
-ok("the one hundred and ten answers are the ones the briefs named",
+ok("qa/ holds the hub and one hundred and twenty answer pages", htmls.length === 121, htmls);
+ok("the one hundred and twenty answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -349,7 +377,17 @@ const TARGET = {
   "git-cherry-pick-new-commit-hash": "/cheatsheets/git-cheat-sheet.html",
   "sql-not-in-null-subquery": "/cheatsheets/sql-cheat-sheet.html",
   "python-round-half-even": "/cheatsheets/python-cheat-sheet.html",
-  "linux-chmod-x-directory-traversal": "/errors/enoent-no-such-file-or-directory.html"
+  "linux-chmod-x-directory-traversal": "/errors/enoent-no-such-file-or-directory.html",
+  "node-json-parse-prototype-pollution-proto": "/dev/json-formatter.html",
+  "node-buffer-alloc-vs-allocunsafe": "/dev/base64-url.html",
+  "node-path-join-vs-resolve": "/cheatsheets/linux-cheat-sheet.html",
+  "bash-subshell-pipe-variable-lost": "/cheatsheets/bash-cheat-sheet.html",
+  "git-reset-soft-mixed-hard-reflog": "/cheatsheets/git-cheat-sheet.html",
+  "sqlite-wal-checkpoint-concurrent-reader": "/cheatsheets/sql-cheat-sheet.html",
+  "python-dict-iteration-runtimeerror-changed-size": "/cheatsheets/python-cheat-sheet.html",
+  "python-json-dumps-ensure-ascii-korean": "/dev/csv-json-converter.html",
+  "linux-symlink-relative-target-resolution": "/cheatsheets/linux-cheat-sheet.html",
+  "sql-having-vs-where-grouping": "/dev/sql-formatter.html"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -435,7 +473,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW10.indexOf(slug) !== -1 ? "2026-12-12" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -510,7 +548,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
-  ok(slug + ": the page links the other one hundred and nine answers", sisters.length === 109, sisters);
+  ok(slug + ": the page links the other one hundred and nineteen answers", sisters.length === 119, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -525,12 +563,12 @@ ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' +
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 110, hubCards);
-ok("the hub's cards are the one hundred and ten answers",
+ok("the hub carries one card per answer", hubCards.length === 120, hubCards);
+ok("the hub's cards are the one hundred and twenty answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 110 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 120 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -538,8 +576,8 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts one hundred and ten", !!list && list.numberOfItems === 110, list && list.numberOfItems);
-ok("the hub's ItemList lists the same hundred and ten URLs",
+ok("the hub's ItemList counts one hundred and twenty", !!list && list.numberOfItems === 120, list && list.numberOfItems);
+ok("the hub's ItemList lists the same hundred and twenty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
@@ -557,10 +595,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 949 URLs", locs.length === 949, locs.length);
+ok("sitemap.xml holds 959 URLs", locs.length === 959, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the one hundred and eleven /qa/ URLs", qaUrls.length === 111, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 111, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the one hundred and twenty-one /qa/ URLs", qaUrls.length === 121, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 121, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
 /* 2026-12-12: each answer now carries its own date into the sitemap, so the
@@ -568,9 +606,9 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + 
    ten answers) carry 2026-12-12. */
 ok("the first hundred /qa/ rows carry the 2026-12-10 lastmod",
   (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 100);
-ok("the hub and the ten answers added on 2026-12-12 carry that lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 11);
-NEW10.forEach(s => ok("sitemap dates /qa/" + s + ".html to 2026-12-12",
+ok("the hub and the twenty answers added on 2026-12-12 carry that lastmod",
+  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 21);
+NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to 2026-12-12",
   sitemap.indexOf("<loc>" + SITE + "/qa/" + s + ".html</loc>\n    <lastmod>2026-12-12</lastmod>") !== -1));
 
 /* ---------- 8. the builders ---------- */
@@ -598,10 +636,10 @@ const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
 const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
 ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
-ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and ten") !== -1);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and twenty") !== -1);
 
 if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 110 answers, FAQPage matches the page, 111 sitemap URLs, the A-ADS row on every page, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 120 answers, FAQPage matches the page, 121 sitemap URLs, the A-ADS row on every page, links resolve).");
