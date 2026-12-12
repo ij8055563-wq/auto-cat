@@ -930,7 +930,7 @@ function updateIndexFooter() {
     } else console.log("  = index.html already links the alternatives hub");
     return;
   }
-  const anchor = '      <a href="dev-tools/">11 developer tools (nothing uploaded)</a>';
+  const anchor = '      <a href="dev-tools/">12 developer tools (nothing uploaded)</a>';
   if (html.indexOf(anchor) === -1) { bad("index.html footer chip row anchor not found"); return; }
   html = html.replace(anchor, anchor + '\n      ' + chip);
   if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html footer chip"); }

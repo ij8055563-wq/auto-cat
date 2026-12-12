@@ -49,7 +49,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "d42b210da2cd819375f9e5285a5498bcaf8f992fe0bcc75f1768f230c2eae204"; /* re-pinned 2026-12-11 (Meta pixel + CRO copy): ai.html's section nav now carries /easy/ (Easy tools) like every other page header — an intentional edit, not drift, with the playbook 505 sponsor row still in place */
+const AI_HASH = "caed704a114bac55ae4636544526359ac496e562300b6882d3cd31222719ee7e"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift */
 
 let failures = 0;
 function ok(label, cond, extra) {

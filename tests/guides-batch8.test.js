@@ -10,9 +10,12 @@
      · no new slug collides with a page in /qa/, /errors/, /cheatsheets/,
        /alternatives/ or /dev/
      · the site's own arithmetic agrees with the directories it describes:
-       110 error pages in the home roadmap and the six i18n packs, 40
+       120 error pages in the home roadmap and the six i18n packs, 51
        cheat sheets in the twelve language roots, 42 guides everywhere,
        1000 sitemap URLs, and llms.txt inside its gzip budget
+     · the counts resynced on 2026-12-12 (the roadmap page count, the home
+       footer Q&A and developer-tool rows, the /qa/, /dev-tools/, /guides/
+       and cron copy, and ai.html's shelf) stay at the live numbers
      · both builders reproduce what is on disk (--check)
 
    Run:  node tests/guides-batch8.test.js
@@ -131,6 +134,34 @@ SITE_FILES.forEach((f) => {
   ok(f + " carries no 110 error pages", s.indexOf("110 error pages") === -1);
   ok(f + " carries no 32 guides", s.indexOf("32 guides") === -1);
   ok(f + " carries no 969 sitemap count", s.indexOf("969") === -1);
+});
+
+/* the same sweep, widened on 2026-12-12: counts that had drifted behind the
+   directories they describe. Each one is checked twice — the old string is
+   gone and the live number is printed — so a later release that grows a
+   cluster has to move the copy in the same commit. */
+const RESYNCED = [
+  ["index.html", "777 pages", "<b>1000 pages</b>"],
+  ["index.html", "Q&amp;A: 110 answers", "Q&amp;A: 130 answers"],
+  ["index.html", "11 developer tools", "12 developer tools (nothing uploaded)"],
+  ["guides.html", "One hundred and ten error", "One hundred and twenty error messages"],
+  ["guides.html", "eleven developer-only", "the twelve developer-only tools"],
+  ["qa/index.html", "One hundred and ten questions", "One hundred and thirty questions that come up"],
+  ["dev-tools/index.html", "One hundred and ten long-tail", "One hundred and thirty long-tail answers"],
+  ["dev-tools/index.html", "one hundred and one more", "one hundred and twenty-one more"],
+  ["dev-tools/index.html", "Eighteen pages for the lines", "Fifty-one pages for the lines"],
+  ["cheatsheets/cron-expressions-cheatsheet.html", "Twenty-eight sheets", "Fifty-one sheets, each one page"],
+  ["ai.html", "31</b><span>free dev tools", "32</b><span>free dev tools"],
+  ["ai.html", "100</b><span>developer Q&amp;A", "130</b><span>developer Q&amp;A"],
+  ["ai.html", ">100 developer Q&amp;A<", ">130 developer Q&amp;A<"]
+];
+RESYNCED.forEach(([f, stale, live]) => {
+  const s = read(f);
+  ok(f + " no longer says \"" + stale + "\"", s.indexOf(stale) === -1);
+  ok(f + " prints the live count (" + live + ")", s.indexOf(live) !== -1);
+});
+PACKS.forEach((l) => {
+  ok("i18n/" + l + " carries no 761 sitemap count", read("i18n/" + l + ".json").indexOf("761") === -1);
 });
 
 ok("sitemap.xml holds 1000 URLs", (sm.match(/<loc>/g) || []).length === 1000, (sm.match(/<loc>/g) || []).length);
