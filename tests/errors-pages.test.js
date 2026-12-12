@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — ninety error pages plus a hub: seventy
-   from Solana's runtime, RPC and Anchor layers and twenty from the browser,
-   JavaScript, Node, the bundler and cron.
+   Tests for the /errors/ cluster — one hundred error pages plus a hub:
+   seventy from Solana's runtime, RPC and Anchor layers and thirty from the
+   browser, JavaScript, Node, the bundler, HTTP and TLS.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -42,7 +42,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 90 entries", ERRORS.length === 90, ERRORS.length);
+ok("the error data has exactly 100 entries", ERRORS.length === 100, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -181,6 +181,24 @@ ok("the five data and network messages are the ninth wave", NINTH.length === 5 &
   NINTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
 ok("the five file, date and build messages are the tenth wave", TENTH.length === 5 &&
   TENTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+var ELEVENTH = ["err-module-not-found-esm", "econnreset", "etimedout",
+  "http-413-payload-too-large", "http-405-method-not-allowed", "window-is-not-defined",
+  "assignment-to-constant-variable", "domexception-the-operation-was-aborted",
+  "json-unexpected-string-in-json", "err-cert-date-invalid"];
+ok("the ten messages to one hundred are the eleventh wave", ELEVENTH.length === 10 &&
+  ELEVENTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the eleventh wave repeats no slug, code label or title — against all ninety before it", (function () {
+  var before = ERRORS.filter(function (e) { return ELEVENTH.indexOf(e.slug) === -1; });
+  var codes = {}, titles = {};
+  before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
+  var mine = {};
+  return ELEVENTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
+    mine[e.code] = 1; mine[e.title] = 1;
+    return true;
+  });
+})());
 ok("the last ten repeat no slug, code label or title — against all eighty before them", (function () {
   var LATE = NINTH.concat(TENTH);
   var before = ERRORS.filter(function (e) { return LATE.indexOf(e.slug) === -1; });
@@ -338,7 +356,7 @@ ok("hub has the tagged 176-tool button", hub.indexOf('href="https://autocatsol.c
 ok("hub links scans, guides, glossary and comparisons",
   hub.indexOf('href="/scan/"') !== -1 && hub.indexOf('href="/guides/"') !== -1 &&
   hub.indexOf('href="/glossary/"') !== -1 && hub.indexOf('href="/compare/"') !== -1);
-ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 6);
+ok("hub groups the errors by subject", hub.indexOf('class="er-groups"') !== -1 && count(hub, 'class="er-group"') === 7);
 ok("every error appears in one of the hub's groups", (function () {
   var groups = hub.slice(hub.indexOf('class="er-groups"'), hub.indexOf('</div>\n      <div class="cta-row"', hub.indexOf('class="er-groups"')));
   return ERRORS.every(function (p) { return groups.indexOf(p.code) !== -1; });

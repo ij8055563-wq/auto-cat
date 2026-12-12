@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TypeError: Assignment to Constant Variable — Which const Moved</title>
+<meta name="description" content="Assignment to constant variable is a TypeError about the binding, not the value: a const object can still be mutated, and its three neighbouring messages have different fixes.">
+<meta name="keywords" content="assignment to constant variable, typeerror assignment to constant variable, const reassign, cannot assign to read only property, object is not extensible, const object mutation">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors100a">
+<link rel="canonical" href="https://autocatsol.com/errors/assignment-to-constant-variable.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="TypeError: Assignment to Constant Variable — Which const Moved">
+<meta property="og:description" content="Assignment to constant variable is a TypeError about the binding, not the value: a const object can still be mutated, and its three neighbouring messages have different fixes.">
+<meta property="og:url" content="https://autocatsol.com/errors/assignment-to-constant-variable.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="TypeError: Assignment to Constant Variable — Which const Moved">
+<meta name="twitter:description" content="Assignment to constant variable is a TypeError about the binding, not the value: a const object can still be mutated, and its three neighbouring messages have different fixes.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#webpage",
+      "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html",
+      "name": "TypeError: Assignment to Constant Variable — Which const Moved",
+      "description": "Assignment to constant variable is a TypeError about the binding, not the value: a const object can still be mutated, and its three neighbouring messages have different fixes.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "const — Assignment to constant variable — the name was reassigned, not the object"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "const error",
+          "item": "https://autocatsol.com/errors/assignment-to-constant-variable.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#howto",
+      "name": "Find the throwing line, then decide whether the name or the value changes",
+      "description": "Five steps: locate the assignment, classify the message, then pick the declaration that matches the intent.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the top stack frame",
+          "text": "The error is thrown at the assignment, and the message names no variable. That frame, not the declaration, is where the answer is.",
+          "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Classify the message before fixing",
+          "text": "Assignment to constant variable is a binding rule; Cannot assign to read only property and Cannot add property are freeze or non-extensibility rules. The fixes do not overlap.",
+          "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Decide what actually changes",
+          "text": "If the name must point somewhere else, use let. If the value must change in place, keep const and mutate the object or array.",
+          "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Watch the compound assignments",
+          "text": "Increment, destructuring assignment and compound operators all assign to the binding. A loop variable declared const cannot be reassigned inside the body.",
+          "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Add a test for the branch that throws",
+          "text": "The error only fires on the path that takes the assignment, so a test that never enters that branch will keep passing while production throws.",
+          "url": "https://autocatsol.com/errors/assignment-to-constant-variable.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does const make an object immutable?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. const makes the binding final, so the name cannot point at another value; the object's properties remain writable. Object.freeze is what stops property writes, and it is shallow — a nested object inside a frozen one can still be changed unless it is frozen too."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do I get this error in a for-of loop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because each iteration's loop variable is its own const binding when you declare it with const. Assigning to the variable inside the body targets that binding. Use a separate local for the normalised value, or declare the loop variable with let if the body really must reassign it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the error different in strict mode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The const rule is the same in both modes: assigning to a const binding always throws. Strict mode changes how a write to a frozen or non-writable property behaves — it throws instead of failing silently — so the neighbouring messages you see depend on the mode, while this one does not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does an imported binding have to do with it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An imported name is owned by the exporting module and behaves like a constant in the importer. Assigning to it throws the same sentence, which is why a mutable value is usually exported as an object or through a setter function rather than as a let."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/assignment-to-constant-variable.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>const</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 97 · JavaScript types</p>
+      <h1>Assignment to constant variable — the name was reassigned, not the object</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The line is TypeError: Assignment to constant variable. It is short, it is accurate, and it is usually read as the opposite of what it says. const does not make a value immutable; it makes a binding final. The object a const names can be changed all day, which is why the same program both mutates its constants happily and throws on one line where it tried to point the name somewhere else. Finding that line is the whole task, and the three messages that look similar are the reason people misdiagnose this as a freeze.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">const</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">Assignment to constant variable is the TypeError V8 raises when an assignment targets a binding declared with const; it is about the binding, not about the value the binding holds being immutable.</p>
+    </section>
+
+    <div class="toc">
+      <a href="cannot-read-properties-of-undefined.html">Cannot read properties of undefined</a>
+      <a href="maximum-call-stack-size-exceeded.html">Maximum call stack size exceeded</a>
+      <a href="window-is-not-defined.html">ReferenceError: window is not defined</a>
+      <a href="/errors/">All 100 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>A const name was reassigned — the value it holds may still be mutable</h2>
+      <ul>
+        <li><b>What you see:</b> <code>TypeError: Assignment to constant variable.</code>, with the throwing line in the stack; the message names no variable, which is why the stack matters.</li>
+        <li><b>What it means:</b> an assignment targeted the binding. <code>const o = {}; o.a = 1</code> is fine; <code>const o = {}; o = {}</code> is this error.</li>
+        <li><b>Its two neighbours:</b> a frozen object throws <code>Cannot assign to read only property</code>, and a frozen array throws <code>Cannot add property</code> — different messages, different fixes.</li>
+        <li><b>The fix:</b> declare the name with let if it must be reassigned, mutate the object instead of replacing it, or freeze the value when immutability is what you actually wanted.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>A binding is not a value</h2>
+      <p>A const declaration creates a binding whose reference cannot be changed after initialisation. The value it refers to is unaffected: an object's properties, an array's elements and a Map's entries are all reachable through the binding and all writable unless something else stops them. That is why the error names the assignment, not the object.</p>
+      <table>
+        <thead><tr><th>Code</th><th>Result</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><code>const o = {}; o.a = 1;</code></td><td>Works</td><td>A property write on the value; the binding is untouched.</td></tr>
+          <tr><td><code>const o = {}; o = { a: 1 };</code></td><td><code>TypeError: Assignment to constant variable.</code></td><td>The assignment targets the binding.</td></tr>
+          <tr><td><code>const a = []; a.push(1);</code></td><td>Works</td><td>A method call on the array, not an assignment to the name.</td></tr>
+          <tr><td><code>const n = 1; n++;</code></td><td><code>TypeError: Assignment to constant variable.</code></td><td>Increment is a compound assignment to the binding.</td></tr>
+          <tr><td><code>import { v } from './m.js'; v = 2;</code></td><td><code>TypeError: Assignment to constant variable.</code></td><td>An imported binding is const-like: the exporting module owns it.</td></tr>
+        </tbody>
+      </table>
+      <p>V8's message does not name the variable, and that is the practical difficulty: the TypeError is thrown at the assignment, so the stack's top frame is the line to read. Both the module-scope case and the imported-binding case were run for this page on Node 22.14.0 and printed the identical sentence.</p>
+      <div class="note"><p>The error is thrown at the moment of assignment, not at declaration. Code that never takes the bad path never sees it, which is why a test with one branch misses it and production hits it on the second call.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where the assignment actually happens</h2>
+      <p>Almost nobody writes <code>const x = 1; x = 2;</code> on purpose. The assignment arrives by refactor, and these are the shapes that carry it in.</p>
+      <ul>
+        <li><b>A branch that overwrites a computed value:</b> <code>const total = base;</code> followed, three screens later, by <code>total = base + tax</code> in one branch only.</li>
+        <li><b>A counter or accumulator:</b> <code>const count = 0;</code> with <code>count++</code> inside a loop — the loop runs, the first increment throws.</li>
+        <li><b>A destructuring assignment:</b> <code>const a = 1;</code> then <code>[a] = [2]</code>, which assigns to the existing binding rather than declaring a new one.</li>
+        <li><b>A for-of loop variable:</b> <code>for (const item of list) { item = normalize(item) }</code> — legal-looking, and the assignment is to a per-iteration const binding.</li>
+        <li><b>A cached reference:</b> <code>const el = document.querySelector(...)</code> followed by <code>el = ...</code> in a retry or re-render path.</li>
+      </ul>
+      <p>A linter set to prefer-const reports the declaration, not the assignment, which is why the two can disagree: the declaration looks correct in isolation and only the later write is wrong. Reading the throwing line is faster than searching for const.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The three messages that look alike</h2>
+      <p>Four different protections produce four different sentences, and each one has its own fix. Reading the sentence rather than assuming a category is what saves the afternoon.</p>
+      <table>
+        <thead><tr><th>Message</th><th>What stopped it</th><th>The fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>TypeError: Assignment to constant variable.</code></td><td>The binding is const</td><td>Use let, or mutate the value instead of reassigning the name.</td></tr>
+          <tr><td><code>TypeError: Cannot assign to read only property 'a' of object '#<Object>'</code></td><td><code>Object.freeze</code>, or a getter-only property</td><td>Remove the freeze, or copy the object and write to the copy.</td></tr>
+          <tr><td><code>TypeError: Cannot add property 1, object is not extensible</code></td><td><code>Object.preventExtensions</code>, <code>seal</code> or <code>freeze</code></td><td>Do not add properties; build the final shape up front.</td></tr>
+          <tr><td><code>TypeError: Cannot delete property 'a' of #<Object></code></td><td>A non-configurable property</td><td>Change how the property is defined, or leave it in place.</td></tr>
+        </tbody>
+      </table>
+      <p>The frozen-object pair was reproduced here: under strict mode, writing to a frozen object printed the read-only sentence and pushing to a frozen array printed the not-extensible one. Both are TypeErrors and neither one is the const error, even though all three arrive when code tries to change something it was told not to.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why the same mistake is silent in one file and fatal in the next</h2>
+      <p>Writes to a frozen object throw in strict mode and fail silently in sloppy mode. Everything that is strict by definition — a class body, an ES module, any file with 'use strict' — throws; an old script without it quietly keeps the old value, and the bug surfaces later as wrong data rather than an error.</p>
+      <ul>
+        <li><b>ES modules are always strict</b>, so the same helper copied from a legacy script changes behaviour when moved into an import.</li>
+        <li><b>Bundlers usually emit modules</b>, which is why a bug that never appeared in the branded script appears in the build.</li>
+        <li><b>The const error itself is not mode-dependent</b>: assigning to a const binding throws in both modes, because it is a static rule rather than a runtime permission check.</li>
+      </ul>
+      <p class="fine">That last distinction is useful when triaging: if the assignment threw, a const binding is a likely cause regardless of mode; if nothing threw and the value did not change, look for a frozen or non-writable property instead.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Choosing between let, mutation and a freeze</h2>
+      <p>The fix is a statement about intent, so make it deliberately. Three options cover every case, and picking the wrong one trades a clear error for a quiet bug.</p>
+      <ol>
+        <li>If the name must point at a different value later, declare it with <b>let</b> and give it a sensible initial value; a let that is never reassigned should go back to const when the branch settles.</li>
+        <li>If the value should change in place, <b>mutate it</b> — assign to a property, push to the array, set on the map — and keep the binding const, which is the pattern most of the ecosystem means by const.</li>
+        <li>If nothing should change after construction, <b>freeze it</b> — shallowly for a flat object, and deliberately for nested data, because freeze is shallow and a nested object stays writable.</li>
+        <li>If a module must expose a mutable box, export an object with a setter rather than an exported let, so the assignment happens inside the module that owns the binding.</li>
+      </ol>
+      <div class="warn"><p>Replacing every const with let to silence this error removes a useful guarantee and hides the next reassignment from the linter. Change the one binding that needs it.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you which variable, which module, or whether the reassignment was a mistake. The message is the same for a typo, a refactor and an imported binding, and only the stack frame and the surrounding code separate them.</p>
+      <p>It also cannot tell you whether your data is actually immutable. A program full of consts can still mutate every object it touches, and a frozen top-level object can still hold a nested array that anyone can push to. The error is about names; immutability is a separate design decision that no binding enforces deeply.</p>
+      <p class="fine">The messages quoted here are V8's, printed by Node 22.14.0 on 12 December 2026; other engines word the freeze sentences differently while sharing the const one.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Find the throwing line, then decide whether the name or the value changes</h2>
+      <p>Five steps: locate the assignment, classify the message, then pick the declaration that matches the intent.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the top stack frame.</b> The error is thrown at the assignment, and the message names no variable. That frame, not the declaration, is where the answer is.</li>
+        <li id="step-2"><b>Classify the message before fixing.</b> Assignment to constant variable is a binding rule; Cannot assign to read only property and Cannot add property are freeze or non-extensibility rules. The fixes do not overlap.</li>
+        <li id="step-3"><b>Decide what actually changes.</b> If the name must point somewhere else, use let. If the value must change in place, keep const and mutate the object or array.</li>
+        <li id="step-4"><b>Watch the compound assignments.</b> Increment, destructuring assignment and compound operators all assign to the binding. A loop variable declared const cannot be reassigned inside the body.</li>
+        <li id="step-5"><b>Add a test for the branch that throws.</b> The error only fires on the path that takes the assignment, so a test that never enters that branch will keep passing while production throws.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>Find const declarations and later assignments to the same name with two patterns, instead of reading every file.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare the file before and after a refactor to see which declaration changed from let to const.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Inspect a frozen or copied object as JSON to confirm which nested value the mutation actually needed to change.</span></div>
+        <div class="tool"><b><a href="/dev/uuid-hash.html">UUID / hash generator</a></b><span>Compare two object states by hashing their JSON, to check whether a mutation happened at all.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>const: questions people ask</h2>
+      <div class="qa"><b>Does const make an object immutable?</b><p>No. const makes the binding final, so the name cannot point at another value; the object's properties remain writable. Object.freeze is what stops property writes, and it is shallow — a nested object inside a frozen one can still be changed unless it is frozen too.</p></div>
+      <div class="qa"><b>Why do I get this error in a for-of loop?</b><p>Because each iteration's loop variable is its own const binding when you declare it with const. Assigning to the variable inside the body targets that binding. Use a separate local for the normalised value, or declare the loop variable with let if the body really must reassign it.</p></div>
+      <div class="qa"><b>Is the error different in strict mode?</b><p>The const rule is the same in both modes: assigning to a const binding always throws. Strict mode changes how a write to a frozen or non-writable property behaves — it throws instead of failing silently — so the neighbouring messages you see depend on the mode, while this one does not.</p></div>
+      <div class="qa"><b>What does an imported binding have to do with it?</b><p>An imported name is owned by the exporting module and behaves like a constant in the importer. Assigning to it throws the same sentence, which is why a mutable value is usually exported as an object or through a setter function rather than as a let.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 100 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="cannot-read-properties-of-undefined.html"><b>TypeError · Cannot read properties of undefined</b><span>TypeError: Cannot read properties of undefined (reading 'x') names the property but not the variable: how to read the line, find the undefined, and stop it coming back.</span></a></li>
+          <li><a href="maximum-call-stack-size-exceeded.html"><b>RangeError · Maximum call stack size exceeded</b><span>RangeError: Maximum call stack size exceeded is unbounded recursion meeting a fixed stack: how V8's 984 kB stack fills, the three shapes that fill it, and the fix for each.</span></a></li>
+          <li><a href="window-is-not-defined.html"><b>window · ReferenceError: window is not defined</b><span>window is not defined is a ReferenceError from a context with no browser: Node, a worker, a prerender. typeof is safe, a bare reference is not, and the fix is at import time.</span></a></li>
+          <li><a href="/errors/"><b>All 100 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 100 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      <a href="err-module-not-found-esm.html"><code>ERR_MODULE_NOT_FOUND</code> Cannot find module (ESM)</a>
+      <a href="econnreset.html"><code>ECONNRESET</code> read ECONNRESET / socket hang up</a>
+      <a href="etimedout.html"><code>ETIMEDOUT</code> connect ETIMEDOUT</a>
+      <a href="http-413-payload-too-large.html"><code>413</code> 413 Payload / Content Too Large</a>
+      <a href="http-405-method-not-allowed.html"><code>405</code> 405 Method Not Allowed</a>
+      <a href="window-is-not-defined.html"><code>window</code> ReferenceError: window is not defined</a>
+      <a href="assignment-to-constant-variable.html" aria-current="page"><code>const</code> Assignment to constant variable</a>
+      <a href="domexception-the-operation-was-aborted.html"><code>AbortError</code> DOMException: The operation was aborted</a>
+      <a href="json-unexpected-string-in-json.html"><code>Unexpected string</code> Unexpected string in JSON at position</a>
+      <a href="err-cert-date-invalid.html"><code>ERR_CERT_DATE_INVALID</code> net::ERR_CERT_DATE_INVALID</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>connect ETIMEDOUT: the 133 Seconds Behind a Silent Connect</title>
+<meta name="description" content="ETIMEDOUT is errno 110: the kernel gave up on a connect after its SYN retries. Why it takes about two minutes, when the 'timeout' event is a different thing.">
+<meta name="keywords" content="etimedout, connect etimedout, errno 110, node etimedout, socket timeout event, esockettimedout, tcp syn retries">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors100a">
+<link rel="canonical" href="https://autocatsol.com/errors/etimedout.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="connect ETIMEDOUT: the 133 Seconds Behind a Silent Connect">
+<meta property="og:description" content="ETIMEDOUT is errno 110: the kernel gave up on a connect after its SYN retries. Why it takes about two minutes, when the 'timeout' event is a different thing.">
+<meta property="og:url" content="https://autocatsol.com/errors/etimedout.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="connect ETIMEDOUT: the 133 Seconds Behind a Silent Connect">
+<meta name="twitter:description" content="ETIMEDOUT is errno 110: the kernel gave up on a connect after its SYN retries. Why it takes about two minutes, when the 'timeout' event is a different thing.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/etimedout.html#webpage",
+      "url": "https://autocatsol.com/errors/etimedout.html",
+      "name": "connect ETIMEDOUT: the 133 Seconds Behind a Silent Connect",
+      "description": "ETIMEDOUT is errno 110: the kernel gave up on a connect after its SYN retries. Why it takes about two minutes, when the 'timeout' event is a different thing.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ETIMEDOUT — ETIMEDOUT — the connect went out and nothing came back"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/etimedout.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/etimedout.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/etimedout.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ETIMEDOUT error",
+          "item": "https://autocatsol.com/errors/etimedout.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/etimedout.html#howto",
+      "name": "Put a deadline in front of the connect, then read the path",
+      "description": "Five steps: confirm it is silence rather than a refusal, set a deadline you own, then work out which hop is dropping the packets.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read syscall and code together",
+          "text": "connect with ETIMEDOUT is a silent SYN. ECONNREFUSED at the same address is an immediate answer, and read or write with ETIMEDOUT means a connection existed first.",
+          "url": "https://autocatsol.com/errors/etimedout.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Time the failure",
+          "text": "A failure near two minutes is the kernel's SYN schedule; one at your own budget is your timer. The duration tells you which timer fired.",
+          "url": "https://autocatsol.com/errors/etimedout.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Set a connect deadline above the call",
+          "text": "Race the connect against your own timer and destroy the socket when it fires, so a blackholed address fails inside the request budget.",
+          "url": "https://autocatsol.com/errors/etimedout.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Probe the path from the same host",
+          "text": "Connect to a known-closed port on a reachable host: an immediate refusal proves the route works, and silence moves the suspicion to rules between you and the target.",
+          "url": "https://autocatsol.com/errors/etimedout.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Fix the layer that drops",
+          "text": "Open the security group or firewall for the port, correct the route, or move the client to a network that can reach the address — and keep the deadline in place for the next time.",
+          "url": "https://autocatsol.com/errors/etimedout.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/etimedout.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did ETIMEDOUT take over two minutes when my timeout is set to five seconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the two are not the same timer. Your five seconds is a JavaScript timer on the socket that emits a timeout event and changes nothing by itself; the two minutes are the kernel's SYN retry schedule, which runs whether or not your event fired. Destroy the socket when your timer fires if you want the shorter deadline to be the real one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between ETIMEDOUT and ECONNREFUSED?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A refusal is an answer: the host replied with a reset because nothing was listening on that port, so it arrives at once. ETIMEDOUT is silence: nothing replied at all, and the kernel ran out of retries. The first points at the port or the process; the second points at a firewall, a route, or a host that is not there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ETIMEDOUT mean the server is down?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not necessarily. A host can be up and healthy while a security group, a route or a middlebox drops the packets, which produces the same silence from outside. Checking from a different network, or against a port that must answer, is what separates a dead host from a blocked path."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I just raise the timeout?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Raising it makes the wait longer without making the failure useful. A connect that will never complete should fail inside the caller's budget; the fix is to shorten the deadline you control and correct the path, not to give the kernel more minutes to be ignored."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/etimedout.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>ETIMEDOUT</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 93 · TCP timeout</p>
+      <h1>ETIMEDOUT — the connect went out and nothing came back</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">The line is Error: connect ETIMEDOUT 10.255.255.1:80, with code ETIMEDOUT, errno -110 and syscall connect. It does not mean slow: it means no answer at all. The kernel sent a SYN, retried on its own schedule, and after the last retry reported that the attempt expired. That is why the delay is measured in minutes rather than in the timeout you thought you set — the number in this error belongs to the operating system, not to your client's option, and the two are easy to confuse. This page shows where each number comes from and which one to change.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">ETIMEDOUT</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ETIMEDOUT is the error for errno 110 on Linux: a connect, send or receive waited through the kernel's own retry schedule without any response from the peer and expired, so no connection was ever established.</p>
+    </section>
+
+    <div class="toc">
+      <a href="econnreset.html">read ECONNRESET / socket hang up</a>
+      <a href="err-connection-refused.html">net::ERR_CONNECTION_REFUSED</a>
+      <a href="solana-rpc-504-gateway-timeout.html">RPC 504 Gateway Timeout</a>
+      <a href="/errors/">All 100 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Nothing answered — the connection attempt expired, it was not refused</h2>
+      <ul>
+        <li><b>What you see:</b> <code>Error: connect ETIMEDOUT 10.255.255.1:80</code> with <code>code: 'ETIMEDOUT'</code>, <code>errno: -110</code>, <code>syscall: 'connect'</code> — and, on this machine, 133.4 seconds after the attempt began.</li>
+        <li><b>What it means:</b> packets left and no reply came back. A refusal would have been immediate; this is silence, so a firewall, a routing rule or a dead host is dropping the SYN.</li>
+        <li><b>Not the same as a socket timeout:</b> <code>socket.setTimeout(6000)</code> fires a <code>timeout</code> event with no error and no code; it is your timer, not the kernel's.</li>
+        <li><b>The fix:</b> put your own connect deadline in front of the call, so a blackholed address fails in seconds instead of minutes, and read the route before retrying.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Two timeouts share the name, and only one is an error</h2>
+      <p>Node exposes both, and they behave nothing alike. One is the operating system deciding the attempt is over; the other is a timer on the socket that tells you it has been quiet. Confusing them produces code that waits two minutes for a failure it could have caught in five seconds.</p>
+      <table>
+        <thead><tr><th>Name</th><th>Who owns it</th><th>What you get</th></tr></thead>
+        <tbody>
+          <tr><td><code>ETIMEDOUT</code></td><td>The kernel's TCP stack</td><td>An error event with code ETIMEDOUT and errno -110, after the retry schedule ends.</td></tr>
+          <tr><td><code>'timeout'</code> event</td><td><code>socket.setTimeout(ms)</code></td><td>An event only. The socket stays open, no error is raised, and nothing closes unless you do it.</td></tr>
+          <tr><td><code>AbortSignal.timeout(ms)</code></td><td>The platform's fetch and timers</td><td>A DOMException named TimeoutError when the signal fires — a deliberate abort, not a network error.</td></tr>
+          <tr><td><code>ESOCKETTIMEDOUT</code></td><td>Some HTTP client libraries</td><td>A library-level name for the same idea; it is not Node's error code.</td></tr>
+        </tbody>
+      </table>
+      <p>The measurement on this page is the clearest way to see the difference: a <code>net.connect</code> to a blackholed address with <code>setTimeout(6000)</code> printed only the timeout event at 6,003 ms, with no code and no errno, while the same connect left alone raised <code>connect ETIMEDOUT</code> after 133.4 seconds.</p>
+      <div class="note"><p>If a library offers a connect timeout, use it and keep it short. Node's own <code>net.connect</code> has no connect deadline — the <code>timeout</code> option, where a library offers one, is implemented on top of the socket event and still needs a destroy to end the attempt.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where 133 seconds comes from</h2>
+      <p>A TCP connect retries the SYN. Linux's default <code>tcp_syn_retries</code> is 6 on this machine, and the retries back off: roughly 1, 3, 7, 15, 31 and 63 seconds after the first attempt, which adds up to about two minutes before the stack gives up. The run above measured 133.4 seconds end to end, which is that arithmetic plus scheduling and any jitter.</p>
+      <table>
+        <thead><tr><th>Setting</th><th>Value read on 12 December 2026</th><th>What it controls</th></tr></thead>
+        <tbody>
+          <tr><td><code>/proc/sys/net/ipv4/tcp_syn_retries</code></td><td>6</td><td>How many times a SYN is retried before ETIMEDOUT.</td></tr>
+          <tr><td><code>os.constants.errno.ETIMEDOUT</code> (Node 22.14.0)</td><td>110</td><td>The platform number behind errno -110.</td></tr>
+          <tr><td>Measured connect to a blackholed address</td><td>133.4 s</td><td>The whole schedule, observed once from start to error.</td></tr>
+        </tbody>
+      </table>
+      <p>This is why the same code behaves differently in a container and on a laptop: the host's sysctl is inherited, and a tuned production host may give up in 20 seconds where a default kernel takes over two minutes. The client cannot tell which schedule it is on until it fails.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What silences a connect, in order of likelihood</h2>
+      <p>ETIMEDOUT is a statement about packets, and every cause below either drops the SYN or drops the reply. A refusal is the other case entirely: something was listening and said no immediately, which is ECONNREFUSED.</p>
+      <ul>
+        <li><b>A security group or firewall rule</b> that drops rather than rejects. Drop produces silence and this error; reject produces ECONNREFUSED and arrives at once.</li>
+        <li><b>An address that has no route</b> from this network — a private range reached from outside, or a subnet the container cannot see.</li>
+        <li><b>A host that is down or suspended</b> with no device left to answer for it, so nothing replies on its behalf.</li>
+        <li><b>A stateful middlebox</b> that accepted the flow earlier and lost it, then drops the new SYN as unexpected.</li>
+        <li><b>A wrong port with a filtered host</b> — the port matters less than whether anything answers at the address at all.</li>
+      </ul>
+      <p>The discrimination test is cheap: connect to a port that is certainly closed on a host you can reach. An immediate ECONNREFUSED proves the path is fine and the port is the issue; a silent two minutes proves the path is not delivering SYNs to anything that answers.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Setting a deadline you control</h2>
+      <p>Since the kernel's schedule belongs to the host, the deadline you can reason about has to be set above it. In Node the pattern is a race: start the connect, and destroy the socket when your own timer fires, carrying the reason so the caller can tell your timeout from the network's.</p>
+      <ol>
+        <li>Decide the budget from the caller's side — a page request deserves three seconds, a background job can afford thirty.</li>
+        <li>Start the connect and a timer together; on the timer, call <code>socket.destroy()</code> with a custom error, so the failure is attributable.</li>
+        <li>Keep the kernel's ETIMEDOUT as the backstop, not as the plan; a two-minute default is longer than most request budgets.</li>
+        <li>Log both: your deadline fired at 3 s, or the kernel's error at 133 s. The two tell you different things about the path.</li>
+      </ol>
+      <div class="warn"><p>Setting the socket timeout and expecting it to close the connection is the classic mistake. The event is a notification; without a destroy it will fire, and the connect will keep retrying behind it.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When the timeout is on the server's side of the story</h2>
+      <p>The same code appears when a server's send or a client's read gives up, not only on connect. Read the syscall: connect means no connection was made, read or write means it existed and went quiet.</p>
+      <table>
+        <thead><tr><th>syscall</th><th>Where the wait was</th><th>What to check</th></tr></thead>
+        <tbody>
+          <tr><td><code>connect</code></td><td>Before the handshake completed</td><td>Firewall, route, wrong host or port, the peer not running.</td></tr>
+          <tr><td><code>read</code></td><td>Waiting for bytes on an open connection</td><td>A slow upstream, a proxy that never answered, a half-open connection.</td></tr>
+          <tr><td><code>write</code></td><td>Sending into a full window</td><td>A peer that stopped reading, or a buffer far larger than the link allows.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine">A connect that fails in 133 seconds and one that fails in 3 seconds are the same code and different incidents; the timestamp and the syscall are what separate them in a log.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What this error cannot tell you</h2>
+      <p>It cannot tell you where the packets stopped. A local firewall, a cloud security group, a route blackhole and a dead host all produce silence, and the client sees the same error for each. It also cannot tell you whether the service is healthy: a working service behind a dropped rule looks exactly like one that is down.</p>
+      <p>Nor does the elapsed time prove anything about the far end's speed. The number is your host's retry schedule, so two machines checking the same dead address can report different durations and neither says the peer is slow — only absent.</p>
+      <p class="fine">Measured on Node 22.14.0 against 10.255.255.1:80 on 12 December 2026, with tcp_syn_retries read from the same host; a different kernel or sysctl will produce a different duration for the same silence.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Put a deadline in front of the connect, then read the path</h2>
+      <p>Five steps: confirm it is silence rather than a refusal, set a deadline you own, then work out which hop is dropping the packets.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read syscall and code together.</b> connect with ETIMEDOUT is a silent SYN. ECONNREFUSED at the same address is an immediate answer, and read or write with ETIMEDOUT means a connection existed first.</li>
+        <li id="step-2"><b>Time the failure.</b> A failure near two minutes is the kernel's SYN schedule; one at your own budget is your timer. The duration tells you which timer fired.</li>
+        <li id="step-3"><b>Set a connect deadline above the call.</b> Race the connect against your own timer and destroy the socket when it fires, so a blackholed address fails inside the request budget.</li>
+        <li id="step-4"><b>Probe the path from the same host.</b> Connect to a known-closed port on a reachable host: an immediate refusal proves the route works, and silence moves the suspicion to rules between you and the target.</li>
+        <li id="step-5"><b>Fix the layer that drops.</b> Open the security group or firewall for the port, correct the route, or move the client to a network that can reach the address — and keep the deadline in place for the next time.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/timestamp-converter.html">Timestamp converter</a></b><span>Put the connection attempt and the failure on one clock when the two logs come from different hosts.</span></div>
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>Extract syscall, address and elapsed time from a stack trace so one pattern covers every timeout in a log.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Read a health endpoint's payload when the connect succeeds but the check behind it is the thing that is slow.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare the two hosts' configurations — one that fails in 20 seconds and one that fails in 133 — before changing either.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>ETIMEDOUT: questions people ask</h2>
+      <div class="qa"><b>Why did ETIMEDOUT take over two minutes when my timeout is set to five seconds?</b><p>Because the two are not the same timer. Your five seconds is a JavaScript timer on the socket that emits a timeout event and changes nothing by itself; the two minutes are the kernel's SYN retry schedule, which runs whether or not your event fired. Destroy the socket when your timer fires if you want the shorter deadline to be the real one.</p></div>
+      <div class="qa"><b>What is the difference between ETIMEDOUT and ECONNREFUSED?</b><p>A refusal is an answer: the host replied with a reset because nothing was listening on that port, so it arrives at once. ETIMEDOUT is silence: nothing replied at all, and the kernel ran out of retries. The first points at the port or the process; the second points at a firewall, a route, or a host that is not there.</p></div>
+      <div class="qa"><b>Does ETIMEDOUT mean the server is down?</b><p>Not necessarily. A host can be up and healthy while a security group, a route or a middlebox drops the packets, which produces the same silence from outside. Checking from a different network, or against a port that must answer, is what separates a dead host from a blocked path.</p></div>
+      <div class="qa"><b>Should I just raise the timeout?</b><p>Raising it makes the wait longer without making the failure useful. A connect that will never complete should fail inside the caller's budget; the fix is to shorten the deadline you control and correct the path, not to give the kernel more minutes to be ignored.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 100 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="econnreset.html"><b>ECONNRESET · read ECONNRESET / socket hang up</b><span>ECONNRESET is errno 104 from the kernel: the peer sent a reset instead of a clean close. What read, write and socket hang up each say about where it happened.</span></a></li>
+          <li><a href="err-connection-refused.html"><b>Conn refused · net::ERR_CONNECTION_REFUSED</b><span>ERR_CONNECTION_REFUSED means the handshake met a reset instead of silence: nothing listening on the port, a server bound to localhost, or a firewall answering for it.</span></a></li>
+          <li><a href="solana-rpc-504-gateway-timeout.html"><b>504 · RPC 504 Gateway Timeout</b><span>What a 504 Gateway Timeout from a Solana RPC means, why it is the provider's edge and not the chain, and how to find out whether your transaction landed anyway.</span></a></li>
+          <li><a href="/errors/"><b>All 100 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 100 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      <a href="err-module-not-found-esm.html"><code>ERR_MODULE_NOT_FOUND</code> Cannot find module (ESM)</a>
+      <a href="econnreset.html"><code>ECONNRESET</code> read ECONNRESET / socket hang up</a>
+      <a href="etimedout.html" aria-current="page"><code>ETIMEDOUT</code> connect ETIMEDOUT</a>
+      <a href="http-413-payload-too-large.html"><code>413</code> 413 Payload / Content Too Large</a>
+      <a href="http-405-method-not-allowed.html"><code>405</code> 405 Method Not Allowed</a>
+      <a href="window-is-not-defined.html"><code>window</code> ReferenceError: window is not defined</a>
+      <a href="assignment-to-constant-variable.html"><code>const</code> Assignment to constant variable</a>
+      <a href="domexception-the-operation-was-aborted.html"><code>AbortError</code> DOMException: The operation was aborted</a>
+      <a href="json-unexpected-string-in-json.html"><code>Unexpected string</code> Unexpected string in JSON at position</a>
+      <a href="err-cert-date-invalid.html"><code>ERR_CERT_DATE_INVALID</code> net::ERR_CERT_DATE_INVALID</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

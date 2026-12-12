@@ -25,8 +25,12 @@
    10 (an empty or cut JSON body, a refused connection, the CORS check,
    the call stack, a property read on undefined, ENOENT, an invalid date,
    the OpenSSL 3 digest failure, the heap limit and a replaced chunk) in
-   tools/errors-pages.batch9.js and batch10.js. All ten are merged into
-   the same export.
+   tools/errors-pages.batch9.js and batch10.js; and the ten that take the
+   cluster to one hundred (ERR_MODULE_NOT_FOUND, ECONNRESET, ETIMEDOUT, 413,
+   405, window is not defined, assignment to a constant, AbortError, an
+   unexpected string in JSON and ERR_CERT_DATE_INVALID) in
+   tools/errors-pages.batch11.js. All of them are merged into the same
+   export.
 
    Shape of one entry (the builder validates every field):
 
@@ -61,6 +65,7 @@ const { ERRORS7 } = require("./errors-pages.batch7.js");
 const { ERRORS8 } = require("./errors-pages.batch8.js");
 const { ERRORS9 } = require("./errors-pages.batch9.js");
 const { ERRORS10 } = require("./errors-pages.batch10.js");
+const { ERRORS11 } = require("./errors-pages.batch11.js");
 
 const TODAY = "2026-12-10";
 const MODIFIED = "2026-12-12";
@@ -1162,4 +1167,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10), TODAY, MODIFIED, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10, ERRORS11), TODAY, MODIFIED, LAST_CHECKED };

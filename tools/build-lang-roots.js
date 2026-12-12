@@ -215,7 +215,7 @@ const TOOLS = [
   ["/dev/", "32 browser tools"],
   ["/easy/", "12 everyday tools"],
   ["/qa/", "Q&A — 100 answers"],
-  ["/errors/", "90 error messages"],
+  ["/errors/", "100 error messages"],
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
   ["/cheatsheets/", "18 cheat sheets"],

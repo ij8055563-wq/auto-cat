@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 897 URLs", locs.length === 897, locs.length);
+ok("sitemap has exactly 907 URLs", locs.length === 907, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -130,7 +130,7 @@ except the number.
    announcement, holders/index.html, which describes a feature that is not
    switched on yet, and 404.html, the error page GitHub Pages serves for an
    address that does not exist — it carries noindex,follow on purpose. None
-   of the three may ever be added to the sitemap, which stays at 897 URLs.
+   of the three may ever be added to the sitemap, which stays at 907 URLs.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -222,7 +222,7 @@ const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
 ok("the guide cluster now holds 22 guides + hub", count("/guides/") === 23, count("/guides/"));
 ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
-ok("the error cluster now holds 90 pages + hub", count("/errors/") === 91, count("/errors/"));
+ok("the error cluster now holds 100 pages + hub", count("/errors/") === 101, count("/errors/"));
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
 /* 90 localized pages plus the ten hand-written hubs. The alternation now
    carries tl as well, so the count is the whole cluster rather than the

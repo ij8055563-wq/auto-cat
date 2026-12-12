@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Builds the /errors/ cluster — ninety error messages people search for
-   most: seventy from Solana's runtime, RPC and Anchor layers, and twenty
-   from the browser, JavaScript, Node and the bundler that the /dev/ tools
-   answer — plus a hub.
+   Builds the /errors/ cluster — one hundred error messages people search
+   for most: seventy from Solana's runtime, RPC and Anchor layers and
+   thirty from the browser, JavaScript, Node, the bundler, HTTP and TLS
+   that the /dev/ tools answer — plus a hub.
 
      node tools/build-errors-pages.js            # write pages, hub, sitemap, footer rows
      node tools/build-errors-pages.js --check    # validate only, no writes
@@ -54,7 +54,7 @@ const SCAN_COUNT = SCAN_DATA.ORIGINAL.length + SCAN_DATA.ADDED.length + SCAN_DAT
 const fillScans = s => String(s).split("%SCANS%").join(String(SCAN_COUNT));
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-errors90a";
+const BUILD = "2026-12-12-errors100a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -143,6 +143,24 @@ function fastTradeFoot() {
       <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
 ${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
     </div>`;
+}
+
+/* ---------------- the A-ADS sponsor row ---------------- */
+/* 2026-12-12: the same unit and iframe the /dev/, /alternatives/ and
+   /cheatsheets/ pages run, after the page's own content and above the
+   footer, so nothing a visitor came for is covered. */
+function sponsorRow() {
+  return `<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>`;
 }
 
 /* ---------------- structured data ---------------- */
@@ -498,6 +516,8 @@ ${disclaimer()}
   </div>
 </main>
 
+${sponsorRow()}
+
 ${footerNav()}
 </body>
 </html>
@@ -507,15 +527,16 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/errors/";
-  const title = "Solana and Developer Errors Explained: 90 Messages";
-  const desc = "Ninety error messages decoded: Solana 0x1, 0x1770, 6001, Anchor 101 and the RPC codes, plus the browser and Node messages — JSON, JWT, base58, cron, CORS, ENOENT, the heap limit and ChunkLoadError.";
+  const title = "Solana and Developer Errors Explained: 100 Messages";
+  const desc = "One hundred error messages decoded: Solana 0x1, 0x1770, 6001, Anchor 101 and the RPC codes, plus the browser, Node, HTTP and TLS messages — JSON, JWT, base58, cron, CORS, ENOENT, ESM, ECONNRESET, 413 and 405.";
   const GROUPS = [
     ["Amounts and fees", ["custom-program-error-0x1", "insufficient-funds-for-fee", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "max-loaded-accounts-data-size-exceeded", "program-failed-to-complete", "unbalanced-instruction", "token-2022-transfer-fee-withheld"]],
     ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id", "account-already-in-use", "anchor-account-discriminator-mismatch-3002", "anchor-account-did-not-deserialize-3003", "token-error-0x4-owner-mismatch", "not-enough-account-keys", "account-borrow-failed", "token-2022-non-transferable", "token-mint-mismatch", "external-account-data-modified"]],
     ["Execution and simulation", ["transaction-simulation-failed", "slippage-tolerance-exceeded-6001", "custom-program-error-0x1770", "transaction-too-large", "transaction-not-confirmed", "jito-bundle-not-landed", "invalid-instruction-data", "token-2022-transfer-hook-failed", "pumpfun-transaction-failed", "jupiter-no-route-found", "call-depth-exceeded", "program-does-not-exist", "already-processed", "instruction-error-arithmetic-overflow", "instruction-error-reentrancy-not-allowed", "instruction-error-account-not-executable", "anchor-instruction-fallback-not-found-101", "sanitize-failure"]],
     ["Network and RPC", ["blockhash-not-found-expired", "rpc-429-rate-limit", "solana-rpc-504-gateway-timeout", "address-lookup-table-not-found", "network-request-failed", "node-is-behind", "rpc-403-forbidden", "transaction-expired-nonce", "json-rpc-method-not-found-32601", "json-rpc-invalid-params-32602", "block-not-available-for-slot-32004", "unsupported-transaction-version-32015", "transaction-history-not-available-32011", "json-rpc-internal-error-32603"]],
     ["Signing and program constraints", ["signature-verification-failed", "wallet-sign-transaction-error", "wallet-not-connected-error", "send-transaction-error", "unknown-signer-error", "anchor-constraint-seeds-2006", "anchor-constraint-mut-2000", "anchor-constraint-signer-2002", "missing-required-signature", "invalid-seeds", "wallet-not-ready-error", "anchor-error-account-space-2019", "anchor-constraint-raw-2003", "privilege-escalation-error"]],
-    ["Browser, build and scheduler", ["btoa-latin1-invalidcharactererror", "base58-non-base58-character", "json-unexpected-token-lt", "jwt-malformed-invalid-signature", "pdf-header-not-found", "failed-to-fetch", "module-not-found-cant-resolve", "hydration-failed-text-content", "eaddrinuse-address-already-in-use", "cron-invalid-field", "json-unexpected-end-of-input", "err-connection-refused", "cors-missing-allow-origin", "maximum-call-stack-size-exceeded", "cannot-read-properties-of-undefined", "enoent-no-such-file-or-directory", "rangeerror-invalid-time-value", "err-ossl-evp-unsupported", "javascript-heap-out-of-memory", "chunk-load-error"]]
+    ["Browser, build and scheduler", ["btoa-latin1-invalidcharactererror", "base58-non-base58-character", "json-unexpected-token-lt", "json-unexpected-string-in-json", "jwt-malformed-invalid-signature", "pdf-header-not-found", "failed-to-fetch", "module-not-found-cant-resolve", "err-module-not-found-esm", "hydration-failed-text-content", "window-is-not-defined", "assignment-to-constant-variable", "domexception-the-operation-was-aborted", "eaddrinuse-address-already-in-use", "cron-invalid-field", "json-unexpected-end-of-input", "maximum-call-stack-size-exceeded", "cannot-read-properties-of-undefined", "enoent-no-such-file-or-directory", "rangeerror-invalid-time-value", "err-ossl-evp-unsupported", "javascript-heap-out-of-memory", "chunk-load-error"]],
+    ["TCP, HTTP and TLS", ["econnreset", "etimedout", "err-connection-refused", "cors-missing-allow-origin", "http-413-payload-too-large", "http-405-method-not-allowed", "err-cert-date-invalid"]]
   ];
   const HUB_FAQ = [
     ["Where do I find the program id in a Solana error?", "In Phantom open the transaction details and follow the explorer link; on Solscan the instruction that failed is expanded and its program id is shown next to the error. The program id decides which page here applies, because the same code number means different things in different programs."],
@@ -590,7 +611,7 @@ function hub() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="keywords" content="solana error codes, custom program error, slippage tolerance exceeded, blockhash not found, accountnotinitialized, accountfrozen, solana transaction failed, solana rpc 429, btoa latin1, unexpected token in json, jwt malformed, non-base58 character, invalid pdf structure, bad minute crontab, failed to fetch, module not found, hydration failed, eaddrinuse, unexpected end of json input, err_connection_refused, cors policy, maximum call stack size exceeded, enoent, invalid time value, digital envelope routines, javascript heap out of memory, chunkloaderror">
+<meta name="keywords" content="solana error codes, custom program error, slippage tolerance exceeded, blockhash not found, accountnotinitialized, accountfrozen, solana transaction failed, solana rpc 429, btoa latin1, unexpected token in json, unexpected string in json, jwt malformed, non-base58 character, invalid pdf structure, bad minute crontab, failed to fetch, module not found, err_module_not_found, hydration failed, eaddrinuse, unexpected end of json input, err_connection_refused, cors policy, maximum call stack size exceeded, enoent, invalid time value, digital envelope routines, javascript heap out of memory, chunkloaderror, econnreset, socket hang up, etimedout, 413 payload too large, 405 method not allowed, window is not defined, assignment to constant variable, aborterror, err_cert_date_invalid">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
@@ -646,7 +667,7 @@ ${headerNav(true)}
       <p class="lg-eyebrow">Error codes · ${ERRORS.length} messages · free public data</p>
       <h1>The message is the diagnosis</h1>
       <p class="lg-meta">Checked ${LAST_CHECKED} · AutoCat research desk · every explanation runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the eighty messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep, and the developer-side messages the RPC layer answers before any program runs: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601, -32602, -32603, -32004, -32011 and -32015, plus the load-time caps that stop a wide transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw and the ownership rule behind ExternalAccountDataModified — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all. The last ten pages leave the chain for the tools on this site: the Latin1 limit in btoa, a JSON parse that met an HTML page, a malformed JWT against an invalid signature, a non-base58 character, a PDF without its header, a cron field a scheduler will not read, TypeError: Failed to fetch, Module not found, Hydration failed and EADDRINUSE — each with the layer it comes from and the fix that layer allows.</p>
+      <p class="lg-lede">Most Solana failures are five or six conditions wearing a hundred different sentences. This dictionary takes the hundred messages people search for most — from 0x1 and custom program error 0x1770 (6000) to slippage 6001, a failed simulation, a missing token account, an Anchor seed, space, mut or discriminator mismatch, an account whose layout will not parse (3003), a token account whose owner signature is missing (0x4), a program that is not deployed on this cluster, a wallet that would not sign, a keypair with no signature slot, a fee the payer could not cover, a Jito bundle that never landed, a Token-2022 fee or hook, a 403 from an RPC, a used durable nonce and a CPI that ran too deep, and the developer-side messages the RPC layer answers before any program runs: AlreadyProcessed, Anchor 101, ArithmeticOverflow, ReentrancyNotAllowed, AccountNotExecutable and the JSON-RPC codes -32601, -32602, -32603, -32004, -32011 and -32015, plus the load-time caps that stop a wide transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw and the ownership rule behind ExternalAccountDataModified — says what each one actually checks, and gives the fix in the order the runtime checks it, plus the part a fix cannot tell you: whether the token is worth the trade at all. The last thirty pages leave the chain for the layer the /dev/ tools answer: the Latin1 limit in btoa, a JSON parse that met an HTML page, an unexpected string where a comma belonged, a malformed JWT against an invalid signature, a non-base58 character, a PDF without its header, a cron field a scheduler will not read, Failed to fetch, Module not found and ERR_MODULE_NOT_FOUND, Hydration failed, window is not defined, a reassigned const, EADDRINUSE, ECONNRESET, ETIMEDOUT, 413, 405 and an expired certificate — each with the layer it comes from and the fix that layer allows.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${ERRORS.length} errors</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -695,6 +716,8 @@ ${fastTrade()}
 ${disclaimer()}
   </div>
 </main>
+
+${sponsorRow()}
 
 ${footerNav()}
 </body>
@@ -760,10 +783,19 @@ function css() {
 /* the fix list deep-links each step so the HowTo markup has a target */
 .steps li[id]{scroll-margin-top:80px}
 
+/* ---------- A-ADS sponsor row (the same rules /dev/, /alternatives/ and
+   /cheatsheets/ carry) ---------- */
+.acsp-row{max-width:1120px;margin:34px auto 0;padding:0 16px;overflow:hidden}
+.acsp-tag{display:block;margin:0 0 8px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+.acsp-slot{display:block;width:100%;max-width:100%;min-height:150px;overflow:hidden}
+.acsp-slot iframe{display:block;width:70%;max-width:100%;min-height:150px;margin:0 auto}
+
 @media (max-width:560px){
   .er-hero h1{max-width:none}
   .er-def{padding:13px 14px 12px}
   .er-def-b{font-size:15px}
+  .acsp-row{margin-top:26px;padding:0 12px}
+  .acsp-slot iframe{width:100%}
   .cmp-section table th:first-child,
   .cmp-section table td:first-child{min-width:0}
   /* a 44-character program id in a cell is wider than a phone: let it wrap */
@@ -856,7 +888,7 @@ function guidesCard() {
   return `    <!-- errors-card:start -->
     <section class="card" aria-label="Solana error codes">
       <h3>When the transaction fails, the message is a diagnosis</h3>
-      <p>Ninety error messages decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, an instruction that widened a privilege, a signed transaction the bank had already processed, an Anchor discriminator that matched no handler (101), an arithmetic operation that exceeded its type, a CPI that re-entered a program already on the stack, a program account that holds no code, the load-time caps that stop a wide or malformed transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw, the ownership rule behind ExternalAccountDataModified, and the JSON-RPC answers a request meets before any program runs (-32601 method not found, -32602 invalid params, -32603 internal error, -32004 block not available, -32011 history not available, -32015 unsupported transaction version). The last twenty are the messages the /dev/ tools answer instead of the chain: btoa refusing a character above U+00FF, JSON.parse meeting an HTML page or an empty body, a JWT that is not three base64url segments, a base58 string holding 0, O, I or l, a file without a %PDF header, a cron field outside its range, fetch rejecting without a status, a module the resolver cannot find, a first render that disagreed with the server, a port another process already holds, a refused TCP connection, the CORS check on a cross-origin response, the call stack, a property read on undefined, ENOENT, a Date holding NaN, an MD4 request to OpenSSL 3, the heap limit, and a chunk a deploy replaced. Each page gives the fix and what the fix cannot prove.</p>
+      <p>One hundred error messages decoded in the order the runtime checks them: too few lamports or tokens (0x1), custom program error 0x1770 (6000), a transaction the fee payer cannot fund, an address that already exists, an account that was never funded, slippage beyond tolerance (6001 / 0x1771), a failed simulation, a rejected or failed wallet signature, a send the RPC refused, an expired blockhash, an uninitialised or missing token account, the owner field disagreeing with the signer (token 0x4), Token vs Token-2022, a compute limit, rent, the 1232-byte packet limit, a frozen account, a signature that does not match, a missing address lookup table, an Anchor seed, mut, signer, space (2019), discriminator (3002) or deserialize (3003) mismatch, a Jito bundle that never landed, RPC 403, 429 and 504, a stale node, a used durable nonce, an instruction whose data would not parse, a missing signer, a short account list, an unbalanced lamport move, a double borrow, invalid seeds, a WalletNotReady wallet, a keypair with no signature slot, a program that is not deployed on the cluster, a CPI deeper than four, an instruction that widened a privilege, a signed transaction the bank had already processed, an Anchor discriminator that matched no handler (101), an arithmetic operation that exceeded its type, a CPI that re-entered a program already on the stack, a program account that holds no code, the load-time caps that stop a wide or malformed transaction before it starts (SanitizeFailure, MaxLoadedAccountsDataSizeExceeded), Anchor 2003 ConstraintRaw, the ownership rule behind ExternalAccountDataModified, and the JSON-RPC answers a request meets before any program runs (-32601 method not found, -32602 invalid params, -32603 internal error, -32004 block not available, -32011 history not available, -32015 unsupported transaction version). The last thirty are the messages the /dev/ tools and the network answer instead of the chain: btoa refusing a character above U+00FF, JSON.parse meeting an HTML page or an empty body, a JWT that is not three base64url segments, a base58 string holding 0, O, I or l, a file without a %PDF header, a cron field outside its range, fetch rejecting without a status, a module the resolver cannot find, a first render that disagreed with the server, a port another process already holds, a refused TCP connection, the CORS check on a cross-origin response, the call stack, a property read on undefined, ENOENT, a Date holding NaN, an MD4 request to OpenSSL 3, the heap limit, a chunk a deploy replaced, an ES module specifier that resolved to nothing, a TCP reset, a connect that timed out after 133 seconds, a 413 and a 405 from the layers that enforce them, window read in a context with no browser, a reassigned const, an abort that was deliberate, a string where JSON wanted a comma, and a certificate outside its validity window. Each page gives the fix and what the fix cannot prove.</p>
       <div class="toc">
 ${chips}
         <a href="errors/">All ${ERRORS.length} errors</a>
