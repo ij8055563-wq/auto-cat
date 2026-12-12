@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nginx Config Cheat Sheet: location, proxy_pass | AutoCat</title>
+<meta name="description" content="The location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and a 502.">
+<meta name="keywords" content="nginx config cheat sheet, nginx location priority, nginx proxy_pass trailing slash, nginx alias vs root, add_header not inherited, client_max_body_size 413, nginx try_files, worker_connections, nginx http2 directive">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="nginx Config Cheat Sheet: location, proxy_pass | AutoCat">
+<meta property="og:description" content="The location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and a 502.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="nginx Config Cheat Sheet: location, proxy_pass | AutoCat">
+<meta name="twitter:description" content="The location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and a 502.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html",
+      "name": "nginx config cheat sheet: location order, proxy_pass and the add_header that is not inherited",
+      "description": "The location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and a 502.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "nginx config cheat sheet: location order, proxy_pass and the add_header that is not inherited",
+          "item": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/nginx-config-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is my location block never matched?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a regex location matched first, or because an exact = location consumed the URI. The search takes the longest prefix, then tries every regular expression in file order and uses the first match, before falling back to that prefix — so a location /api/ written above location ~ \\.php$ loses to it. nginx -T plus an error_log … debug line on the request shows which block ran."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my add_header disappear in one location?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because add_header is inherited only when the current level adds none: one add_header in a location replaces everything inherited from server and http instead of adding to it. Either repeat the header there, or set add_header_inherit merge; on a 1.29.3 or later build; on an older one, the repeat is the fix."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my API see a different path than the browser sent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because proxy_pass was given a URI. proxy_pass http://app/; replaces the part of the request URI that matched the location, so /api/users becomes /users; proxy_pass http://app; without a URI passes /api/users through unchanged. One of the two shapes is right for the application, and its own access log says which one it is receiving."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do uploads fail with 413?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "client_max_body_size defaults to 1m, and the 413 comes from nginx before the request reaches the application, so the application's own limit log says nothing. Raise it in the server or the location that takes the upload, and check that the application and any proxy in front of nginx have a limit at least as large."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the 502 mean here?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The upstream did not answer in a form nginx accepts: nothing listening on the address in proxy_pass, a connection refused or reset, a timeout, or a response with broken headers. The error log's upstream line names which of those it was, and no live upstreams with an empty upstream {} block means every address in the group failed its health check."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ^~ /static/ stop regex locations from being checked?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and that is exactly what it is for. When the longest matching prefix carries ^~, nginx skips the regular expressions and predicate locations and uses that block. Without the modifier, the same prefix loses to any regex location that matches — which is how a static file ends up handled by the PHP block."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The nginx config cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · nginx · configuration</p>
+    <h1>nginx config cheat sheet: location order, proxy_pass and the add_header that is not inherited</h1>
+    <p class="lg-meta">Checked 12 December 2026 · the nginx 1.31.11 (mainline) and 1.30.9 (stable) directive reference, read on 12 December 2026 — there is no nginx binary on the writing machine, so nothing below was run · <a href="/cheatsheets/">all thirty sheets</a></p>
+    <p class="lg-lede">Almost every nginx surprise is one of four things: a location that was never reached because a regex matched first, a path that arrived at the application with its prefix removed, a header that a nested block dropped, or a default value nobody looked up. This page is those four with the reference values beside them, read from the nginx 1.31.11 documentation on 12 December 2026.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The nginx config cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Longest prefix first, then regexes in file order.</b> <code>=</code> ends the search, <code>^~</code> stops the regexes from being checked at all, and the first matching <code>~</code> or <code>~*</code> wins — a longer prefix below it never gets a chance.</li>
+        <li><b>One trailing slash decides the proxied path.</b> <code>proxy_pass http://app/</code> replaces the matched location prefix, <code>proxy_pass http://app</code> passes the request URI unchanged, so <code>/api/users</code> arrives as <code>/users</code> or as <code>/api/users</code> depending on that character.</li>
+        <li><b><code>add_header</code> is inherited only if the block adds none.</b> A <code>location</code> with one <code>add_header</code> of its own drops every <code>add_header</code> from <code>server</code> and <code>http</code> — the HSTS line that vanished — unless 1.29.3's <code>add_header_inherit merge</code> is set.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The order nginx chooses a location in</h2>
+      <p>The reference reads in three steps, and every one of them is a place where a config that looks right does nothing. The longest prefix match is found and remembered first; then the regular expressions are tried in the order they appear in the file, and the first match is used; then predicate locations are tried, and only if none of those matched does the remembered prefix block run.</p>
+      <pre><code>location = /health { return 200 "ok"; }        # exact match: the search ends here
+location ^~ /static/ { ... }                    # longest prefix, and no regex is checked after it
+location ~  \.php$ { ... }                      # regexes: in file order, the first match wins
+location ~* \.(png|jpg)$ { ... }                # case-insensitive regex, same queue as ~
+location /api/ { ... }                          # the longest plain prefix: used only if nothing above matched
+location $is_mobile { ... }                     # predicate (1.31.5): matches when the variable is not empty and not 0</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Modifier</th><th>Matches</th><th>Position in the search</th></tr></thead>
+        <tbody>
+          <tr><td><code>=</code></td><td>the URI exactly</td><td>first, and the search stops whether it matches or not</td></tr>
+          <tr><td><code>^~</code></td><td>the longest prefix, and then nothing else</td><td>prefix stage, but it turns the regex queue off</td></tr>
+          <tr><td><code>~</code></td><td>a case-sensitive PCRE</td><td>after every prefix, in the order written</td></tr>
+          <tr><td><code>~*</code></td><td>a case-insensitive PCRE</td><td>the same queue as <code>~</code>, in the order written</td></tr>
+          <tr><td>none</td><td>a prefix</td><td>remembered first, used last</td></tr>
+          <tr><td><code>$var</code></td><td>the variable is neither empty nor <code>0</code> (1.31.5)</td><td>after the regexes, before the remembered prefix</td></tr>
+        </tbody>
+      </table></div>
+      <p>So <code>location ~ \.php$</code> written at the bottom of a file still beats <code>location /api/</code> written at the top: the regex queue is checked before the plain prefix is used. And a <code>^~</code> block is the only way to say "this prefix and no regex" — <code>= /static/</code> would match that one URI and nothing under it.</p>
+      <div class="warn"><p><b>Careful.</b> A regex location is matched against the URI after decoding and dot-segment normalisation, not against the raw request line: percent-encoded dots and <code>..</code> segments are resolved before the pattern sees them, so <code>location ~ /\.git</code> catches some requests that never look like <code>/.git</code> in a log and misses others that do. Deny a path by location only after a test with the raw request, not with a browser.</p></div>
+
+      <h2>alias and root: the path is written once, in one of them</h2>
+      <p><code>root</code> appends the full request URI to the directory it names; <code>alias</code> replaces the part of the URI that the location matched. With a location whose pattern ends where the directory does, the two lines are the same file — and with a location that does not, one of them quietly points outside the directory the reader expects.</p>
+      <ul>
+        <li><b><code>root</code> has no place to put a capture.</b> A regex location has no prefix to append, so <code>root</code> uses the whole URI and drops what the pattern matched; the reference's own example puts <code>alias</code> beside the capture, and that is the only form that keeps it.</li>
+        <li><b>The trailing slash has to appear in both places or neither.</b> <code>location /img/</code> with <code>alias /var/www</code> loses the directory join, and <code>location /img</code> with <code>alias /var/www/</code> doubles the slash — both produce a path that resolves, sometimes, on a filesystem that forgives it.</li>
+        <li><b>When the location ends where the directory does, use <code>root</code>.</b> The reference says so in as many words for the <code>/images/</code> shape above: the alias form repeats the path, and the repeat is what drifts when the directory is renamed.</li>
+      </ul>
+      <pre><code>location /images/ { root  /var/www; }            # /images/a.png -&gt; /var/www/images/a.png
+location /images/ { alias /var/www/images/; }    # /images/a.png -&gt; /var/www/images/a.png
+location /img/    { alias /var/www/; }          # /img/a.png    -&gt; /var/www/a.png
+
+# the missing trailing slash is the classic:
+location /img { alias /var/www/; }               # /img/a.png    -&gt; /var/www//a.png
+location ~ ^/users/(.+)$ { alias /data/users/$1; }   # a capture in the alias needs the regex location</code></pre>
+
+      <h2>proxy_pass, and the character that rewrites the path</h2>
+      <p>The reference rule is one sentence: if <code>proxy_pass</code> is given with a URI, the part of the normalised request URI that matches the location is replaced by that URI. Without one, the request URI is passed on unchanged. Everything that surprises people about <code>/api</code> behind nginx is that sentence.</p>
+      <pre><code>location /api/ { proxy_pass http://app/; }    # /api/users  -&gt; http://app/users
+location /api/ { proxy_pass http://app; }     # /api/users  -&gt; http://app/api/users
+location /api  { proxy_pass http://app/; }    # /apix       -&gt; http://app/x
+
+location /api/ {
+    proxy_pass http://app/;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Request</th><th><code>proxy_pass http://app/</code></th><th><code>proxy_pass http://app</code></th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/users</code></td><td><code>http://app/users</code></td><td><code>http://app/api/users</code></td></tr>
+          <tr><td><code>/api/</code></td><td><code>http://app/</code></td><td><code>http://app/api/</code></td></tr>
+          <tr><td><code>/apix</code> (location <code>/api</code>)</td><td><code>http://app/x</code></td><td><code>http://app/apix</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>The third row is the one to read twice: a location without a trailing slash is a prefix match, so <code>/apix</code> was matched by <code>location /api</code>, and the remainder that got replaced was <code>/api</code>, not <code>/apix</code>. When an application answers 404 on every route after a proxy was added, the request line in its own log is the fastest way to see which of these two shapes it is receiving.</p>
+      <div class="warn"><p><b>Careful.</b> Unless <code>Host</code> is set, the upstream sees the name from <code>proxy_pass</code>, not the browser's host, and every absolute URL the application builds — a redirect, a cookie domain, a password-reset link — carries the wrong name. <code>proxy_set_header Host $host;</code> and <code>X-Forwarded-Proto $scheme</code> are the two lines that keep an application behind a proxy honest about the URL it is serving.</p></div>
+
+      <h2>add_header is inherited only when the block adds none</h2>
+      <p>The reference sentence: <code>add_header</code> directives are inherited from the previous configuration level if and only if there are no <code>add_header</code> directives defined on the current level. That is not a merge — one header in the <code>location</code> replaces the whole inherited set, which is how a site-wide HSTS line disappears from exactly one path.</p>
+      <ul>
+        <li><b><code>always</code> is a separate question from inheritance.</b> Without it, <code>add_header</code> applies only to 200, 201, 204, 206, 301, 302, 303, 304, 307 and 308 — so the 502 page and the 404 page carry none of the security headers, which is the moment they matter most.</li>
+        <li><b><code>add_header_inherit</code> is new in 1.29.3.</b> The default <code>on</code> keeps the historical rule; <code>merge</code> makes a nested block add to its parent's headers instead of replacing them, and <code>off</code> stops inheritance entirely. On a build before 1.29.3 the directive is unknown and <code>nginx -t</code> refuses the config.</li>
+        <li><b><code>expires</code> is not <code>add_header</code>.</b> A location with <code>expires 1h</code> sets <code>Cache-Control</code> and <code>Expires</code> itself and does not affect the inheritance of <code>add_header</code>; the two families are counted separately, which is why one can survive where the other vanished.</li>
+      </ul>
+      <pre><code>server {
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+
+    location /api/ {
+        add_header X-Api-Version "3";      # HSTS and nosniff are gone from /api/ responses
+    }
+}
+
+# 1.29.3 and later: ask for the merge instead
+http {
+    add_header_inherit merge;              # default is on, which is the old replacement rule
+}</code></pre>
+
+      <h2>The defaults that explain a 413, a 502 and a header nobody set</h2>
+      <p>Half of a debugging afternoon is spent looking for a directive that was never written, because the value in force is the default. These are the ones that come up, with the version they were read from.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Directive</th><th>Default</th><th>What it does when nobody sets it</th></tr></thead>
+        <tbody>
+          <tr><td><code>client_max_body_size</code></td><td><code>1m</code></td><td>an upload over a megabyte is answered 413 before the application is reached</td></tr>
+          <tr><td><code>worker_connections</code></td><td><code>512</code></td><td>the ceiling per worker, counting proxied connections as well as client ones</td></tr>
+          <tr><td><code>keepalive_timeout</code></td><td><code>75s</code></td><td>an idle client connection is closed after 75 seconds</td></tr>
+          <tr><td><code>ssl_protocols</code></td><td><code>TLSv1.2 TLSv1.3</code></td><td>TLS 1.0 and 1.1 are off unless the line is written</td></tr>
+          <tr><td><code>gzip</code></td><td><code>off</code></td><td>nothing is compressed until <code>gzip on;</code> appears</td></tr>
+          <tr><td><code>gzip_types</code></td><td><code>text/html</code></td><td>only HTML is compressed, even after <code>gzip on</code> — CSS, JS and JSON need naming</td></tr>
+          <tr><td><code>http2</code></td><td><code>off</code></td><td><code>listen 443 ssl;</code> is HTTP/1.1 until <code>http2 on;</code> (1.25.1) is added</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The <code>http2</code> row is the one that changed: the <code>listen … http2</code> parameter is deprecated in favour of the <code>http2 on;</code> directive since 1.25.1, and a config copied from a 2022 tutorial still has the parameter form.</p></div>
+
+      <h2>try_files: the last argument is the only one that may not exist</h2>
+      <p><code>try_files</code> checks each name in order and uses the first that exists; if none does, the last argument is an internal redirect, a named location, or a code. That makes the last argument the fallback and everything before it a test, which is why the order of the first two decides whether a directory request becomes a file or an index.</p>
+      <pre><code>location / { try_files $uri $uri/ /index.html; }     # a single-page app: every unknown path renders the app
+location /assets/ { try_files $uri =404; }           # a static tree: a missing file is a 404, not the app
+location /download/ { try_files $uri @backend; }     # fall through to a named location
+location @backend { proxy_pass http://app; }
+
+# $uri is the normalised, decoded path; $request_uri is the raw request line
+location = /echo { return 200 "$uri | $request_uri\n"; }</code></pre>
+      <p><code>=404</code> in the last position is the way to say "no fallback": without it, <code>try_files $uri $uri/</code> on a missing file hands the request to the next matching location, and on a PHP setup that is how a missing image becomes a request for <code>index.php</code>. The two variables at the end are worth one test of their own: <code>$uri</code> loses the query string and normalises <code>..</code>, while <code>$request_uri</code> keeps the request exactly as it arrived.</p>
+      <div class="warn"><p><b>Careful.</b> A <code>try_files</code> fallback to <code>/index.html</code> returns 200 for every URL that does not exist, including the ones a crawler should see as 404. A single-page app wants that for routes and not for assets, which is why the second line in the block above has its own location.</p></div>
+
+      <h2>What to check first when it does not behave</h2>
+      <ul>
+        <li><b><code>nginx -t</code> before every reload, and <code>nginx -T</code> when the file you edited is not the file in force.</b> <code>-T</code> prints the whole merged configuration including every <code>include</code>, which is the only reliable answer to "is this directive even loaded".</li>
+        <li><b>The error log names the request.</b> <code>error_log /var/log/nginx/error.log notice;</code> adds the messages a 502 hides, and the <code>upstream</code> line beside <code>no live upstreams</code> is the one that shows which address was dialled and why it failed.</li>
+        <li><b><code>if</code> inside <code>location</code> is not a general branch.</b> Keep it to <code>return</code> and <code>rewrite … last</code>, and use <code>try_files</code>, <code>map</code> or a named location for the rest: the condition runs at rewrite time, before the location's own content phase, and a directive that depends on the request body or on variables set later does not see what it expects.</li>
+        <li><b>Reload, do not restart.</b> <code>nginx -s reload</code> starts new workers with the new configuration and drains the old ones; a restart drops the connections that a reload keeps, which matters on the one host that terminates every TLS session.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/regex-tester.html"><b>Regex tester</b><span>The <code>location ~</code> pattern before it goes into the config: test the expression against real URIs, remembering that nginx uses PCRE and the page runs JavaScript's engine.</span></a>
+        <a class="rel" href="/dev/diff-checker.html"><b>Diff checker</b><span>The config you just changed against the one that worked: the <code>nginx -T</code> output on both sides shows an inherited <code>add_header</code> that moved.</span></a>
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>The HTTP status codes sheet</b><span>Where the 413, the 404 and the 502 come from, and which header each response owes.</span></a>
+        <a class="rel" href="/cheatsheets/openssl-x509-cheatsheet.html"><b>The OpenSSL x509 sheet</b><span>The certificate half of <code>listen 443 ssl</code>: the chain, the SAN and the expiry check, read from the wire with the same command line.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Why is my location block never matched?</summary>
+        <p>Because a regex location matched first, or because an exact <code>=</code> location consumed the URI. The search takes the longest prefix, then tries every regular expression in file order and uses the first match, before falling back to that prefix — so a <code>location /api/</code> written above <code>location ~ \.php$</code> loses to it. <code>nginx -T</code> plus an <code>error_log … debug</code> line on the request shows which block ran.</p>
+      </details>
+      <details>
+        <summary>Why did my add_header disappear in one location?</summary>
+        <p>Because <code>add_header</code> is inherited only when the current level adds none: one <code>add_header</code> in a <code>location</code> replaces everything inherited from <code>server</code> and <code>http</code> instead of adding to it. Either repeat the header there, or set <code>add_header_inherit merge;</code> on a 1.29.3 or later build; on an older one, the repeat is the fix.</p>
+      </details>
+      <details>
+        <summary>Why does my API see a different path than the browser sent?</summary>
+        <p>Because <code>proxy_pass</code> was given a URI. <code>proxy_pass http://app/;</code> replaces the part of the request URI that matched the location, so <code>/api/users</code> becomes <code>/users</code>; <code>proxy_pass http://app;</code> without a URI passes <code>/api/users</code> through unchanged. One of the two shapes is right for the application, and its own access log says which one it is receiving.</p>
+      </details>
+      <details>
+        <summary>Why do uploads fail with 413?</summary>
+        <p><code>client_max_body_size</code> defaults to 1m, and the 413 comes from nginx before the request reaches the application, so the application's own limit log says nothing. Raise it in the <code>server</code> or the <code>location</code> that takes the upload, and check that the application and any proxy in front of nginx have a limit at least as large.</p>
+      </details>
+      <details>
+        <summary>What does the 502 mean here?</summary>
+        <p>The upstream did not answer in a form nginx accepts: nothing listening on the address in <code>proxy_pass</code>, a connection refused or reset, a timeout, or a response with broken headers. The error log's <code>upstream</code> line names which of those it was, and <code>no live upstreams</code> with an empty <code>upstream {}</code> block means every address in the group failed its health check.</p>
+      </details>
+      <details>
+        <summary>Does ^~ /static/ stop regex locations from being checked?</summary>
+        <p>Yes, and that is exactly what it is for. When the longest matching prefix carries <code>^~</code>, nginx skips the regular expressions and predicate locations and uses that block. Without the modifier, the same prefix loses to any regex location that matches — which is how a static file ends up handled by the PHP block.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/">All thirty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

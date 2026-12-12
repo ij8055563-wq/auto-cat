@@ -672,7 +672,7 @@ const PAGES4 = [
     short: [
       { b: "A name has to be in the SAN.", t: "`req -x509 -subj \"/CN=example.test\"` writes a certificate with no extensions at all, and a browser refuses it whatever the CN says: `-addext \"subjectAltName=DNS:example.test\"` is the line that makes it usable." },
       { b: "`-checkend` is the expiry test, not `-dates`.", t: "`openssl x509 -in cert.pem -noout -checkend 86400` exits 0 with `Certificate will not expire` and 1 with `Certificate will expire` — the exit code is what a monitor branches on, the sentence is what a human reads." },
-      { b: "PEM and DER are the same certificate.", t: "PEM is Base64 between `-----BEGIN CERTIFICATE-----` lines; DER is the same bytes without the wrapper. `-inform DER` is required to read back what `-outform DER` wrote, and the two files for one certificate differ in size." }
+      { b: "PEM and DER are the same certificate, and 3.5.7 reads either one.", t: "PEM is Base64 between `-----BEGIN CERTIFICATE-----` lines; DER is the same bytes without the wrapper. `openssl x509 -in cert.der` opens DER with no flag, and `-inform DER` is only needed on 1.1.1 and earlier, whose manual says \"the default format is PEM\"." }
     ],
     blocks: [
       { h: "Reading one, in the order the questions come", code: {
@@ -807,13 +807,74 @@ const PAGES4 = [
         ]
       }, after: [
         "The PEM file is bigger because Base64 costs four bytes for every three and the wrapper adds lines; the certificate is the same DER inside. The epoch at the end is what a monitor stores: `-checkend` answers now, and a stored number answers the question in nine days without holding the file."
-      ] }
+      ] },
+
+      { h: "One flag that is no longer needed, and the one that is still wrong", p: [
+        "For years `openssl x509 -in cert.der` answered `unable to load certificate` and the fix was `-inform DER`. On OpenSSL 3.5.7 the input format is worked out from the first bytes: PEM is tried first and DER after it, so the flag is optional. The 3.5 manual says so in as many words — `-inform DER|PEM` is \"the input file format to use; by default PEM is tried first\" — and the 3.0 manual said the format was \"unspecified by default\", while the 1.1.1 manual still reads \"the default format is PEM\", which is why the advice about the flag is everywhere and only half true now.",
+        "What has not changed is that the flag, when you do pass it, is believed: `-inform DER` on a PEM file is the same old error, and now it prints the decoder's own explanation instead of stopping at the first line."
+      ], code: {
+        lines: [
+          "openssl req -x509 -newkey rsa:2048 -keyout c.key -out c.pem -days 30 -nodes -subj \"/CN=example.test\"",
+          "openssl x509 -in c.pem -outform DER -out c.der",
+          "ls -l c.pem c.der",
+          "-rw-r--r-- 1 user user  787 Dec 12 10:26 c.der",
+          "-rw-r--r-- 1 user user 1123 Dec 12 10:26 c.pem",
+          "",
+          "# no -inform: 3.5.7 reads the DER on its own",
+          "openssl x509 -in c.der -noout -subject",
+          "subject=CN=example.test",
+          "echo \"exit=$?\"",
+          "exit=0",
+          "",
+          "# the flag is still accepted, and still narrows the decoder",
+          "openssl x509 -inform DER -in c.der -noout -subject",
+          "subject=CN=example.test",
+          "",
+          "# and passing it over a PEM file fails, as it always did",
+          "openssl x509 -inform DER -in c.pem -noout -subject",
+          "Could not find certificate from c.pem",
+          "4017A2F0277F0000:error:1E08010C:DECODER routines:OSSL_DECODER_from_bio:unsupported:../crypto/encode_decode/decoder_lib.c:104:No supported data to decode.  Input type: DER, Input structure: Certificate",
+          "echo \"exit=$?\"",
+          "exit=1"
+        ]
+      }, note: "A pipeline or a here-document reads DER through standard input just as well: `cat c.der | openssl x509 -noout -subject` printed the same subject with no flag. The size difference is Base64, not content — four characters for every three bytes, plus the header and footer lines." },
+
+      { h: "The exit code that says the handshake worked and nothing else", p: [
+        "`s_client` reports a verification failure on stdout and exits 0 anyway: without `-verify_return_error` it does not turn a bad certificate into a failed connection, because the connection did succeed. A monitor that reads `$?` from `s_client` therefore passes a host with a self-signed certificate, an expired chain or a name that does not match — the sentence it needed was on the line above the one it checked.",
+        "The measurement below is a self-signed server on the loopback interface and two clients against it, so the failure is the certificate and nothing else."
+      ], code: {
+        lines: [
+          "openssl s_server -accept 14443 -cert c.pem -key c.key -www &",
+          "",
+          "echo | openssl s_client -connect 127.0.0.1:14443 2>&1 | grep 'Verify return code'",
+          "Verify return code: 18 (self-signed certificate)",
+          "echo | openssl s_client -connect 127.0.0.1:14443 >/dev/null 2>&1; echo \"exit=$?\"",
+          "exit=0",
+          "",
+          "echo | openssl s_client -connect 127.0.0.1:14443 -verify_return_error >/dev/null 2>&1; echo \"exit=$?\"",
+          "exit=1",
+          "",
+          "# nothing listening is also 1, which is the point of the column below",
+          "echo | openssl s_client -connect 127.0.0.1:1 >/dev/null 2>&1; echo \"exit=$?\"",
+          "exit=1"
+        ]
+      }, table: {
+        head: ["Exit status", "What it establishes"],
+        rows: [
+          ["<code>0</code>", "a TCP connection was made and a TLS handshake finished — the certificate may have failed verification on any point"],
+          ["<code>0</code> plus <code>Verify return code: 0</code>", "the chain reached a trust store on this machine, on this clock, for this purpose"],
+          ["<code>1</code> with <code>-verify_return_error</code>", "a verification error aborted the handshake: self-signed (18), expired (10), hostname mismatch (62)"],
+          ["<code>1</code> without the flag", "the connection or the handshake failed — a closed port returns this too, so it separates \"connected\" from \"did not\", not \"trusted\" from \"untrusted\""]
+        ]
+      }, warn: "`-verify_return_error` aborts the handshake, so a script that reads the certificate afterwards gets nothing: `-showcerts` and the s_client output on a failing host stop at the error. Run it as the check (`if ! openssl s_client … -verify_return_error`) and run the reading separately when the check passes." }
     ],
     faq: [
       { q: "Why does Chrome reject my self-signed certificate?", a: "Two reasons, and both are in the certificate rather than the browser. It has no `subjectAltName` extension, so there is no name for the client to match; or it is not in the trust store, so the chain reaches nothing. Add the SAN with `-addext` at creation, then import the certificate as a trusted authority on the machine that will use it. A certificate with `No extensions in certificate` cannot be made to work by any browser setting." },
       { q: "How do I check when a certificate expires, from a script?", a: "`openssl x509 -in cert.pem -noout -checkend <seconds>`: exit 0 while it is still valid for that long, 1 when it is not, and the sentence on stdout says which. For a warning window, run it twice — `-checkend 1209600` for fourteen days — and alert on the 1. Parsing `-enddate` and comparing epochs is the other way, and it is the only one when you need the date rather than a yes." },
       { q: "What is the difference between PEM and DER?", a: "The same bytes, wrapped differently. DER is the binary encoding; PEM is that binary encoded as Base64 between a BEGIN and an END line, which is why it survives email and a shell heredoc. `-outform DER` and `-inform DER` convert between them, and a file that `openssl x509` cannot parse is usually DER being read as PEM." },
-      { q: "Why does s_client show a different certificate than the browser?", a: "Because SNI decides which certificate a shared address returns. `openssl s_client -connect host:443` without `-servername host` asks for the default certificate; a browser sends the name. Add `-servername`, and on a host with several names check the one you actually use — the `www` and the apex are two different matches against the same SAN list." }
+      { q: "Why does s_client show a different certificate than the browser?", a: "Because SNI decides which certificate a shared address returns. `openssl s_client -connect host:443` without `-servername host` asks for the default certificate; a browser sends the name. Add `-servername`, and on a host with several names check the one you actually use — the `www` and the apex are two different matches against the same SAN list." },
+      { q: "Why did s_client exit 0 when the certificate failed verification?", a: "Because the connection succeeded and `s_client` does not treat a verification error as a failed connection. Without `-verify_return_error` it prints `Verify return code: 18 (self-signed certificate)` and exits 0; add the flag and the same host exits 1. A check that reads only the exit code needs the flag, or it needs to grep the return code line." },
+      { q: "Do I still need -inform DER to read a .der file?", a: "Not on OpenSSL 3.5.7: the format is detected from the first bytes, PEM first and DER after it, so `openssl x509 -in cert.der` works and the 3.5 manual says so in as many words. On 1.1.1 and earlier the manual's default is PEM and the flag was required. Passing `-inform DER` still works on a DER file and still fails on a PEM one, so a script that already has it need not change." }
     ],
     links: [
       { h: "/dev/timestamp-converter.html", t: "Unix timestamp converter", d: "The epoch from `-enddate`, and the `notAfter` date read the other way round — the number a monitor stores and the date a human checks." },

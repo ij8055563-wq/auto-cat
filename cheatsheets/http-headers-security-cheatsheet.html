@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP Security Headers Cheat Sheet: CSP, HSTS | AutoCat</title>
+<meta name="description" content="Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags: the value that works, what each one stops, and a live dump from four hosts.">
+<meta name="keywords" content="http security headers cheat sheet, content-security-policy header, strict-transport-security max-age, x-content-type-options nosniff, referrer-policy values, x-frame-options vs frame-ancestors, permissions-policy, set-cookie samesite secure, cross-origin-opener-policy">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-sheets10a">
+<link rel="canonical" href="https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="HTTP Security Headers Cheat Sheet: CSP, HSTS | AutoCat">
+<meta property="og:description" content="Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags: the value that works, what each one stops, and a live dump from four hosts.">
+<meta property="og:url" content="https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="HTTP Security Headers Cheat Sheet: CSP, HSTS | AutoCat">
+<meta name="twitter:description" content="Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags: the value that works, what each one stops, and a live dump from four hosts.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="cheatsheets.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html#webpage",
+      "url": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html",
+      "name": "HTTP security headers cheat sheet: CSP, HSTS, and the ones a static host never sends",
+      "description": "Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags: the value that works, what each one stops, and a live dump from four hosts.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cheat sheets",
+          "item": "https://autocatsol.com/cheatsheets/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "HTTP security headers cheat sheet: CSP, HSTS, and the ones a static host never sends",
+          "item": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/cheatsheets/http-headers-security-cheatsheet.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which security header should I add first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "X-Content-Type-Options: nosniff and a Referrer-Policy are one line each with no way to break a page, so they go first. Strict-Transport-Security next, at a short max-age and raised over a few weeks. CSP last and in report-only mode first, because it is the only one of the set that can break a working page on the day it ships."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a CSP stop every XSS attack?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It stops injected script from running when the policy does not allow that script's origin, but 'unsafe-inline', a nonce on the wrong element, a JSON endpoint served as JavaScript, or a DOM sink that never goes through the parser all get around it. It is a second layer behind output encoding, not a replacement for it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my frame-ancestors policy ignored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most often because it was delivered in a &lt;meta&gt; tag: frame-ancestors is not supported in a meta element at all, so the directive is dropped silently. It has to come in the response header, which means a host or a proxy that can set headers. X-Frame-Options: ALLOW-FROM is the other silent failure — current browsers do not implement it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is X-Frame-Options still needed now that CSP exists?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For current browsers, frame-ancestors is the better statement because it takes a list and covers nested frames. X-Frame-Options costs one line and is what an older client reads, which is why the pair is sent together; a browser that understands both ignores the older one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I join the HSTS preload list?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if every subdomain, including the internal ones, answers https and you intend to keep it that way: the list ships in the browser, so removal takes months. The preload site itself now says preloading is not recommended and that the benefit is small next to plain HSTS, which is worth reading before adding the preload token."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are my cookies missing on the second request?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the browser dropped them. A cookie with SameSite=None and no Secure is ignored entirely, a __Host- cookie with a Domain attribute is rejected, and a Secure cookie set over http is discarded — three failures that all look like the server forgetting the session."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": "https://autocatsol.com/autocat_logo.png"
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/cheatsheets/" aria-current="true">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/cheatsheets/">Cheat sheets</a><span class="sep">/</span><span>The HTTP security headers cheat sheet</span>
+    </nav>
+
+    <p class="lg-eyebrow">Cheat sheet · HTTP · security headers</p>
+    <h1>HTTP security headers cheat sheet: CSP, HSTS, and the ones a static host never sends</h1>
+    <p class="lg-meta">Checked 12 December 2026 · curl 8.14.1 against the four hosts below, read on 12 December 2026; the header semantics from the CSP, HSTS and cookie references of the same day · <a href="/cheatsheets/">all thirty sheets</a></p>
+    <p class="lg-lede">Six response headers carry almost all of the protection a page can ask a browser for, and the four hosts measured below show how unevenly they are deployed: one sends every header but one, one sends the full set and then leaves its own cookies without flags, one sends a permissive CORS header and nothing else, and one sends none. A cheat sheet here is the values that work, the ones that look like protection and are not, and the one place a static page cannot reach.</p>
+
+    <!-- ======================= THE THREE LINES ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">If you read nothing else</p>
+      <h2 id="h-answer">The HTTP security headers cheat sheet in three lines</h2>
+      <ul>
+        <li><b>Six headers do the work.</b> <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code> and the cookie flags; the rest of the family is either a duplicate of one of those or a hint.</li>
+        <li><b>A static host sends none of them by default.</b> <code>curl -sI https://autocatsol.com/</code> answered with <code>server: GitHub.com</code>, a content type and <code>access-control-allow-origin: *</code> — no CSP, no HSTS, no nosniff — and <code>example.com</code> answered with less than that.</li>
+        <li><b><code>X-Frame-Options</code> cannot do what <code>frame-ancestors</code> does.</b> <code>frame-ancestors</code> takes a list of origins and is ignored in a <code>&lt;meta&gt;</code> tag; <code>ALLOW-FROM</code> is not implemented by current browsers at all, so the pair to send is <code>frame-ancestors 'none'</code> beside <code>X-Frame-Options: DENY</code> for old clients.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Four hosts, one request each</h2>
+      <p>The same <code>HEAD /</code> to four hosts on 12 December 2026, filtered down to the headers this page is about. <code>—</code> means the header was not in the response at all, which is the normal case on a static host and a surprise on a site that has a security page.</p>
+      <pre><code>curl -sI https://github.com/ | grep -iE '^(strict-transport|x-content-type|x-frame|referrer|permissions|cross-origin|content-security)'
+strict-transport-security: max-age=31536000; includeSubdomains; preload
+x-frame-options: deny
+x-content-type-options: nosniff
+x-xss-protection: 0
+referrer-policy: origin-when-cross-origin, strict-origin-when-cross-origin
+content-security-policy: default-src 'none'; base-uri 'self'; ... frame-ancestors 'none'; ...
+
+curl -sI https://autocatsol.com/ | grep -iE '^(strict-transport|x-content-type|x-frame|referrer|permissions|cross-origin|content-security|access-control)'
+access-control-allow-origin: *
+
+curl -sI https://example.com/ | grep -ciE '^(strict-transport|x-content-type|x-frame|referrer|permissions|cross-origin|content-security)'
+0</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Header</th><th>github.com</th><th>www.cloudflare.com</th><th>autocatsol.com</th><th>example.com</th></tr></thead>
+        <tbody>
+          <tr><td><code>Strict-Transport-Security</code></td><td>max-age=31536000; includeSubdomains; preload</td><td>max-age=31536000; includeSubDomains</td><td>—</td><td>—</td></tr>
+          <tr><td><code>Content-Security-Policy</code></td><td>default-src 'none', frame-ancestors 'none', script-src pinned by a sha256</td><td>script-src lists 20-odd hosts plus 'unsafe-inline' 'unsafe-eval'</td><td>—</td><td>—</td></tr>
+          <tr><td><code>X-Frame-Options</code></td><td>deny</td><td>SAMEORIGIN</td><td>—</td><td>—</td></tr>
+          <tr><td><code>X-Content-Type-Options</code></td><td>nosniff</td><td>nosniff</td><td>—</td><td>—</td></tr>
+          <tr><td><code>Referrer-Policy</code></td><td>origin-when-cross-origin, strict-origin-when-cross-origin</td><td>strict-origin-when-cross-origin</td><td>—</td><td>—</td></tr>
+          <tr><td><code>Permissions-Policy</code></td><td>—</td><td>geolocation=(), camera=(), microphone=()</td><td>—</td><td>—</td></tr>
+          <tr><td><code>Cross-Origin-Opener-Policy</code></td><td>—</td><td>unsafe-none</td><td>—</td><td>—</td></tr>
+          <tr><td><code>X-XSS-Protection</code></td><td>0</td><td>1; mode=block</td><td>—</td><td>—</td></tr>
+          <tr><td><code>Set-Cookie</code> flags</td><td>HttpOnly; secure; SameSite=Lax</td><td>Path only — no Secure, no SameSite</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <p>Read the columns instead of the rows. The host with the strictest certificate policy is also the one that turned the old XSS filter off with <code>0</code>, and the CDN's own site leaves <code>Cross-Origin-Opener-Policy</code> at <code>unsafe-none</code>, so its pages are not cross-origin isolated. A header being present is not the same as the policy being tight, and the table is here so the difference is visible in one glance.</p>
+
+      <h2>What each header stops</h2>
+      <p>Every row below is a header a browser understands without a script, with the value that does the work and the thing that makes it do nothing. The trap column is the part worth reading twice: four of the seven are values that look stricter than they are.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Header</th><th>What it stops</th><th>The value that works</th><th>The trap</th></tr></thead>
+        <tbody>
+          <tr><td><code>Content-Security-Policy</code></td><td>injected script and injected resources</td><td><code>default-src 'self'</code> plus one list per type, with a nonce or a hash for inline script</td><td><code>'unsafe-inline'</code> in <code>script-src</code> cancels most of the protection; with <code>'strict-dynamic'</code> in the policy, the allowlists and <code>'unsafe-inline'</code> are ignored outright (CSP 3)</td></tr>
+          <tr><td><code>Strict-Transport-Security</code></td><td>a downgrade to http on the next visit and the cookie that rides on it</td><td><code>max-age=31536000; includeSubDomains</code> — after a week at 300</td><td>ignored when delivered over http, and it cannot be withdrawn before <code>max-age</code> runs out on every machine that saw it</td></tr>
+          <tr><td><code>X-Content-Type-Options</code></td><td>a file treated as a type its <code>Content-Type</code> never claimed</td><td><code>nosniff</code></td><td>it constrains <code>script</code> and <code>style</code> loads, not images; a wrong <code>Content-Type</code> on a script becomes a blocked script, not a sniffed one</td></tr>
+          <tr><td><code>Referrer-Policy</code></td><td>the full URL of your page arriving at a third party</td><td><code>strict-origin-when-cross-origin</code>, which is what browsers already default to</td><td>a list is legal in the header and not in the <code>referrerpolicy</code> attribute, and the last value in the list is the one that is tried</td></tr>
+          <tr><td><code>frame-ancestors</code> + <code>X-Frame-Options</code></td><td>clickjacking: your page framed under someone else's buttons</td><td><code>frame-ancestors 'none'</code> for CSP 2 browsers, <code>X-Frame-Options: DENY</code> for the rest</td><td><code>ALLOW-FROM</code> is ignored by current browsers, and <code>frame-ancestors</code> is not supported in a <code>&lt;meta&gt;</code> element</td></tr>
+          <tr><td><code>Permissions-Policy</code></td><td>an embedded frame asking for the camera, the microphone or the location</td><td><code>camera=(), microphone=(), geolocation=()</code></td><td>an empty allowlist blocks your own page too; <code>self</code> is the value that keeps it for you</td></tr>
+          <tr><td><code>Cross-Origin-Opener-Policy</code> + <code>Cross-Origin-Embedder-Policy</code></td><td>a cross-origin window keeping a handle on yours, and the timing side channels that need one</td><td><code>same-origin</code> with <code>require-corp</code> when you need <code>crossOriginIsolated</code></td><td><code>require-corp</code> also blocks every third-party image and font that does not send <code>Cross-Origin-Resource-Policy</code> or CORS headers</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><p>The cookie flags belong in this list and are not headers of their own: <code>Secure</code>, <code>HttpOnly</code> and <code>SameSite</code> ride on <code>Set-Cookie</code>, and the browser's enforcement is the header's enforcement.</p></div>
+
+      <h2>The set a server can send in six lines</h2>
+      <p>This is the shape worth starting from, before the per-site lists grow: one line per header, the framing pair for old and new browsers, and a policy that names nothing it does not need. Every value here is one the browser reads without a script, and every one has a row in the table above.</p>
+      <pre><code>Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# the cookie that carries the flags
+Set-Cookie: session=...; Secure; HttpOnly; SameSite=Lax; Path=/
+Set-Cookie: theme=dark; Secure; SameSite=Lax; Path=/; Max-Age=31536000</code></pre>
+      <p><code>'self'</code> is not enough for a page with analytics or ads on it: the policy has to list those origins in <code>script-src</code> and <code>connect-src</code>, and it should be built by watching <code>Content-Security-Policy-Report-Only</code> output for a day before it is enforced. The report-only header blocks nothing, which is exactly why it is the safe first step: send the policy under that name, read the violations, then rename the header.</p>
+      <div class="warn"><p><b>Careful.</b> <code>Strict-Transport-Security</code> with a year and no test is the one line here that can take a site down: a subdomain that only speaks http becomes unreachable for a year on every machine that loaded the header. Start at <code>max-age=300</code>, confirm every subdomain answers https, then raise it — the same staged ramp the preload list itself documents.</p></div>
+
+      <h2>The three that look like protection</h2>
+      <ul>
+        <li><b><code>Access-Control-Allow-Origin: *</code> is not a security header.</b> It loosens a same-origin rule for other people's scripts rather than tightening anything, and the response that carries it on a static host — the first row of the dump above — is the header most often mistaken for one.</li>
+        <li><b><code>X-XSS-Protection</code> protects nothing in a current browser.</b> It is non-standard, deprecated, and the only value worth sending is the <code>0</code> github.com sends, which turns the old reflective filter off; the filter itself was removed from Chromium after years of bypasses. A page that needs injection protection needs CSP.</li>
+        <li><b>A <code>&lt;meta&gt;</code> tag cannot do the framing job.</b> <code>frame-ancestors</code> is not supported in a <code>&lt;meta&gt;</code> element at all, so the clickjacking protection that a static host cannot send as a header cannot be faked from inside the page either.</li>
+      </ul>
+
+      <h2>What a page without a server can still do</h2>
+      <p>A static host gives you no header configuration, which is the whole first column of the dump: the page you are reading is served that way. Two of the six can still be delivered from inside the HTML, and knowing which two saves a day of trying the other four.</p>
+      <ul>
+        <li><b>CSP through <code>http-equiv</code> works, with limits.</b> The meta form is a client-side rendering fallback and it does not support every directive: <code>frame-ancestors</code> is not supported there, so the framing pair has to come from a server or a CDN in front of it.</li>
+        <li><b>The referrer policy has its own meta name.</b> It is <code>&lt;meta name="referrer"&gt;</code>, not an <code>http-equiv</code>, and it is the one header on this page a static page can set completely.</li>
+        <li><b>The others need a real response.</b> <code>nosniff</code>, HSTS and <code>Permissions-Policy</code> have no meta equivalent; a CDN rule, a worker that rewrites the response, or a host with header configuration is the only way they reach the browser.</li>
+      </ul>
+      <pre><code>&lt;meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'"&gt;
+&lt;meta name="referrer" content="strict-origin-when-cross-origin"&gt;</code></pre>
+      <div class="note"><p>A meta CSP is read when the parser meets the tag, so anything the browser loaded before it is not covered. Put it in the first lines of the head, above the stylesheet and the analytics tag, or it polices the second half of the page only.</p></div>
+
+      <h2>Cookies carry the same flags</h2>
+      <p>The cookie half of this page is three attributes and one prefix. The prefix is the part people miss: a name beginning <code>__Host-</code> is accepted by the browser only with <code>Secure</code>, <code>Path=/</code> and no <code>Domain</code> attribute, which is how a cookie is bound to exactly one host and cannot be set from a sibling subdomain.</p>
+      <pre><code>Set-Cookie: session=abc; Secure; HttpOnly; SameSite=Lax; Path=/
+Set-Cookie: __Host-id=1; Secure; Path=/          # no Domain, and none is allowed
+Set-Cookie: tracking=1; Secure; SameSite=None    # third-party: needs Secure, and is blocked by default in some browsers
+Set-Cookie: broken=1; SameSite=None              # no Secure: the browser ignores the cookie entirely</code></pre>
+      <p><code>SameSite</code> decides which requests carry the cookie: <code>Lax</code> sends it on a top-level navigation and not on a cross-site subresource, <code>Strict</code> sends it only from your own site, and <code>None</code> sends it everywhere and therefore requires <code>Secure</code>. The last line above is the failure that produces no error message at all — the cookie is created on the server, ignored by the client, and the next request arrives without it.</p>
+      <div class="warn"><p><b>Careful.</b> <code>HttpOnly</code> hides the cookie from <code>document.cookie</code>, not from the network: a page with an XSS hole can still make the browser send it. The pair that matters is <code>HttpOnly</code> for the theft path and CSP for the injection path, and neither replaces the other.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that applies this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/jwt-decoder.html"><b>JWT decoder</b><span>The <code>Authorization</code> header this page leaves alone: paste a bearer token and read the header and claims without a request leaving the tab.</span></a>
+        <a class="rel" href="/cheatsheets/http-status-codes-cheatsheet.html"><b>The HTTP status codes sheet</b><span>What a 401 and a 403 owe in <code>WWW-Authenticate</code>, and the 304 that carries headers and no body.</span></a>
+        <a class="rel" href="/cheatsheets/openssl-x509-cheatsheet.html"><b>The OpenSSL x509 sheet</b><span>HSTS only means something on a host whose certificate verifies; this is the page that checks the chain and the clock.</span></a>
+        <a class="rel" href="/cheatsheets/nginx-config-cheatsheet.html"><b>The nginx config sheet</b><span>Where <code>add_header</code> actually lands, and why a header set on the server can be missing from one location.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this sheet</h2>
+      <details open>
+        <summary>Which security header should I add first?</summary>
+        <p><code>X-Content-Type-Options: nosniff</code> and a <code>Referrer-Policy</code> are one line each with no way to break a page, so they go first. <code>Strict-Transport-Security</code> next, at a short <code>max-age</code> and raised over a few weeks. CSP last and in report-only mode first, because it is the only one of the set that can break a working page on the day it ships.</p>
+      </details>
+      <details>
+        <summary>Does a CSP stop every XSS attack?</summary>
+        <p>No. It stops injected script from running when the policy does not allow that script's origin, but <code>'unsafe-inline'</code>, a nonce on the wrong element, a JSON endpoint served as JavaScript, or a DOM sink that never goes through the parser all get around it. It is a second layer behind output encoding, not a replacement for it.</p>
+      </details>
+      <details>
+        <summary>Why is my frame-ancestors policy ignored?</summary>
+        <p>Most often because it was delivered in a <code>&lt;meta&gt;</code> tag: <code>frame-ancestors</code> is not supported in a meta element at all, so the directive is dropped silently. It has to come in the response header, which means a host or a proxy that can set headers. <code>X-Frame-Options: ALLOW-FROM</code> is the other silent failure — current browsers do not implement it.</p>
+      </details>
+      <details>
+        <summary>Is X-Frame-Options still needed now that CSP exists?</summary>
+        <p>For current browsers, <code>frame-ancestors</code> is the better statement because it takes a list and covers nested frames. <code>X-Frame-Options</code> costs one line and is what an older client reads, which is why the pair is sent together; a browser that understands both ignores the older one.</p>
+      </details>
+      <details>
+        <summary>Should I join the HSTS preload list?</summary>
+        <p>Only if every subdomain, including the internal ones, answers https and you intend to keep it that way: the list ships in the browser, so removal takes months. The preload site itself now says preloading is not recommended and that the benefit is small next to plain HSTS, which is worth reading before adding the <code>preload</code> token.</p>
+      </details>
+      <details>
+        <summary>Why are my cookies missing on the second request?</summary>
+        <p>Because the browser dropped them. A cookie with <code>SameSite=None</code> and no <code>Secure</code> is ignored entirely, a <code>__Host-</code> cookie with a <code>Domain</code> attribute is rejected, and a <code>Secure</code> cookie set over http is discarded — three failures that all look like the server forgetting the session.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other cheat sheets">
+      <h2>The other cheat sheets</h2>
+      <ul>
+        <li><a href="/cheatsheets/jq-cheatsheet.html">The jq cheat sheet<em>jq · JSON on the command line</em></a></li>
+        <li><a href="/cheatsheets/ssh-keys-config-cheatsheet.html">The SSH keys and config cheat sheet<em>OpenSSH · keys and config</em></a></li>
+        <li><a href="/cheatsheets/docker-compose-cheatsheet.html">The Docker Compose cheat sheet<em>Docker Compose · one file, many services</em></a></li>
+        <li><a href="/cheatsheets/systemd-journalctl-cheatsheet.html">The journalctl cheat sheet<em>systemd · journalctl</em></a></li>
+        <li><a href="/cheatsheets/openssl-x509-cheatsheet.html">The OpenSSL x509 cheat sheet<em>OpenSSL · X.509</em></a></li>
+        <li><a href="/cheatsheets/tar-gzip-cheatsheet.html">The tar and gzip cheat sheet<em>tar · gzip</em></a></li>
+        <li><a href="/cheatsheets/postgres-psql-cheatsheet.html">The psql cheat sheet<em>PostgreSQL · psql</em></a></li>
+        <li><a href="/cheatsheets/chmod-permissions-cheatsheet.html">The chmod cheat sheet<em>Linux · permissions</em></a></li>
+        <li><a href="/cheatsheets/sed-cheatsheet.html">The sed cheat sheet<em>sed · stream editing</em></a></li>
+        <li><a href="/cheatsheets/find-xargs-cheatsheet.html">The find and xargs cheat sheet<em>find · xargs</em></a></li>
+        <li><a href="/cheatsheets/typescript-cheat-sheet.html">The TypeScript cheat sheet<em>TypeScript · types that survive</em></a></li>
+        <li><a href="/cheatsheets/python-cheat-sheet.html">The Python cheat sheet<em>Python · comprehensions and asyncio</em></a></li>
+        <li><a href="/cheatsheets/curl-cheat-sheet.html">The curl cheat sheet<em>curl · HTTP from the shell</em></a></li>
+        <li><a href="/cheatsheets/linux-cheat-sheet.html">The Linux cheat sheet<em>Linux · files, processes, disks</em></a></li>
+        <li><a href="/cheatsheets/git-cheat-sheet.html">The Git cheat sheet<em>Git · branches and undo</em></a></li>
+        <li><a href="/cheatsheets/docker-cheat-sheet.html">The Docker cheat sheet<em>Docker · containers and images</em></a></li>
+        <li><a href="/cheatsheets/sql-cheat-sheet.html">The SQL cheat sheet<em>SQL · queries</em></a></li>
+        <li><a href="/cheatsheets/bash-cheat-sheet.html">The Bash cheat sheet<em>Bash · pipelines and permissions</em></a></li>
+        <li><a href="/cheatsheets/cron-expressions-cheatsheet.html">The cron expressions cheat sheet<em>cron · scheduling</em></a></li>
+        <li><a href="/cheatsheets/javascript-regex-cheatsheet.html">The JavaScript regex cheat sheet<em>JavaScript · RegExp</em></a></li>
+        <li><a href="/cheatsheets/jwt-claims-and-headers-cheatsheet.html">The JWT claims and headers cheat sheet<em>Auth · JWT</em></a></li>
+        <li><a href="/cheatsheets/base64-url-encoding-cheatsheet.html">The Base64 vs Base64URL cheat sheet<em>Encoding · Base64</em></a></li>
+        <li><a href="/cheatsheets/unix-timestamp-epoch-cheatsheet.html">The Unix timestamp cheat sheet<em>Time · Unix epoch</em></a></li>
+        <li><a href="/cheatsheets/http-status-codes-cheatsheet.html">The HTTP status codes cheat sheet<em>HTTP · APIs</em></a></li>
+        <li><a href="/cheatsheets/semver-versioning-cheatsheet.html">The SemVer ranges cheat sheet<em>Versioning · SemVer</em></a></li>
+        <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
+        <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
+        <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All thirty, on the cheat-sheet hub<em>One page each</em></a></li>
+      </ul>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> Every line, pattern and token on this page was run or read on 12 December 2026 and the page names the runtime it was run in. Another version, implementation or provider can behave differently — a cron dialect, a browser engine, a JWT library, a distro's patch of chmod — so check the behaviour on the system you actually ship to. The tools linked here are static HTML files that do their work in your tab: there is no upload endpoint and no account behind them. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the sheet, then trade on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/cheatsheets/">Cheat sheets</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

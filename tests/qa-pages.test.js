@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 907 URLs, the one hundred and one /qa/ URLs
+     7. Sitemap and hub agree: 909 URLs, the one hundred and one /qa/ URLs
         once each with 2026-12-10 as lastmod, the hub listing all one
         hundred, and each answer linking the hub and the other ninety-nine.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -55,6 +55,18 @@ const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
 const ADSENSE = "ca-pub-5516996710274122";
 const TODAY = "2026-12-10";
+
+/* Two answers had a fact corrected on 2026-12-12 after a verification pass:
+   the structuredClone page promised the clone was the faster of the two on a
+   large object (Node 22.14.0 measured the JSON round trip level at 1 MB and
+   15-20% ahead at 5.6 MB), and the set -e page said dash has no pipefail at
+   all (dash has taken it since Debian 0.5.12-7). Their dateModified moves to
+   the correction date; datePublished and the other ninety-nine stay where
+   they were. */
+const MODIFIED = {
+  "javascript-structuredclone-vs-json-roundtrip": "2026-12-12",
+  "shell-set-e-does-not-exit": "2026-12-12"
+};
 
 /* The four desks, exactly as the 578 other pages on the site print them
    (scan/, errors/, glossary/, compare/, guides/, badge/). The href strings
@@ -382,7 +394,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a FAQPage is in the graph", !!faq);
   ok(slug + ": a BreadcrumbList is in the graph", !!crumbs);
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
-  ok(slug + ": the page is dated " + TODAY, !!web && web.dateModified === TODAY, web && web.dateModified);
+  ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -484,7 +496,7 @@ ok("the hub links all four desks in both shapes",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 907 URLs", locs.length === 907, locs.length);
+ok("sitemap.xml holds 909 URLs", locs.length === 909, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the one hundred and one /qa/ URLs", qaUrls.length === 101, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 101, qaUrls.length - new Set(qaUrls).size);

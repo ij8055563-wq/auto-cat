@@ -171,7 +171,10 @@ function head(p) {
         isPartOf: { "@id": SITE + "/#website" },
         inLanguage: "en",
         datePublished: TODAY,
-        dateModified: TODAY,
+        /* 2026-12-12: a page whose facts were corrected after it was answered
+           says so, without moving datePublished or rewriting the other
+           ninety-nine pages' dateModified on the way past. */
+        dateModified: p.modified || TODAY,
         breadcrumb: { "@id": url + "#breadcrumb" }
       },
       {
@@ -347,6 +350,10 @@ function blockHtml(b) {
     b.table.rows.forEach(r => { out += `          <tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>\n`; });
     out += `        </tbody>\n      </table>\n`;
   }
+  /* 2026-12-12: a paragraph that belongs under the table or the code, the
+     way the /cheatsheets/ builder already renders one. No page used it
+     before, so adding it changes no other file. */
+  (b.after || []).forEach(t => { out += `      <p>${inline(t)}</p>\n`; });
   if (b.note) out += `      <div class="note"><p>${inline(b.note)}</p></div>\n`;
   if (b.warn) out += `      <div class="warn"><p><b>Careful.</b> ${inline(b.warn)}</p></div>\n`;
   return out;

@@ -38,10 +38,10 @@
 const TODAY = "2026-12-12";
 
 const HUB = {
-  title: "Developer Cheat Sheets: TypeScript, jq, OpenSSH, tar, sed | AutoCat",
-  desc: "Twenty-eight sheets: TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, Cron, Regex, JWT, Base64, HTTP, SemVer, ISO 8601, CSV, jq, ssh, Compose, journalctl, OpenSSL, tar, psql, chmod, sed, find.",
-  keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet, jq cheat sheet, ssh keys cheat sheet, ssh config cheat sheet, docker compose cheat sheet, journalctl cheat sheet, openssl x509 cheat sheet, tar cheat sheet, gzip cheat sheet, psql cheat sheet, chmod cheat sheet, linux permissions cheat sheet, sed cheat sheet, find cheat sheet, xargs cheat sheet",
-  lede: "Eighteen sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, and an unquoted variable that becomes five arguments. Every example was run or read on 10 December 2026 and names the runtime it came from."
+  title: "Developer Cheat Sheets: TypeScript, nginx, CSP, tar | AutoCat",
+  desc: "Thirty sheets: TypeScript, Python, curl, Linux, Git, Docker, SQL, Bash, Cron, Regex, JWT, Base64, HTTP, SemVer, ISO 8601, CSV, jq, ssh, Compose, journalctl, OpenSSL, tar, psql, chmod, sed, find, HTTP headers, nginx.",
+  keywords: "developer cheat sheets, typescript cheat sheet, python cheat sheet, curl cheat sheet, linux cheat sheet, git cheat sheet, docker cheat sheet, sql cheat sheet, bash cheat sheet, cron expressions cheat sheet, javascript regex cheat sheet, jwt claims cheat sheet, base64url cheat sheet, unix timestamp cheat sheet, http status codes cheat sheet, semver ranges cheat sheet, iso 8601 cheat sheet, csv escaping cheat sheet, bash quoting cheat sheet, jq cheat sheet, ssh keys cheat sheet, ssh config cheat sheet, docker compose cheat sheet, journalctl cheat sheet, openssl x509 cheat sheet, tar cheat sheet, gzip cheat sheet, psql cheat sheet, chmod cheat sheet, linux permissions cheat sheet, sed cheat sheet, find cheat sheet, xargs cheat sheet, http security headers cheat sheet, content security policy cheat sheet, nginx config cheat sheet, nginx location priority, proxy_pass trailing slash, add_header inheritance",
+  lede: "Thirty sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, an unquoted variable that becomes five arguments, a proxy_pass whose trailing slash rewrites the path, and an add_header one block adds until the inherited ones are gone. Every example was run or read on 10 or 12 December 2026 and names the runtime it came from."
 };
 
 const PAGES = [
@@ -2566,6 +2566,14 @@ PAGES.unshift(...PAGES3);
 const { PAGES4 } = require("./cheatsheets-pages.batch4.js");
 const { PAGES5 } = require("./cheatsheets-pages.batch5.js");
 PAGES.unshift(...PAGES4, ...PAGES5);
+
+/* the last two of the shelf, 2026-12-12: the response headers that decide
+   framing, script and leakage, and the nginx directives that decide which
+   block runs and which path the application sees. They close the shelf at
+   thirty and sit at the back of the hub because each one is the sheet a
+   reader arrives at after the tool sheet, not instead of it. */
+const { PAGES6 } = require("./cheatsheets-pages.batch6.js");
+PAGES.push(...PAGES6);
 
 /* the date each page went live, which is not the date it was last
    rebuilt: the eighteen of 2026-12-10 keep that as their datePublished

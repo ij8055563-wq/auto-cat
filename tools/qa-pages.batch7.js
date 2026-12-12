@@ -1125,6 +1125,7 @@ module.exports = [
   {
     slug: "javascript-structuredclone-vs-json-roundtrip",
     group: "developer",
+    modified: "2026-12-12",
     tag: "JavaScript · copying",
     question: "Is JSON.parse(JSON.stringify(x)) a safe deep copy?",
     shortQ: "structuredClone against a JSON round trip",
@@ -1180,16 +1181,33 @@ module.exports = [
       {
         h: "Choosing between them",
         p: [
-          "If the value is plain JSON data — strings, numbers, booleans, null, arrays, objects — the two are equivalent and the round trip is cheaper on an old engine. The moment a Date, a Map, a typed array or a BigInt is in play, the round trip is a silent conversion and <code>structuredClone</code> is the copy.",
+          "If the value is plain JSON data — strings, numbers, booleans, null, arrays, objects — the two are equivalent in what they produce, and the round trip is not the slower of the two: on the measured shapes above it is level at a megabyte and 15 to 20 percent ahead at five. The clone is not the cheaper choice there, only the more faithful one. The moment a Date, a Map, a typed array or a BigInt is in play, the round trip is a silent conversion and <code>structuredClone</code> is the copy.",
           "The exception is a value that must cross a network anyway: <code>JSON.parse(JSON.stringify(x))</code> is the closest thing you can run locally to what the server will do, which makes it the right choice for a test that has to fail the same way production fails.",
         ],
         warn: "<code>structuredClone</code> does not copy functions, DOM nodes, WeakMap, WeakSet or class prototypes, and it drops symbol-keyed properties. Its errors are the useful part: a copy that throws tells you the object is not plain data.",
       },
       {
-        h: "What it costs",
+        h: "What it costs, measured",
         p: [
-          "On the values above, the JSON round trip serializes to text and parses back, so it pays for a string of the whole object; <code>structuredClone</code> copies the internal structure directly. For a 1 MB JSON object the difference is a factor of two to three in time, and on a modern engine <code>structuredClone</code> is the faster of the two as well as the more correct.",
+          "Node v22.14.0, 12 December 2026: each shape copied alone in one process, twenty warm-up copies first, then the median of nine timed runs taken in three separate sessions. The ranges below are those session medians, so the noise is in the numbers rather than hidden behind one reading.",
         ],
+        table: {
+          head: ["Value", "Size as JSON", "JSON round trip", "structuredClone"],
+          rows: [
+            ["10 rows of small objects", "978 B", "0.01 ms", "0.01 ms"],
+            ["1,000 rows", "104 KB", "0.83 ms", "0.85–0.87 ms"],
+            ["10,000 rows", "1.08 MB", "9.79–11.26 ms", "8.87–8.98 ms"],
+            ["50,000 rows", "5.58 MB", "49.60–54.12 ms", "60.52–65.85 ms"],
+            ["a flat array of 100,000 numbers", "589 KB", "3.72–3.83 ms", "2.51–2.60 ms"],
+            ["20,000 strings of 40 characters", "949 KB", "2.33–2.40 ms", "0.98–1.04 ms"],
+            ["10,000 rows each holding a <code>Date</code>", "439 KB", "9.96–10.19 ms", "4.55–4.80 ms"],
+          ],
+        },
+        after: [
+          "The shape decides, not the size. Where the data is a long run of one primitive — numbers, strings — the clone wins by half again to two and a half times, because it never builds the text in between. Where the data is tens of thousands of small objects, the round trip is level at a megabyte and clearly ahead at five: 49.6–54.1 ms against 60.5–65.9 ms, 15 to 20 percent, in all three sessions.",
+          "So the earlier version of this page was wrong to promise a factor of two or three in the clone's favour, and wrong to call it the faster of the two on any large object. The honest rule is the one the rest of the page already argues: pick <code>structuredClone</code> for what it keeps, not for speed. If the copy sits on a hot path, time the shape you actually copy — a factor of two in either direction is inside the table above.",
+        ],
+        warn: "A <code>Date</code> is where correctness and speed point the same way: the clone is twice as fast on the 10,000-row object above <i>and</i> keeps the <code>Date</code>, while the round trip spends that time formatting 10,000 timestamps into strings it will never convert back.",
       },
     ],
     faq: [
@@ -1757,11 +1775,12 @@ module.exports = [
   {
     slug: "shell-set-e-does-not-exit",
     group: "developer",
+    modified: "2026-12-12",
     tag: "Shell · scripts",
     question: "Why does set -e not stop my script when a command fails?",
     shortQ: "Why set -e does not stop the script",
     title: "set -e: The Failures It Ignores, Measured | AutoCat",
-    desc: "set -e exits on a bare failing command and not on a pipeline, a condition, a tested command or a local assignment. Eleven cases run in bash and dash, with the two-line fix.",
+    desc: "set -e exits on a bare failing command and not on a pipeline, a condition, a tested command or a local assignment. Eleven cases run in bash, and dash's newer pipefail measured beside them.",
     keywords: "set -e not working, bash errexit pitfalls, set -o pipefail, local assignment masks exit code, errexit subshell, shell script stop on error",
     lede: "The option is called errexit and it does less than its name suggests: it applies to commands whose status nobody is looking at. The moment a status is tested — by an if, by &&, by a pipeline, by local — set -e steps aside and the script continues.",
     short: [
@@ -1821,7 +1840,26 @@ module.exports = [
             "# exits 1 before the echo",
           ],
         },
-        note: "dash behaves the same way for the local form, and it has no pipefail at all: <code>set -e; false | true</code> survives in dash with no option that changes it.",
+        note: "dash masks the local assignment the same way: <code>local x=$(false) || echo caught</code> printed <code>after []</code> and the script carried on. The pipeline half has moved, though: dash accepts <code>set -o pipefail</code> from Debian's 0.5.12-7 (May 2024) onwards, and on the dash this page was checked against, <code>set -eo pipefail; false | true</code> exits 1 exactly as bash does.",
+      },
+      {
+        h: "The same script under sh, measured",
+        p: [
+          "Every line below is a separate <code>dash</code> invocation with the option at the front, run on 12 December 2026 against the dash of a Debian-built container. It repeats the two rows people actually rely on, and says what a <code>#!/bin/sh</code> script gets on a current system.",
+        ],
+        code: {
+          lines: [
+            "set -e; false | true; echo survived              # survived, exit 0 - the last command succeeded",
+            "set -eo pipefail; false | true; echo survived    # no output, exit 1, as in bash",
+            "set -o pipefail; (exit 4) | (exit 3); echo rc=$?  # rc=3, the rightmost failure, as in bash",
+            "set -o pipefail; true | (exit 5) | true; echo rc=$?   # rc=5",
+            "set -o | grep pipefail                          # pipefail        off",
+          ],
+        },
+        after: [
+          "dash's option is not a different feature wearing the same name: it takes the status of the rightmost failing command in the pipeline, which is what bash's <code>pipefail</code> does, row for row. What differs is where it exists. The option reached Debian as 0.5.12-7 on 18 May 2024 and Ubuntu as 0.5.12-9 in 24.04, so a host on Debian 12 or Ubuntu 22.04 can still have a dash without it: there <code>set -eo pipefail</code> does not quietly do less, the option itself is the error, and with <code>-e</code> already set the script stops on its first line.",
+        ],
+        warn: "That is the portability trap in both directions. A script written for a new dash dies on an old one at line one; a script written for an old one goes on reporting success for a pipeline that failed. <code>set -e</code> alone behaves the same everywhere, which is why the table above is still the part that matters - the option is the part worth checking with <code>dash -c 'set -o pipefail'</code> before you ship."
       },
       {
         h: "What to use instead",
@@ -1835,7 +1873,7 @@ module.exports = [
       { q: "Is set -e the same as set -o errexit?", a: "Yes, two spellings of one option. The name errexit is closer to what it does: exit when an unchecked command fails, not when any command fails." },
       { q: "Why did set -e not stop my function?", a: "Because the function was called in a tested position — on the left of &&, inside an if, or with ! in front — and bash then ignores failures throughout the call. Call it as a plain command to get the behaviour." },
       { q: "Should I use set -e in every script?", a: "It is a reasonable default for a short script with pipefail, and a poor substitute for checking the steps that matter. Anything that writes, deploys or deletes should test the specific command that could half-finish." },
-      { q: "Does set -e work in dash and sh?", a: "Partly. dash supports set -e for bare commands and exempts the same tested positions, but it has no pipefail, so a failing command early in a pipeline is invisible in dash no matter what you set." },
+      { q: "Does set -e work in dash and sh?", a: "Partly, and less badly than this page used to say. dash exits on a bare failing command and exempts the same tested positions as bash, so the eleven cases read the same under sh. On pipefail the answer has changed: dash has no such option before Debian's 0.5.12-7 (May 2024), and from that version on <code>set -o pipefail</code> works and returns the rightmost failure exactly as bash's does. Check the dash you ship on with <code>dash -c 'set -o pipefail'</code>; on an older one, that line is itself the error." },
     ],
     links: [
       { h: "/cheatsheets/bash-cheat-sheet.html", t: "Bash, on one page", d: "The options, the test syntax and the traps that go with errexit." },

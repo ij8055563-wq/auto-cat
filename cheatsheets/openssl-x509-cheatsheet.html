@@ -110,6 +110,22 @@
             "@type": "Answer",
             "text": "Because SNI decides which certificate a shared address returns. openssl s_client -connect host:443 without -servername host asks for the default certificate; a browser sends the name. Add -servername, and on a host with several names check the one you actually use — the www and the apex are two different matches against the same SAN list."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did s_client exit 0 when the certificate failed verification?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the connection succeeded and s_client does not treat a verification error as a failed connection. Without -verify_return_error it prints Verify return code: 18 (self-signed certificate) and exits 0; add the flag and the same host exits 1. A check that reads only the exit code needs the flag, or it needs to grep the return code line."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I still need -inform DER to read a .der file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not on OpenSSL 3.5.7: the format is detected from the first bytes, PEM first and DER after it, so openssl x509 -in cert.der works and the 3.5 manual says so in as many words. On 1.1.1 and earlier the manual's default is PEM and the flag was required. Passing -inform DER still works on a DER file and still fails on a PEM one, so a script that already has it need not change."
+          }
         }
       ]
     },
@@ -176,7 +192,7 @@
 
     <p class="lg-eyebrow">Cheat sheet · OpenSSL · X.509</p>
     <h1>OpenSSL x509 cheat sheet: reading a certificate, the SAN a CN lacks, and the expiry check</h1>
-    <p class="lg-meta">Checked 12 December 2026 · OpenSSL 3.5.7, run on 12 December 2026 (the live chain read with s_client against autocatsol.com:443 that day) · <a href="/cheatsheets/">all twenty-eight sheets</a></p>
+    <p class="lg-meta">Checked 12 December 2026 · OpenSSL 3.5.7, run on 12 December 2026 (the live chain read with s_client against autocatsol.com:443 that day) · <a href="/cheatsheets/">all thirty sheets</a></p>
     <p class="lg-lede">A certificate is three things a reader needs and a lot of machinery around them: who it is for, who signed it, and when it stops being valid. The three checks a client actually makes are the ones people skip when testing — the name has to be in the SAN extension, the chain has to reach a trust anchor, and the clock has to be inside the validity window — and the first of those is why a certificate that <code>openssl verify</code> calls OK is still refused by a browser. Every command and every output on this page was run with OpenSSL 3.5.7 on 12 December 2026, including one live handshake with autocatsol.com.</p>
 
     <!-- ======================= THE THREE LINES ======================= -->
@@ -186,7 +202,7 @@
       <ul>
         <li><b>A name has to be in the SAN.</b> <code>req -x509 -subj "/CN=example.test"</code> writes a certificate with no extensions at all, and a browser refuses it whatever the CN says: <code>-addext "subjectAltName=DNS:example.test"</code> is the line that makes it usable.</li>
         <li><b><code>-checkend</code> is the expiry test, not <code>-dates</code>.</b> <code>openssl x509 -in cert.pem -noout -checkend 86400</code> exits 0 with <code>Certificate will not expire</code> and 1 with <code>Certificate will expire</code> — the exit code is what a monitor branches on, the sentence is what a human reads.</li>
-        <li><b>PEM and DER are the same certificate.</b> PEM is Base64 between <code>-----BEGIN CERTIFICATE-----</code> lines; DER is the same bytes without the wrapper. <code>-inform DER</code> is required to read back what <code>-outform DER</code> wrote, and the two files for one certificate differ in size.</li>
+        <li><b>PEM and DER are the same certificate, and 3.5.7 reads either one.</b> PEM is Base64 between <code>-----BEGIN CERTIFICATE-----</code> lines; DER is the same bytes without the wrapper. <code>openssl x509 -in cert.der</code> opens DER with no flag, and <code>-inform DER</code> is only needed on 1.1.1 and earlier, whose manual says "the default format is PEM".</li>
       </ul>
     </section>
 
@@ -306,6 +322,60 @@ date -d "$(openssl x509 -in c3.pem -noout -enddate | cut -d= -f2)" +%s
 1828569674</code></pre>
       <p>The PEM file is bigger because Base64 costs four bytes for every three and the wrapper adds lines; the certificate is the same DER inside. The epoch at the end is what a monitor stores: <code>-checkend</code> answers now, and a stored number answers the question in nine days without holding the file.</p>
 
+      <h2>One flag that is no longer needed, and the one that is still wrong</h2>
+      <p>For years <code>openssl x509 -in cert.der</code> answered <code>unable to load certificate</code> and the fix was <code>-inform DER</code>. On OpenSSL 3.5.7 the input format is worked out from the first bytes: PEM is tried first and DER after it, so the flag is optional. The 3.5 manual says so in as many words — <code>-inform DER|PEM</code> is "the input file format to use; by default PEM is tried first" — and the 3.0 manual said the format was "unspecified by default", while the 1.1.1 manual still reads "the default format is PEM", which is why the advice about the flag is everywhere and only half true now.</p>
+      <p>What has not changed is that the flag, when you do pass it, is believed: <code>-inform DER</code> on a PEM file is the same old error, and now it prints the decoder's own explanation instead of stopping at the first line.</p>
+      <pre><code>openssl req -x509 -newkey rsa:2048 -keyout c.key -out c.pem -days 30 -nodes -subj "/CN=example.test"
+openssl x509 -in c.pem -outform DER -out c.der
+ls -l c.pem c.der
+-rw-r--r-- 1 user user  787 Dec 12 10:26 c.der
+-rw-r--r-- 1 user user 1123 Dec 12 10:26 c.pem
+
+# no -inform: 3.5.7 reads the DER on its own
+openssl x509 -in c.der -noout -subject
+subject=CN=example.test
+echo "exit=$?"
+exit=0
+
+# the flag is still accepted, and still narrows the decoder
+openssl x509 -inform DER -in c.der -noout -subject
+subject=CN=example.test
+
+# and passing it over a PEM file fails, as it always did
+openssl x509 -inform DER -in c.pem -noout -subject
+Could not find certificate from c.pem
+4017A2F0277F0000:error:1E08010C:DECODER routines:OSSL_DECODER_from_bio:unsupported:../crypto/encode_decode/decoder_lib.c:104:No supported data to decode.  Input type: DER, Input structure: Certificate
+echo "exit=$?"
+exit=1</code></pre>
+      <div class="note"><p>A pipeline or a here-document reads DER through standard input just as well: <code>cat c.der | openssl x509 -noout -subject</code> printed the same subject with no flag. The size difference is Base64, not content — four characters for every three bytes, plus the header and footer lines.</p></div>
+
+      <h2>The exit code that says the handshake worked and nothing else</h2>
+      <p><code>s_client</code> reports a verification failure on stdout and exits 0 anyway: without <code>-verify_return_error</code> it does not turn a bad certificate into a failed connection, because the connection did succeed. A monitor that reads <code>$?</code> from <code>s_client</code> therefore passes a host with a self-signed certificate, an expired chain or a name that does not match — the sentence it needed was on the line above the one it checked.</p>
+      <p>The measurement below is a self-signed server on the loopback interface and two clients against it, so the failure is the certificate and nothing else.</p>
+      <pre><code>openssl s_server -accept 14443 -cert c.pem -key c.key -www &amp;
+
+echo | openssl s_client -connect 127.0.0.1:14443 2&gt;&amp;1 | grep 'Verify return code'
+Verify return code: 18 (self-signed certificate)
+echo | openssl s_client -connect 127.0.0.1:14443 &gt;/dev/null 2&gt;&amp;1; echo "exit=$?"
+exit=0
+
+echo | openssl s_client -connect 127.0.0.1:14443 -verify_return_error &gt;/dev/null 2&gt;&amp;1; echo "exit=$?"
+exit=1
+
+# nothing listening is also 1, which is the point of the column below
+echo | openssl s_client -connect 127.0.0.1:1 &gt;/dev/null 2&gt;&amp;1; echo "exit=$?"
+exit=1</code></pre>
+      <div class="tbl"><table>
+        <thead><tr><th>Exit status</th><th>What it establishes</th></tr></thead>
+        <tbody>
+          <tr><td><code>0</code></td><td>a TCP connection was made and a TLS handshake finished — the certificate may have failed verification on any point</td></tr>
+          <tr><td><code>0</code> plus <code>Verify return code: 0</code></td><td>the chain reached a trust store on this machine, on this clock, for this purpose</td></tr>
+          <tr><td><code>1</code> with <code>-verify_return_error</code></td><td>a verification error aborted the handshake: self-signed (18), expired (10), hostname mismatch (62)</td></tr>
+          <tr><td><code>1</code> without the flag</td><td>the connection or the handshake failed — a closed port returns this too, so it separates "connected" from "did not", not "trusted" from "untrusted"</td></tr>
+        </tbody>
+      </table></div>
+      <div class="warn"><p><b>Careful.</b> <code>-verify_return_error</code> aborts the handshake, so a script that reads the certificate afterwards gets nothing: <code>-showcerts</code> and the s_client output on a failing host stop at the error. Run it as the check (<code>if ! openssl s_client … -verify_return_error</code>) and run the reading separately when the check passes.</p></div>
+
     </article>
 
 <section aria-labelledby="h-related">
@@ -336,6 +406,14 @@ date -d "$(openssl x509 -in c3.pem -noout -enddate | cut -d= -f2)" +%s
       <details>
         <summary>Why does s_client show a different certificate than the browser?</summary>
         <p>Because SNI decides which certificate a shared address returns. <code>openssl s_client -connect host:443</code> without <code>-servername host</code> asks for the default certificate; a browser sends the name. Add <code>-servername</code>, and on a host with several names check the one you actually use — the <code>www</code> and the apex are two different matches against the same SAN list.</p>
+      </details>
+      <details>
+        <summary>Why did s_client exit 0 when the certificate failed verification?</summary>
+        <p>Because the connection succeeded and <code>s_client</code> does not treat a verification error as a failed connection. Without <code>-verify_return_error</code> it prints <code>Verify return code: 18 (self-signed certificate)</code> and exits 0; add the flag and the same host exits 1. A check that reads only the exit code needs the flag, or it needs to grep the return code line.</p>
+      </details>
+      <details>
+        <summary>Do I still need -inform DER to read a .der file?</summary>
+        <p>Not on OpenSSL 3.5.7: the format is detected from the first bytes, PEM first and DER after it, so <code>openssl x509 -in cert.der</code> works and the 3.5 manual says so in as many words. On 1.1.1 and earlier the manual's default is PEM and the flag was required. Passing <code>-inform DER</code> still works on a DER file and still fails on a PEM one, so a script that already has it need not change.</p>
       </details>
     </section>
 
@@ -369,7 +447,9 @@ date -d "$(openssl x509 -in c3.pem -noout -enddate | cut -d= -f2)" +%s
         <li><a href="/cheatsheets/iso-8601-date-time-cheatsheet.html">The ISO 8601 and Date.parse cheat sheet<em>Dates · ISO 8601</em></a></li>
         <li><a href="/cheatsheets/csv-escaping-rfc4180-cheatsheet.html">The CSV RFC 4180 escaping cheat sheet<em>CSV · RFC 4180</em></a></li>
         <li><a href="/cheatsheets/shell-quoting-bash-cheatsheet.html">The shell quoting cheat sheet<em>Shell · quoting</em></a></li>
-        <li><a href="/cheatsheets/">All twenty-eight, on the cheat-sheet hub<em>One page each</em></a></li>
+        <li><a href="/cheatsheets/http-headers-security-cheatsheet.html">The HTTP security headers cheat sheet<em>HTTP · security headers</em></a></li>
+        <li><a href="/cheatsheets/nginx-config-cheatsheet.html">The nginx config cheat sheet<em>nginx · configuration</em></a></li>
+        <li><a href="/cheatsheets/">All thirty, on the cheat-sheet hub<em>One page each</em></a></li>
       </ul>
     </section>
 

@@ -46,7 +46,7 @@
       },
       "inLanguage": "en",
       "datePublished": "2026-12-10",
-      "dateModified": "2026-12-10",
+      "dateModified": "2026-12-12",
       "breadcrumb": {
         "@id": "https://autocatsol.com/qa/javascript-structuredclone-vs-json-roundtrip.html#breadcrumb"
       }
@@ -221,12 +221,27 @@ structuredClone(p).x                              // 1  (data kept, prototype lo
       <div class="note"><p>Symbols are dropped by both, and getters are evaluated by both: a property that computes on read becomes a fixed value in the copy.</p></div>
 
       <h2>Choosing between them</h2>
-      <p>If the value is plain JSON data — strings, numbers, booleans, null, arrays, objects — the two are equivalent and the round trip is cheaper on an old engine. The moment a Date, a Map, a typed array or a BigInt is in play, the round trip is a silent conversion and <code>structuredClone</code> is the copy.</p>
+      <p>If the value is plain JSON data — strings, numbers, booleans, null, arrays, objects — the two are equivalent in what they produce, and the round trip is not the slower of the two: on the measured shapes above it is level at a megabyte and 15 to 20 percent ahead at five. The clone is not the cheaper choice there, only the more faithful one. The moment a Date, a Map, a typed array or a BigInt is in play, the round trip is a silent conversion and <code>structuredClone</code> is the copy.</p>
       <p>The exception is a value that must cross a network anyway: <code>JSON.parse(JSON.stringify(x))</code> is the closest thing you can run locally to what the server will do, which makes it the right choice for a test that has to fail the same way production fails.</p>
       <div class="warn"><p><b>Careful.</b> <code>structuredClone</code> does not copy functions, DOM nodes, WeakMap, WeakSet or class prototypes, and it drops symbol-keyed properties. Its errors are the useful part: a copy that throws tells you the object is not plain data.</p></div>
 
-      <h2>What it costs</h2>
-      <p>On the values above, the JSON round trip serializes to text and parses back, so it pays for a string of the whole object; <code>structuredClone</code> copies the internal structure directly. For a 1 MB JSON object the difference is a factor of two to three in time, and on a modern engine <code>structuredClone</code> is the faster of the two as well as the more correct.</p>
+      <h2>What it costs, measured</h2>
+      <p>Node v22.14.0, 12 December 2026: each shape copied alone in one process, twenty warm-up copies first, then the median of nine timed runs taken in three separate sessions. The ranges below are those session medians, so the noise is in the numbers rather than hidden behind one reading.</p>
+      <table>
+        <thead><tr><th>Value</th><th>Size as JSON</th><th>JSON round trip</th><th>structuredClone</th></tr></thead>
+        <tbody>
+          <tr><td>10 rows of small objects</td><td>978 B</td><td>0.01 ms</td><td>0.01 ms</td></tr>
+          <tr><td>1,000 rows</td><td>104 KB</td><td>0.83 ms</td><td>0.85–0.87 ms</td></tr>
+          <tr><td>10,000 rows</td><td>1.08 MB</td><td>9.79–11.26 ms</td><td>8.87–8.98 ms</td></tr>
+          <tr><td>50,000 rows</td><td>5.58 MB</td><td>49.60–54.12 ms</td><td>60.52–65.85 ms</td></tr>
+          <tr><td>a flat array of 100,000 numbers</td><td>589 KB</td><td>3.72–3.83 ms</td><td>2.51–2.60 ms</td></tr>
+          <tr><td>20,000 strings of 40 characters</td><td>949 KB</td><td>2.33–2.40 ms</td><td>0.98–1.04 ms</td></tr>
+          <tr><td>10,000 rows each holding a <code>Date</code></td><td>439 KB</td><td>9.96–10.19 ms</td><td>4.55–4.80 ms</td></tr>
+        </tbody>
+      </table>
+      <p>The shape decides, not the size. Where the data is a long run of one primitive — numbers, strings — the clone wins by half again to two and a half times, because it never builds the text in between. Where the data is tens of thousands of small objects, the round trip is level at a megabyte and clearly ahead at five: 49.6–54.1 ms against 60.5–65.9 ms, 15 to 20 percent, in all three sessions.</p>
+      <p>So the earlier version of this page was wrong to promise a factor of two or three in the clone's favour, and wrong to call it the faster of the two on any large object. The honest rule is the one the rest of the page already argues: pick <code>structuredClone</code> for what it keeps, not for speed. If the copy sits on a hot path, time the shape you actually copy — a factor of two in either direction is inside the table above.</p>
+      <div class="warn"><p><b>Careful.</b> A <code>Date</code> is where correctness and speed point the same way: the clone is twice as fast on the 10,000-row object above <i>and</i> keeps the <code>Date</code>, while the round trip spends that time formatting 10,000 timestamps into strings it will never convert back.</p></div>
 
     </article>
 
