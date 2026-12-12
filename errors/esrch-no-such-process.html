@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESRCH: No such process — the PID Was Already Gone</title>
+<meta name="description" content="ESRCH is errno 3: the process id you signalled no longer exists. The kill, pidfd and waitpid results measured here, why a zombie still answers, and the race behind it.">
+<meta name="keywords" content="esrch, no such process, errno 3, kill no such process, processlookuperror, esrch node, waitpid echild, zombie process kill, pidfd_open esrch, kill 0">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors120a">
+<link rel="canonical" href="https://autocatsol.com/errors/esrch-no-such-process.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ESRCH: No such process — the PID Was Already Gone">
+<meta property="og:description" content="ESRCH is errno 3: the process id you signalled no longer exists. The kill, pidfd and waitpid results measured here, why a zombie still answers, and the race behind it.">
+<meta property="og:url" content="https://autocatsol.com/errors/esrch-no-such-process.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ESRCH: No such process — the PID Was Already Gone">
+<meta name="twitter:description" content="ESRCH is errno 3: the process id you signalled no longer exists. The kill, pidfd and waitpid results measured here, why a zombie still answers, and the race behind it.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#webpage",
+      "url": "https://autocatsol.com/errors/esrch-no-such-process.html",
+      "name": "ESRCH: No such process — the PID Was Already Gone",
+      "description": "ESRCH is errno 3: the process id you signalled no longer exists. The kill, pidfd and waitpid results measured here, why a zombie still answers, and the race behind it.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ESRCH — ESRCH — the process id pointed at nothing"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ESRCH error",
+          "item": "https://autocatsol.com/errors/esrch-no-such-process.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#howto",
+      "name": "Handle No such process in five steps",
+      "description": "Decide whether the pid should have existed, then make the answer safe instead of retrying a number that may be reused.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read which call returned it",
+          "text": "kill and pidfd_open give ESRCH 3; waitpid gives ECHILD 10 for a pid that is not your child. The call tells you what the process relationship was.",
+          "url": "https://autocatsol.com/errors/esrch-no-such-process.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Decide whether gone is success",
+          "text": "For a stop or cleanup path, ESRCH is the desired end state. Treat it as success and delete the stale pid file rather than reporting a failure.",
+          "url": "https://autocatsol.com/errors/esrch-no-such-process.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Replace the check with a handle",
+          "text": "A pidfd names the process, not the number, so it cannot signal a reused pid. Use pidfd_open where the platform offers it and treat its ESRCH as already gone.",
+          "url": "https://autocatsol.com/errors/esrch-no-such-process.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Make pid files self-verifying",
+          "text": "Store the process start time or a random token beside the pid, and compare it before signalling, so a reused number is detected instead of trusted.",
+          "url": "https://autocatsol.com/errors/esrch-no-such-process.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Keep gone, unknown and forbidden apart",
+          "text": "ESRCH is gone, EPERM is not yours, a timeout is unknown. Collapsing them into one retry branch is how a supervisor ends up signalling the wrong process.",
+          "url": "https://autocatsol.com/errors/esrch-no-such-process.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does ESRCH mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is errno 3, No such process: the pid named by the call does not exist at that moment. Measured here, os.kill(999999, 0) and os.pidfd_open(999999) both raised errno 3, while os.waitpid on the same pid raised ECHILD 10 because it is not a child of the caller."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does kill say No such process for a process I just started?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the process already exited. A fork that fails early, a command that is not found, or a crash before it writes its pid all leave the parent holding a number that no longer exists, and the first signal after that returns ESRCH."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a zombie process count as existing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Measured here, a child in state Z answered kill -0 until its parent reaped it with waitpid; only afterwards did the same pid raise ESRCH. A zombie holds a pid and no resources, so existence and usefulness are different questions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can ESRCH mean the wrong process was signalled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No — that is what ESRCH prevents. The dangerous case is the opposite: a pid that was reused, where the signal reaches a different process and no error is reported. A pidfd removes that risk; a pid number alone cannot."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/esrch-no-such-process.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>ESRCH</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 113 · Processes</p>
+      <h1>ESRCH — the process id pointed at nothing</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">No such process is the clearest error in the table and still surprises people, because the process was there a moment ago. Measured in this container, os.kill(999999, 0) raised errno 3, os.pidfd_open on the same id raised 3, and os.waitpid raised a different number entirely (ECHILD 10) — while a zombie child answered kill 0 happily until it was reaped, and then raised ESRCH like any other dead pid.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">ESRCH</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ESRCH is errno 3 on Linux, reported as No such process: a process-directed call named a pid that does not exist at the moment the kernel looked it up, because it has exited, been reaped, or never existed.</p>
+    </section>
+
+    <div class="toc">
+      <a href="epipe-broken-pipe.html">Broken pipe</a>
+      <a href="espipe-illegal-seek.html">Illegal seek</a>
+      <a href="etimedout.html">connect ETIMEDOUT</a>
+      <a href="/errors/">All 120 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The pid was valid when you read it and gone when you used it</h2>
+      <ul>
+        <li><b>What you see:</b> Python <code>ProcessLookupError: [Errno 3] No such process</code>; Node <code>ESRCH</code> with <code>errno -3</code> and the message <code>kill ESRCH</code>; a shell <code>kill: No such process</code> with exit 1.</li>
+        <li><b>It is not always a bug:</b> a supervisor that finds its child already gone gets ESRCH, and that is the correct answer — the state it wanted is the state it has.</li>
+        <li><b>A zombie still answers:</b> measured here, a child in state Z responded to <code>kill -0</code>; ESRCH arrived only after <code>waitpid</code> reaped it.</li>
+        <li><b>Different calls, different numbers:</b> <code>kill</code> and <code>pidfd_open</code> give ESRCH 3, while <code>waitpid</code> on the same pid gives ECHILD 10 — the child is not yours to wait for any more.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the kernel looks up</h2>
+      <p>A pid is an index into the kernel's process table, and the table reuses indices. When a call names a pid, the kernel looks it up, checks that the caller may act on it, and then acts. If the lookup finds nothing, the answer is ESRCH; if the lookup finds something but the caller lacks the right, the answer is EPERM 1 instead — measured here as EPERM for <code>kill(1, 0)</code> from uid 1000 and ESRCH for <code>kill(999999, 0)</code>.</p>
+      <table>
+        <thead><tr><th>Call, measured here</th><th>Pid state</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>os.kill(999999, 0)</code></td><td>never existed (pid_max is 32768)</td><td>errno 3 ESRCH, ProcessLookupError</td></tr>
+          <tr><td><code>os.pidfd_open(999999)</code></td><td>never existed</td><td>errno 3 ESRCH</td></tr>
+          <tr><td><code>os.waitpid(999999, 0)</code></td><td>not a child of this process</td><td>errno 10 ECHILD</td></tr>
+          <tr><td><code>process.kill(1, 0)</code> in Node</td><td>exists, not ours</td><td>EPERM, message <code>kill EPERM</code></td></tr>
+          <tr><td><code>kill -0</code> on a zombie child</td><td>exited, not reaped</td><td>success</td></tr>
+          <tr><td><code>kill -0</code> after <code>waitpid</code></td><td>reaped</td><td>errno 3 ESRCH</td></tr>
+          <tr><td><code>waitpid</code> after <code>waitpid</code></td><td>reaped</td><td>errno 10 ECHILD</td></tr>
+        </tbody>
+      </table>
+      <p>The zombie row is the one that explains most confusion. A process that has exited but whose parent has not collected its status still occupies a pid, so signalling it is legal and <code>kill -0</code> reports success. Only after the parent calls <code>waitpid</code> does the pid disappear — and then a check that succeeded a second ago returns ESRCH.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The check-then-signal race</h2>
+      <p>Almost every report of this error is a race with a name on it: the code reads a pid from a file, a database row or a supervisor's state, checks that it is alive, and then signals it. Between the check and the signal the process may exit — and a pid is reusable, so the signal may also land on a completely different process that was given the same number.</p>
+      <ol>
+        <li>Read the pid from where it is stored.</li>
+        <li>Call <code>kill(pid, 0)</code> to test existence — this is the step that usually returns ESRCH.</li>
+        <li>Do some work: build a command, wait for a lock, log the decision.</li>
+        <li>Call <code>kill(pid, SIGTERM)</code> — and by now the pid may be gone or reused.</li>
+      </ol>
+      <p>The fix is not a longer check. A pidfd, opened with <code>os.pidfd_open</code> or the equivalent, is a handle to that specific process rather than to the number: signalling through it cannot reach a process that reused the pid, and the ESRCH from <code>pidfd_open</code> itself is a clean answer that the process is already gone. Measured here, <code>pidfd_open(999999)</code> raised ESRCH 3, the same number as <code>kill</code>, from a call that cannot be confused by reuse.</p>
+      <div class="note"><p>A pid file is a name, and names get reused. If a service writes its pid to a file, the file also needs the process start time or a random token in it, so the reader can tell <i>my process</i> from <i>some process with the same number</i>.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>When ESRCH is the right answer</h2>
+      <p>Supervisors, shutdown scripts and cleanup jobs ask about processes that are allowed to be gone. Treating ESRCH as a failure turns a normal shutdown into a red alert, and worse, into a retry loop that keeps asking about a pid that will never come back.</p>
+      <ul>
+        <li><b>Stop a service:</b> ESRCH means it already stopped; the desired state is reached.</li>
+        <li><b>Reap a child:</b> a parent that waits twice gets ECHILD 10, not ESRCH — the child is reaped, so it is no longer a child either.</li>
+        <li><b>Clean up a pid file:</b> ESRCH is the signal to delete the file, with the start-time check above to be sure the file is not describing a new process.</li>
+        <li><b>Health checks:</b> an ESRCH from a liveness probe is the answer <i>not running</i>, which is different from <i>could not ask</i> — an EPERM or a timeout must not be collapsed into the same branch.</li>
+      </ul>
+      <p>The distinction that keeps supervisors honest is between <i>gone</i> and <i>unknown</i>. ESRCH is gone. EPERM means a process exists but is not yours to signal, and a timeout means the answer never came. A retry policy that treats all three the same either kills a live process or waits forever on a dead one.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>In containers and across namespaces</h2>
+      <p>Inside a container the pid you see may be a pid in a different namespace than the one the host uses, and a process that the host calls 4242 can be pid 7 inside. A signal sent with the wrong namespace's number reaches nothing, and the errno is ESRCH — correct, and completely uninformative about the process the operator meant.</p>
+      <p>Container runtimes also reap aggressively: pid 1 in a container that exits takes its children with it, so a supervisor inside the container can see a whole group of pids vanish at once and get ESRCH for each. Measured here, <code>pid_max</code> reads 32768, so reuse is not rare on a busy host: 32,768 numbers are cycled by every process the machine starts.</p>
+      <p>One more case worth naming: a pid read from an old log. The log line is honest, the pid was real, and the process ended hours ago. ESRCH is the only sensible answer, and the interesting question is why a job was still trying to signal it.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What ESRCH cannot tell you</h2>
+      <p>It cannot tell you when the process exited, how it exited, or whether it ever existed. It cannot tell you whether the pid has been reused — that is the dangerous case, and ESRCH is the safe side of it: the call that returns ESRCH definitely did nothing. And it cannot tell you whether the process is a zombie: a zombie answers, so ESRCH means the parent has already collected it or the process never was.</p>
+      <p>It also cannot tell you whether your signal would have been permitted. That check comes after the lookup, so a live process owned by another user gives EPERM, not ESRCH. A log that shows ESRCH therefore says one thing only: at the moment of the call, the number pointed at nothing.</p>
+      <p class="fine">Measured on 12 December 2026 in this container: Linux 6.12.118, Python 3.12.16, Node v22.14.0, bash 5.2.37, uid 1000, with a child process spawned and reaped to produce the zombie rows.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Handle No such process in five steps</h2>
+      <p>Decide whether the pid should have existed, then make the answer safe instead of retrying a number that may be reused.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read which call returned it.</b> kill and pidfd_open give ESRCH 3; waitpid gives ECHILD 10 for a pid that is not your child. The call tells you what the process relationship was.</li>
+        <li id="step-2"><b>Decide whether gone is success.</b> For a stop or cleanup path, ESRCH is the desired end state. Treat it as success and delete the stale pid file rather than reporting a failure.</li>
+        <li id="step-3"><b>Replace the check with a handle.</b> A pidfd names the process, not the number, so it cannot signal a reused pid. Use pidfd_open where the platform offers it and treat its ESRCH as already gone.</li>
+        <li id="step-4"><b>Make pid files self-verifying.</b> Store the process start time or a random token beside the pid, and compare it before signalling, so a reused number is detected instead of trusted.</li>
+        <li id="step-5"><b>Keep gone, unknown and forbidden apart.</b> ESRCH is gone, EPERM is not yours, a timeout is unknown. Collapsing them into one retry branch is how a supervisor ends up signalling the wrong process.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/cron-parser.html">Cron parser</a></b><span>See whether the job that signals the pid is running after the process it expects has already ended.</span></div>
+        <div class="tool"><b><a href="/dev/timestamp-converter.html">Timestamp converter</a></b><span>Put the process exit and the signal attempt on one clock to measure the gap.</span></div>
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>Pull every No such process line out of a supervisor log with the pid and the time kept together.</span></div>
+        <div class="tool"><b><a href="/dev/json-formatter.html">JSON formatter</a></b><span>Read the supervisor's state file and see which pid it stored and when.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>ESRCH: questions people ask</h2>
+      <div class="qa"><b>What does ESRCH mean?</b><p>It is errno 3, No such process: the pid named by the call does not exist at that moment. Measured here, os.kill(999999, 0) and os.pidfd_open(999999) both raised errno 3, while os.waitpid on the same pid raised ECHILD 10 because it is not a child of the caller.</p></div>
+      <div class="qa"><b>Why does kill say No such process for a process I just started?</b><p>Because the process already exited. A fork that fails early, a command that is not found, or a crash before it writes its pid all leave the parent holding a number that no longer exists, and the first signal after that returns ESRCH.</p></div>
+      <div class="qa"><b>Does a zombie process count as existing?</b><p>Yes. Measured here, a child in state Z answered kill -0 until its parent reaped it with waitpid; only afterwards did the same pid raise ESRCH. A zombie holds a pid and no resources, so existence and usefulness are different questions.</p></div>
+      <div class="qa"><b>Can ESRCH mean the wrong process was signalled?</b><p>No — that is what ESRCH prevents. The dangerous case is the opposite: a pid that was reused, where the signal reaches a different process and no error is reported. A pidfd removes that risk; a pid number alone cannot.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 120 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="epipe-broken-pipe.html"><b>EPIPE · Broken pipe</b><span>EPIPE is errno 32: a write went to a pipe whose reader is gone. Measured in Python and Node, why SIGPIPE is ignored, and why retrying is the wrong fix.</span></a></li>
+          <li><a href="espipe-illegal-seek.html"><b>ESPIPE · Illegal seek</b><span>ESPIPE is errno 29: lseek or pread on a pipe, FIFO or socket that has no file offset. The measured calls, the Node wording, and what to do instead of seeking.</span></a></li>
+          <li><a href="etimedout.html"><b>ETIMEDOUT · connect ETIMEDOUT</b><span>ETIMEDOUT is errno 110: the kernel gave up on a connect after its SYN retries. Why it takes about two minutes, when the 'timeout' event is a different thing.</span></a></li>
+          <li><a href="/errors/"><b>All 120 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 120 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      <a href="err-module-not-found-esm.html"><code>ERR_MODULE_NOT_FOUND</code> Cannot find module (ESM)</a>
+      <a href="econnreset.html"><code>ECONNRESET</code> read ECONNRESET / socket hang up</a>
+      <a href="etimedout.html"><code>ETIMEDOUT</code> connect ETIMEDOUT</a>
+      <a href="http-413-payload-too-large.html"><code>413</code> 413 Payload / Content Too Large</a>
+      <a href="http-405-method-not-allowed.html"><code>405</code> 405 Method Not Allowed</a>
+      <a href="window-is-not-defined.html"><code>window</code> ReferenceError: window is not defined</a>
+      <a href="assignment-to-constant-variable.html"><code>const</code> Assignment to constant variable</a>
+      <a href="domexception-the-operation-was-aborted.html"><code>AbortError</code> DOMException: The operation was aborted</a>
+      <a href="json-unexpected-string-in-json.html"><code>Unexpected string</code> Unexpected string in JSON at position</a>
+      <a href="err-cert-date-invalid.html"><code>ERR_CERT_DATE_INVALID</code> net::ERR_CERT_DATE_INVALID</a>
+      <a href="enoexec-exec-format-error.html"><code>ENOEXEC</code> Exec format error</a>
+      <a href="enotdir-not-a-directory.html"><code>ENOTDIR</code> Not a directory</a>
+      <a href="erofs-read-only-file-system.html"><code>EROFS</code> Read-only file system</a>
+      <a href="exdev-cross-device-link.html"><code>EXDEV</code> Invalid cross-device link</a>
+      <a href="eaddrnotavail-cannot-assign-requested-address.html"><code>EADDRNOTAVAIL</code> Cannot assign requested address</a>
+      <a href="enetunreach-network-is-unreachable.html"><code>ENETUNREACH</code> Network is unreachable</a>
+      <a href="sqlite-busy-database-is-locked.html"><code>SQLITE_BUSY</code> database is locked</a>
+      <a href="enospc-no-space-left-on-device.html"><code>ENOSPC</code> No space left on device</a>
+      <a href="epipe-broken-pipe.html"><code>EPIPE</code> Broken pipe</a>
+      <a href="emfile-too-many-open-files.html"><code>EMFILE</code> Too many open files</a>
+      <a href="eexist-file-exists.html"><code>EEXIST</code> File exists</a>
+      <a href="eacces-permission-denied.html"><code>EACCES</code> Permission denied</a>
+      <a href="esrch-no-such-process.html" aria-current="page"><code>ESRCH</code> No such process</a>
+      <a href="efbig-file-too-large.html"><code>EFBIG</code> File too large</a>
+      <a href="espipe-illegal-seek.html"><code>ESPIPE</code> Illegal seek</a>
+      <a href="enametoolong-file-name-too-long.html"><code>ENAMETOOLONG</code> File name too long</a>
+      <a href="python-unicodedecodeerror.html"><code>UnicodeDecodeError</code> codec can't decode byte</a>
+      <a href="python-keyerror.html"><code>KeyError</code> KeyError: the key is not there</a>
+      <a href="sqlite-constraint-unique.html"><code>UNIQUE</code> UNIQUE constraint failed</a>
+      <a href="http-431-request-header-fields-too-large.html"><code>431</code> Request Header Fields Too Large</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

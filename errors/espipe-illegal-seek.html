@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESPIPE: Illegal seek — a Pipe Has No Offset to Seek</title>
+<meta name="description" content="ESPIPE is errno 29: lseek or pread on a pipe, FIFO or socket that has no file offset. The measured calls, the Node wording, and what to do instead of seeking.">
+<meta name="keywords" content="espipe, illegal seek, errno 29, lseek pipe, pread pipe, fs.readsync espipe, seek on fifo, invalid seek node, pipe has no offset, rewind pipe">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-12-errors120a">
+<link rel="canonical" href="https://autocatsol.com/errors/espipe-illegal-seek.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="ESPIPE: Illegal seek — a Pipe Has No Offset to Seek">
+<meta property="og:description" content="ESPIPE is errno 29: lseek or pread on a pipe, FIFO or socket that has no file offset. The measured calls, the Node wording, and what to do instead of seeking.">
+<meta property="og:url" content="https://autocatsol.com/errors/espipe-illegal-seek.html">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — Solana error codes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="ESPIPE: Illegal seek — a Pipe Has No Offset to Seek">
+<meta name="twitter:description" content="ESPIPE is errno 29: lseek or pread on a pipe, FIFO or socket that has no file offset. The measured calls, the Node wording, and what to do instead of seeking.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="../guides/guides.css">
+<link rel="stylesheet" href="errors.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#webpage",
+      "url": "https://autocatsol.com/errors/espipe-illegal-seek.html",
+      "name": "ESPIPE: Illegal seek — a Pipe Has No Offset to Seek",
+      "description": "ESPIPE is errno 29: lseek or pread on a pipe, FIFO or socket that has no file offset. The measured calls, the Node wording, and what to do instead of seeking.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ESPIPE — ESPIPE — you asked a stream for a position it does not have"
+      },
+      "mainEntity": {
+        "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#howto"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-12",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Errors",
+          "item": "https://autocatsol.com/errors/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "ESPIPE error",
+          "item": "https://autocatsol.com/errors/espipe-illegal-seek.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#howto",
+      "name": "Fix Illegal seek in five steps",
+      "description": "Confirm the object is a stream, then change the design so nothing needs an offset.",
+      "totalTime": "PT3M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "The transaction signature or the error text"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — 176 free Solana tools"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Read the object type, not the path",
+          "text": "A pipe, a FIFO, a socket and a terminal have no offset. fstat on the descriptor says which kind you actually have.",
+          "url": "https://autocatsol.com/errors/espipe-illegal-seek.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Find the call that passes a position",
+          "text": "lseek, pread, or a read with an explicit position in Node. None of them can work on a stream, whatever the arguments.",
+          "url": "https://autocatsol.com/errors/espipe-illegal-seek.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Buffer in order instead",
+          "text": "Keep the bytes you need as they arrive rather than planning to return to them. A stream is read once by design.",
+          "url": "https://autocatsol.com/errors/espipe-illegal-seek.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Spool to a file when a reread is required",
+          "text": "Write the stream to a temporary file and seek in that. The data becomes seekable at the moment it becomes a file.",
+          "url": "https://autocatsol.com/errors/espipe-illegal-seek.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Keep reads and writes on the right descriptor",
+          "text": "A test that passes with a temp file and fails in production is usually reading a pipe where the test read a file. Test with a pipe too.",
+          "url": "https://autocatsol.com/errors/espipe-illegal-seek.html#step-5"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does ESPIPE mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is errno 29, Illegal seek: a seek or a positioned read was asked of an object with no file offset. Measured here, lseek and pread on a pipe read end, a unix socket and a FIFO all raised errno 29, while the same lseek on a regular file returned the offset."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Node say invalid seek instead of Illegal seek?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The text comes from libuv rather than the C library. Measured here, fs.readSync with an explicit position on a pipe raised code ESPIPE, errno -29, syscall read, message ESPIPE: invalid seek, read — the same errno as Python's OSError with Illegal seek."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I rewind a pipe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Once bytes are read from a pipe they are gone, and there is no position to return to. Spool the stream to a temporary file if a later part of the code needs to read the beginning again."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the same code work in a test and fail in production?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the test probably read a regular file while production reads a pipe or a socket. A positioned read works on a file and cannot work on a stream, so the object the descriptor points at is the difference."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "@id": "https://autocatsol.com/errors/espipe-illegal-seek.html#app",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/" aria-current="true">Errors</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/errors/">Errors</a><span class="sep">/</span><span>ESPIPE</span>
+    </nav>
+
+    <div class="cmp-hero g-hero er-hero">
+      <p class="lg-eyebrow">Error 115 · Pipes</p>
+      <h1>ESPIPE — you asked a stream for a position it does not have</h1>
+      <p class="lg-meta">Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A pipe carries bytes in order and forgets them; there is no offset to move, so lseek has nothing to do. Measured in this container, os.lseek on a pipe read end, on a unix socket and on a FIFO all raised errno 29 Illegal seek, and os.pread on the same pipe raised it too — while the identical lseek on a regular file returned the offset without complaint. Node reports the same number with a wording of its own: ESPIPE: invalid seek, read.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">ESPIPE</span>
+        <span class="cmp-badge free">Fix in 5 steps</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <!-- ======================= IN PLAIN WORDS ======================= -->
+    <section class="er-def" aria-label="In plain words">
+      <p class="er-def-k"><span class="dot" aria-hidden="true"></span>In plain words</p>
+      <p class="er-def-b">ESPIPE is errno 29 on Linux, reported as Illegal seek: a seek or a positioned read was asked of an object with no file offset — a pipe, a FIFO, a socket or a character device that does not support seeking.</p>
+    </section>
+
+    <div class="toc">
+      <a href="epipe-broken-pipe.html">Broken pipe</a>
+      <a href="emfile-too-many-open-files.html">Too many open files</a>
+      <a href="enametoolong-file-name-too-long.html">File name too long</a>
+      <a href="/errors/">All 120 errors</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+    </div>
+
+    <!-- ======================= SHORT ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>The object is a stream, so there is no offset to move</h2>
+      <ul>
+        <li><b>What you see:</b> Python <code>OSError: [Errno 29] Illegal seek</code>; Node <code>ESPIPE: invalid seek, read</code> with <code>errno -29</code> and <code>syscall 'read'</code>; a C program gets -1 and errno 29.</li>
+        <li><b>Which calls raise it:</b> <code>lseek</code>, <code>pread</code>, and a read that passes an explicit position — measured here on a pipe read end, a FIFO and a unix socket.</li>
+        <li><b>Reads without a position work:</b> a pipe delivers bytes in order, once, and the only position is <i>next</i>.</li>
+        <li><b>The fix is a different design:</b> buffer what you need, spool it to a temporary file, or split the stream — seeking is not available and cannot be added.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Why a pipe cannot seek</h2>
+      <p>A regular file is a collection of bytes with a current position, and the kernel can move that position anywhere because the data stays. A pipe is a kernel buffer between a writer and a reader: bytes are appended at one end, removed at the other, and forgotten once read. There is no byte zero to return to, so the call that would move a position has nothing to move.</p>
+      <table>
+        <thead><tr><th>Call, measured here</th><th>Object</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td><code>os.lseek(fd, 0, SEEK_SET)</code></td><td>pipe read end</td><td>errno 29 Illegal seek</td></tr>
+          <tr><td><code>os.lseek(fd, 0, SEEK_END)</code></td><td>pipe read end</td><td>errno 29</td></tr>
+          <tr><td><code>os.pread(fd, 3, 0)</code></td><td>pipe read end</td><td>errno 29</td></tr>
+          <tr><td><code>os.lseek(fd, 0, SEEK_SET)</code></td><td>unix socket fd</td><td>errno 29</td></tr>
+          <tr><td><code>os.lseek(fd, 0, SEEK_SET)</code></td><td>FIFO opened O_RDWR|O_NONBLOCK</td><td>errno 29</td></tr>
+          <tr><td><code>os.lseek(fd, 2, SEEK_SET)</code></td><td>regular file</td><td>returned 2</td></tr>
+        </tbody>
+      </table>
+      <p>The regular file row is the control: the same call, the same process, works when the object has an offset. So the error is about the kind of object, not about the file descriptor being invalid or the arguments being wrong. A descriptor on a pipe is a perfectly good descriptor; it is simply not seekable.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Node's wording is different, the number is the same</h2>
+      <p>In Node, passing an explicit position to a read on a pipe raises ESPIPE with the message <code>ESPIPE: invalid seek, read</code>. The description is libuv's, not glibc's: the C library says Illegal seek, and Node says invalid seek, while both carry errno 29 and Node adds the syscall it was attempting. A search for either sentence finds the same problem.</p>
+      <ul>
+        <li><b><code>fs.readSync(fd, buffer, 0, 1, 0)</code></b> passes position 0 explicitly and raises ESPIPE on a pipe.</li>
+        <li><b>The same call with <code>position</code> as <code>null</code></b> reads from the current position and succeeds on a pipe.</li>
+        <li><b>Streams do not seek at all</b>, so a stream API has no call that could raise this.</li>
+        <li><b>A read on a regular file with a position</b> is a positioned read and works, which is why the same code can pass a test with a file and fail in production with a pipe.</li>
+      </ul>
+      <div class="note"><p>That last point is the usual story behind this error: a unit test writes a temp file and reads it with a position, and the service reads from a pipe or a socket. The code is identical; only the object changed.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What to do instead of seeking</h2>
+      <ol>
+        <li>Read the stream in order and keep the bytes you need in a buffer, instead of planning to come back to them.</li>
+        <li>If you must reread, spool the stream to a temporary file first — a file has an offset, and every seek works on it.</li>
+        <li>Split the work at the producer: ask for a range, a page or a line count instead of reading everything and seeking back.</li>
+        <li>Keep the framing: a length prefix or a delimiter lets a reader find the next record without moving to a byte position.</li>
+        <li>If a tool takes an offset and the input is a pipe, hand it a file descriptor that is a file — a temporary file, or a process substitution that writes to one.</li>
+      </ol>
+      <p>The pipe buffer here is 65536 bytes, measured with F_GETPIPE_SZ. That number matters because a reader that stops reading fills it, and the writer blocks; a design that expects to skip ahead and come back also expects the writer to wait, which is not a property a pipe offers.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The neighbours that are not ESPIPE</h2>
+      <p>A read on a pipe can fail for reasons that are not about seeking, and the number tells you which one. EPIPE 32 is a write whose reader has gone; EBADF 9 is a descriptor that is not open; EAGAIN 11 is a non-blocking read with nothing available yet. ESPIPE is specifically the offset question and nothing else.</p>
+      <table>
+        <thead><tr><th>Errno</th><th>What happened</th><th>What to change</th></tr></thead>
+        <tbody>
+          <tr><td>ESPIPE 29</td><td>a seek or positioned read on a stream</td><td>stop seeking; buffer or spool</td></tr>
+          <tr><td>EPIPE 32</td><td>a write after the reader closed</td><td>handle the closed reader; ignore SIGPIPE</td></tr>
+          <tr><td>EBADF 9</td><td>the descriptor is closed or not open for this access</td><td>check the fd and how it was opened</td></tr>
+          <tr><td>EAGAIN 11</td><td>non-blocking and nothing to read yet</td><td>wait for readiness instead of retrying in a loop</td></tr>
+        </tbody>
+      </table>
+      <p>The reason to keep them apart is that only one of them is fixed by changing the object. A spool file fixes ESPIPE; it does nothing for EPIPE, and a retry loop fixes neither.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What ESPIPE cannot tell you</h2>
+      <p>It cannot tell you how many bytes the stream has carried, how many are still buffered, or whether the producer is still writing. It cannot tell you that the data is lost — nothing was read, so nothing was consumed — and it cannot tell you which end of the pipe raised it, because both ends are the same object to the kernel.</p>
+      <p>It also cannot tell you that a file would have worked. A character device such as a terminal is not seekable either, and a sparse file is seekable but a hole read returns zeros. The safe assumption is that only a regular file has a reliable offset, and only when nothing else is appending to it at the same time.</p>
+      <p class="fine">Measured on 12 December 2026 in this container: Linux 6.12.118, Python 3.12.16 on os.pipe, socketpair and os.mkfifo descriptors, Node v22.14.0 reading stdin from a shell pipe, with a regular-file control in the same process.</p>
+    </section>
+
+    <!-- ======================= THE FIX ======================= -->
+    <section class="cmp-section" aria-label="The fix">
+      <h2>Fix Illegal seek in five steps</h2>
+      <p>Confirm the object is a stream, then change the design so nothing needs an offset.</p>
+      <ol class="steps">
+        <li id="step-1"><b>Read the object type, not the path.</b> A pipe, a FIFO, a socket and a terminal have no offset. fstat on the descriptor says which kind you actually have.</li>
+        <li id="step-2"><b>Find the call that passes a position.</b> lseek, pread, or a read with an explicit position in Node. None of them can work on a stream, whatever the arguments.</li>
+        <li id="step-3"><b>Buffer in order instead.</b> Keep the bytes you need as they arrive rather than planning to return to them. A stream is read once by design.</li>
+        <li id="step-4"><b>Spool to a file when a reread is required.</b> Write the stream to a temporary file and seek in that. The data becomes seekable at the moment it becomes a file.</li>
+        <li id="step-5"><b>Keep reads and writes on the right descriptor.</b> A test that passes with a temp file and fails in production is usually reading a pipe where the test read a file. Test with a pipe too.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Check it free in AutoCat</h2>
+      <p>Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/dev/base64-url.html">Base64 encoder</a></b><span>Check the stream's bytes on the way through, without needing to seek back to them.</span></div>
+        <div class="tool"><b><a href="/dev/word-counter.html">Word counter</a></b><span>Count what a pipe actually delivered, so a short stream is visible without an offset.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>Compare what two runs of the same stream produced, since neither can be rewound.</span></div>
+        <div class="tool"><b><a href="/dev/regex-tester.html">Regex tester</a></b><span>Pull every Illegal seek line out of a log with the descriptor and the call kept together.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">26 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">The error is fixed. The next move is on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>ESPIPE: questions people ask</h2>
+      <div class="qa"><b>What does ESPIPE mean?</b><p>It is errno 29, Illegal seek: a seek or a positioned read was asked of an object with no file offset. Measured here, lseek and pread on a pipe read end, a unix socket and a FIFO all raised errno 29, while the same lseek on a regular file returned the offset.</p></div>
+      <div class="qa"><b>Why does Node say invalid seek instead of Illegal seek?</b><p>The text comes from libuv rather than the C library. Measured here, fs.readSync with an explicit position on a pipe raised code ESPIPE, errno -29, syscall read, message ESPIPE: invalid seek, read — the same errno as Python's OSError with Illegal seek.</p></div>
+      <div class="qa"><b>Can I rewind a pipe?</b><p>No. Once bytes are read from a pipe they are gone, and there is no position to return to. Spool the stream to a temporary file if a later part of the code needs to read the beginning again.</p></div>
+      <div class="qa"><b>Why does the same code work in a test and fail in production?</b><p>Because the test probably read a regular file while production reads a pipe or a socket. A positioned read works on a file and cannot work on a stream, so the object the descriptor points at is the difference.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Run the free check →</a>
+        <a class="btn" href="/errors/">All 120 errors →</a>
+      </div>
+    </section>
+
+    <!-- ======================= READ NEXT ======================= -->
+    <section class="related-cmp" aria-label="Related errors">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="epipe-broken-pipe.html"><b>EPIPE · Broken pipe</b><span>EPIPE is errno 32: a write went to a pipe whose reader is gone. Measured in Python and Node, why SIGPIPE is ignored, and why retrying is the wrong fix.</span></a></li>
+          <li><a href="emfile-too-many-open-files.html"><b>EMFILE · Too many open files</b><span>EMFILE is errno 24: this process is at its descriptor limit. Measured at 4078 of 4096 in Node and 61 of 64 in Python, plus how to find the leak.</span></a></li>
+          <li><a href="enametoolong-file-name-too-long.html"><b>ENAMETOOLONG · File name too long</b><span>ENAMETOOLONG is errno 36: a path component over 255 bytes or a path over 4096. The limits measured here, why Hangul costs three bytes a character, and the relative-path escape.</span></a></li>
+          <li><a href="/errors/"><b>All 120 errors</b><span>One page per message, with the fix and what it cannot tell you</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/glossary/">glossary</a> defines the terms these errors use, the <a href="/guides/">guides</a> go deeper on the methods, and the <a href="/scan/">token scans</a> apply the checks to 289 live tokens.</p>
+    </section>
+
+    <!-- ======================= ALL ERRORS ======================= -->
+    <section class="er-az" aria-label="All errors">
+      <h2>All 120 errors, A–Z</h2>
+      <div class="er-chips">
+      <a href="custom-program-error-0x1.html"><code>0x1</code> Custom program error 0x1</a>
+      <a href="slippage-tolerance-exceeded-6001.html"><code>6001</code> Slippage tolerance exceeded</a>
+      <a href="blockhash-not-found-expired.html"><code>Blockhash</code> Blockhash not found / expired</a>
+      <a href="account-not-initialized.html"><code>3012</code> AccountNotInitialized (3012)</a>
+      <a href="account-owned-by-wrong-program.html"><code>Owner</code> AccountOwnedByWrongProgram</a>
+      <a href="compute-budget-exceeded.html"><code>CU</code> Compute budget exceeded</a>
+      <a href="insufficient-lamports-for-rent.html"><code>Rent</code> Insufficient lamports for rent</a>
+      <a href="transaction-too-large.html"><code>1232 B</code> Transaction too large</a>
+      <a href="account-frozen-error.html"><code>17</code> Account is frozen</a>
+      <a href="rpc-429-rate-limit.html"><code>429</code> 429 Too Many Requests</a>
+      <a href="transaction-simulation-failed.html"><code>SIM</code> Transaction simulation failed</a>
+      <a href="token-account-not-found.html"><code>TANF</code> TokenAccountNotFoundError</a>
+      <a href="invalid-account-data.html"><code>IAD</code> InvalidAccountData</a>
+      <a href="program-failed-to-complete.html"><code>PFC</code> Program failed to complete</a>
+      <a href="no-record-of-prior-credit.html"><code>NRC</code> No record of a prior credit</a>
+      <a href="transaction-not-confirmed.html"><code>NCF</code> Transaction not confirmed</a>
+      <a href="signature-verification-failed.html"><code>SVF</code> Signature verification failed</a>
+      <a href="address-lookup-table-not-found.html"><code>ALT</code> Address lookup table not found</a>
+      <a href="incorrect-program-id.html"><code>IPI</code> IncorrectProgramId</a>
+      <a href="anchor-constraint-seeds-2006.html"><code>2006</code> AnchorError 2006 ConstraintSeeds</a>
+      <a href="wallet-sign-transaction-error.html"><code>WS</code> WalletSignTransactionError</a>
+      <a href="send-transaction-error.html"><code>STE</code> SendTransactionError</a>
+      <a href="anchor-constraint-mut-2000.html"><code>2000</code> AnchorError 2000 ConstraintMut</a>
+      <a href="anchor-constraint-signer-2002.html"><code>2002</code> AnchorError 2002 ConstraintSigner</a>
+      <a href="anchor-account-discriminator-mismatch-3002.html"><code>3002</code> AnchorError 3002 DiscriminatorMismatch</a>
+      <a href="jito-bundle-not-landed.html"><code>JITO</code> Jito bundle not landed</a>
+      <a href="insufficient-funds-for-fee.html"><code>FEE</code> Insufficient funds for fee</a>
+      <a href="account-already-in-use.html"><code>0x0</code> Account already in use</a>
+      <a href="wallet-not-connected-error.html"><code>WNC</code> WalletNotConnectedError</a>
+      <a href="solana-rpc-504-gateway-timeout.html"><code>504</code> RPC 504 Gateway Timeout</a>
+      <a href="invalid-instruction-data.html"><code>IID</code> InvalidInstructionData</a>
+      <a href="missing-required-signature.html"><code>MRS</code> MissingRequiredSignature</a>
+      <a href="not-enough-account-keys.html"><code>NEAK</code> NotEnoughAccountKeys</a>
+      <a href="unbalanced-instruction.html"><code>UNB</code> UnbalancedInstruction</a>
+      <a href="account-borrow-failed.html"><code>ABF</code> AccountBorrowFailed</a>
+      <a href="invalid-seeds.html"><code>ISD</code> InvalidSeeds</a>
+      <a href="token-2022-non-transferable.html"><code>T22N</code> NonTransferable</a>
+      <a href="token-2022-transfer-fee-withheld.html"><code>T22F</code> TransferFee</a>
+      <a href="token-2022-transfer-hook-failed.html"><code>T22H</code> TransferHook</a>
+      <a href="token-mint-mismatch.html"><code>MINT</code> MintMismatch</a>
+      <a href="pumpfun-transaction-failed.html"><code>PUMP</code> pump.fun failed</a>
+      <a href="jupiter-no-route-found.html"><code>JUP</code> No route</a>
+      <a href="network-request-failed.html"><code>NET</code> Network request failed</a>
+      <a href="node-is-behind.html"><code>BEHIND</code> Node is behind</a>
+      <a href="rpc-403-forbidden.html"><code>403</code> 403 Forbidden</a>
+      <a href="transaction-expired-nonce.html"><code>NONCE</code> Nonce used</a>
+      <a href="wallet-not-ready-error.html"><code>WNR</code> WalletNotReadyError</a>
+      <a href="anchor-error-account-space-2019.html"><code>2019</code> ConstraintSpace</a>
+      <a href="call-depth-exceeded.html"><code>CPI</code> Call depth</a>
+      <a href="privilege-escalation-error.html"><code>PRIV</code> PrivilegeEscalation</a>
+      <a href="custom-program-error-0x1770.html"><code>0x1770</code> Custom program error 6000</a>
+      <a href="anchor-account-did-not-deserialize-3003.html"><code>3003</code> AccountDidNotDeserialize (3003)</a>
+      <a href="token-error-0x4-owner-mismatch.html"><code>0x4</code> Token OwnerMismatch (0x4)</a>
+      <a href="program-does-not-exist.html"><code>PRG</code> ProgramAccountNotFound</a>
+      <a href="unknown-signer-error.html"><code>SIGN</code> unknown signer</a>
+      <a href="already-processed.html"><code>Processed</code> Already processed</a>
+      <a href="anchor-instruction-fallback-not-found-101.html"><code>101</code> InstructionFallbackNotFound</a>
+      <a href="instruction-error-arithmetic-overflow.html"><code>Arith</code> Arithmetic overflow</a>
+      <a href="instruction-error-reentrancy-not-allowed.html"><code>Reentry</code> Reentrancy not allowed</a>
+      <a href="instruction-error-account-not-executable.html"><code>NotExec</code> Account not executable</a>
+      <a href="json-rpc-method-not-found-32601.html"><code>-32601</code> Method not found</a>
+      <a href="json-rpc-invalid-params-32602.html"><code>-32602</code> Invalid params</a>
+      <a href="block-not-available-for-slot-32004.html"><code>-32004</code> Block not available</a>
+      <a href="unsupported-transaction-version-32015.html"><code>-32015</code> Unsupported transaction version</a>
+      <a href="transaction-history-not-available-32011.html"><code>-32011</code> Transaction history not available</a>
+      <a href="sanitize-failure.html"><code>Sanitize</code> Transaction failed to sanitize</a>
+      <a href="max-loaded-accounts-data-size-exceeded.html"><code>MLA</code> Loaded accounts data cap exceeded</a>
+      <a href="anchor-constraint-raw-2003.html"><code>2003</code> AnchorError 2003 ConstraintRaw</a>
+      <a href="json-rpc-internal-error-32603.html"><code>-32603</code> Internal error (-32603)</a>
+      <a href="external-account-data-modified.html"><code>EADM</code> ExternalAccountDataModified</a>
+      <a href="btoa-latin1-invalidcharactererror.html"><code>btoa</code> btoa: characters outside Latin1</a>
+      <a href="json-unexpected-token-lt.html"><code>JSON</code> Unexpected token '&lt;' in JSON</a>
+      <a href="jwt-malformed-invalid-signature.html"><code>JWT</code> jwt malformed / invalid signature</a>
+      <a href="base58-non-base58-character.html"><code>base58</code> Non-base58 character</a>
+      <a href="pdf-header-not-found.html"><code>%PDF</code> PDF header not found</a>
+      <a href="cron-invalid-field.html"><code>cron</code> Invalid cron field / bad minute</a>
+      <a href="failed-to-fetch.html"><code>fetch</code> TypeError: Failed to fetch</a>
+      <a href="module-not-found-cant-resolve.html"><code>module</code> Module not found: Can't resolve</a>
+      <a href="hydration-failed-text-content.html"><code>hydrate</code> Hydration failed: UI does not match</a>
+      <a href="eaddrinuse-address-already-in-use.html"><code>EADDRINUSE</code> EADDRINUSE: address already in use</a>
+      <a href="json-unexpected-end-of-input.html"><code>JSON.parse</code> Unexpected end of JSON input</a>
+      <a href="err-connection-refused.html"><code>Conn refused</code> net::ERR_CONNECTION_REFUSED</a>
+      <a href="cors-missing-allow-origin.html"><code>CORS</code> No Access-Control-Allow-Origin</a>
+      <a href="maximum-call-stack-size-exceeded.html"><code>RangeError</code> Maximum call stack size exceeded</a>
+      <a href="cannot-read-properties-of-undefined.html"><code>TypeError</code> Cannot read properties of undefined</a>
+      <a href="enoent-no-such-file-or-directory.html"><code>ENOENT</code> ENOENT: no such file or directory</a>
+      <a href="rangeerror-invalid-time-value.html"><code>Invalid Date</code> RangeError: Invalid time value</a>
+      <a href="err-ossl-evp-unsupported.html"><code>OpenSSL 3</code> error:0308010C:digital envelope routines</a>
+      <a href="javascript-heap-out-of-memory.html"><code>Heap OOM</code> JavaScript heap out of memory</a>
+      <a href="chunk-load-error.html"><code>ChunkLoad</code> ChunkLoadError: Loading chunk failed</a>
+      <a href="err-module-not-found-esm.html"><code>ERR_MODULE_NOT_FOUND</code> Cannot find module (ESM)</a>
+      <a href="econnreset.html"><code>ECONNRESET</code> read ECONNRESET / socket hang up</a>
+      <a href="etimedout.html"><code>ETIMEDOUT</code> connect ETIMEDOUT</a>
+      <a href="http-413-payload-too-large.html"><code>413</code> 413 Payload / Content Too Large</a>
+      <a href="http-405-method-not-allowed.html"><code>405</code> 405 Method Not Allowed</a>
+      <a href="window-is-not-defined.html"><code>window</code> ReferenceError: window is not defined</a>
+      <a href="assignment-to-constant-variable.html"><code>const</code> Assignment to constant variable</a>
+      <a href="domexception-the-operation-was-aborted.html"><code>AbortError</code> DOMException: The operation was aborted</a>
+      <a href="json-unexpected-string-in-json.html"><code>Unexpected string</code> Unexpected string in JSON at position</a>
+      <a href="err-cert-date-invalid.html"><code>ERR_CERT_DATE_INVALID</code> net::ERR_CERT_DATE_INVALID</a>
+      <a href="enoexec-exec-format-error.html"><code>ENOEXEC</code> Exec format error</a>
+      <a href="enotdir-not-a-directory.html"><code>ENOTDIR</code> Not a directory</a>
+      <a href="erofs-read-only-file-system.html"><code>EROFS</code> Read-only file system</a>
+      <a href="exdev-cross-device-link.html"><code>EXDEV</code> Invalid cross-device link</a>
+      <a href="eaddrnotavail-cannot-assign-requested-address.html"><code>EADDRNOTAVAIL</code> Cannot assign requested address</a>
+      <a href="enetunreach-network-is-unreachable.html"><code>ENETUNREACH</code> Network is unreachable</a>
+      <a href="sqlite-busy-database-is-locked.html"><code>SQLITE_BUSY</code> database is locked</a>
+      <a href="enospc-no-space-left-on-device.html"><code>ENOSPC</code> No space left on device</a>
+      <a href="epipe-broken-pipe.html"><code>EPIPE</code> Broken pipe</a>
+      <a href="emfile-too-many-open-files.html"><code>EMFILE</code> Too many open files</a>
+      <a href="eexist-file-exists.html"><code>EEXIST</code> File exists</a>
+      <a href="eacces-permission-denied.html"><code>EACCES</code> Permission denied</a>
+      <a href="esrch-no-such-process.html"><code>ESRCH</code> No such process</a>
+      <a href="efbig-file-too-large.html"><code>EFBIG</code> File too large</a>
+      <a href="espipe-illegal-seek.html" aria-current="page"><code>ESPIPE</code> Illegal seek</a>
+      <a href="enametoolong-file-name-too-long.html"><code>ENAMETOOLONG</code> File name too long</a>
+      <a href="python-unicodedecodeerror.html"><code>UnicodeDecodeError</code> codec can't decode byte</a>
+      <a href="python-keyerror.html"><code>KeyError</code> KeyError: the key is not there</a>
+      <a href="sqlite-constraint-unique.html"><code>UNIQUE</code> UNIQUE constraint failed</a>
+      <a href="http-431-request-header-fields-too-large.html"><code>431</code> Request Header Fields Too Large</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/errors/">Error codes</a>
+      <a href="/guides.html">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

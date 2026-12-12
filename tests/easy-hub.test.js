@@ -261,7 +261,7 @@ console.log("\n== discovery ==");
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 check("the sitemap lists /easy/ once", count(sm, "<loc>" + SITE + "/easy/</loc>"), 1);
 ok("the sitemap row carries this week's date", /<loc>https:\/\/autocatsol\.com\/easy\/<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/.test(sm));
-check("the sitemap holds 969 URLs", (sm.match(/<loc>/g) || []).length, 969);
+check("the sitemap holds 979 URLs", (sm.match(/<loc>/g) || []).length, 979);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
 ok("llms.txt says what the page is", /12 everyday jobs in plain words/i.test(llms));

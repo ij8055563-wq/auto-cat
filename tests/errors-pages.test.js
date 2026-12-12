@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the /errors/ cluster — one hundred and ten error pages plus a
+   Tests for the /errors/ cluster — one hundred and twenty error pages plus a
    hub: seventy from Solana's runtime, RPC and Anchor layers, thirty from the
-   browser, JavaScript, Node, the bundler, HTTP and TLS, and ten from the
-   errno layer underneath them.
+   browser, JavaScript, Node, the bundler, HTTP and TLS, ten from the errno
+   layer underneath them, and ten more from that layer plus Python's codec and
+   dict, SQLite's unique index and HTTP's header buffer.
 
    What the brief asks of each page: the message explained in plain words,
    a cause table, the fix as a numbered HowTo, the four referral desks,
@@ -43,7 +44,7 @@ var REF = [
 ];
 
 /* ---------- the data ---------- */
-ok("the error data has exactly 110 entries", ERRORS.length === 110, ERRORS.length);
+ok("the error data has exactly 120 entries", ERRORS.length === 120, ERRORS.length);
 ok("every slug is unique", new Set(ERRORS.map(function (t) { return t.slug; })).size === ERRORS.length);
 ok("the first ten slugs are the ones the first brief named", [
   "custom-program-error-0x1", "slippage-tolerance-exceeded-6001", "blockhash-not-found-expired",
@@ -344,6 +345,25 @@ var TWELFTH = ["enoexec-exec-format-error", "enotdir-not-a-directory",
   "enetunreach-network-is-unreachable", "sqlite-busy-database-is-locked",
   "enospc-no-space-left-on-device", "epipe-broken-pipe",
   "emfile-too-many-open-files"];
+var THIRTEENTH = ["eexist-file-exists", "eacces-permission-denied",
+  "esrch-no-such-process", "efbig-file-too-large", "espipe-illegal-seek",
+  "enametoolong-file-name-too-long", "python-unicodedecodeerror",
+  "python-keyerror", "sqlite-constraint-unique",
+  "http-431-request-header-fields-too-large"];
+ok("the ten messages to one hundred and twenty are the thirteenth wave", THIRTEENTH.length === 10 &&
+  THIRTEENTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
+ok("the thirteenth wave repeats no slug, code label or title — against all hundred and ten before it", (function () {
+  var before = ERRORS.filter(function (e) { return THIRTEENTH.indexOf(e.slug) === -1; });
+  var codes = {}, titles = {};
+  before.forEach(function (e) { codes[e.code] = 1; titles[e.title] = 1; });
+  var mine = {};
+  return THIRTEENTH.every(function (s) {
+    var e = ERRORS.filter(function (x) { return x.slug === s; })[0];
+    if (!e || codes[e.code] || titles[e.title] || mine[e.code] || mine[e.title]) return false;
+    mine[e.code] = 1; mine[e.title] = 1;
+    return true;
+  });
+})());
 ok("the ten errno messages are the twelfth wave", TWELFTH.length === 10 &&
   TWELFTH.every(function (s) { return ERRORS.some(function (e) { return e.slug === s; }); }));
 ok("the twelfth wave repeats no slug, code label or title — against all hundred before it", (function () {

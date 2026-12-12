@@ -29,8 +29,11 @@
    cluster to one hundred (ERR_MODULE_NOT_FOUND, ECONNRESET, ETIMEDOUT, 413,
    405, window is not defined, assignment to a constant, AbortError, an
    unexpected string in JSON and ERR_CERT_DATE_INVALID) in
-   tools/errors-pages.batch11.js. All of them are merged into the same
-   export.
+   tools/errors-pages.batch11.js; and the ten that take the cluster to one
+   hundred and twenty (EEXIST, EACCES, ENAMETOOLONG, ESRCH, EFBIG, ESPIPE,
+   Python's UnicodeDecodeError and KeyError, SQLite's UNIQUE constraint and
+   HTTP 431) in tools/errors-pages.batch13.js. All of them are merged into
+   the same export.
 
    Shape of one entry (the builder validates every field):
 
@@ -67,6 +70,7 @@ const { ERRORS9 } = require("./errors-pages.batch9.js");
 const { ERRORS10 } = require("./errors-pages.batch10.js");
 const { ERRORS11 } = require("./errors-pages.batch11.js");
 const { ERRORS12 } = require("./errors-pages.batch12.js");
+const { ERRORS13 } = require("./errors-pages.batch13.js");
 
 const TODAY = "2026-12-10";
 const MODIFIED = "2026-12-12";
@@ -1168,4 +1172,4 @@ const ERRORS = [
   }
 ];
 
-module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10, ERRORS11, ERRORS12), TODAY, MODIFIED, LAST_CHECKED };
+module.exports = { ERRORS: ERRORS.concat(ERRORS2, ERRORS3, ERRORS4, ERRORS5, ERRORS6, ERRORS7, ERRORS8, ERRORS9, ERRORS10, ERRORS11, ERRORS12, ERRORS13), TODAY, MODIFIED, LAST_CHECKED };

@@ -12,7 +12,7 @@
      · the site's own arithmetic agrees with the directories it describes:
        110 error pages in the home roadmap and the six i18n packs, 40
        cheat sheets in the twelve language roots, 42 guides everywhere,
-       969 sitemap URLs, and llms.txt inside its gzip budget
+       979 sitemap URLs, and llms.txt inside its gzip budget
      · both builders reproduce what is on disk (--check)
 
    Run:  node tests/guides-batch8.test.js
@@ -94,20 +94,20 @@ OTHER_CLUSTERS.forEach((dir) => {
 const errorPages = fs.readdirSync(path.join(ROOT, "errors")).filter((f) => f.endsWith(".html")).length - 1;
 const cheatSheets = fs.readdirSync(path.join(ROOT, "cheatsheets")).filter((f) => f.endsWith(".html")).length - 1;
 const guidesOnDisk = fs.readdirSync(path.join(ROOT, "guides")).filter((f) => f.endsWith(".html")).length - 1;
-ok("errors/ holds 110 pages", errorPages === 110, errorPages);
+ok("errors/ holds 120 pages", errorPages === 120, errorPages);
 ok("cheatsheets/ holds 40 pages", cheatSheets === 40, cheatSheets);
 ok("guides/ holds 42 pages", guidesOnDisk === 42, guidesOnDisk);
 
-ok("the home roadmap counts 110 error pages", home.indexOf("<b>110</b> error pages") !== -1);
-ok("no page or pack still says 100 error pages",
-  fs.readdirSync(path.join(ROOT, "i18n")).every((f) => read("i18n/" + f).indexOf("100 error pages") === -1) &&
-  home.indexOf("100 error pages") === -1);
+ok("the home roadmap counts 120 error pages", home.indexOf("<b>120</b> error pages") !== -1);
+ok("no page or pack still says 110 error pages",
+  fs.readdirSync(path.join(ROOT, "i18n")).every((f) => read("i18n/" + f).indexOf("110 error pages") === -1) &&
+  home.indexOf("110 error pages") === -1);
 
 const PACKS = ["es", "id", "ja", "ko", "vi", "zh"];
 PACKS.forEach((l) => {
   const json = read("i18n/" + l + ".json");
-  ok("i18n/" + l + " reports 110 error pages", /<b>110/.test(json));
-  ok("i18n/" + l + " reports 969 sitemap pages", json.indexOf("969") !== -1);
+  ok("i18n/" + l + " reports 120 error pages", /<b>120/.test(json));
+  ok("i18n/" + l + " reports 979 sitemap pages", json.indexOf("979") !== -1);
 });
 
 const ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
@@ -128,17 +128,17 @@ const SITE_FILES = ["index.html", "guides.html", "guides/index.html", "llms.txt"
 SITE_FILES.forEach((f) => {
   const s = read(f);
   ok(f + " carries no 18 cheat sheets", s.indexOf("18 cheat sheets") === -1);
-  ok(f + " carries no 100 error pages", s.indexOf("100 error pages") === -1);
+  ok(f + " carries no 110 error pages", s.indexOf("110 error pages") === -1);
   ok(f + " carries no 32 guides", s.indexOf("32 guides") === -1);
-  ok(f + " carries no 959 sitemap count", s.indexOf("959") === -1);
+  ok(f + " carries no 969 sitemap count", s.indexOf("969") === -1);
 });
 
-ok("sitemap.xml holds 969 URLs", (sm.match(/<loc>/g) || []).length === 969, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml holds 979 URLs", (sm.match(/<loc>/g) || []).length === 979, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt counts 42 guides", llms.indexOf("42 guides") !== -1 && llms.indexOf("Forty-two long-form guides") !== -1);
 /* the maintainer document, checked positively: it describes the tree it
    ships with, so a release that moves a count has to move this line too */
-ok("README.md counts 969 pages and 42 guides",
-  read("README.md").indexOf("969 pages") !== -1 && read("README.md").indexOf("42 + hub") !== -1);
+ok("README.md counts 979 pages and 42 guides",
+  read("README.md").indexOf("979 pages") !== -1 && read("README.md").indexOf("42 + hub") !== -1);
 const gz = zlib.gzipSync(llms, { level: 9 }).length;
 ok("llms.txt keeps its gzip budget", gz <= 8192, gz);
 /* the brief's rule for this release: no new llms.txt deep links, only the
@@ -159,4 +159,4 @@ if (failures) {
   console.error("\n" + failures + " guide-batch-8 check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll guide-batch-8 checks passed (10 guides, 42 in the cluster, 110 errors, 40 sheets, 969 URLs, llms.txt inside its budget).");
+console.log("\nAll guide-batch-8 checks passed (10 guides, 42 in the cluster, 110 errors, 40 sheets, 979 URLs, llms.txt inside its budget).");
