@@ -316,7 +316,7 @@ ok("the new section never prints a holder count",
 ok("the build stamp is live19a", html.indexOf('content="2026-12-08-live20b"') !== -1);
 ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1);
 ok("the page now says 171 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("176 Tools") !== -1);
-ok("the 26-command bot + 152-desk split is stated", html.indexOf("26 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
+ok("the 30-command bot + 152-desk split is stated", html.indexOf("30 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));
 check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
 

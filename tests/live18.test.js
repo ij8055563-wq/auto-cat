@@ -339,7 +339,7 @@ ok("BUILD matches it", html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1)
 ok("the page now says 171 free tools", html.indexOf("176 free tools") !== -1 && html.indexOf("61 free tools") === -1);
 ok("the navigation count moved with it", html.indexOf("🤖 176 Tools") !== -1 && html.indexOf("🤖 61 Tools") === -1);
 ok("the roadmap states the 176-tool shelf the plan actually ships", html.indexOf("176 tools</b> in the browser") !== -1 && html.indexOf("12 everyday") !== -1);
-ok("the 26-command bot + 152-desk split is stated", html.indexOf("26 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
+ok("the 30-command bot + 152-desk split is stated", html.indexOf("30 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
 ok("the tool lede names the new desks",
   html.indexOf("confluence matrix, the supply-lock monitor, the large-sell radar") !== -1);
 var ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "version.json"), "utf8"));

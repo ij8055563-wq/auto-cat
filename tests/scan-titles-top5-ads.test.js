@@ -250,7 +250,7 @@ var home = read("index.html");
   ok("index " + key + " says 176", !!m && /\b176\b/.test(m[1]), m && m[1].slice(0, 70));
 });
 ok("index structured data adds up to 176 (24 command cards + 152 desks)",
-  home.indexOf("26 Telegram commands in the bot, 24 of them with a card on this page, plus one hundred and fifty-two browser desks") !== -1);
+  home.indexOf("30 Telegram commands in the bot, 24 of them with a card on this page, plus one hundred and fifty-two browser desks") !== -1);
 
 var ai = read("ai.html");
 ok("ai.html says the terminal holds 176 tools", ai.indexOf("176 tools across 10 suites") !== -1);
@@ -261,8 +261,8 @@ ok("ai.html keeps its own 61-desk scope (the page really has 61 cards)",
   count(ai, "61 AI desks") >= 1 && count(ai, '<article class="tool"') === 61);
 
 var white = read("whitepaper.html");
-ok("the whitepaper says 24 command cards + 152 browser desks, 26 in the bot",
-  white.indexOf("152 browser desks and 24 command cards, with 26 commands in the bot") !== -1 && white.indexOf("147 more running in the browser") === -1);
+ok("the whitepaper says 24 command cards + 152 browser desks, 30 in the bot",
+  white.indexOf("152 browser desks and 24 command cards, with 30 commands in the bot") !== -1 && white.indexOf("147 more running in the browser") === -1);
 
 /* =====================================================================
    3. #86 — Popular scans today

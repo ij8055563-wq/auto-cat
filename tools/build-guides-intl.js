@@ -330,7 +330,7 @@ function ldFor(g) {
           "Whale cluster map and sell-impact simulator",
           "Pool-depth ladder and slippage simulator",
           "Net-ROI calculator and 8-point pre-trade gate",
-          "26 Telegram commands and a $10,000 paper arena"
+          "30 Telegram commands and a $10,000 paper arena"
         ],
         publisher: { "@id": SITE + "/#org" }
       },

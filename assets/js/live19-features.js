@@ -14,7 +14,7 @@
    return. A reading that is not there stays null and names its reason:
    no made-up zero, no "safe" verdict on a failed read. The DOM layer at
    the bottom renders the cards, the suite tabs and the search over all
-   176 tools (26 Telegram bot commands, 24 of them with a card here, + 152 browser desks).
+   176 tools (30 Telegram bot commands, 24 of them with a card here, + 152 browser desks).
    ===================================================================== */
 
 /* >>> live19-core */

@@ -18,7 +18,7 @@
      3. Every guide hub — the ten localized doors and the English one —
         sends a first-time reader to /easy/ from a line under its hero,
         and guides.css styles that line.
-     4. The roadmap cards describe what actually shipped (176 tools, 26
+     4. The roadmap cards describe what actually shipped (176 tools, 30
         bot commands, 12 everyday tools, 32 dev tools, 100 Q&A pages, 70
         error pages, 10 language hubs, 1000 pages), what is running
         (search SEO, Meta/YouTube shorts, 100+ media outreach, AdSense)
@@ -173,7 +173,7 @@ ok("the roadmap section is found", road.length > 800, road.length);
 ok("four phase cards", count(road, '<article class="phase') === 4);
 ok("the old 71-tool card title is gone", road.indexOf("71-Tool") === -1);
 ok("card 02 names the 176+ tool hub", /176\+ AI Tools, Everyday &amp; Dev Hub/.test(road));
-ok("card 02 counts the bot commands", road.indexOf("<b>26 free commands</b>") !== -1);
+ok("card 02 counts the bot commands", road.indexOf("<b>30 free commands</b>") !== -1);
 ok("card 02 counts 176 tools in the browser", road.indexOf("<b>176 tools</b> in the browser") !== -1);
 ok("card 02 names the 12 everyday tools at /easy/",
   road.indexOf("<b>12 everyday</b> ones at <b>/easy/</b>") !== -1);

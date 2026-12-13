@@ -24,13 +24,13 @@ The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one com
 Neither one asks for a wallet, an account or a single line of code:
 
 - **[🧸 Easy tools — autocatsol.com/easy/](https://autocatsol.com/easy/)** — 12 everyday jobs written in plain words: shrink a photo, make a QR code, count characters, split a bill, generate a password, convert units, work out a date, a percentage, a loan, a BMI, a time zone or a tip. Each one runs inside the tab and nothing is uploaded.
-- **[🤖 @autocat_sol_ai_bot on Telegram](https://t.me/autocat_sol_ai_bot)** — paste a coin's address into a chat and it answers with one colour and one sentence: 🟢 no known red flag · 🟡 the maker still holds a lever · 🔴 do not buy from this screen. Free, 26 commands, no wallet connection.
+- **[🤖 @autocat_sol_ai_bot on Telegram](https://t.me/autocat_sol_ai_bot)** — paste a coin's address into a chat and it answers with one colour and one sentence: 🟢 no known red flag · 🟡 the maker still holds a lever · 🔴 do not buy from this screen. Free, 30 commands, no wallet connection.
 
 ## Five ways in — every one free, none needs a wallet
 
 | Way in | What it is | Open it |
 | --- | --- | --- |
-| **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus the bot's 26 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
+| **▶ Live 176-tool terminal** | The whole toolkit on one static page: 152 browser desks plus the bot's 30 Telegram commands. Paste a CA or a wallet and the read is drawn in front of you. | [autocatsol.com](https://autocatsol.com/) |
 | **⚡ 1-second demo** | `/ai.html` — a short, policy-clean tour of the 61 AI research and data-analytics tools. One input, one press, the answer, then the full terminal is one click away. | [autocatsol.com/ai.html](https://autocatsol.com/ai.html) |
 | **🔖 1-click bookmarklet** | A one-line JavaScript bookmarklet: drag it to your bookmarks bar, press it on any token page (DexScreener, pump.fun, Solscan…) and the free scan opens with that address filled in. No extension, no install. | [autocatsol.com/bookmarklet.html](https://autocatsol.com/bookmarklet.html) |
 | **🧩 Chrome extension v1.0.0** | **AutoCat Quick Tools** — a 380-pixel popup, Manifest V3, **`"permissions": []` — it asks for nothing**, zero network code, zero storage, zero data collected. JSON format/minify/sort, UTF-8-safe Base64, Unix time, and a Solana contract address that opens the free scan. | [Policy /ext/privacy.html](https://autocatsol.com/ext/privacy.html) |
@@ -78,7 +78,7 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 
 ## The 176 tools, by category
 
-**176 = 24 Telegram command cards + 52 classic browser desks + 100 Live 19 suite tools.** The bot's menu lists 26 commands: the two extra, `/invite` and `/invites`, are invite mechanics rather than desks. The categories below are the navigation the site uses, so the table doubles as a map of the page.
+**176 = 24 Telegram command cards + 52 classic browser desks + 100 Live 19 suite tools.** The bot's menu lists 30 commands: the six with no desk card — `/invite`, `/invites`, `/tools`, `/ca`, `/site` and `/faq` — are invite mechanics and site doors rather than desks. The categories below are the navigation the site uses, so the table doubles as a map of the page.
 
 | Category | What it answers | Representative tools |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 | 💧 **Liquidity & execution math** | What does my own order do to the pool, and what will the exit cost? | Exit liquidity ($100 / $500 / $2,000 sell), slippage & price-impact simulator, whale exit & break-even simulator, MEV / sandwich scanner, multi-DEX liquidity & arbitrage radar, five-token risk matrix, priority fee & congestion, volatility-aware DCA planner, take-profit ladder |
 | 🎮 **Simulators & research** | How would this have gone, and where is the receipt? | $10K paper-trading arena, 1:1 token battle, strategy backtester & TP/SL lab, AI trade journal, one-click research report (.md / .json), fear & greed, upside simulator |
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
-| 🤖 **Telegram bot (26 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
+| 🤖 **Telegram bot (30 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
 ## The static site behind the terminal — 1000 pages
 
