@@ -294,18 +294,20 @@ var callSites = files.filter(function (rel) {
   return /acToolRun|acScanRun/.test(read(rel));
 });
 ok("no page calls a pixel hook it does not carry", callSites.length === 0, callSites);
-note("tool pages calling acToolRun now", ["dev/pdf-merge.html"]);
+note("tool pages calling acToolRun now", ["dev/pdf-merge.html", "ai.html"]);
 
 /* =====================================================================
    4b. the ToolRun hook is no longer dead: /dev/pdf-merge.html calls it
    =====================================================================
    The hook has existed since the block was written and nothing called it, so
-   ToolRun never reached Meta. The merge page is the one page in the pixel set
-   that runs a tool (the other three are a landing page, the /dev/ hub and the
-   /easy/ hub, whose twelve tools are twelve separate pages), so the wiring
-   lands there: one call after each finished run — merge, extract, split —
-   and never on load. The function itself is pulled out of the page and run
-   here, so what is proven is the call, not the string. */
+   ToolRun never reached Meta. Two pages in the pixel set actually run a tool:
+   the merge page (merge, extract, split) and /ai.html, whose terminal demo
+   reads a record in the tab. Both were wired — the merge page first, then the
+   terminal on 14 December — one call after each finished run and never on
+   load. The /dev/ and /easy/ hubs are left out on purpose: they list tools and
+   hand the visitor to a page, so a ToolRun there would count a page open as a
+   use. The function itself is pulled out of the page and run here, so what is
+   proven is the call, not the string. */
 var PM = read("dev/pdf-merge.html");
 var fnSrc = (PM.match(/function toolRan\(name\) \{\s*\n\s*if \(typeof window\.acToolRun === "function"\) window\.acToolRun\(name\);\s*\n  \}/) || [""])[0];
 ok("the merge page defines toolRan as a guarded single call", fnSrc.length > 0);
@@ -332,6 +334,39 @@ if (fnSrc) {
 });
 ok("three call sites and no fourth", (PM.match(/\btoolRan\("/g) || []).length === 3,
   (PM.match(/\btoolRan\("/g) || []).length);
+
+/* =====================================================================
+   4c. /ai.html's terminal counts a run the visitor asked for
+   =====================================================================
+   The terminal draws one read on load so the box is never empty. That draw
+   must not be a ToolRun, or every ad click would look like a tool use: the
+   rate this campaign is judged on would be 100% by construction. The four
+   runs a visitor can set off — "Read it", a sample tab, Ctrl/⌘+Enter, and the
+   "your own numbers" panel — each call the same guarded helper once. */
+var AT = read("ai.html");
+var atFn = (AT.match(/function toolRan\(name\) \{\n  if \(typeof window\.acToolRun === "function"\) window\.acToolRun\(name\);\n\}/) || [""])[0];
+ok("the terminal page defines toolRan as a guarded single call", atFn.length > 0);
+if (atFn) {
+  var tsent = [];
+  new Function("window", atFn + "\nreturn toolRan;")({ acToolRun: function (n) { tsent.push(n); } })("ai-terminal");
+  ok("the terminal's toolRan sends the tool name once", tsent.length === 1 && tsent[0] === "ai-terminal", tsent);
+  var atThrew = false;
+  try { new Function("window", atFn + "\nreturn toolRan;")({})("ai-terminal"); }
+  catch (e) { atThrew = true; }
+  ok("without the pixel the terminal keeps drawing results", atThrew === false);
+}
+var atCalls = (AT.match(/toolRan\("ai-terminal(-series)?"\)/g) || []).length;
+ok("the terminal counts the four runs a visitor can ask for", atCalls === 4, atCalls);
+var atRun = (AT.match(/function run\(\) \{\n([\s\S]*?)\n  \}/) || [])[1] || "";
+ok("run() itself stays quiet — the boot draw is not a use",
+  atRun.length > 0 && atRun.indexOf("toolRan") === -1, atRun.length);
+ok("the boot draw still shows the sample read on open",
+  AT.indexOf("if (input) run();") !== -1 &&
+  AT.indexOf("if (input) run();   /* the link sample") !== -1);
+var series = AT.indexOf('toolRan("ai-terminal-series")');
+ok("the \"your own numbers\" run reports itself after the read is drawn",
+  series !== -1 && AT.lastIndexOf('out.innerHTML = "<b>"', series) !== -1 &&
+  series - AT.lastIndexOf('out.innerHTML = "<b>"', series) < 1000);
 
 /* =====================================================================
    5. an ID that is not an ID turns the pixel off entirely

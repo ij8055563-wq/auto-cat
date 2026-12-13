@@ -49,7 +49,7 @@ const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const { TARGETS, LABELS } = require("../tools/footer-more.js");
-const AI_HASH = "caed704a114bac55ae4636544526359ac496e562300b6882d3cd31222719ee7e"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift */
+const AI_HASH = "596c1783af348456ffbbdb8076379ee62b7b5ce28e00ce5eabdfe5f9f3859150"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift */
 
 let failures = 0;
 function ok(label, cond, extra) {

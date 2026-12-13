@@ -358,7 +358,7 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-check("ai.html is byte-for-byte unchanged", aiHash, "caed704a114bac55ae4636544526359ac496e562300b6882d3cd31222719ee7e");
+check("ai.html is byte-for-byte unchanged", aiHash, "596c1783af348456ffbbdb8076379ee62b7b5ce28e00ce5eabdfe5f9f3859150");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

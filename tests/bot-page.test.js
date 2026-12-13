@@ -8,8 +8,9 @@
    It was outside the index (noindex,follow) until 2026-12-10, when the
    playbook 251 work found an outside article pointing its canonical here;
    it is index,follow now and listed in the 749-URL sitemap, so this test
-   is the one place that holds the page honest: every one of the bot's 26
-   menu commands must be described, the one-click group link must be
+   is the one place that holds the page honest: every one of the bot's 30
+   menu commands (26 until the 14 December room update added /tools /ca
+   /site /faq) must be described, the one-click group link must be
    exact, and the page must stay clean — no scripts, no trackers, no
    third-party assets.
 
@@ -64,20 +65,21 @@ ok("no third-party stylesheet", !/<link[^>]+rel="stylesheet"[^>]+href="https?:/.
 ok("no tracking host rides along", !/googletagmanager|google-analytics|gtag\(|fbq\(|clarity\.ms|plausible|matomo|hotjar/i.test(html));
 ok("styles are the site's own file", html.indexOf('<link rel="stylesheet" href="legal.css">') !== -1);
 
-/* ---- the 26 menu commands, all of them ---- */
+/* ---- the 30 menu commands, all of them ---- */
 var COMMANDS = ["price", "whale", "meta", "new", "rent", "call", "fear", "ask", "analyze", "signal",
   "graduating", "check", "trending", "compare", "card", "raid", "meme", "wallet", "alert",
-  "invite", "invites", "calc", "predict", "pnl", "news", "links"];
-check("the menu has 26 commands", COMMANDS.length, 26);
+  "invite", "invites", "calc", "predict", "pnl", "news",
+  "tools", "ca", "site", "faq", "links"];
+check("the menu has 30 commands", COMMANDS.length, 30);
 var undocumented = COMMANDS.filter(function (c) { return html.indexOf(">" + "/" + c) === -1; });
-ok("every one of the 26 commands appears as its own /command", undocumented.length === 0, undocumented);
+ok("every one of the 30 commands appears as its own /command", undocumented.length === 0, undocumented);
 
-/* the section badges must add up to the same 26 */
+/* the section badges must add up to the same 30 */
 var badges = [];
 var re = /<span>(\d+) commands<\/span>/g, m;
 while ((m = re.exec(html))) badges.push(Number(m[1]));
-check("the three sections are 6 + 7 + 13", badges.join("+"), "6+7+13");
-check("and add up to the menu", badges.reduce(function (a, b) { return a + b; }, 0), 26);
+check("the four sections are 6 + 7 + 13 + 4", badges.join("+"), "6+7+13+4");
+check("and add up to the menu", badges.reduce(function (a, b) { return a + b; }, 0), 30);
 
 /* ---- the group-specific promises ---- */
 ok("/scan is shown as the alias groups already type", html.indexOf("/scan") !== -1 && html.indexOf("Same reply as <code>/check</code>") !== -1);
@@ -112,4 +114,4 @@ if (failures) {
   console.error("\n" + failures + " bot-page check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll bot-page checks passed (26 commands, exact group link, zero scripts).");
+console.log("\nAll bot-page checks passed (30 commands, exact group link, zero scripts).");

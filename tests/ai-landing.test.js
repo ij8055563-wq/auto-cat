@@ -107,7 +107,7 @@ ok("sample stream is labelled honestly",
 /* ------------------------------------------------------------------ */
 var title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
 ok("title carries the product name", /AutoCat AI Terminal/.test(title), title);
-ok("title carries the 61-tool hook", /61/.test(title), title);
+ok("title carries the 176-tool hook", /176/.test(title), title);
 ok("title mentions no signup", /no signup/i.test(title), title);
 ok("title length is sane (< 110 chars)", title.length < 110, title.length);
 
@@ -145,7 +145,8 @@ var text = html.replace(/<script[\s\S]*?<\/script>/g, " ")
   .replace(/<style[\s\S]*?<\/style>/g, " ")
   .replace(/<[^>]+>/g, " ")
   .replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
-ok("hero promises 61 free AI tools", /61 free AI research, anomaly detection and data analytics tools/i.test(text));
+ok("hero promises the page's 61 desks inside the 176-tool terminal",
+  /61 AI desks of the 176-tool terminal/i.test(text) && /176 tools/i.test(text));
 ok("no-signup promise is on the page", /no signup/i.test(text));
 ok("nothing-uploaded promise is on the page", /nothing leaves the tab|nothing uploaded/i.test(text));
 
@@ -309,7 +310,7 @@ if (process.env.AI_LIVE === "1") {
       clearTimeout(t);
       var body = await res.text();
       check("live " + CANON + " returns 200", res.status, 200);
-      ok("live page is the new landing", /AutoCat AI Terminal/.test(body) && /61 free AI research/i.test(body));
+      ok("live page is the new landing", /AutoCat AI Terminal/.test(body) && /176 free browser tools/i.test(body));
       ok("live page has no coin words",
         !/(^|[^a-z0-9])(crypto|token|coin|solana|wallet|memecoin|profit|investment)([^a-z0-9]|$)/i.test(body));
     } catch (e) {

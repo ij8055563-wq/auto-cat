@@ -255,10 +255,10 @@ ok("index structured data adds up to 176 (24 command cards + 152 desks)",
 var ai = read("ai.html");
 ok("ai.html says the terminal holds 176 tools", ai.indexOf("176 tools across 10 suites") !== -1);
 ok("ai.html footer line says 176 tools", ai.indexOf("<small>176 tools · 7 languages") !== -1);
-ok("ai.html share cards name the 176-tool terminal",
-  count(ai, "176-tool AutoCat terminal") === 2, count(ai, "176-tool AutoCat terminal"));
+ok("ai.html share cards name the 176 tools",
+  count(ai, "176 Free Browser Tools") >= 3, count(ai, "176 Free Browser Tools"));
 ok("ai.html keeps its own 61-desk scope (the page really has 61 cards)",
-  count(ai, "61 free AI research") > 0 && count(ai, '<article class="tool"') === 61);
+  count(ai, "61 AI desks") >= 1 && count(ai, '<article class="tool"') === 61);
 
 var white = read("whitepaper.html");
 ok("the whitepaper says 24 command cards + 152 browser desks, 26 in the bot",
