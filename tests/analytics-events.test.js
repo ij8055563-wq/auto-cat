@@ -294,20 +294,21 @@ var callSites = files.filter(function (rel) {
   return /acToolRun|acScanRun/.test(read(rel));
 });
 ok("no page calls a pixel hook it does not carry", callSites.length === 0, callSites);
-note("tool pages calling acToolRun now", ["dev/pdf-merge.html", "ai.html"]);
+note("tool pages calling acToolRun now", ["dev/pdf-merge.html", "ai.html", "easy/index.html (the instant try bar's press)"]);
 
 /* =====================================================================
    4b. the ToolRun hook is no longer dead: /dev/pdf-merge.html calls it
    =====================================================================
    The hook has existed since the block was written and nothing called it, so
-   ToolRun never reached Meta. Two pages in the pixel set actually run a tool:
-   the merge page (merge, extract, split) and /ai.html, whose terminal demo
-   reads a record in the tab. Both were wired — the merge page first, then the
-   terminal on 14 December — one call after each finished run and never on
-   load. The /dev/ and /easy/ hubs are left out on purpose: they list tools and
-   hand the visitor to a page, so a ToolRun there would count a page open as a
-   use. The function itself is pulled out of the page and run here, so what is
-   proven is the call, not the string. */
+   ToolRun never reached Meta. Pages in the pixel set that actually run a tool
+   call it: the merge page (merge, extract, split), /ai.html, whose terminal
+   demo reads a record in the tab, and since 15 December /easy/, whose instant
+   try bar makes a password in the page itself. Each was wired one call after
+   each finished run and never on load. A hub that only lists tools and hands
+   the visitor to a page stays out — a ToolRun there would count a page open as
+   a use — so /dev/ is still out, and on /easy/ a card or pill tap is a Lead and
+   only the password press is a ToolRun. The function itself is pulled out of
+   the page and run here, so what is proven is the call, not the string. */
 var PM = read("dev/pdf-merge.html");
 var fnSrc = (PM.match(/function toolRan\(name\) \{\s*\n\s*if \(typeof window\.acToolRun === "function"\) window\.acToolRun\(name\);\s*\n  \}/) || [""])[0];
 ok("the merge page defines toolRan as a guarded single call", fnSrc.length > 0);
