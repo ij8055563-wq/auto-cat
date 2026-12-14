@@ -231,7 +231,8 @@ ok("the button's two labels are the pair",
   block.indexOf('<span class="t-en">Make me a password</span><span class="t-ko">비밀번호 바로 만들기</span>') !== -1);
 ok("the bar wraps instead of overflowing", /\.qt-row\{display:flex;flex-wrap:wrap/.test(easy));
 ok("the pills wrap too", /\.qt-links\{display:flex;flex-wrap:wrap/.test(easy));
-ok("a phone stacks the three row items", /@media \(max-width:560px\)\{\.qt-go,\.qt-out,\.qt-copy\{flex:1 1 100%\}\.qt-copy\{min-height:44px\}\}/.test(easy));
+ok("a phone puts the button on its own row and keeps copy beside the password",
+  /@media \(max-width:560px\)\{\.qt-go\{flex:1 1 100%\}\.qt-out\{flex:1 1 0\}\.qt-out,\.qt-copy\{min-height:44px\}\.qt-copy\{padding:0 10px\}\}/.test(easy));
 ok("nothing in the bar has a fixed px width",
   !/\.qt-go\{[^}]*[^-]width:\d+px/.test(easy) && !/\.qt-out\{[^}]*[^-]width:\d+px/.test(easy) &&
   !/\.quicktry\{[^}]*[^-]width:\d+px/.test(easy) && !/\.qt-copy\{[^}]*[^-]width:\d+px/.test(easy));
