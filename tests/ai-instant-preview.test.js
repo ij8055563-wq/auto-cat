@@ -118,7 +118,7 @@ ok("the page exposes the read for the test suite", exposed);
 /* 3. tracking: pointerdown tags, click counts, middle click counts    */
 /* ------------------------------------------------------------------ */
 var cStart = html.indexOf("var VISIT_API");
-var cEnd = html.indexOf("/* expose a tiny handle");
+var cEnd = html.indexOf("/* ---- the counted landing blocks end here ---- */");
 var code = html.slice(cStart, cEnd);
 
 function harness() {

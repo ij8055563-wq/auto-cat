@@ -36,7 +36,7 @@ function ok(label, cond, detail) {
 
 /* ---------- the two blocks, taken out of the page ---------- */
 var start = html.indexOf("var VISIT_API");
-var end = html.indexOf("/* expose a tiny handle");
+var end = html.indexOf("/* ---- the counted landing blocks end here ---- */");
 ok("ai.html carries the counter block", start !== -1 && end > start, start + "/" + end);
 var code = html.slice(start, end);
 

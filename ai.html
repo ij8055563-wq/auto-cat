@@ -757,6 +757,131 @@ body.rv-on .rv:not(.in){opacity:0;transform:translateY(16px)}
 <noscript><img height="1" width="1" alt="" style="display:none"
  src="https://www.facebook.com/tr?id=3087162645009175&ev=PageView&noscript=1"/></noscript>
 <!-- /Meta Pixel -->
+<!-- The landing's twice-counted blocks, moved out of the end of the body
+     (2026-12-16). A reader the ad sends here can leave before the body has
+     been parsed, and a count that waits for it is a count that is never sent
+     — the reason 634 pixel PageViews stood beside 17 counted visits. Neither
+     block touches the page when it runs (the click listener is delegated, so
+     a button drawn later is still caught), which is what lets them sit here,
+     in <head>, ahead of the first paint. -->
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     5. One quiet page view — the same free counter the main site
+     uses, so a visit to this page adds to that one public total.
+     Nothing is drawn: no badge, no cookie, no personal data, and a
+     self-announced browser driver is skipped.
+     The rule is the home page's rule, one hit per reader per KST day,
+     and it shares the home page's `autocat_visit_day` key: a reader
+     already counted on autocatsol.com today is not counted twice here
+     (and the other way round), while a reader who comes back tomorrow
+     is counted again. A blocked store only means this load counts
+     once, and the tab keeps its own note so a reload inside one
+     session asks for nothing.
+     `type=ai_view` tags the load inside that same hit (one worker
+     write, no second call), so the landing can be read on its own,
+     and `hit=1` says outright that the call is a count.
+     ========================================================= */
+  var VISIT_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
+  (function () {
+    if (navigator.webdriver) return;
+    var day = "";
+    try {
+      day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    } catch (e) { day = ""; }
+    var seen = false;
+    /* the home page's key — this reader was counted there today */
+    try { seen = !!day && window.localStorage.getItem("autocat_visit_day") === day; } catch (e) { seen = false; }
+    /* this tab's note — already counted here, today or earlier in the session */
+    if (!seen) {
+      try {
+        var note = window.sessionStorage.getItem("autocat_visit_ai");
+        seen = note === "1" || (!!day && note === day);
+      } catch (e) { seen = false; }
+    }
+    if (seen) return;
+    try { window.sessionStorage.setItem("autocat_visit_ai", day || "1"); } catch (e) { /* storage blocked: count this load once */ }
+    try {
+      fetch(VISIT_API + "?type=ai_view&hit=1", { method: "POST", headers: { accept: "application/json" }, keepalive: true })
+        .then(function (res) { return res && res.json ? res.json() : null; })
+        .then(function (d) {
+          /* the shared day is written only when the counter answered: a
+             blocked endpoint costs this reader nothing, because either
+             page still counts the day on its next answer. */
+          if (d && d.ok === true && day) {
+            try { window.localStorage.setItem("autocat_visit_day", day); } catch (e) {}
+          }
+        })
+        .catch(function () { /* the counter is optional */ });
+    } catch (e) { /* no fetch here: the counter is optional */ }
+  })();
+
+  /* =========================================================
+     6. The hand-off to the full terminal, counted apart.
+     Every button that leaves for https://autocatsol.com/ gets
+     ?from=ai as it is clicked (the page itself still carries the
+     plain link, so the ad review sees no redirect) and reports one
+     quiet `type=ai_cta` hit, so the landing's click-through is a
+     number of its own next to the page views.
+     ========================================================= */
+  (function () {
+    function beacon() {
+      try {
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon(VISIT_API + "?type=ai_cta");
+          return;
+        }
+      } catch (e) { /* fall through to fetch */ }
+      try {
+        fetch(VISIT_API + "?type=ai_cta", { method: "POST", keepalive: true })
+          .catch(function () { /* the counter is optional */ });
+      } catch (e) { /* the counter is optional */ }
+    }
+    /* Only a link that leaves for the main site counts: the root itself or a
+       deep link into it. "/ai.html" is this page, not a hand-off. A deep link
+       keeps its fragment in front of the query: the quick doors point at
+       #scanPanel, and "…#scanPanel?from=ai" would land on the top of the
+       terminal instead of that desk. The tag is read on the query alone, so a
+       tagged deep link is never tagged twice. */
+    /* The campaign tags the pixel block kept in sessionStorage, as "k=v&k=v&".
+        Anything that is not exactly that shape (another page's key, a stray
+        value) is ignored, so a hand-off link is never rewritten with junk. */
+    function utmTail() {
+      var s = "";
+      try { s = window.sessionStorage.getItem("ac_utm") || ""; } catch (e) { s = ""; }
+      return /^utm_[a-z]+=[^&]+(&utm_[a-z]+=[^&]+)*$/.test(s) ? s + "&" : "";
+    }
+    function tagLink(node, count) {
+      var link = node && node.closest ? node.closest("a[href]") : null;
+      if (!link) return;
+      var href = link.getAttribute("href") || "";
+      if (!/^https:\/\/autocatsol\.com\/(?:[?#]|$)/.test(href)) return;
+      var hash = href.indexOf("#");
+      var base = hash === -1 ? href : href.slice(0, hash);
+      var frag = hash === -1 ? "" : href.slice(hash);
+      if (!/[?&]from=ai(&|$)/.test(base)) {
+        link.setAttribute("href", base + (base.indexOf("?") === -1 ? "?" : "&") + utmTail() + "from=ai" + frag);
+      }
+      if (!count) return;
+      if (navigator.webdriver) return;
+      beacon();
+    }
+    document.addEventListener("click", function (ev) { tagLink(ev.target, true); }, true);
+    /* a middle click or a "open in a new tab" is the same hand-off: tag it and
+       count it once, so the number does not only follow plain taps */
+    document.addEventListener("auxclick", function (ev) {
+      if (ev && ev.button === 1) tagLink(ev.target, true);
+    }, true);
+    /* a long press reads href before it opens its menu, so the tag is added on
+       pointerdown; only the click that follows counts, so a scroll drag or a
+       press that is cancelled is never reported as a hand-off */
+    document.addEventListener("pointerdown", function (ev) { tagLink(ev.target, false); }, true);
+  })();
+  /* ---- the counted landing blocks end here ---- */
+})();
+</script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the live engine</a>
@@ -2013,118 +2138,6 @@ function toolRan(name) {
   } else {
     reveals.forEach(function (el) { el.classList.add("in"); });
   }
-
-  /* =========================================================
-     5. One quiet page view — the same free counter the main site
-     uses, so a visit to this page adds to that one public total.
-     Nothing is drawn: no badge, no cookie, no personal data, and a
-     self-announced browser driver is skipped.
-     The rule is the home page's rule, one hit per reader per KST day,
-     and it shares the home page's `autocat_visit_day` key: a reader
-     already counted on autocatsol.com today is not counted twice here
-     (and the other way round), while a reader who comes back tomorrow
-     is counted again. A blocked store only means this load counts
-     once, and the tab keeps its own note so a reload inside one
-     session asks for nothing.
-     `type=ai_view` tags the load inside that same hit (one worker
-     write, no second call), so the landing can be read on its own,
-     and `hit=1` says outright that the call is a count.
-     ========================================================= */
-  var VISIT_API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit";
-  (function () {
-    if (navigator.webdriver) return;
-    var day = "";
-    try {
-      day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    } catch (e) { day = ""; }
-    var seen = false;
-    /* the home page's key — this reader was counted there today */
-    try { seen = !!day && window.localStorage.getItem("autocat_visit_day") === day; } catch (e) { seen = false; }
-    /* this tab's note — already counted here, today or earlier in the session */
-    if (!seen) {
-      try {
-        var note = window.sessionStorage.getItem("autocat_visit_ai");
-        seen = note === "1" || (!!day && note === day);
-      } catch (e) { seen = false; }
-    }
-    if (seen) return;
-    try { window.sessionStorage.setItem("autocat_visit_ai", day || "1"); } catch (e) { /* storage blocked: count this load once */ }
-    try {
-      fetch(VISIT_API + "?type=ai_view&hit=1", { method: "POST", headers: { accept: "application/json" }, keepalive: true })
-        .then(function (res) { return res && res.json ? res.json() : null; })
-        .then(function (d) {
-          /* the shared day is written only when the counter answered: a
-             blocked endpoint costs this reader nothing, because either
-             page still counts the day on its next answer. */
-          if (d && d.ok === true && day) {
-            try { window.localStorage.setItem("autocat_visit_day", day); } catch (e) {}
-          }
-        })
-        .catch(function () { /* the counter is optional */ });
-    } catch (e) { /* no fetch here: the counter is optional */ }
-  })();
-
-  /* =========================================================
-     6. The hand-off to the full terminal, counted apart.
-     Every button that leaves for https://autocatsol.com/ gets
-     ?from=ai as it is clicked (the page itself still carries the
-     plain link, so the ad review sees no redirect) and reports one
-     quiet `type=ai_cta` hit, so the landing's click-through is a
-     number of its own next to the page views.
-     ========================================================= */
-  (function () {
-    function beacon() {
-      try {
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon(VISIT_API + "?type=ai_cta");
-          return;
-        }
-      } catch (e) { /* fall through to fetch */ }
-      try {
-        fetch(VISIT_API + "?type=ai_cta", { method: "POST", keepalive: true })
-          .catch(function () { /* the counter is optional */ });
-      } catch (e) { /* the counter is optional */ }
-    }
-    /* Only a link that leaves for the main site counts: the root itself or a
-       deep link into it. "/ai.html" is this page, not a hand-off. A deep link
-       keeps its fragment in front of the query: the quick doors point at
-       #scanPanel, and "…#scanPanel?from=ai" would land on the top of the
-       terminal instead of that desk. The tag is read on the query alone, so a
-       tagged deep link is never tagged twice. */
-    /* The campaign tags the pixel block kept in sessionStorage, as "k=v&k=v&".
-        Anything that is not exactly that shape (another page's key, a stray
-        value) is ignored, so a hand-off link is never rewritten with junk. */
-    function utmTail() {
-      var s = "";
-      try { s = window.sessionStorage.getItem("ac_utm") || ""; } catch (e) { s = ""; }
-      return /^utm_[a-z]+=[^&]+(&utm_[a-z]+=[^&]+)*$/.test(s) ? s + "&" : "";
-    }
-    function tagLink(node, count) {
-      var link = node && node.closest ? node.closest("a[href]") : null;
-      if (!link) return;
-      var href = link.getAttribute("href") || "";
-      if (!/^https:\/\/autocatsol\.com\/(?:[?#]|$)/.test(href)) return;
-      var hash = href.indexOf("#");
-      var base = hash === -1 ? href : href.slice(0, hash);
-      var frag = hash === -1 ? "" : href.slice(hash);
-      if (!/[?&]from=ai(&|$)/.test(base)) {
-        link.setAttribute("href", base + (base.indexOf("?") === -1 ? "?" : "&") + utmTail() + "from=ai" + frag);
-      }
-      if (!count) return;
-      if (navigator.webdriver) return;
-      beacon();
-    }
-    document.addEventListener("click", function (ev) { tagLink(ev.target, true); }, true);
-    /* a middle click or a "open in a new tab" is the same hand-off: tag it and
-       count it once, so the number does not only follow plain taps */
-    document.addEventListener("auxclick", function (ev) {
-      if (ev && ev.button === 1) tagLink(ev.target, true);
-    }, true);
-    /* a long press reads href before it opens its menu, so the tag is added on
-       pointerdown; only the click that follows counts, so a scroll drag or a
-       press that is cancelled is never reported as a hand-off */
-    document.addEventListener("pointerdown", function (ev) { tagLink(ev.target, false); }, true);
-  })();
 
   /* expose a tiny handle for the test suite and for anyone curious */
   window.AutoCatAIDemo = {

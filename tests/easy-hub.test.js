@@ -124,9 +124,23 @@ ok("the language switch really switches",
   /html\[lang="en"\] \.t-ko\{display:none\}/.test(easy) && /html\[lang="ko"\] \.t-en\{display:none\}/.test(easy));
 ok("the switch is two real buttons with aria-pressed",
   easy.indexOf('id="langEn" aria-pressed="true"') !== -1 && easy.indexOf('id="langKo" aria-pressed="false"') !== -1);
+/* 2026-12-16: the page's own control block (the switch and the instant try bar,
+   one <script>) still makes no request. The one fetch on the page is the
+   visitor ping in <head> — the site's counter, not this block. */
+var ownBlock = (easy.match(/<script>\n\/\* AutoCat \/easy\/[\s\S]*?<\/script>/) || [""])[0];
 ok("the switch changes the page lang and fetches nothing",
-  /root\.setAttribute\("lang", lang\)/.test(easy) && easy.indexOf("fetch(") === -1 &&
-  easy.indexOf("XMLHttpRequest") === -1);
+  /root\.setAttribute\("lang", lang\)/.test(easy) && ownBlock.length > 0 &&
+  ownBlock.indexOf("fetch(") === -1 && ownBlock.indexOf("XMLHttpRequest") === -1);
+ok("the only request the page makes is the counter's one POST",
+  (easy.match(/fetch\(/g) || []).length === 1 &&
+  easy.indexOf('fetch(API, { method: "POST", keepalive: true') !== -1 &&
+  easy.indexOf("https://autocat-tg-bot.ij8055563.workers.dev/api/visit") !== -1);
+ok("the counter sits in <head>, before the body is parsed",
+  easy.indexOf('var API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit?hit=1"') !== -1 &&
+  easy.indexOf("var API =") !== -1 && easy.indexOf("var API =") < easy.indexOf("</head>"));
+ok("the counter keeps the home page's one-a-day rule and stores no identifier",
+  easy.indexOf('var DAY_KEY = "autocat_visit_day"') !== -1 &&
+  easy.indexOf("keepalive: true") !== -1 && easy.indexOf("navigator.sendBeacon") !== -1);
 
 /* the three-step how-to and the three-second coin check */
 ok("the page says how to use a tool in three steps",
@@ -154,7 +168,9 @@ check("no developer word in the visible text", jargonHits.join(", "), "");
 var plain = Array.from(easy.matchAll(/<script([^>]*)>/g)).map(function (m) { return m[1].trim(); })
   .filter(function (a) { return a.indexOf("application/ld+json") === -1 && a.indexOf("pagead2") === -1; });
 /* 2026-12-11: +1 for the Meta pixel block that every ad landing page carries */
-check("the plain script blocks are the GA4 pair, the language switch, the strip and the pixel", plain.length, 5);
+/* 2026-12-16: +1 for the visitor counter in <head> — the page is an ad landing,
+   so its visits have to reach the site's counter before the reader can leave */
+check("the plain script blocks are the GA4 pair, the language switch, the strip, the pixel and the counter", plain.length, 6);
 check("the fourth is the shared pinned & recent file",
   plain.filter(function (a) { return a.indexOf('src="/assets/js/pin-recent.js"') !== -1; }).length, 1);
 var ld = Array.from(easy.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(function (m) { return m[1]; });

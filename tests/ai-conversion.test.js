@@ -138,7 +138,7 @@ ok("an in-page jump lands below the sticky header", /#instant,#demo,#tools,#how,
 /* 2. click tracking: every outbound link, once, and nothing else      */
 /* ------------------------------------------------------------------ */
 var start = html.indexOf("var VISIT_API");
-var end = html.indexOf("/* expose a tiny handle");
+var end = html.indexOf("/* ---- the counted landing blocks end here ---- */");
 ok("ai.html carries the counter block", start !== -1 && end > start, start + "/" + end);
 var code = html.slice(start, end);
 

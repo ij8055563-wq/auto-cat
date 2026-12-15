@@ -289,7 +289,7 @@ ok("the quick doors stack on a phone", /\.quick\{grid-template-columns:1fr/.test
 
 /* the click tag keeps a deep link's fragment behind the query */
 var tagStart = ai.indexOf("var VISIT_API");
-var tagEnd = ai.indexOf("/* expose a tiny handle");
+var tagEnd = ai.indexOf("/* ---- the counted landing blocks end here ---- */");
 var tagger = tagStart === -1 || tagEnd <= tagStart ? "" : ai.slice(tagStart, tagEnd);
 ok("the click tagger is still on the page", tagger.length > 0);
 (function () {

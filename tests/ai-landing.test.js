@@ -214,7 +214,12 @@ var scripts = all(html, /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>
   /* 2026-12-11: the Meta pixel block rides in the head of every ad landing
      page (pixel ID written in by the pixel patch script). It is named
      here by its own URL so the behaviour script is still the only other one */
-  .filter(function (s) { return s.indexOf("connect.facebook.net") === -1; });
+  .filter(function (s) { return s.indexOf("connect.facebook.net") === -1; })
+  /* 2026-12-16: the landing's page-view counter and hand-off listener moved
+     out of the end of the body into <head> (a count that waits for the body is
+     never sent by a reader who leaves in a second). They name the counter's own
+     endpoint, so the behaviour script is still the only other one */
+  .filter(function (s) { return s.indexOf("autocat-tg-bot.ij8055563.workers.dev/api/visit") === -1; });
 check("one inline behaviour script", scripts.length, 1);
 
 /* the pixel block itself: one per page, a real ID, PageView once, and the

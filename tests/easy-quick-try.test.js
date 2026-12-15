@@ -193,8 +193,14 @@ ok("without the pixel the password is still made and nothing throws",
 
 /* ---------- 5. what the page still promises ---------- */
 console.log("\n== the promises ==");
-ok("the page still fetches nothing",
-  ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket"].every(function (t) { return easy.indexOf(t) === -1; }));
+/* 2026-12-16: the page is now an ad landing, so it makes exactly one request —
+   the site's anonymous page-view count in <head> (one POST per reader per KST
+   day, keepalive, with a beacon where the request cannot be kept alive). The
+   try bar itself still fetches nothing: no file, no XHR, no socket. */
+ok("the page's only request is the visitor count",
+  (easy.match(/fetch\(/g) || []).length === 1 && easy.indexOf("navigator.sendBeacon") !== -1 &&
+  easy.indexOf("https://autocat-tg-bot.ij8055563.workers.dev/api/visit") !== -1 &&
+  easy.indexOf("XMLHttpRequest") === -1 && easy.indexOf("WebSocket") === -1);
 ok("the widget writes nothing to storage",
   widget.indexOf("localStorage") === -1 && widget.indexOf("sessionStorage") === -1 &&
   widget.indexOf("document.cookie") === -1);
@@ -202,9 +208,9 @@ ok("the ToolRun call is the page's own, once and only on the press",
   count(easy, 'window.acToolRun("password")') === 1 &&
   easy.indexOf('window.acToolRun("password")') > easy.indexOf('go.addEventListener("click"'),
   count(easy, 'window.acToolRun("password")'));
-ok("the page keeps its five plain script blocks and the shared strip",
+ok("the page keeps its six plain script blocks and the shared strip",
   (easy.match(/<script([^>]*)>/g) || []).map(function (t) { return t; })
-    .filter(function (t) { return t.indexOf("ld+json") === -1 && t.indexOf("pagead2") === -1; }).length === 5 &&
+    .filter(function (t) { return t.indexOf("ld+json") === -1 && t.indexOf("pagead2") === -1; }).length === 6 &&
   count(easy, '<script src="/assets/js/pin-recent.js" defer></script>') === 1);
 ok("the twelve cards are still twelve",
   (easy.match(/<a class="card" href="/g) || []).length === 12);
@@ -243,4 +249,4 @@ if (failures) {
   console.log("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll instant-try checks passed (one press, one ToolRun, nothing on load, nothing fetched).");
+console.log("\nAll instant-try checks passed (one press, one ToolRun, nothing on load, one visitor count).");

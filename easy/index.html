@@ -9,7 +9,8 @@
      Written for a reader who does not know what a JSON is: twelve finished
      everyday tools, a three-step "how to use", and a three-second way to check
      whether a coin is a fake. No developer word appears on the page (a test
-     holds that), no script fetches anything, and the page is one HTML file. -->
+     holds that), the only request any script makes is the site's one anonymous
+     page-view ping in <head>, and the page is one HTML file. -->
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <link rel="canonical" href="https://autocatsol.com/easy/">
@@ -335,6 +336,43 @@ footer.lg-foot a{color:var(--muted)}
 <noscript><img height="1" width="1" alt="" style="display:none"
  src="https://www.facebook.com/tr?id=3087162645009175&ev=PageView&noscript=1"/></noscript>
 <!-- /Meta Pixel -->
+<!-- One anonymous page view, sent before the body is parsed (2026-12-16).
+     Since 14 December the campaign lands here, and the reader it brings often
+     leaves inside a second: a count that waited for the footer would never be
+     sent, which is how 634 pixel PageViews came to stand beside 17 counted
+     visits. So the ping sits in <head>, and it carries the rule the rest of the
+     site already keeps — one hit per reader per KST day, on the shared
+     `autocat_visit_day` key, so the same person is not counted again on the
+     terminal or the home page. `keepalive` lets the request finish while the
+     page is closing, and a browser that refuses it gets one beacon instead. No
+     address, no cookie, no identifier is stored, and a browser that announces
+     itself as a driver is not counted. -->
+<script>
+(function () {
+  "use strict";
+  var API = "https://autocat-tg-bot.ij8055563.workers.dev/api/visit?hit=1";
+  var DAY_KEY = "autocat_visit_day";
+  if (navigator.webdriver) return; /* a bot that announces itself is not a reader */
+  var day = "";
+  try { day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); } catch (e) { day = ""; }
+  var seen = false;
+  try { seen = !!day && window.localStorage.getItem(DAY_KEY) === day; } catch (e) { seen = false; }
+  if (seen) return; /* this reader is already in today's number */
+  function remember() { if (day) { try { window.localStorage.setItem(DAY_KEY, day); } catch (e) {} } }
+  var sent = false;
+  try {
+    fetch(API, { method: "POST", keepalive: true, headers: { accept: "application/json" } })
+      .then(function (res) { return res && res.json ? res.json() : null; })
+      .then(function (d) { if (d && d.ok === true) remember(); })
+      .catch(function () { /* the counter is optional */ });
+    sent = true;
+  } catch (e) { sent = false; }
+  if (sent) return;
+  /* A browser that refuses a kept-alive request still gets one send out the
+     door, with no answer to read: better counted than lost. */
+  try { if (navigator.sendBeacon) { navigator.sendBeacon(API); remember(); } } catch (e) { /* nothing left to try */ }
+})();
+</script>
 </head>
 <body>
 <header class="lg-head">

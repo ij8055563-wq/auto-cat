@@ -12197,7 +12197,10 @@ window.AutoCatGraduating = (function () {
         } catch (err) {}
       }
     }, 6000);
-    var opts = { method: seen ? "GET" : "POST", headers: { accept: "application/json" } };
+    /* `keepalive` lets the one hit of the day finish even when the reader
+       closes the tab while it is in flight — the ad clicks that land here are
+       the ones that leave fastest (2026-12-16). */
+    var opts = { method: seen ? "GET" : "POST", headers: { accept: "application/json" }, keepalive: true };
     if (ctl) opts.signal = ctl.signal;
     fetch(API, opts)
       .then(function (res) {
