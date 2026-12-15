@@ -44,11 +44,10 @@
         cluster's growth from thirty answers to one hundred in six batches
         on that day, which with their hub take it from 649 to 748).
      2. Every entry resolves to a file that exists in the repository, and
-        every indexable HTML page on disk is in the sitemap — the two
-        exceptions are ai.html, the ad landing page, which is deliberately
-        out of the index and must stay byte-identical to its commit, and
-        the holder announcement, holders/index.html, which is
-        noindex,follow on purpose.
+        every indexable HTML page on disk is in the sitemap — the one
+        exception is the holder announcement, holders/index.html, which is
+        noindex,follow on purpose. ai.html, the ad landing page, was the
+        second exception until 2026-12-16, when it was listed.
      3. The forty-five URLs added in the eighth wave are all present, in
         the four groups the brief named: 20 glossary, 10 guides,
         5 comparisons, 10 localized guides.
@@ -78,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1000 URLs", locs.length === 1000, locs.length);
+ok("sitemap has exactly 1001 URLs", locs.length === 1001, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -126,11 +125,14 @@ const listed = new Set(locs.map(fileFor));
 except the number.
 
    What is still deliberately outside the index and so outside the sitemap:
-   ai.html (the ad landing, pinned byte-for-byte below), the holder
-   announcement, holders/index.html, which describes a feature that is not
-   switched on yet, and 404.html, the error page GitHub Pages serves for an
-   address that does not exist — it carries noindex,follow on purpose. None
-   of the three may ever be added to the sitemap, which stays at 1000 URLs.
+   the holder announcement, holders/index.html, which describes a feature
+   that is not switched on yet, and 404.html, the error page GitHub Pages
+   serves for an address that does not exist — it carries noindex,follow on
+   purpose. Neither may ever be added to the sitemap, which now holds 1001
+   URLs. ai.html left this list on 2026-12-16: the ad landing was
+   index,follow with its own canonical and 448 inbound links but had no
+   sitemap row, and the Product Hunt launch points at it, so it is listed
+   now — the assertion below pins it in.
    The /dev/ hub and its twenty-six tools were opened to the index on
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
@@ -146,7 +148,7 @@ except the number.
    URLs — the number twenty test files and the 4408 note both assume. */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
-const NON_INDEXED = new Set(["ai.html", "holders/index.html", "404.html"].concat(LANG_ROOTS));
+const NON_INDEXED = new Set(["holders/index.html", "404.html"].concat(LANG_ROOTS));
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 /* the twelve language doors exist, are noindex,follow, and stay out of the
@@ -160,7 +162,7 @@ LANG_ROOTS.forEach(function (f) {
   ok(f + " is not in the sitemap", locs.indexOf(SITE + "/" + f.replace(/index\.html$/, "")) === -1);
   ok(f + " is self-canonical", h.indexOf('<link rel="canonical" href="' + SITE + "/" + f.replace(/index\.html$/, "") + '">') !== -1);
 });
-ok("ai.html is deliberately not in the sitemap", locs.some(l => /\/ai\.html$/.test(l)) === false);
+ok("ai.html is in the sitemap, once", locs.filter(l => /\/ai\.html$/.test(l)).length === 1);
 ok("404.html is deliberately not in the sitemap", locs.some(l => /\/404\.html$/.test(l)) === false);
 ok("the holder page is deliberately not in the sitemap",
   locs.some(l => l === SITE + "/holders/index.html" || l === SITE + "/holders/") === false);
@@ -588,4 +590,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (749 unique URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html clean, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1001 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

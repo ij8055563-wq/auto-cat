@@ -7,7 +7,8 @@
    under .nojekyll, so the tree IS the deployment) and found 0 broken
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
    #fragments, 0 missing; 5,188 asset references, 0 broken; 1000 sitemap
-   URLs, all served. That result is worth nothing tomorrow unless
+   URLs, all served. (The sitemap is 1001 URLs since 2026-12-16, when
+   /ai.html was listed — see the exceptions below.) That result is worth nothing tomorrow unless
    something keeps re-checking it, because every page family here is
    written by a builder and every builder is one edit away from emitting
    a link that goes nowhere. This file is that something: the audit's
@@ -43,7 +44,7 @@
         manifest, alternate) resolves; an <img> whose src is a same-site
         file is an image file, not an HTML page behind an image tag.
 
-     7. sitemap.xml. 1000 <loc> entries, no duplicates, every one served
+     7. sitemap.xml. 1001 <loc> entries, no duplicates, every one served
         here, every one agreeing with its page's canonical and none of
         them noindex; and every indexable page on disk is listed.
 
@@ -59,8 +60,12 @@
        self-canonical would make the widget compete with the page that
        embeds it; tests/embed-widget.test.js pins the absence, so adding
        one would break that test as well.
-     - ai.html is the one indexable page kept out of sitemap.xml — the ad
-       landing page, which other tests pin byte-for-byte. It stays out.
+     - ai.html is listed in the sitemap since 2026-12-16. It was the one
+       indexable page kept out before that: index,follow, its own
+       canonical and 448 inbound links, but no row, so a crawler reached it
+       only by following a link. The Product Hunt launch points at it, so
+       it was listed with lastmod 2026-12-16 — and that is pinned here, so
+       a later edit cannot quietly drop it again.
 
    Anywhere else, a new canonical problem, a new sitemap mismatch or a
    new broken link fails this file rather than shipping.
@@ -78,7 +83,7 @@ const assert = require("node:assert/strict");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const HOST = "autocatsol.com";
-const SITEMAP_SIZE = 1000;
+const SITEMAP_SIZE = 1001;
 
 /* Directories that hold HTML but publish no page: the test suite, the
    builders, the MCP server, the CLI, the GitHub Action and packed asset
@@ -89,7 +94,7 @@ const PAGE_SKIP_DIRS = new Set(["node_modules", ".git", ".github", "tests", "too
 /* Documented exceptions — see the header. Keyed by repository path. */
 const NO_CANONICAL = new Set(["404.html", "embed.html"]);
 const SITEMAP_CANONICAL_DIFFERS = new Set(["embed.html"]);
-const SITEMAP_MAY_OMIT = new Set(["ai.html"]);
+const SITEMAP_MAY_OMIT = new Set([]);
 
 /* ---------- the tree ---------- */
 
@@ -565,7 +570,7 @@ test("an <img> pointing at this site points at an image", async () => {
   nothing(a.notAnImage, "img src is not an image file");
 });
 
-test("sitemap.xml lists 1000 URLs, all served, all canonical, none noindex", async () => {
+test("sitemap.xml lists 1001 URLs, all served, all canonical, none noindex", async () => {
   const a = await audit();
   assert.equal(a.locs.length, SITEMAP_SIZE, "sitemap.xml holds " + a.locs.length + " URLs, not " + SITEMAP_SIZE);
   nothing(a.duplicateLocs.map(loc => ({ loc })), "sitemap entries are duplicated");
@@ -588,5 +593,5 @@ test("the documented exceptions are still what the header says", async () => {
 
   const landing = a.byFile.get("ai.html");
   assert.ok(landing, "ai.html is gone");
-  assert.ok(!a.locs.includes(SITE + "/ai.html"), "ai.html entered the sitemap — other tests pin it out");
+  assert.ok(a.locs.includes(SITE + "/ai.html"), "ai.html left the sitemap — it was listed on 2026-12-16 and the header says so");
 });

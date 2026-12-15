@@ -994,6 +994,12 @@ function alternativesBlock() {
 function sitemap() {
   const rows = [];
   rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
+  /* /ai.html is the AI-research landing the Product Hunt launch points at, and
+     it was the one indexable page with no row here: index,follow, its own
+     canonical and 448 inbound links, so only sitemap discovery was missing
+     (2026-12-16). It is hand-written with no builder of its own, so its row
+     lives here and a scan rebuild never drops it. */
+  rows.push(["https://autocatsol.com/ai.html", "2026-12-16", "weekly", "0.8"]);
   rows.push(["https://autocatsol.com/scan/", TODAY, "daily", "0.9"]);
   ALL.forEach(t => rows.push(["https://autocatsol.com/scan/" + t.slug + ".html", TODAY, "daily", "0.8"]));
   /* the /compare/ cluster is written by tools/build-compare-pages.js; keep its
