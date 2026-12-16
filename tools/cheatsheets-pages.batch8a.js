@@ -33,7 +33,7 @@ const PAGES8A = [
   {
     slug: "ss-sockets-cheatsheet",
     title: "ss Cheat Sheet: listening ports, states and queues | AutoCat",
-    desc: "ss on iproute2 6.15: the listening sockets, the state names, what Recv-Q and Send-Q count, the filters that cut the list, and the -p column that stays empty for another user's socket.",
+    desc: "ss on iproute2 6.15: listening sockets, state names like time-wait, what Recv-Q and Send-Q count on a listener and an established socket, and why -p is blank.",
     keywords: "ss cheat sheet, ss -tulpn, ss -tan, ss listening ports, ss state established, recv-q send-q, netstat replacement, ss -p empty, ss -e uid ino, ip route show, ip -br a, socket inode, ss sport dport filter",
     tag: "networking · sockets and ports",
     shortQ: "The ss cheat sheet",
@@ -167,7 +167,7 @@ const PAGES8A = [
   {
     slug: "checksums-sha256-cheatsheet",
     title: "sha256sum Cheat Sheet: verify, -c, b2sum and cksum | AutoCat",
-    desc: "sha256sum and its family on coreutils 9.7: the digest of the same three bytes from every tool, a checksum file that fails on one line, and the two sums that disagree.",
+    desc: "sha256sum, b2sum, cksum on coreutils 9.7: digest of the same three bytes from each, a checksum file that fails on one line, and why sum and sum -s disagree.",
     keywords: "sha256sum cheat sheet, sha256sum -c, verify checksum, md5sum, sha512sum, b2sum blake2, cksum crc, shasum, sum -s bsd, openssl dgst, checksum file format, sha256 of stdin",
     tag: "Linux · checksums and hashes",
     shortQ: "The checksum cheat sheet",
@@ -291,8 +291,8 @@ const PAGES8A = [
   /* ------------------------------------------------------------------ 3 */
   {
     slug: "diff-cmp-cheatsheet",
-    title: "diff Cheat Sheet: unified hunks, -U0, cmp and diff3 | AutoCat",
-    desc: "diff and cmp on diffutils 3.10: the four output shapes, what -U0 does to a hunk header, the exit codes 0 1 2, diff3 -m's conflict markers, and git apply where patch is absent.",
+    title: "diff Cheat Sheet: unified hunks, -U0, diff3, cmp | AutoCat",
+    desc: "diff and cmp on diffutils 3.10: exit 1 means the files differ and 2 that diff failed, what -U0 does to a hunk header, cmp's first differing byte and diff3 -m.",
     keywords: "diff cheat sheet, diff -u, diff exit code, diff -y side by side, diff -U0, cmp -l, diff3 conflict, diff -r recursive, git diff --no-index, git apply, patch command missing, diff -q brief",
     tag: "Linux · comparing files",
     shortQ: "The diff cheat sheet",
@@ -450,8 +450,8 @@ const PAGES8A = [
   /* ------------------------------------------------------------------ 4 */
   {
     slug: "file-encoding-iconv-cheatsheet",
-    title: "file and iconv Cheat Sheet: BOM, Latin-1, bad bytes | AutoCat",
-    desc: "file 5.46 and glibc iconv 2.41: the four strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess answering unknown.",
+    title: "file and iconv Cheat Sheet: BOM, Latin-1, bad byte | AutoCat",
+    desc: "file 5.46 and glibc iconv 2.41: the strings file prints for text, the BOM it names, the byte that stops a conversion at position 3, //TRANSLIT, and encguess.",
     keywords: "file command cheat sheet, file --mime-encoding, iconv cheat sheet, iconv illegal input sequence, iconv -c, iconv TRANSLIT, utf-8 bom, latin-1 to utf-8, encguess, piconv utf-16le, detect file encoding linux",
     tag: "Linux · encodings",
     shortQ: "The file and iconv cheat sheet",
@@ -575,7 +575,7 @@ const PAGES8A = [
   {
     slug: "tr-paste-join-cheatsheet",
     title: "tr, paste, join and comm Cheat Sheet: column tools | AutoCat",
-    desc: "The coreutils 9.7 tools between cut and awk: tr padding its second set with one character, paste -s, join refusing unsorted input with exit 1, and comm's three tab-led columns.",
+    desc: "tr pads its second set with its last character, paste -s, join that refuses unsorted input with exit 1, and comm's three tab-led columns, on coreutils 9.7.",
     keywords: "tr command cheat sheet, tr -d -s, paste command, paste -s -d, join command linux, join not sorted, comm command, comm -12 columns, fold -w, expand tabs, nl -ba, csplit, shuf -n, coreutils text tools",
     tag: "Linux · text columns",
     shortQ: "The tr, paste, join and comm cheat sheet",
@@ -736,8 +736,8 @@ const PAGES8A = [
   /* ------------------------------------------------------------------ 6 */
   {
     slug: "disk-usage-df-du-cheatsheet",
-    title: "df and du Cheat Sheet: -h rounding, inodes and sparse | AutoCat",
-    desc: "df -h against du -h on one filesystem: the 5,000-byte file that reads 8.0K, df -i for inodes, the 5 MB sparse file du counts as 4.0K, and stat's %b against %s.",
+    title: "df and du Cheat Sheet: -h rounding, inodes, sparse | AutoCat",
+    desc: "df and du on one filesystem: a 5,000-byte file reads 8.0K under du -h, a 5 MB sparse file counts as 4.0K, df -i shows inodes, and stat's %s against %b.",
     keywords: "df cheat sheet, du cheat sheet, df -h, du -sh, df -i inodes, du --max-depth, apparent-size, sparse file du, stat %b %s, findmnt, lsblk no sysfs, disk full but du small",
     tag: "Linux · disk and files",
     shortQ: "The df and du cheat sheet",

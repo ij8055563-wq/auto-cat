@@ -37,7 +37,7 @@ const PAGES6 = [
     shortQ: "The HTTP security headers cheat sheet",
     card: "What each response header stops, the value that actually works, and the four hosts whose live headers show how often the answer is nothing at all.",
     title: "HTTP Security Headers Cheat Sheet: CSP, HSTS | AutoCat",
-    desc: "Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags: the value that works, what each one stops, and a live dump from four hosts.",
+    desc: "Six headers: Content-Security-Policy, HSTS, nosniff, Referrer-Policy, Permissions-Policy and cookie flags, what each stops, and a live dump from four hosts.",
     keywords: "http security headers cheat sheet, content-security-policy header, strict-transport-security max-age, x-content-type-options nosniff, referrer-policy values, x-frame-options vs frame-ancestors, permissions-policy, set-cookie samesite secure, cross-origin-opener-policy",
     lede: "Six response headers carry almost all of the protection a page can ask a browser for, and the four hosts measured below show how unevenly they are deployed: one sends every header but one, one sends the full set and then leaves its own cookies without flags, one sends a permissive CORS header and nothing else, and one sends none. A cheat sheet here is the values that work, the ones that look like protection and are not, and the one place a static page cannot reach.",
     checked: "12 December 2026",

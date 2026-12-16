@@ -28,8 +28,8 @@ const PAGES8B = [
   /* ------------------------------------------------------------------ 7 */
   {
     slug: "process-priority-nice-cheatsheet",
-    title: "nice and renice Cheat Sheet: niceness, chrt, taskset | AutoCat",
-    desc: "nice, renice, chrt, taskset, ionice and prlimit on a 4-CPU container: niceness 0 against priority 20, the negative value a user cannot set, and the hard limit that ends prlimit.",
+    title: "nice, renice Cheat Sheet: niceness, chrt, taskset | AutoCat",
+    desc: "nice and renice on a 4-CPU container: niceness 0 is priority 20, lowering it needs privilege, chrt -i needs none, and taskset sets CPU affinity.",
     keywords: "nice command cheat sheet, renice, nice value 19, priority field /proc/stat, chrt SCHED_IDLE, chrt operation not permitted, taskset -c affinity, ionice class, prlimit nofile, ulimit vs prlimit, linux process priority",
     tag: "Linux · scheduling and limits",
     shortQ: "The nice and renice cheat sheet",
@@ -150,7 +150,7 @@ const PAGES8B = [
   {
     slug: "exit-codes-signals-cheatsheet",
     title: "Exit Codes and Signals Cheat Sheet: 130, 137, 143 | AutoCat",
-    desc: "Exit status 0 to 255 with 256 wrapping to 0, 126 and 127 for permission and not found, 128 plus the signal number, timeout's own 124, and the trap that still runs on TERM.",
+    desc: "Exit status is one byte: 256 wraps to 0, 126 and 127 come from the shell, 128 plus the signal gives 130, 137 and 143, and timeout returns 124 of its own.",
     keywords: "exit code cheat sheet, bash exit status, 127 command not found, 126 permission denied, 130 sigint, 137 sigkill, 143 sigterm, timeout exit 124, bash kill -l, dash kill -l difference, trap signal, PIPESTATUS pipefail",
     tag: "shell · exit codes and signals",
     shortQ: "The exit codes and signals cheat sheet",
@@ -310,8 +310,8 @@ const PAGES8B = [
   /* ------------------------------------------------------------------ 9 */
   {
     slug: "proc-filesystem-cheatsheet",
-    title: "/proc Cheat Sheet: stat fields, fd links, net/tcp hex | AutoCat",
-    desc: "A process read out of /proc where ps and lsof are not installed: the stat field numbers that matter, fd links to pipes and files, cmdline's NULs, and net/tcp's ports in hex.",
+    title: "/proc Cheat Sheet: stat, fd links, net/tcp hex | AutoCat",
+    desc: "A process read out of /proc without ps or lsof: stat's positional fields, fd links ending in (deleted), cmdline's NULs, and net/tcp's ports in hex.",
     keywords: "proc filesystem cheat sheet, /proc/pid/stat fields, /proc/self/fd, /proc/self/cmdline null, /proc/net/tcp hex port, /proc/meminfo, /proc/loadavg, pidof, /proc/sys/kernel/pid_max, no ps no lsof, proc exe symlink",
     tag: "Linux · processes",
     shortQ: "The /proc cheat sheet",
@@ -452,8 +452,8 @@ const PAGES8B = [
   /* ------------------------------------------------------------------ 10 */
   {
     slug: "dd-cheatsheet",
-    title: "dd Cheat Sheet: bs, skip, status=progress and exit 1 | AutoCat",
-    desc: "dd on coreutils 9.7: bs against ibs and obs, skip counted in blocks rather than bytes, iflag=skip_bytes with count still in blocks, status=none, and the exit 1 a full disk returns.",
+    title: "dd Cheat Sheet: bs, skip, skip_bytes, exit 1 | AutoCat",
+    desc: "dd on coreutils 9.7: bs sets the block skip and count use, iflag=skip_bytes with count still in blocks, status=progress, and the exit 1 a full disk returns.",
     keywords: "dd cheat sheet, dd bs count, dd skip, dd status=progress, dd iflag=skip_bytes, dd conv=fsync, dd conv=notrunc, dd exit code, dd full disk error, dd records in out, dd sparse, dd copy disk image",
     tag: "Linux · disks and copies",
     shortQ: "The dd cheat sheet",
@@ -565,8 +565,8 @@ const PAGES8B = [
   /* ------------------------------------------------------------------ 11 */
   {
     slug: "node-cli-cheatsheet",
-    title: "node CLI Cheat Sheet: -e, --check, --env-file, exit 9 | AutoCat",
-    desc: "node v22.14.0 from the shell: -e and -p, --check's exit 1 on a syntax error, --env-file that exits 9 when the file is missing, --input-type=module and the --test summary.",
+    title: "node CLI Cheat Sheet: --check, --env-file, exit 9 | AutoCat",
+    desc: "node v22.14.0 from the shell: -e runs a string and -p prints it, --check parses without running and exits 1, --env-file exits 9 when missing, and --test.",
     keywords: "node cli cheat sheet, node -e, node --check syntax, node --env-file, node exit code 9, node --input-type=module, node --test, node --test-reporter tap, NODE_OPTIONS not allowed, process.exitCode, node argv",
     tag: "node · the command line",
     shortQ: "The node CLI cheat sheet",
