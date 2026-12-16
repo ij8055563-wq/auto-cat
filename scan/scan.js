@@ -119,14 +119,32 @@
   }
 
   /* ---------------- market panel ---------------- */
-  function bestPair(pairs) {
+  /* Only a pair whose BASE token is this mint describes this token: the
+     token endpoint also returns pools where the mint is the quote side and
+     their numbers are the other coin's. A pair more than 5x away from the
+     median price of the mint's own pairs is a skewed/mispriced pool, not the
+     market (the $CATE scan of 2026-12-15 read a $338.6 price and a $326.42B
+     cap from one such pool), so it is dropped instead of printed. */
+  function bestPair(pairs, mint) {
+    var want = String(mint || "");
     var list = (pairs || []).filter(function (p) {
-      return p && p.chainId === "solana" && p.priceUsd && Number(p.liquidity && p.liquidity.usd) > 0;
+      return p && p.chainId === "solana" && p.priceUsd && Number(p.liquidity && p.liquidity.usd) > 0 &&
+        (!want || String((p.baseToken && p.baseToken.address) || "") === want);
     });
-    list.sort(function (a, b) {
+    if (!list.length) return null;
+    var px = list.map(function (p) { return Number(p.priceUsd); })
+      .filter(function (n) { return isFinite(n) && n > 0; })
+      .sort(function (a, b) { return a - b; });
+    var median = px.length ? px[Math.floor((px.length - 1) / 2)] : null;
+    var sane = list.filter(function (p) {
+      var v = Number(p.priceUsd);
+      return median === null || (v <= median * 5 && v >= median / 5);
+    });
+    var pool = sane.length ? sane : list;
+    pool.sort(function (a, b) {
       return Number(b.liquidity.usd) - Number(a.liquidity.usd);
     });
-    return list[0] || null;
+    return pool[0] || null;
   }
 
   function paintMarket(mint, pair, busy) {
@@ -514,7 +532,7 @@
       var rug = getJson(RUG + encodeURIComponent(mint) + "/report", 14000).catch(function () { return null; });
 
       Promise.all([dex, rug]).then(function (out) {
-        var pair = bestPair(out[0] && out[0].pairs);
+        var pair = bestPair(out[0] && out[0].pairs, mint);
         var m = paintMarket(mint, pair, false);
         paintRisk(out[1]);
         if (msg) {

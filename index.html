@@ -11200,13 +11200,59 @@ window.AutoCatGraduating = (function () {
     return isFinite(n) ? n : null;
   }
 
-  function bestSolanaPair(dex) {
-    const pairs = ((dex && dex.pairs) || []).filter(function (p) { return p && p.chainId === "solana"; });
-    pairs.sort(function (a, b) {
+  /* >>> scan-pick-core */
+  /* A scan reads the market of ONE mint. DexScreener's token endpoint also
+     returns the pools where that mint is the quote side (CATEMAS/CATE,
+     MIMI/CATE ...) and their price / market cap / 24h change belong to the
+     other coin, so only base-token pairs may be used. Among those, one
+     skewed or mispriced pool can still print an absurd price and a huge
+     liquidity.usd (a $CATE pool showed a $338.6 price and a $326.42B cap
+     behind an S 88/100 grade on 2026-12-15); a pair more than 5x away from
+     the median of the mint's own pairs is dropped instead of graded. */
+  function medianPrice(values) {
+    var px = (values || []).filter(function (n) { return n !== null && n !== undefined && n > 0; }).sort(function (a, b) { return a - b; });
+    if (!px.length) return null;
+    return px[Math.floor((px.length - 1) / 2)];
+  }
+  function bestSolanaPair(dex, ca) {
+    var want = String(ca || "");
+    var pairs = ((dex && dex.pairs) || []).filter(function (p) {
+      return p && p.chainId === "solana" && numOr(p.priceUsd) > 0 &&
+        (!want || String((p.baseToken && p.baseToken.address) || "") === want);
+    });
+    if (!pairs.length) return null;
+    var median = medianPrice(pairs.map(function (p) { return numOr(p.priceUsd); }));
+    var sane = pairs.filter(function (p) {
+      var v = numOr(p.priceUsd);
+      return median !== null && v <= median * 5 && v >= median / 5;
+    });
+    var pool = sane.length ? sane : pairs;
+    pool.sort(function (a, b) {
       return (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0);
     });
-    return pairs[0] || null;
+    return pool[0] || null;
   }
+  /* GeckoTerminal pools carry their base token in relationships; the same
+     rule applies: only a pool whose base token is this mint describes it. */
+  function bestGeckoPool(pools, ca) {
+    var want = "solana_" + String(ca || "");
+    var mine = (pools || []).filter(function (p) {
+      var rel = p && p.relationships && p.relationships.base_token && p.relationships.base_token.data;
+      return rel && String(rel.id || "") === want;
+    });
+    if (!mine.length) return null;
+    var median = medianPrice(mine.map(function (p) { return numOr(p && p.attributes && p.attributes.base_token_price_usd); }));
+    var sane = mine.filter(function (p) {
+      var v = numOr(p && p.attributes && p.attributes.base_token_price_usd);
+      return v === null || median === null || (v <= median * 5 && v >= median / 5);
+    });
+    var pool = sane.length ? sane : mine;
+    pool.sort(function (a, b) {
+      return (Number(b.attributes && b.attributes.reserve_in_usd) || 0) - (Number(a.attributes && a.attributes.reserve_in_usd) || 0);
+    });
+    return pool[0] || null;
+  }
+  /* <<< scan-pick-core */
 
   function shareScanIntent(share) {
     const link = "https://autocatsol.com/?ca=" + share.ca;
@@ -11219,11 +11265,9 @@ window.AutoCatGraduating = (function () {
 
   function renderScan(ca, report, pools, dex, ms) {
     const Q = window.AutoCatQuant;
-    const best = (pools || []).slice().sort(function (a, b) {
-      return (Number(b.attributes?.reserve_in_usd) || 0) - (Number(a.attributes?.reserve_in_usd) || 0);
-    })[0];
+    const best = bestGeckoPool(pools, ca);
     const a = (best && best.attributes) || {};
-    const dp = bestSolanaPair(dex);
+    const dp = bestSolanaPair(dex, ca);
 
     const rugScore = report ? numOr(report.score_normalised ?? report.score) : null;
     const holders = report ? numOr(report.totalHolders) : null;
@@ -11824,6 +11868,7 @@ window.AutoCatGraduating = (function () {
 
   // The hot-pool radar pushes a pool's mint into this same scanner.
   window.AutoCatScan = function (ca) { return runScan(ca); };
+  window.AutoCatScanPick = { medianPrice: medianPrice, bestSolanaPair: bestSolanaPair, bestGeckoPool: bestGeckoPool };
 
   if (scanForm) {
     if (scanInput) scanInput.placeholder = "Paste a Solana CA — blank scans $AUTOCAT";

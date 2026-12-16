@@ -160,5 +160,80 @@ ok("the hub still holds all 289 cards", (hub.match(/class="hub-card"/g) || []).l
   (hub.match(/class="hub-card"/g) || []).length);
 ok("the page tells a reader what it does not do (no scanner here)", hub.indexOf("Scan your own CA") !== -1);
 
+/* =====================================================================
+   $CATE scan outlier guard (2026-12-16)
+
+   On 2026-12-15 19:55 WAT a $CATE scan returned MC $326.42B, price $338.6
+   and +1,947,565% 24h behind an S 88/100 grade. Catecoin's real price was
+   ~$0.0172 and its supply 964M: $338.6 x 964M is exactly the $326.42B cap
+   printed, i.e. one rogue pool's price was ~19,700x the token's own pairs.
+   The scanner used to take the single deepest Solana pair from the token
+   endpoint — including pools where the mint is the quote side and skewed
+   pools whose liquidity.usd is inflated — and then graded +1.9M% as full
+   momentum. The fix limits picks to base-token pairs within 5x of the
+   median price of the mint's own pairs (and the same on the GeckoTerminal
+   fallback and scan/scan.js). Here the pure picker core is cut out of
+   index.html and fed a CATE-shaped pool list.
+   ===================================================================== */
+const scanJs = read("scan/scan.js");
+const pickBlock = home.match(/\/\* >>> scan-pick-core \*\/[\s\S]*?\/\* <<< scan-pick-core \*\//);
+ok("index.html carries the scan-pick-core block", !!pickBlock);
+if (pickBlock) {
+  const P = new Function(
+    "function numOr(v){ if (v === null || v === undefined || v === \"\") return null; var n = Number(v); return isFinite(n) ? n : null; }\n" +
+    pickBlock[0] + "\nreturn { medianPrice: medianPrice, bestSolanaPair: bestSolanaPair, bestGeckoPool: bestGeckoPool };"
+  )();
+  const CA = "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump";
+  const OTHER = "Ctf85uTNsLPxBFUgfKH655jqkg6U279bcL8uF1e3GMik";
+  const pair = (addr, priceUsd, liqUsd, extra) => Object.assign({
+    chainId: "solana", pairAddress: "pair-" + addr,
+    baseToken: { address: addr, symbol: "CATE" },
+    quoteToken: { address: "So11111111111111111111111111111111111111112", symbol: "SOL" },
+    priceUsd: String(priceUsd), marketCap: 16585595,
+    liquidity: { usd: liqUsd }, priceChange: { h24: 0.32 }
+  }, extra || {});
+  const pairs = [
+    pair(CA, 0.01720, 1145619.58),
+    pair(CA, 0.01719, 216713.28),
+    pair(CA, 0.01723, 27337.95),
+    pair(CA, 0.01721, 5563.35),
+    pair(CA, 0.01716, 3594.18),
+    pair(CA, 0.01736, 1316.66),
+    /* the skewed pool behind the $326.42B cap headline */
+    pair(CA, 338.56, 9.9e9, { marketCap: 326420000000, priceChange: { h24: 1947565 } }),
+    /* a pool where CATE is the quote side: its base token is another coin */
+    pair(OTHER, 0.00002225, 5e9, { quoteToken: { address: CA, symbol: "CATE" } })
+  ];
+  const median = P.medianPrice(pairs.filter(p => p.baseToken.address === CA).map(p => Number(p.priceUsd)));
+  ok("the CATE median price ignores the 338.56 outlier", median < 0.1 && median > 0.01, median);
+  const picked = P.bestSolanaPair({ pairs }, CA);
+  ok("the skewed 338.56 pool is dropped although its liquidity.usd is the largest",
+    !!picked && picked.baseToken.address === CA && Number(picked.priceUsd) < 0.1, picked && picked.priceUsd);
+  ok("the normal deepest pair wins", !!picked && picked.pairAddress === "pair-" + CA, picked && picked.pairAddress);
+  ok("a pool where the mint is only the quote side is never returned",
+    P.bestSolanaPair({ pairs: [pairs[7]] }, CA) === null);
+  ok("a token with a single pair is still read",
+    (P.bestSolanaPair({ pairs: [pair(CA, 0.00042, 31000)] }, CA) || {}).priceUsd === "0.00042");
+  ok("no pairs -> null, never a guess", P.bestSolanaPair({ pairs: [] }, CA) === null && P.bestSolanaPair(null, CA) === null);
+  const pool = (id, baseMint, priceUsd, reserveUsd) => ({
+    id: "solana_" + id, type: "pool",
+    attributes: { base_token_price_usd: String(priceUsd), reserve_in_usd: String(reserveUsd) },
+    relationships: { base_token: { data: { id: "solana_" + baseMint, type: "token" } } }
+  });
+  const pools = [
+    pool("p1", CA, 0.017266, 1146564.9),
+    pool("p2", CA, 0.017206, 216843.05),
+    pool("p3", CA, 338.6, 9.9e9),
+    pool("q1", OTHER, 0.000002, 9.9e9)
+  ];
+  const gp = P.bestGeckoPool(pools, CA);
+  ok("Gecko fallback takes the deepest base-token pool in the price band", !!gp && gp.id === "solana_p1", gp && gp.id);
+  ok("Gecko fallback ignores a quote-side pool", P.bestGeckoPool([pools[3]], CA) === null);
+}
+ok("scan/scan.js takes the mint for its bestPair", /function bestPair\(pairs, mint\)/.test(scanJs));
+ok("scan/scan.js requires the mint to be the base token", scanJs.indexOf("baseToken && p.baseToken.address") !== -1);
+ok("scan/scan.js drops a price more than 5x off the mint's median", /median \* 5/.test(scanJs) && /median \/ 5/.test(scanJs));
+ok("scan/scan.js passes the page mint into bestPair", /bestPair\(out\[0\] && out\[0\]\.pairs, mint\)/.test(scanJs));
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 if (fail) process.exit(1);
