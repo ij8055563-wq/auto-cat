@@ -32,8 +32,8 @@ const NINTH_B = [
   {
     slug: "sol-to-lamports",
     key: "ChainMaths & Builderz",
-    title: "SOL to Lamports Converter — Exact, Nine Decimals, No Rounding",
-    desc: "Turn SOL into lamports or lamports into SOL with integer maths, and add a dollar line at a price you type — beside ChainMaths and Builderz, which both convert in the browser and print the base fee.",
+    title: "SOL to Lamports Converter: Exact, Nine Decimals",
+    desc: "One SOL is a billion lamports, and nine zeros are easy to lose. Convert both ways with integer maths, add a dollar line you type, and see the base fee.",
     keywords: "sol to lamports, convert sol to lamports, 1 sol in lamports, lamports to usd, sol nine decimals, solana smallest unit",
     eyebrow: "Alternatives · Lamports",
     h1: "One SOL is a billion lamports — and nine zeros are easy to lose",
