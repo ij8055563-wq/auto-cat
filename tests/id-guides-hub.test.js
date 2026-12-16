@@ -69,9 +69,9 @@ ok("the title is a sane length", title.length >= 15 && title.length <= 80, title
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
 ok("the description names the three checks",
   /cek token/i.test(desc) && /rug pull/i.test(desc) && /mint authority/i.test(desc), desc.slice(0, 70));
-ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
+ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:locale is id_ID", head.indexOf('property="og:locale" content="id_ID">') !== -1);
 ok("x-default points at the English hub", head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
 ok("id hreflang points at itself", head.indexOf('<link rel="alternate" hreflang="id" href="' + URL_SELF + '">') !== -1);
@@ -104,7 +104,7 @@ GUIDES.forEach(s => {
   ok("a card opens /id/guides/" + s + ".html", cardHrefs.indexOf("/id/guides/" + s + ".html") !== -1, cardHrefs);
   ok("the guide file exists on disk", fs.existsSync(path.join(ROOT, "id", "guides", s + ".html")));
   ok("the guide is listed in sitemap.xml",
-    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/id/guides/" + s + ".html</loc>") !== -1);
+    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/id/guides/" + s + "</loc>") !== -1);
 });
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length, cardHrefs.length - new Set(cardHrefs).size);
 ok("every card has a title, a description and a link line",
@@ -155,9 +155,9 @@ ok("the rug pull page already answers 'cara cek rugpull'",
   const h = page.slice(0, page.indexOf("</head>") + 7);
   const url = SITE + "/id/guides/" + slug + ".html";
   ok(slug + ": lang is id", h.indexOf('<html lang="id">') !== -1);
-  ok(slug + ": self canonical", h.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+  ok(slug + ": self canonical", h.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(slug + ": og:locale id_ID", h.indexOf('property="og:locale" content="id_ID">') !== -1);
-  ok(slug + ": og:url is itself", h.indexOf('property="og:url" content="' + url + '">') !== -1);
+  ok(slug + ": og:url is itself", h.indexOf('property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   const enPath = data.TOPIC_EN[slug];
   ok(slug + ": x-default names its English twin, or nothing when there is none",
     enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1

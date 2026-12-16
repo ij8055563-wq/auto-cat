@@ -55,7 +55,7 @@ ok("the hero says it is free, MIT and wallet-free",
 ok("index,follow so an outside article can point its canonical here",
   html.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
 ok("self-canonical",
-  html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp.html">') !== -1);
+  html.indexOf('<link rel="canonical" href="https://autocatsol.com/mcp">') !== -1);
 ok("no <script> at all", html.indexOf("<script") === -1);
 /* 2026-12-10 (playbook 505): the same single A-ADS sponsor row the other free
    pages carry now sits above this footer. One frame, the site's own unit, and
@@ -158,7 +158,7 @@ ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP se
 /* ---- in the sitemap since 2026-12-10 ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 check("the sitemap still holds 1001 URLs", (xml.match(/<loc>/g) || []).length, 1001);
-ok("mcp.html is listed in the sitemap once", xml.split("<loc>https://autocatsol.com/mcp.html</loc>").length - 1 === 1);
+ok("mcp.html is listed in the sitemap once", xml.split("<loc>https://autocatsol.com/mcp</loc>").length - 1 === 1);
 
 if (failures) {
   console.error("\n" + failures + " MCP-page check" + (failures === 1 ? "" : "s") + " failed.");

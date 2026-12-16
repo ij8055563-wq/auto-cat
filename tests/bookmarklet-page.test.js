@@ -58,8 +58,8 @@ var title = attr(head, /<title>([^<]+)<\/title>/);
 var desc = attr(head, /<meta name="description" content="([^"]*)"/);
 ok("title is showable in a result (40-70 chars)", title.length >= 40 && title.length <= 70, title.length);
 ok("description is a real summary (110-200 chars)", desc.length >= 110 && desc.length <= 200, desc.length);
-ok("canonical is /bookmarklet.html", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
-ok("og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("canonical is /bookmarklet.html", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
+ok("og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("robots allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 ok("carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== -1);
 ok("loads legal.css and its own stylesheet",
@@ -151,8 +151,8 @@ ok("the terminal accepts the ?mint= deep link the bookmarklet opens",
 
 /* ---------- 6. sitemap ---------- */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap lists /bookmarklet.html once", count(sm, "<loc>" + URL_SELF + "</loc>") === 1,
-  count(sm, "<loc>" + URL_SELF + "</loc>"));
+ok("sitemap lists /bookmarklet.html once", count(sm, "<loc>" + URL_SELF.replace(/\.html$/, "") + "</loc>") === 1,
+  count(sm, "<loc>" + URL_SELF.replace(/\.html$/, "") + "</loc>"));
 ok("sitemap has 1001 URLs", (sm.match(/<loc>/g) || []).length === 1001, (sm.match(/<loc>/g) || []).length);
 ok("sitemap is closed properly", sm.trim().endsWith("</urlset>"));
 

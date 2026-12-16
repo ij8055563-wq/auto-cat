@@ -214,10 +214,10 @@ SLUGS.forEach(slug => {
     metaName(head, "description").length >= 90 && metaName(head, "description").length <= 200,
     metaName(head, "description").length);
   ok(slug + ": the page is self-canonical",
-    head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+    head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(slug + ": the page allows indexing",
     head.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
-  ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url, metaProp(head, "og:url"));
+  ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url.replace(/\.html$/, ""), metaProp(head, "og:url"));
   ok(slug + ": og:image is absolute and exists in the repo",
     metaProp(head, "og:image") === SITE + "/autocat_logo.png" &&
     fs.existsSync(path.join(ROOT, "autocat_logo.png")), metaProp(head, "og:image"));
@@ -393,7 +393,7 @@ ok("the sitemap lists the fifty-two /cheatsheets/ URLs", sheetUrls.length === 52
 ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 52, sheetUrls.length - new Set(sheetUrls).size);
 ok("the hub is listed as a directory URL", sheetUrls.indexOf(SITE + "/cheatsheets/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /cheatsheets/" + s + ".html",
-  sheetUrls.indexOf(SITE + "/cheatsheets/" + s + ".html") !== -1));
+  sheetUrls.indexOf(SITE + "/cheatsheets/" + s) !== -1));
 ok("every /cheatsheets/ row carries the 2026-12-12 lastmod",
   (sitemap.match(new RegExp("<loc>https://autocatsol\\.com/cheatsheets/[^<]*</loc>\\n    <lastmod>" + TODAY + "</lastmod>", "g")) || []).length === 52);
 

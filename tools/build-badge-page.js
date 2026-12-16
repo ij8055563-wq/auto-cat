@@ -226,13 +226,13 @@ function head() {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(TITLE)}">
 <meta property="og:description" content="${esc(DESC)}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="${SITE}/badge/badge-dark.svg">
 <meta property="og:image:alt" content="${ALT}">
 <meta name="twitter:card" content="summary_large_image">

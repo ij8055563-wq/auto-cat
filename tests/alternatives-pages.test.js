@@ -78,8 +78,8 @@ PAGES.forEach(p => {
   ok(rel + ": title is 40–90 characters with the brand", title.length >= 40 && title.length <= 90 && /AutoCat<\/title>/.test(html), title.length);
   ok(rel + ": description is 70–200 characters", desc.length >= 70 && desc.length <= 200, desc.length);
   ok(rel + ": index,follow and max-image-preview", /<meta name="robots" content="index,follow,max-image-preview:large">/.test(html));
-  ok(rel + ": self-canonical", html.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(rel + ": og:url equals the canonical", html.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+  ok(rel + ": self-canonical", html.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(rel + ": og:url equals the canonical", html.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(rel + ": og:image is an absolute file on this site", /<meta property="og:image" content="https:\/\/autocatsol\.com\/og\/[a-z0-9-]+\.png">/.test(html));
   ok(rel + ": names the check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(rel + ": carries the comparison table", /<table class="vs wide">/.test(html));
@@ -166,11 +166,11 @@ const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1])
 ok("sitemap.xml holds 1001 URLs", locs.length === 1001, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
-  locs.filter(l => l === SITE + "/alternatives/" + p.slug + ".html").length === 1));
+  locs.filter(l => l === SITE + "/alternatives/" + p.slug).length === 1));
 ok("every alternatives row reports 2026-12-12",
   (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 116);
 ok("no alternatives URL sits on disk unlisted",
-  onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f)) !== -1));
+  onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f.replace(/\.html$/, ""))) !== -1));
 ok("the last URL is still /dev-tools/", /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));
 
 const llms = read("llms.txt");

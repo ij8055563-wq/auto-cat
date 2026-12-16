@@ -68,9 +68,9 @@ ok("the title names Hindi guides", /गाइड/.test(title) && /Solana/.test(t
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
 ok("the description names the risk checks", /रग पुल/.test(desc) && /हनीपॉट/.test(desc) && /वॉलेट ड्रेनर/.test(desc), desc.slice(0, 60));
-ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
+ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:locale is hi_IN", head.indexOf('property="og:locale" content="hi_IN">') !== -1);
 ok("x-default points at the English hub", head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
 ok("hi hreflang points at itself", head.indexOf('<link rel="alternate" hreflang="hi" href="' + URL_SELF + '">') !== -1);
@@ -95,7 +95,7 @@ GUIDES.forEach(s => {
   ok("a card opens /hi/guides/" + s + ".html", cardHrefs.indexOf("/hi/guides/" + s + ".html") !== -1, cardHrefs);
   ok("the guide file exists on disk", fs.existsSync(path.join(ROOT, "hi", "guides", s + ".html")));
   ok("the guide is listed in sitemap.xml",
-    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/hi/guides/" + s + ".html</loc>") !== -1);
+    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/hi/guides/" + s + "</loc>") !== -1);
 });
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length, cardHrefs.length - new Set(cardHrefs).size);
 ok("every card has a title, a description and a link line",

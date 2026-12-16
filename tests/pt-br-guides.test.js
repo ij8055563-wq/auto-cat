@@ -70,7 +70,7 @@ PAGES.forEach(f => {
 
   /* ---------- 1. the head says Brazil ---------- */
   ok(rel + " declares pt", head.indexOf('<html lang="pt">') !== -1);
-  ok(rel + " is self-canonical", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+  ok(rel + " is self-canonical", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(rel + " declares hreflang pt-BR for itself",
     head.indexOf('<link rel="alternate" hreflang="pt-BR" href="' + url + '">') !== -1);
   ok(rel + " declares no bare hreflang pt", head.indexOf('hreflang="pt"') === -1);
@@ -98,7 +98,7 @@ PAGES.forEach(f => {
 
   /* ---------- 4. the cluster links still hold ---------- */
   ok(rel + " is listed in sitemap.xml",
-    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + url + "</loc>") !== -1);
+    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + url.replace(/\.html$/, "") + "</loc>") !== -1);
 });
 
 /* ---------- 5. the other ten languages point at pt-BR ---------- */

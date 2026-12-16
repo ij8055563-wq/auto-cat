@@ -101,13 +101,13 @@ function page() {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
-<link rel="canonical" href="${URL_SELF}">
+<link rel="canonical" href="${URL_SELF.replace(/\.html$/, "")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(TITLE)}">
 <meta property="og:description" content="${esc(DESC)}">
-<meta property="og:url" content="${URL_SELF}">
+<meta property="og:url" content="${URL_SELF.replace(/\.html$/, "")}">
 <meta property="og:image" content="${SITE}/og/bookmarklet-og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">

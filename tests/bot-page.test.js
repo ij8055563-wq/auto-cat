@@ -53,7 +53,7 @@ ok("the page says who runs it", html.indexOf("Powered by") !== -1 && html.indexO
 /* ---- in the index since 2026-12-10 (playbook 251) ---- */
 ok("index,follow so an outside article can point its canonical here",
   html.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
-ok("self-canonical", html.indexOf('<link rel="canonical" href="https://autocatsol.com/bot.html">') !== -1);
+ok("self-canonical", html.indexOf('<link rel="canonical" href="https://autocatsol.com/bot">') !== -1);
 ok("no <script> at all", html.indexOf("<script") === -1);
 /* 2026-12-10 (playbook 505): a paying sponsor row above the footer is one
    A-ADS frame from the site's own unit — no script, no cookie the page sets,

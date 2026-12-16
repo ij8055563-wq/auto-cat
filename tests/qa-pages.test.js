@@ -455,10 +455,10 @@ SLUGS.forEach(slug => {
   ok(slug + ": title is set and fits a result", title.length > 25 && title.length <= 75, title.length);
   ok(slug + ": description is 90-200 characters", desc.length >= 90 && desc.length <= 200, desc.length);
   ok(slug + ": the page is self-canonical",
-    head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
+    head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(slug + ": the page allows indexing",
     head.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
-  ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url, metaProp(head, "og:url"));
+  ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url.replace(/\.html$/, ""), metaProp(head, "og:url"));
   ok(slug + ": og:image is absolute and exists in the repo",
     metaProp(head, "og:image") === SITE + "/autocat_logo.png" &&
     fs.existsSync(path.join(ROOT, "autocat_logo.png")), metaProp(head, "og:image"));
@@ -639,7 +639,7 @@ const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the one hundred and thirty-one /qa/ URLs", qaUrls.length === 131, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 131, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
-SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s + ".html") !== -1));
+SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-12: each answer now carries its own date into the sitemap, so the
    first hundred keep 2026-12-10 and the pages added that day (the hub and the
    thirty answers) carry 2026-12-12. */
@@ -648,7 +648,7 @@ ok("the first hundred /qa/ rows carry the 2026-12-10 lastmod",
 ok("the hub and the thirty answers added on 2026-12-12 carry that lastmod",
   (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 31);
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to 2026-12-12",
-  sitemap.indexOf("<loc>" + SITE + "/qa/" + s + ".html</loc>\n    <lastmod>2026-12-12</lastmod>") !== -1));
+  sitemap.indexOf("<loc>" + SITE + "/qa/" + s + "</loc>\n    <lastmod>2026-12-12</lastmod>") !== -1));
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],

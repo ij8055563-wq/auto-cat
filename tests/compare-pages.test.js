@@ -60,8 +60,8 @@ PAGES.forEach(function (p) {
   ok(p.slug + " has a unique description", !descs[desc], desc);
   descs[desc] = p.slug;
 
-  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(p.slug + " og:title is present", head.indexOf('property="og:title"') !== -1);
   ok(p.slug + " og:description is present", head.indexOf('property="og:description"') !== -1);
   ok(p.slug + " og:image is the site logo", head.indexOf('property="og:image" content="https://autocatsol.com/autocat_logo.png"') !== -1);
@@ -172,7 +172,7 @@ var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists the hub", sm.indexOf("<loc>https://autocatsol.com/compare/</loc>") !== -1);
 PAGES.forEach(function (p) {
   ok("sitemap lists compare/" + p.slug + ".html",
-    sm.indexOf("<loc>https://autocatsol.com/compare/" + p.slug + ".html</loc>") !== -1);
+    sm.indexOf("<loc>https://autocatsol.com/compare/" + p.slug + "</loc>") !== -1);
 });
 ok("sitemap is still closed", sm.trim().endsWith("</urlset>"));
 ok("sitemap has one <url> per <loc>", (sm.match(/<url>/g) || []).length === (sm.match(/<loc>/g) || []).length);

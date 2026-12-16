@@ -52,8 +52,8 @@ var title = attr(head, /<title>([^<]+)<\/title>/);
 var desc = attr(head, /<meta name="description" content="([^"]*)"/);
 ok("badge title length is sane", title.length >= 40 && title.length <= 80, title.length);
 ok("badge description length is sane", desc.length >= 110 && desc.length <= 200, desc.length);
-ok("badge canonical is /badge/", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-ok("badge og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+ok("badge canonical is /badge/", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+ok("badge og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
 ok("badge has an og:title and og:description",
   head.indexOf('property="og:title"') !== -1 && head.indexOf('property="og:description"') !== -1);
 ok("badge robots allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);

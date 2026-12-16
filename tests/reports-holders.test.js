@@ -75,7 +75,7 @@ Object.keys(pages).forEach(key => {
       ? h.indexOf('<meta name="robots" content="noindex,follow">') !== -1
       : h.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
   ok(f + " is self-canonical",
-    h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : key === "hub" ? "reports/" : f) + '">') !== -1);
+    h.indexOf('<link rel="canonical" href="' + SITE + "/" + (key === "holders" ? "holders/" : key === "hub" ? "reports/" : f.replace(/\.html$/, "")) + '">') !== -1);
   ok(f + " carries the build stamp", h.indexOf('name="autocat-build" content="2026-12-09-reports1"') !== -1);
   ok(f + " states it is not financial advice", /not financial advice/i.test(h));
   ok(f + " is inside an English document", h.indexOf('<html lang="en">') !== -1);
@@ -227,15 +227,15 @@ const xml = read("sitemap.xml");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("sitemap.xml still holds exactly 1001 URLs", locs.length === 1001, locs.length);
 ok("sitemap lists the Week 50 report once now that it is indexable",
-  (xml.split("<loc>" + SITE + "/reports/2026-w50.html</loc>").length - 1) === 1);
-["/reports/methodology.html", "/reports/"].forEach(p => {
+  (xml.split("<loc>" + SITE + "/reports/2026-w50</loc>").length - 1) === 1);
+["/reports/methodology", "/reports/"].forEach(p => {
   ok("sitemap lists " + p + " now that it is indexable", locs.indexOf(SITE + p) !== -1);
 });
 ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") === -1 &&
-  locs.indexOf(SITE + "/holders/index.html") === -1);
+  locs.indexOf(SITE + "/holders/") === -1);
 
 /* ---------- ai.html untouched ---------- */
-const AI_HASH = "77c4fb3b703275eb7a95b0311ee08b9bb572c9285c4ffd18dfad31d19c92c4d6";
+const AI_HASH = "3d8e9864178e070cf1563c3cc9279425f10d1e148445443ac98ce557df627e6e";
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

@@ -94,7 +94,7 @@ BATCH7.forEach(slug => {
   ok(slug + ": has a page on disk", fs.existsSync(path.join(ROOT, rel)));
   const html = read(rel);
   ok(slug + ": self-canonical",
-    html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
+    html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
 });

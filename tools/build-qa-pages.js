@@ -258,13 +258,13 @@ function head(p) {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="2026-12-12-qa130a">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="${SITE}/autocat_logo.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">
@@ -540,13 +540,13 @@ ${PAGES.filter(p => p.group === g).map(p => `      <li>
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="2026-12-12-qa130a">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(HUB.title)}">
 <meta property="og:description" content="${esc(HUB.desc)}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="${SITE}/autocat_logo.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">

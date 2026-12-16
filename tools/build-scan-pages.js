@@ -346,13 +346,13 @@ function head(t) {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="${ogCard.image}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="${ogCard.w}">
@@ -832,13 +832,13 @@ function hub() {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
@@ -976,7 +976,7 @@ function devBlock() {
     return i === -1 ? DEV_ORDER.length : i;
   };
   tools.sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
-  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DEV_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${DEV_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const rows = [row("https://autocatsol.com/dev/", "weekly", "0.8")]
     .concat(tools.map(f => row("https://autocatsol.com/dev/" + f, "monthly", "0.7")));
   return `\n  <!-- /dev/ hub and its ${tools.length} free tools, opened to the index 2026-12-09 -->\n` + rows.join("\n");
@@ -997,7 +997,7 @@ function qaBlock() {
     const m = html.match(/"datePublished": "(\d{4}-\d{2}-\d{2})"/);
     return m ? m[1] : QA_TODAY;
   };
-  const row = (loc, freq, pri, lastmod) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const row = (loc, freq, pri, lastmod) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const dates = pages.map(dateOf);
   const newest = dates.slice().sort().pop();
   const rows = [];
@@ -1012,7 +1012,7 @@ function cheatsheetsBlock() {
   if (!fs.existsSync(SHEETS)) return "";
   const pages = fs.readdirSync(SHEETS).filter(f => f.endsWith(".html")).sort();
   if (!pages.length) return "";
-  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${SHEETS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${SHEETS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const rows = [];
   if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/cheatsheets/", "monthly", "0.8"));
   pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/cheatsheets/" + f, "monthly", "0.7")));
@@ -1024,7 +1024,7 @@ function cheatsheetsBlock() {
    beside it, so a page added there later is picked up without an edit. */function devToolsBlock() {
   if (!fs.existsSync(DEV_TOOLS)) return "";
   const pages = fs.readdirSync(DEV_TOOLS).filter(f => f.endsWith(".html")).sort();
-  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${DEV_TOOLS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const row = (loc, freq, pri) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${DEV_TOOLS_TODAY}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const rows = pages.map(f => row("https://autocatsol.com/dev-tools/" + (f === "index.html" ? "" : f),
     "monthly", f === "index.html" ? "0.8" : "0.6"));
   return `\n  <!-- /dev-tools/ developer-only hub, opened to the index 2026-12-09 -->\n` + rows.join("\n");
@@ -1041,7 +1041,7 @@ function alternativesBlock() {
   let data;
   try { data = require("./alternatives-pages.data.js"); } catch (e) { return ""; }
   const day = data.MODIFIED || data.TODAY;
-  const row = (loc, pri) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
+  const row = (loc, pri) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const rows = [row("https://autocatsol.com/alternatives/", "0.9")]
     .concat(data.PAGES.map(p => row("https://autocatsol.com/alternatives/" + p.slug + ".html", "0.8")));
   return `\n  <!-- /alternatives/ hub and its ${data.PAGES.length} no-upload alternatives, opened to the index ${day} -->\n` + rows.join("\n");
@@ -1137,7 +1137,7 @@ function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.map(r => `  <url>
-    <loc>${r[0]}</loc>
+    <loc>${r[0].replace(/\.html$/, "")}</loc>
     <lastmod>${r[1]}</lastmod>
     <changefreq>${r[2]}</changefreq>
     <priority>${r[3]}</priority>

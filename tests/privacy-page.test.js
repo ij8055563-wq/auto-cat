@@ -55,7 +55,7 @@ var desc = attr((html.match(/<meta name="description"[^>]*>/) || [])[0] || "", "
 var canon = attr((html.match(/<link rel="canonical"[^>]*>/) || [])[0] || "", "href");
 
 ok("privacy.html has one <h1>", count(html, "<h1>") === 1, count(html, "<h1>"));
-ok("privacy.html is self-canonical", canon === SITE + "/privacy.html", canon);
+ok("privacy.html is self-canonical", canon === SITE + "/privacy", canon);
 ok("privacy.html allows indexing", /<meta name="robots" content="index,follow/.test(html));
 ok("privacy.html title is showable (40-62 chars)", title.length >= 40 && title.length <= 62, title.length);
 ok("privacy.html description is a real summary (110-175 chars)", desc.length >= 110 && desc.length <= 175, desc.length);
@@ -119,10 +119,10 @@ ok("every page with a footer links the privacy page", missingPrivacy.length === 
 });
 
 var xml = read("sitemap.xml");
-ok("sitemap lists privacy.html once", count(xml, "<loc>" + SITE + "/privacy.html</loc>") === 1,
-  count(xml, "<loc>" + SITE + "/privacy.html</loc>"));
-ok("sitemap lists bookmarklet.html once", count(xml, "<loc>" + SITE + "/bookmarklet.html</loc>") === 1,
-  count(xml, "<loc>" + SITE + "/bookmarklet.html</loc>"));
+ok("sitemap lists privacy.html once", count(xml, "<loc>" + SITE + "/privacy</loc>") === 1,
+  count(xml, "<loc>" + SITE + "/privacy</loc>"));
+ok("sitemap lists bookmarklet.html once", count(xml, "<loc>" + SITE + "/bookmarklet</loc>") === 1,
+  count(xml, "<loc>" + SITE + "/bookmarklet</loc>"));
 
 /* ---------- 5. llms.txt and README ---------- */
 var llms = read("llms.txt");

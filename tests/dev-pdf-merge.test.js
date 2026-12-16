@@ -103,9 +103,9 @@ const desc = (html.match(/<meta name="description" content="([^"]*)"/) || ["", "
 ok("the title names the job and fits a result", /Merge/i.test(title) && /PDF/i.test(title) && title.length >= 30 && title.length <= 72, title.length);
 ok("the description fits a result", desc.length >= 110 && desc.length <= 180, desc.length);
 ok("it says nothing is uploaded", /upload/i.test(desc));
-ok("self-canonical", head.indexOf('<link rel="canonical" href="' + SITE + "/" + REL + '">') !== -1);
+ok("self-canonical", head.indexOf('<link rel="canonical" href="' + SITE + "/" + REL.replace(/\.html$/, "") + '">') !== -1);
 ok("index,follow, once", (html.match(/<meta name="robots" content="index,follow">/g) || []).length === 1);
-ok("og:url is the page", head.indexOf('<meta property="og:url" content="' + SITE + "/" + REL + '">') !== -1);
+ok("og:url is the page", head.indexOf('<meta property="og:url" content="' + SITE + "/" + REL.replace(/\.html$/, "") + '">') !== -1);
 ok("og:image is a real PNG on the domain", fs.existsSync(path.join(ROOT,
   (head.match(/<meta property="og:image" content="https:\/\/autocatsol\.com\/([^"]+)">/) || [])[1] || "og/missing.png")));
 ok("twitter card is a large image", /name="twitter:card" content="summary_large_image"/.test(head));
@@ -248,9 +248,9 @@ if (pdf) {
   const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
   const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
   ok("the sitemap holds 1001 URLs", locs.length === 1001, locs.length);
-  ok("the sitemap lists the PDF page once", locs.filter(l => l === SITE + "/" + REL).length === 1);
+  ok("the sitemap lists the PDF page once", locs.filter(l => l === SITE + "/" + REL.replace(/\.html$/, "")).length === 1);
   ok("its row carries 2026-12-10 as lastmod",
-    xml.indexOf("<loc>" + SITE + "/" + REL + "</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
+    xml.indexOf("<loc>" + SITE + "/" + REL.replace(/\.html$/, "") + "</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
   ok("the dev block states thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
   const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");

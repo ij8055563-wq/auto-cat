@@ -26,7 +26,7 @@ var path = require("path");
 
 var ROOT = path.join(__dirname, "..");
 var FILE = path.join(ROOT, "ai.html");
-var CANON = "https://autocatsol.com/ai.html";
+var CANON = "https://autocatsol.com/ai";
 
 var failures = 0;
 function ok(label, cond, extra) {
@@ -119,7 +119,7 @@ var canon = attr(html.match(/<link rel="canonical"[^>]*>/)[0], "href");
 check("canonical points at the deployed URL", canon, CANON);
 
 ok("og:type website", /<meta property="og:type" content="website">/.test(html));
-ok("og:url equals the canonical", /<meta property="og:url" content="https:\/\/autocatsol\.com\/ai\.html">/.test(html));
+ok("og:url equals the canonical", /<meta property="og:url" content="https:\/\/autocatsol\.com\/ai\">/.test(html));
 ok("og:image is absolute", /<meta property="og:image" content="https:\/\/autocatsol\.com\/[^"]+">/.test(html));
 ok("og:image has alt text", /<meta property="og:image:alt" content="[^"]+">/.test(html));
 ok("twitter card is large image", /<meta name="twitter:card" content="summary_large_image">/.test(html));
@@ -131,7 +131,7 @@ try { ldData = JSON.parse(ld); ldOk = true; } catch (e) { ldOk = false; }
 ok("JSON-LD parses", ldOk);
 ok("JSON-LD is a free WebApplication", ldData && ldData["@type"] === "WebApplication" &&
   ldData.offers && String(ldData.offers.price) === "0", ldData && ldData["@type"]);
-ok("JSON-LD url is the canonical", ldData && ldData.url === CANON);
+ok("JSON-LD url is the canonical", ldData && ldData.url === CANON + ".html");
 
 /* ------------------------------------------------------------------ */
 /* 3. body: one h1, the promise, the sections                          */

@@ -87,8 +87,8 @@ TOKENS.forEach(function (row) {
   ok(sym + " has a unique description", !descs[desc], desc);
   descs[desc] = sym;
 
-  ok(sym + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(sym + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+  ok(sym + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(sym + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(sym + " og:title matches the title", head.indexOf('property="og:title"') !== -1);
   ok(sym + " og:description is present", head.indexOf('property="og:description"') !== -1);
   ok(sym + " og:image is the site logo (or the token's own card)",
@@ -341,7 +341,7 @@ TOKENS.forEach(function (r) {
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 TOKENS.forEach(function (r) {
   ok("sitemap lists scan/" + r[0] + ".html",
-    sm.indexOf("<loc>https://autocatsol.com/scan/" + r[0] + ".html</loc>") !== -1);
+    sm.indexOf("<loc>https://autocatsol.com/scan/" + r[0] + "</loc>") !== -1);
 });
 ok("sitemap lists the hub", sm.indexOf("<loc>https://autocatsol.com/scan/</loc>") !== -1);
 ok("sitemap still lists the home page", sm.indexOf("<loc>https://autocatsol.com/</loc>") !== -1);

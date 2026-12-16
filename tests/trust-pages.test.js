@@ -59,7 +59,7 @@ PAGES.forEach(function (file) {
   var canonTag = (html.match(/<link rel="canonical"[^>]*>/) || [])[0] || "";
 
   ok(file + " has one <h1>", count(html, "<h1>") === 1, count(html, "<h1>"));
-  ok(file + " is self-canonical", attr(canonTag, "href") === SITE + "/" + file, attr(canonTag, "href"));
+  ok(file + " is self-canonical", attr(canonTag, "href") === SITE + "/" + file.replace(/\.html$/, ""), attr(canonTag, "href"));
   ok(file + " allows indexing", /<meta name="robots" content="index,follow/.test(html));
   ok(file + " title is showable in a result (40-62 chars)", title.length >= 40 && title.length <= 62, title.length);
   ok(file + " title is unique", !titles[title], title);
@@ -125,7 +125,7 @@ ok("every indexable page links the Contact page", missingContact.length === 0, m
 /* ---------- 4. sitemap ---------- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 PAGES.forEach(function (file) {
-  var loc = SITE + "/" + file;
+  var loc = SITE + "/" + file.replace(/\.html$/, "");
   ok("sitemap lists " + file + " once", count(xml, "<loc>" + loc + "</loc>") === 1,
     count(xml, "<loc>" + loc + "</loc>"));
 });

@@ -72,8 +72,8 @@ TERMS.forEach(function (p) {
   ok(p.slug + " has a unique description", !descs[desc], desc);
   descs[desc] = p.slug;
 
-  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(p.slug + " has an og:title and og:description",
     head.indexOf('property="og:title"') !== -1 && head.indexOf('property="og:description"') !== -1);
   ok(p.slug + " og:image is the site logo",
@@ -208,7 +208,7 @@ var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists the glossary hub", sm.indexOf("<loc>https://autocatsol.com/glossary/</loc>") !== -1);
 TERMS.forEach(function (p) {
   ok("sitemap lists glossary/" + p.slug + ".html",
-    sm.indexOf("<loc>https://autocatsol.com/glossary/" + p.slug + ".html</loc>") !== -1);
+    sm.indexOf("<loc>https://autocatsol.com/glossary/" + p.slug + "</loc>") !== -1);
 });
 ok("sitemap still lists the guides and scans",
   sm.indexOf("<loc>https://autocatsol.com/guides/</loc>") !== -1 &&

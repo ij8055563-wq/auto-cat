@@ -125,7 +125,7 @@ ok("the title names the tool and fits a search result",
   decodedTitle.length >= 30 && decodedTitle.length <= 70, decodedTitle.length);
 ok("the description fits a search result", desc.length >= 110 && desc.length <= 175, desc.length);
 ok("exactly one h1", (html.match(/<h1/g) || []).length === 1);
-ok("it is self-canonical", html.indexOf('<link rel="canonical" href="' + SITE + "/" + REL + '">') !== -1);
+ok("it is self-canonical", html.indexOf('<link rel="canonical" href="' + SITE + "/" + REL.replace(/\.html$/, "") + '">') !== -1);
 ok("the share card is a large image on this domain",
   /<meta property="og:image" content="https:\/\/autocatsol\.com\/[^"]+\.png">/.test(html)
   && /<meta name="twitter:card" content="summary_large_image">/.test(html));
@@ -159,7 +159,7 @@ ok("the header carries the /dev/ All Tools link",
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap holds 1001 URLs", locs.length === 1001, locs.length);
-ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL) !== -1);
+ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL.replace(/\.html$/, "")) !== -1);
 const sitemapTest = fs.readFileSync(path.join(ROOT, "tests", "sitemap-300.test.js"), "utf8");
 ok("tests/sitemap-300.test.js no longer treats the page as unindexed",
   sitemapTest.replace(/\n/g, " ").indexOf("\"dev/json-formatter.html\"") === -1);
@@ -283,7 +283,7 @@ ok("the UI script defines initJsonFormatter",
   scriptBlocks.some(b => b.indexOf("root.initJsonFormatter = initJsonFormatter") !== -1));
 
 /* ---------- 7. ai.html is not part of this deployment ---------- */
-const AI_HASH = "77c4fb3b703275eb7a95b0311ee08b9bb572c9285c4ffd18dfad31d19c92c4d6"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's page-view counter and its hand-off listener moved from the end of the body into <head>, so a reader the ad sends to the landing is counted before the body is parsed — the counter was never reached on a one-second visit; an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's <title> (73 → 55 chars) and meta description (163 → 153 chars) were shortened for the Google search snippet — an intentional edit, not drift */
+const AI_HASH = "3d8e9864178e070cf1563c3cc9279425f10d1e148445443ac98ce557df627e6e"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's page-view counter and its hand-off listener moved from the end of the body into <head>, so a reader the ad sends to the landing is counted before the body is parsed — the counter was never reached on a one-second visit; an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's <title> (73 → 55 chars) and meta description (163 → 153 chars) were shortened for the Google search snippet — an intentional edit, not drift; re-pinned 2026-12-17: /ai.html's rel=canonical and og:url now name the extension-free address (https://autocatsol.com/ai), because Cloudflare Pages answers /ai.html with a 308 to /ai, so the file's hash changed — an intentional edit, not drift */
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);

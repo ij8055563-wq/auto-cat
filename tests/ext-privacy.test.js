@@ -50,7 +50,7 @@ const title = (html.match(/<title>([\s\S]*?)<\/title>/) || ["", ""])[1];
 const desc = (html.match(/<meta name="description" content="([^"]*)"/) || ["", ""])[1];
 ok("the title names the extension and the policy", /Privacy Policy/.test(title) && /AutoCat Quick Tools/.test(title), title);
 ok("the description summarises the policy (110–175 characters)", desc.length >= 110 && desc.length <= 175, desc.length);
-ok("self-canonical", html.indexOf('<link rel="canonical" href="' + SITE + '/ext/privacy.html">') !== -1);
+ok("self-canonical", html.indexOf('<link rel="canonical" href="' + SITE + '/ext/privacy">') !== -1);
 ok("index,follow and not max-image-preview:large", /<meta name="robots" content="index,follow">/.test(html));
 ok("names an effective date", /Effective and last updated: 11 December 2026/.test(html));
 ok("names the version", /version 1\.0\.0/.test(html));
@@ -84,9 +84,9 @@ console.log("\n== the page is in the sitemap once");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("sitemap.xml holds 1001 URLs", locs.length === 1001, locs.length);
-ok("lists /ext/privacy.html once", locs.filter(l => l === SITE + "/ext/privacy.html").length === 1);
+ok("lists /ext/privacy.html once", locs.filter(l => l === SITE + "/ext/privacy").length === 1);
 ok("reports 2026-12-12 as its lastmod",
-  /<loc>https:\/\/autocatsol\.com\/ext\/privacy\.html<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/.test(sitemap));
+  /<loc>https:\/\/autocatsol\.com\/ext\/privacy<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/.test(sitemap));
 
 /* ---------- 5. the policy still describes the package ---------- */
 console.log("\n== the policy still describes the package in drafts/");

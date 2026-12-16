@@ -81,9 +81,9 @@ ok("the title names the Korean guides and the count", /한국어/.test(title) &&
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
 ok("the description names both halves", /러그풀/.test(desc) && /0x1770/.test(desc) && /개발툴 32종/.test(desc), desc);
-ok("the hub is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
+ok("the hub is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("the hub allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:locale is ko_KR", head.indexOf('property="og:locale" content="ko_KR">') !== -1);
 ok("x-default points at the English hub", head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
 ok("en points at the English hub", head.indexOf('<link rel="alternate" hreflang="en" href="' + SITE + '/guides/">') !== -1);
@@ -112,7 +112,7 @@ GUIDES.forEach(s => {
   ok("a card opens /ko/guides/" + s + ".html", cardHrefs.indexOf("/ko/guides/" + s + ".html") !== -1, cardHrefs);
   ok(s + " exists on disk", fs.existsSync(path.join(ROOT, "ko", "guides", s + ".html")));
   ok(s + " is listed in sitemap.xml",
-    read("sitemap.xml").indexOf("<loc>" + URL_SELF + s + ".html</loc>") !== -1);
+    read("sitemap.xml").indexOf("<loc>" + URL_SELF + s + "</loc>") !== -1);
 });
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length);
 ok("every card has a label, a title, a description and a link line",

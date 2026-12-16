@@ -372,14 +372,14 @@ function head(g) {
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
 <meta name="autocat-build" content="${BUILD}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url.replace(/\.html$/, "")}">
 ${enTags}${alts}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="${ui.locale}">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
-<meta property="og:url" content="${url}">
+<meta property="og:url" content="${url.replace(/\.html$/, "")}">
 <meta property="og:image" content="${SITE}/autocat_logo.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">

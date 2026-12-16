@@ -81,8 +81,8 @@ GUIDES_INTL.forEach(g => {
 
   /* ---------- language and head ---------- */
   ok(rel + " declares its language", head.indexOf('<html lang="' + LANG_ATTR[g.lang] + '">') !== -1);
-  ok(rel + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(rel + " og:url matches the canonical", head.indexOf('property="og:url" content="' + url + '">') !== -1);
+  ok(rel + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(rel + " og:url matches the canonical", head.indexOf('property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(rel + " og:locale is local", head.indexOf('property="og:locale" content="' + ui.locale + '">') !== -1);
   ok(rel + " has a unique title", !titles[g.title], g.title);
   titles[g.title] = rel;
@@ -357,11 +357,11 @@ const EIGHT = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-hon
 const sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 GUIDES_INTL.forEach(g => {
   ok("sitemap lists " + g.lang + "/guides/" + g.slug + ".html",
-    sm.indexOf("<loc>" + SITE + "/" + g.lang + "/guides/" + g.slug + ".html</loc>") !== -1);
+    sm.indexOf("<loc>" + SITE + "/" + g.lang + "/guides/" + g.slug + "</loc>") !== -1);
 });
 ok("sitemap still lists the English guide hub", sm.indexOf("<loc>" + SITE + "/guides/</loc>") !== -1);
 ok("sitemap still lists all ten English guides",
-  require("../tools/guides-pages.data.js").GUIDES.every(p => sm.indexOf("<loc>" + SITE + "/guides/" + p.slug + ".html</loc>") !== -1));
+  require("../tools/guides-pages.data.js").GUIDES.every(p => sm.indexOf("<loc>" + SITE + "/guides/" + p.slug + "</loc>") !== -1));
 ok("sitemap has one <url> per <loc>", (sm.match(/<url>/g) || []).length === (sm.match(/<loc>/g) || []).length);
 
 /* ---------- both builders are reproducible ---------- */

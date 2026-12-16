@@ -77,9 +77,9 @@ ok("the title names the developer tools in Hindi", /डेवलपर|टूल
 ok("the title is a sane length", title.length >= 15 && title.length <= 80, title.length);
 ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, desc.length);
 ok("the description names JSON and the cheat sheets", /JSON/.test(desc) && /चीट शीट/.test(desc), desc.slice(0, 60));
-ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
+ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:locale is hi_IN", head.indexOf('property="og:locale" content="hi_IN">') !== -1);
 ok("x-default points at the English /dev/", head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/dev/">') !== -1);
 ok("hi hreflang points at itself", head.indexOf('<link rel="alternate" hreflang="hi" href="' + URL_SELF + '">') !== -1);

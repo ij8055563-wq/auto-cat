@@ -110,7 +110,7 @@ STABLE.forEach(function (slug) {
   ok(slug + " page no longer advertises a whale tracker in the head",
     !/whale tracker/i.test(head) && !/sniper analysis/i.test(head));
   ok(slug + " page keeps its canonical",
-    head.indexOf('<link rel="canonical" href="https://autocatsol.com/scan/' + slug + '.html">') !== -1);
+    head.indexOf('<link rel="canonical" href="https://autocatsol.com/scan/' + slug + '">') !== -1);
   ok(slug + " page keeps the live panel", html.indexOf("data-price") !== -1 && html.indexOf("data-risk-score") !== -1);
 
   var ld = (html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1] || "";

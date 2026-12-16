@@ -97,9 +97,9 @@ PAGES.forEach(p => {
   ok(p.file + ": the title names the tool and fits a result", p.title.test(title) && title.length >= 30 && title.length <= 72, title.length);
   ok(p.file + ": the description fits a result", desc.length >= 110 && desc.length <= 180, desc.length);
   ok(p.file + ": one h1", (h.match(/<h1/g) || []).length === 1);
-  ok(p.file + ": self-canonical", head.indexOf('<link rel="canonical" href="' + SITE + "/" + p.file + '">') !== -1);
+  ok(p.file + ": self-canonical", head.indexOf('<link rel="canonical" href="' + SITE + "/" + p.file.replace(/\.html$/, "") + '">') !== -1);
   ok(p.file + ": index,follow, once", (h.match(/<meta name="robots" content="index,follow">/g) || []).length === 1);
-  ok(p.file + ": og:url is the page", head.indexOf('<meta property="og:url" content="' + SITE + "/" + p.file + '">') !== -1);
+  ok(p.file + ": og:url is the page", head.indexOf('<meta property="og:url" content="' + SITE + "/" + p.file.replace(/\.html$/, "") + '">') !== -1);
   ok(p.file + ": og image is a real PNG on the domain",
     fs.existsSync(path.join(ROOT, ((head.match(/<meta property="og:image" content="https:\/\/autocatsol\.com\/([^"]+)">/) || [])[1] || "og/missing.png"))));
   ok(p.file + ": twitter card is a large image", /name="twitter:card" content="summary_large_image"/.test(head));
@@ -306,11 +306,11 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("the sitemap holds 1001 URLs", locs.length === 1001, locs.length);
 ["base58", "priority-fee"].forEach(slug => {
   ok("the sitemap lists /dev/" + slug + ".html once",
-    locs.filter(l => l === SITE + "/dev/" + slug + ".html").length === 1);
+    locs.filter(l => l === SITE + "/dev/" + slug).length === 1);
 });
 ok("each new row carries 2026-12-10 as its lastmod",
-  xml.indexOf("<loc>" + SITE + "/dev/base58.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
-  xml.indexOf("<loc>" + SITE + "/dev/priority-fee.html</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
+  xml.indexOf("<loc>" + SITE + "/dev/base58</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
+  xml.indexOf("<loc>" + SITE + "/dev/priority-fee</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
 ok("the dev block says thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");

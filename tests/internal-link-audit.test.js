@@ -27,7 +27,9 @@
         id the target page really carries.
 
      3. Canonical. Every page declares exactly one rel=canonical and it is
-        the page's own URL, a directory written with its trailing "/".
+        the page's own URL, written without the .html extension since
+        2026-12-17 (Cloudflare Pages answers /x.html with a 308 to /x), and
+        a directory written with its trailing "/".
         Two pages are exempt on purpose (see the exceptions below).
 
      4. Social images. Every page carries an og:image and it resolves to a
@@ -323,7 +325,7 @@ function parsePage(full, html) {
 function selfUrl(file) {
   if (file === "index.html") return SITE + "/";
   if (file.endsWith("/index.html")) return SITE + "/" + file.slice(0, -"index.html".length);
-  return SITE + "/" + file;
+  return SITE + "/" + file.replace(/\.html$/, "");
 }
 function imageProblem(url) {
   if (url == null || url.trim() === "") return "empty";
@@ -589,9 +591,9 @@ test("the documented exceptions are still what the header says", async () => {
   const widget = a.byFile.get("embed.html");
   assert.ok(widget, "embed.html is gone");
   assert.equal(widget.canonical.length, 0, "embed.html gained a canonical — the widget must not compete with its host");
-  assert.ok(a.locs.includes(SITE + "/embed.html"), "embed.html left the sitemap");
+  assert.ok(a.locs.includes(SITE + "/embed"), "embed.html left the sitemap");
 
   const landing = a.byFile.get("ai.html");
   assert.ok(landing, "ai.html is gone");
-  assert.ok(a.locs.includes(SITE + "/ai.html"), "ai.html left the sitemap — it was listed on 2026-12-16 and the header says so");
+  assert.ok(a.locs.includes(SITE + "/ai"), "ai.html left the sitemap — it was listed on 2026-12-16 and the header says so");
 });

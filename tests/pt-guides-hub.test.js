@@ -77,9 +77,9 @@ ok("the description is a sane length", desc.length >= 40 && desc.length <= 220, 
 ok("the description names the eight topics",
   /rug pull/.test(desc) && /bundle/.test(desc) && /honeypot/.test(desc) && /Token-2022/.test(desc) &&
   /mint authority/.test(desc) && /LP/.test(desc) && /drenador/.test(desc), desc.slice(0, 80));
-ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF + '">') !== -1);
+ok("the page is self-canonical", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("the page allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF + '">') !== -1);
+ok("og:url is the hub itself", head.indexOf('property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:locale is pt_BR", head.indexOf('property="og:locale" content="pt_BR">') !== -1);
 ok("x-default points at the English hub", head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/guides/">') !== -1);
 ok("pt-BR hreflang points at itself", head.indexOf('<link rel="alternate" hreflang="pt-BR" href="' + URL_SELF + '">') !== -1);
@@ -106,7 +106,7 @@ GUIDES.forEach(s => {
   ok("a card opens /pt/guides/" + s + ".html", cardHrefs.indexOf("/pt/guides/" + s + ".html") !== -1, cardHrefs);
   ok("the guide file exists on disk", fs.existsSync(path.join(ROOT, "pt", "guides", s + ".html")));
   ok("the guide is listed in sitemap.xml",
-    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/pt/guides/" + s + ".html</loc>") !== -1);
+    fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/pt/guides/" + s + "</loc>") !== -1);
 });
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length, cardHrefs.length - new Set(cardHrefs).size);
 ok("every card has a title, a description and a link line",

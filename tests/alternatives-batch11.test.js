@@ -98,7 +98,7 @@ BATCH11.forEach(slug => {
   ok(slug + ": has a page on disk", fs.existsSync(path.join(ROOT, rel)));
   const html = read(rel);
   ok(slug + ": self-canonical",
-    html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '.html">') !== -1);
+    html.indexOf('<link rel="canonical" href="' + SITE + "/alternatives/" + slug + '">') !== -1);
   ok(slug + ": names its check date", html.indexOf("Checked " + LAST_CHECKED) !== -1);
   ok(slug + ": three steps with anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
   ok(slug + ": carries the build stamp", html.indexOf('name="autocat-build" content="2026-12-12-alternatives115a"') !== -1);
@@ -235,7 +235,7 @@ const sitemap = read("sitemap.xml");
 ok("sitemap.xml holds 1001 URLs", (sitemap.match(/<loc>/g) || []).length === 1001,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH11.forEach(slug => ok("sitemap lists the new page once",
-  (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "\\.html</loc>", "g")) || []).length === 1));
+  (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "</loc>", "g")) || []).length === 1));
 const llms = read("llms.txt");
 ok("llms.txt carries the hub URL on its own line inside the section",
   llms.indexOf("\n" + SITE + "/alternatives/\n") !== -1);

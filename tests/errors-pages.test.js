@@ -244,8 +244,8 @@ ERRORS.forEach(function (p) {
   ok(p.slug + " has a unique description", !descs[desc], desc);
   descs[desc] = p.slug;
 
-  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url + '">') !== -1);
-  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url + '">') !== -1);
+  ok(p.slug + " canonical is its own URL", head.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
+  ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(p.slug + " og:image is the site logo",
     head.indexOf('property="og:image" content="https://autocatsol.com/autocat_logo.png"') !== -1);
   ok(p.slug + " twitter card is summary_large_image",
@@ -420,7 +420,7 @@ var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists the error hub", sm.indexOf("<loc>https://autocatsol.com/errors/</loc>") !== -1);
 ERRORS.forEach(function (p) {
   ok("sitemap lists errors/" + p.slug + ".html",
-    sm.indexOf("<loc>https://autocatsol.com/errors/" + p.slug + ".html</loc>") !== -1);
+    sm.indexOf("<loc>https://autocatsol.com/errors/" + p.slug + "</loc>") !== -1);
 });
 ok("sitemap still lists the guides and scans",
   sm.indexOf("<loc>https://autocatsol.com/guides/</loc>") !== -1 &&

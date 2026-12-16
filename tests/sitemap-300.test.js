@@ -90,7 +90,13 @@ function fileFor(loc) {
   const p = new URL(loc).pathname;
   if (p === "/") return "index.html";
   const rel = p.replace(/^\//, "");
-  return p.endsWith("/") ? rel + "index.html" : rel;
+  if (p.endsWith("/")) return rel + "index.html";
+  /* an extension-free URL is the page's canonical address since 2026-12-17:
+     /x.html answers 308 -> /x, so a loc names the file without its extension */
+  if (fs.existsSync(path.join(ROOT, rel + ".html"))) return rel + ".html";
+  if (fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).isFile()) return rel;
+  if (fs.existsSync(path.join(ROOT, rel + "/index.html"))) return rel + "/index.html";
+  return rel;
 }
 const missing = locs.filter(l => !fs.existsSync(path.join(ROOT, fileFor(l))));
 ok("every sitemap URL exists as a file", missing.length === 0, missing.slice(0, 6));
@@ -162,14 +168,14 @@ LANG_ROOTS.forEach(function (f) {
   ok(f + " is not in the sitemap", locs.indexOf(SITE + "/" + f.replace(/index\.html$/, "")) === -1);
   ok(f + " is self-canonical", h.indexOf('<link rel="canonical" href="' + SITE + "/" + f.replace(/index\.html$/, "") + '">') !== -1);
 });
-ok("ai.html is in the sitemap, once", locs.filter(l => /\/ai\.html$/.test(l)).length === 1);
+ok("ai.html is in the sitemap, once", locs.filter(l => /\/ai$/.test(l)).length === 1);
 ok("404.html is deliberately not in the sitemap", locs.some(l => /\/404\.html$/.test(l)) === false);
 ok("the holder page is deliberately not in the sitemap",
   locs.some(l => l === SITE + "/holders/index.html" || l === SITE + "/holders/") === false);
 const FLIPPED = ["action.html", "mcp.html", "bot.html", "embed.html", "reports/2026-w50.html",
   "reports/methodology.html"];
 FLIPPED.forEach(f => ok(f + " is listed in the sitemap once",
-  (xml.split("<loc>" + SITE + "/" + f + "</loc>").length - 1) === 1));
+  (xml.split("<loc>" + SITE + "/" + f.replace(/\.html$/, "") + "</loc>").length - 1) === 1));
 FLIPPED.forEach(f => ok(f + " is index,follow",
   /<meta name="robots" content="index,follow,max-image-preview:large">/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))));
 /* the hub and the methodology page are listed under the URL a reader gets,
@@ -206,16 +212,16 @@ ok("the wave adds exactly 45 URLs", NEW_GLOSSARY.length + NEW_GUIDES.length + NE
   NEW_GLOSSARY.length + NEW_GUIDES.length + NEW_COMPARE.length + NEW_INTL.length);
 
 NEW_GLOSSARY.forEach(slug => {
-  ok("sitemap lists /glossary/" + slug + ".html", locs.indexOf(SITE + "/glossary/" + slug + ".html") !== -1);
+  ok("sitemap lists /glossary/" + slug, locs.indexOf(SITE + "/glossary/" + slug) !== -1);
 });
 NEW_GUIDES.forEach(slug => {
-  ok("sitemap lists /guides/" + slug + ".html", locs.indexOf(SITE + "/guides/" + slug + ".html") !== -1);
+  ok("sitemap lists /guides/" + slug, locs.indexOf(SITE + "/guides/" + slug) !== -1);
 });
 NEW_COMPARE.forEach(slug => {
-  ok("sitemap lists /compare/" + slug + ".html", locs.indexOf(SITE + "/compare/" + slug + ".html") !== -1);
+  ok("sitemap lists /compare/" + slug, locs.indexOf(SITE + "/compare/" + slug) !== -1);
 });
 NEW_INTL.forEach(pair => {
-  const loc = SITE + "/" + pair[0] + "/guides/" + pair[1] + ".html";
+  const loc = SITE + "/" + pair[0] + "/guides/" + pair[1];
   ok("sitemap lists " + pair[0] + "/guides/" + pair[1] + ".html", locs.indexOf(loc) !== -1);
 });
 
@@ -253,7 +259,7 @@ const DEV_TOOLS = ["json-formatter", "regex-tester", "jwt-decoder", "base64-url"
 ok("the /dev/ cluster adds exactly 33 URLs (hub + 32 tools)", DEV_TOOLS.length + 1 === 33, DEV_TOOLS.length + 1);
 ok("sitemap lists the /dev/ hub", locs.indexOf(SITE + "/dev/") !== -1);
 DEV_TOOLS.forEach(slug => {
-  ok("sitemap lists /dev/" + slug + ".html", locs.indexOf(SITE + "/dev/" + slug + ".html") !== -1);
+  ok("sitemap lists /dev/" + slug, locs.indexOf(SITE + "/dev/" + slug) !== -1);
 });
 ok("the dev cluster holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 const devNoIndex = DEV_TOOLS.filter(f =>
@@ -429,7 +435,7 @@ ok("the /qa/ cluster is the hub and one hundred and thirty answers", JSON.string
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
 ok("the /qa/ cluster holds one hundred and thirty-one URLs", count("/qa/") === 131, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
-  ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f) !== -1);
+  ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
 const qaNoIndex = qaOnDisk.filter(f =>
   fs.readFileSync(path.join(QA_DIR, f), "utf8").indexOf('name="robots" content="index,follow') === -1);
@@ -443,7 +449,7 @@ ok("every /qa/ page allows indexing", qaNoIndex.length === 0, qaNoIndex);
    and the folder must list the same pages, and a real rebuild in a throwaway
    copy must reproduce sitemap.xml byte for byte. */
 const devOnDisk = fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html"));
-const devLoc = f => SITE + "/dev/" + (f === "index.html" ? "" : f);
+const devLoc = f => SITE + "/dev/" + (f === "index.html" ? "" : f.replace(/\.html$/, ""));
 const devMissing = devOnDisk.filter(f => locs.indexOf(devLoc(f)) === -1);
 ok("every page in dev/ is in the sitemap", devMissing.length === 0, devMissing);
 const devGhosts = locs.filter(l => l.indexOf(SITE + "/dev/") === 0)
@@ -454,7 +460,7 @@ ok("the sitemap lists no dev/ page the folder does not have", devGhosts.length =
    the folder is listed, and nothing is listed that the folder does not have */
 ["qa", "cheatsheets"].forEach(folder => {
   const onDisk = fs.readdirSync(path.join(ROOT, folder)).filter(f => f.endsWith(".html"));
-  const locFor = f => SITE + "/" + folder + "/" + (f === "index.html" ? "" : f);
+  const locFor = f => SITE + "/" + folder + "/" + (f === "index.html" ? "" : f.replace(/\.html$/, ""));
   const missingHere = onDisk.filter(f => locs.indexOf(locFor(f)) === -1);
   ok("every page in " + folder + "/ is in the sitemap", missingHere.length === 0, missingHere);
   const ghosts = locs.filter(l => l.indexOf(SITE + "/" + folder + "/") === 0)
@@ -493,10 +499,10 @@ const NEW_COMPARE_2 = ["autocat-vs-solscan", "autocat-vs-jupiter-terminal", "aut
 ok("the ninth wave adds exactly 15 URLs", NEW_ERRORS.length + NEW_COMPARE_2.length === 15,
   NEW_ERRORS.length + NEW_COMPARE_2.length);
 NEW_ERRORS.forEach(slug => {
-  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+  ok("sitemap lists /errors/" + slug, locs.indexOf(SITE + "/errors/" + slug) !== -1);
 });
 NEW_COMPARE_2.forEach(slug => {
-  ok("sitemap lists /compare/" + slug + ".html", locs.indexOf(SITE + "/compare/" + slug + ".html") !== -1);
+  ok("sitemap lists /compare/" + slug, locs.indexOf(SITE + "/compare/" + slug) !== -1);
 });
 
 /* ---------- the 10 new URLs of the tenth wave ---------- */
@@ -507,7 +513,7 @@ const NEW_ERRORS_2 = ["wallet-sign-transaction-error", "send-transaction-error",
   "wallet-not-connected-error", "solana-rpc-504-gateway-timeout"];
 ok("the tenth wave adds exactly 10 URLs", NEW_ERRORS_2.length === 10, NEW_ERRORS_2.length);
 NEW_ERRORS_2.forEach(slug => {
-  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+  ok("sitemap lists /errors/" + slug, locs.indexOf(SITE + "/errors/" + slug) !== -1);
 });
 
 /* ---------- the 20 new URLs of the eleventh wave ---------- */
@@ -521,7 +527,7 @@ const NEW_ERRORS_3 = ["invalid-instruction-data", "missing-required-signature",
   "anchor-error-account-space-2019", "call-depth-exceeded", "privilege-escalation-error"];
 ok("the eleventh wave adds exactly 20 URLs", NEW_ERRORS_3.length === 20, NEW_ERRORS_3.length);
 NEW_ERRORS_3.forEach(slug => {
-  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+  ok("sitemap lists /errors/" + slug, locs.indexOf(SITE + "/errors/" + slug) !== -1);
 });
 
 /* ---------- the 10 browser and developer messages of the twelfth error wave ---------- */
@@ -532,7 +538,7 @@ const NEW_ERRORS_4 = ["btoa-latin1-invalidcharactererror", "json-unexpected-toke
   "eaddrinuse-address-already-in-use"];
 ok("the browser and developer wave adds exactly 10 URLs", NEW_ERRORS_4.length === 10, NEW_ERRORS_4.length);
 NEW_ERRORS_4.forEach(slug => {
-  ok("sitemap lists /errors/" + slug + ".html", locs.indexOf(SITE + "/errors/" + slug + ".html") !== -1);
+  ok("sitemap lists /errors/" + slug, locs.indexOf(SITE + "/errors/" + slug) !== -1);
 });
 
 /* ---------- the new pages say they may be indexed ---------- */
@@ -549,8 +555,8 @@ const noIndex = newFiles.filter(f => {
 ok("all 45 new pages allow indexing", noIndex.length === 0, noIndex.slice(0, 5));
 const noCanonical = newFiles.filter(f => {
   const h = fs.readFileSync(path.join(ROOT, f), "utf8");
-  const url = SITE + "/" + f;
-  return h.indexOf('<link rel="canonical" href="' + url + '">') === -1;
+  const url = SITE + "/" + f.replace(/\.html$/, "");
+  return h.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') === -1;
 });
 ok("all 45 new pages are self-canonical", noCanonical.length === 0, noCanonical.slice(0, 5));
 
@@ -567,7 +573,7 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "77c4fb3b703275eb7a95b0311ee08b9bb572c9285c4ffd18dfad31d19c92c4d6";
+const AI_HASH = "3d8e9864178e070cf1563c3cc9279425f10d1e148445443ac98ce557df627e6e";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",

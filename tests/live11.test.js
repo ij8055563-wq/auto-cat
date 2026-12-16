@@ -384,7 +384,7 @@ var fsPages = require("fs"), pathPages = require("path");
   ok(f + " exists", exists);
   if (!exists) return;
   var body = fsPages.readFileSync(fp, "utf8");
-  ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="https://autocatsol.com/' + f + '"') !== -1);
+  ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="https://autocatsol.com/' + f.replace(/\.html$/, "") + '"') !== -1);
   ok(f + " links back to the home page", body.indexOf('class="lg-back" href="/"') !== -1);
   ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides.html"') !== -1);
   ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));
@@ -402,7 +402,7 @@ var guides = fsPages.readFileSync(pathPages.join(__dirname, "..", "guides.html")
 ok("the guides stay substantial", guides.split(/\s+/).length > 1800, guides.split(/\s+/).length);
 var sm = fsPages.readFileSync(pathPages.join(__dirname, "..", "sitemap.xml"), "utf8");
 ["privacy.html", "terms.html", "guides.html"].forEach(function (f) {
-  ok("sitemap lists " + f, sm.indexOf(f) !== -1);
+  ok("sitemap lists " + f, sm.indexOf(f.replace(/\.html$/, "")) !== -1);
 });
 ok("the footer links the three pages in their own row", html.indexOf('class="legal-links"') !== -1 &&
   html.indexOf('href="guides.html"') !== -1 && html.indexOf('href="privacy.html"') !== -1 && html.indexOf('href="terms.html"') !== -1);

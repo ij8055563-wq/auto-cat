@@ -68,13 +68,13 @@ NEW.forEach(([slug, tool]) => {
   if (!fs.existsSync(path.join(ROOT, p))) return;
   const html = read(p);
   ok(slug + " is canonical to itself",
-    html.indexOf('<link rel="canonical" href="' + SITE + "/guides/" + slug + '.html">') !== -1);
+    html.indexOf('<link rel="canonical" href="' + SITE + "/guides/" + slug + '">') !== -1);
   ok(slug + " names its tool and the tool exists",
     html.indexOf('href="' + tool + '"') !== -1 && fs.existsSync(path.join(ROOT, tool.replace(/^\//, ""))), tool);
   ok(slug + " opens the tool from a card and the CTA row",
     count(html, 'href="' + tool + '"') >= 1);
   ok(slug + " is in the sitemap",
-    sm.indexOf("<loc>" + SITE + "/guides/" + slug + ".html</loc>") !== -1);
+    sm.indexOf("<loc>" + SITE + "/guides/" + slug + "</loc>") !== -1);
   ok(slug + " is carded on the hub", hub.indexOf('href="' + slug + '.html"') !== -1);
   ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '.html"') !== -1);
   ok(slug + " is in the home footer row", home.indexOf('href="guides/' + slug + '.html"') !== -1);
