@@ -204,8 +204,11 @@ function keywordsFor(t) {
      searched as a reserve/supply monitor, a memecoin as a rug and authority
      check (4-314). */
   const s = t.sym.toLowerCase(), n = t.name.toLowerCase();
+  /* 2026-12-16: an override that opens with the bare ticker ("AVICI: Live
+     price …") has no "AVICI " with a trailing space for the old strip, so the
+     leading "TICKER " or "TICKER: " is cut by pattern instead. */
   const lead = t.titleOverride
-    ? [s + " " + plainText(t.titleOverride).replace(t.sym + " ", "").split(",")[0].toLowerCase() + " monitor",
+    ? [s + " " + plainText(t.titleOverride).replace(new RegExp("^" + t.sym + "[:\\s]*"), "").split(",")[0].toLowerCase() + " monitor",
        s + " freeze authority", s + " liquidity"]
     : [s + " rug check", s + " mint authority", s + " freeze authority", s + " rug pull check", s + " holders"];
   return lead.concat([

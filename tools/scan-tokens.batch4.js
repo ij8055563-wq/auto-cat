@@ -564,6 +564,9 @@ const ADDED4 = [
   },
   {
     slug: "avici", sym: "AVICI", name: "Avici", mint: "BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta", cat: "ai",
+    titleOverride: "AVICI: Live Price, Market Cap, Holders &amp; Rug Check | AutoCat",
+    h1Override: "AVICI — live price, market cap, holders and rug check",
+    descOverride: "AVICI is a MetaDAO-launched Solana token: this page reads its live price, market-cap, pool depth, top holders and RugCheck flags from public data, with no wallet or sign-up.",
     blurb: "AVICI is a MetaDAO-launched token: a project that raised through futarchy markets rather than a conventional sale.",
     lede: "AVICI is a Solana token launched through MetaDAO's futarchy structure. This page reads its live price, tape, pool depth and RugCheck flags and explains what the launch mechanism means for holders.",
     about: [
