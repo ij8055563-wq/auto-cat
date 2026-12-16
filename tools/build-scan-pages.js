@@ -694,7 +694,7 @@ function page(t) {
       <a href="/">Terminal</a>
       <a href="/easy/">Easy tools</a>
       <a href="/scan/" aria-current="true">Token scans</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </div>
@@ -804,7 +804,7 @@ ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
@@ -957,7 +957,7 @@ ${JSON.stringify(ld, null, 2)}
       <a href="/">Terminal</a>
       <a href="/easy/">Easy tools</a>
       <a href="/scan/" aria-current="page">Token scans</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </div>
@@ -1016,7 +1016,7 @@ ${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
@@ -1330,6 +1330,25 @@ function syncHead(t) {
   console.log("  ~ head: " + t.slug + ".html");
 }
 ALL.forEach(syncHead);
+
+/* ---------------- nav sync: the "Guides" label lands on the guide hub ----------------
+   page() now writes <a href="/guides/">Guides</a>, but ten pages in this cluster
+   were written by hand, so their header and footer nav never came from page()
+   and kept the old destination: the label said "Guides" and sent the reader to
+   the research library (/guides.html). The 42 long-form guides live on the hub
+   /guides/, so that is where the label points. Only that one link moves — the
+   "Research library" links mean the library and stay as they are. A page
+   already in line is left untouched, so a second rebuild writes nothing. */
+const NAV_FROM = '<a href="/guides.html">Guides</a>';
+const NAV_TO = '<a href="/guides/">Guides</a>';
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, "utf8");
+  if (html.indexOf(NAV_FROM) === -1) return;
+  fs.writeFileSync(file, html.split(NAV_FROM).join(NAV_TO));
+  console.log("  ~ nav: " + t.slug + ".html");
+});
 
 /* the full-list patch below finds its block by the RELATED SCANS marker;
    the first pass of the three-scan row consumed it on a few pages, so put it

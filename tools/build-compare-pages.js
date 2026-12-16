@@ -267,7 +267,7 @@ function headerNav(self) {
       <a href="/easy/">Easy tools</a>
       <a href="/scan/">Token scans</a>
       <a href="/compare/"${self ? ' aria-current="page"' : ' aria-current="true"'}>Compare</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/privacy.html">Privacy</a>
     </nav>
   </div>
@@ -283,7 +283,7 @@ ${fastTradeFoot()}
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>
       <a href="/compare/">Compare</a>
-      <a href="/guides.html">Guides</a>
+      <a href="/guides/">Guides</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
