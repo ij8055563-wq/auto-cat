@@ -32,7 +32,7 @@ const EIGHTH_B = [
     slug: "date-to-unix-timestamp",
     key: "EpochConverter & unixtimestamp.com",
     title: "Turn a Date and Time into a Unix Timestamp",
-    desc: "A date, a time and the zone it is in, converted to seconds and milliseconds that you can paste into a config — beside two converters that print the formats and batch the rows.",
+    desc: "A date, a time and the zone it is in, turned into seconds or milliseconds you can paste into a config, with the unit named and the offset shown.",
     keywords: "date to unix timestamp, date to epoch converter, convert datetime to timestamp, timestamp for a date and time, epoch for a future date, unix time from a date",
     eyebrow: "Alternatives · Date to epoch",
     h1: "A date on the calendar, and the number the database wants",

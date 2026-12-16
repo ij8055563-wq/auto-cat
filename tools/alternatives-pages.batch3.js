@@ -9,8 +9,8 @@ const THIRD = [
   {
     slug: "qr-code-generator-no-signup",
     key: "QRCode Monkey",
-    title: "QR Code Generator, No Sign-Up — PNG & SVG, Offline",
-    desc: "Create a QR code for a link, text, Wi-Fi, e-mail, SMS or contact card in your browser, saved as PNG or SVG — no sign-up, no account, no image API, and no link that can expire.",
+    title: "QR Code Generator, No Sign-Up — PNG and SVG",
+    desc: "A QR code for a link, text, Wi-Fi, e-mail or a contact card, drawn in the browser and saved as PNG or SVG, with no redirect link that can expire.",
     keywords: "qr code generator no sign up, free qr code generator, qr code png svg, qrcode monkey alternative, static qr code no expiry, wifi qr code generator, qr code offline",
     eyebrow: "Alternatives · QR codes",
     h1: "A QR code that keeps working when the account does not",

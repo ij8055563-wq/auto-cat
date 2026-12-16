@@ -33,8 +33,8 @@ const ELEVENTH_A = [
   {
     slug: "keyword-density-checker",
     key: "WordCounter & SEO Review Tools",
-    title: "Keyword Density Checker for a Draft Nobody Has to Upload",
-    desc: "See the top terms in a draft, how often each repeats and what share of the text it is, beside WordCounter's top-10 panel and SEO Review Tools' one-, two- and three-word counts.",
+    title: "Keyword Density: What a Draft Repeats, Counted",
+    desc: "The top terms in a draft, how often each repeats and what share of the text it is, one, two and three words at a time, and nothing uploaded.",
     keywords: "keyword density checker, keyword density, word frequency counter, most repeated words in text, seo keyword density, phrase frequency counter, keyword stuffing check",
     eyebrow: "Alternatives · Keyword density",
     h1: "The words a draft repeats, counted where the draft already is",
@@ -114,8 +114,8 @@ const ELEVENTH_A = [
   {
     slug: "email-regex-tester",
     key: "regex101 & ExtendsClass",
-    title: "Email Regex, Tested Against the Addresses People Actually Type",
-    desc: "Run an email pattern over real addresses, see which ones slip through, and compare regex101's free flavours and ExtendsClass with the pattern the HTML standard itself uses.",
+    title: "Email Regex, Tested Against Addresses People Type",
+    desc: "Run an email pattern over addresses people really type and see which ones slip through, beside regex101's free flavours and the HTML standard's own pattern.",
     keywords: "email regex, regex for email validation, email validation pattern, validate email with regex, html5 email regex, email regex javascript, test email regex",
     eyebrow: "Alternatives · Email regex",
     h1: "An email pattern is a guess until it meets the addresses people really type",
@@ -357,8 +357,8 @@ const ELEVENTH_A = [
   {
     slug: "sms-qr-code-generator",
     key: "QR Code Generator & QRCode Monkey",
-    title: "SMS QR Code: a Scan That Opens a Text, Already Addressed",
-    desc: "Put a number and a message in a static QR code that opens the messaging app, and compare QRCG's free static SMS type with QRCode Monkey's no-account code and 30% recovery.",
+    title: "SMS QR Code: a Scan That Opens a Text Message",
+    desc: "A number and a message in a static QR code that opens the messaging app already addressed, beside the free static types, and a scan that asks no account.",
     keywords: "sms qr code, sms qr code generator, qr code to send an sms, text message qr code, prefill sms qr code, sms qr free no signup, qr code phone number message",
     eyebrow: "Alternatives · SMS QR",
     h1: "The code carries the number and the words; the phone does the sending",

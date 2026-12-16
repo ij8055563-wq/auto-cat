@@ -101,8 +101,8 @@ const FOURTEENTH_A = [
   {
     slug: "iso-8601-date-format",
     key: "EpochConverter & the ISO 8601 standard",
-    title: "ISO 8601 Dates: One Format, and the Number Behind It",
-    desc: "2026-12-12T00:00:00Z is 1797033600 to a database and 00:00 on 12 December to a person. Convert between the ISO string and the Unix number, with the offset and the unit named.",
+    title: "ISO 8601 Dates — One Format, Two Kinds of Value",
+    desc: "2026-12-12T00:00:00Z is 1797033600 to a database and midnight on 12 December to a person. Convert between the string and the number, offset named.",
     keywords: "iso 8601, iso 8601 format, iso 8601 date converter, iso date to unix timestamp, iso 8601 example, convert date to iso 8601",
     eyebrow: "Alternatives · ISO 8601",
     h1: "The same instant, written two ways, and one of them is a number",

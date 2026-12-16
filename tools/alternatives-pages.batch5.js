@@ -19,8 +19,8 @@ const FIFTH_A = [
   {
     slug: "password-generator-no-signup",
     key: "LastPass & Bitwarden",
-    title: "Password Generator With No Account — 4 to 128 Characters",
-    desc: "Generate a password or passphrase in the tab with 4 to 128 characters, the entropy in bits and a crack-time table, and read what NIST 800-63B asks for against the vault pages.",
+    title: "Password Generator, No Signup: Entropy in Bits",
+    desc: "Generate 4 to 128 characters, or a passphrase, in the tab: entropy in bits, a crack-time table, and what NIST 800-63B asks for, no e-mail.",
     keywords: "password generator no sign up, random password generator, passphrase generator, strong password generator free, lastpass password generator alternative, bitwarden password generator, nist password length, password generator offline",
     eyebrow: "Alternatives · Passwords",
     h1: "A password generator that does not want an e-mail first",

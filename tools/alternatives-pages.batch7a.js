@@ -357,8 +357,8 @@ const SEVENTH_A = [
   {
     slug: "image-to-base64-data-uri",
     key: "base64-image.de & base64encode.org",
-    title: "Image to Base64 — a Data URI Built Without Uploading the File",
-    desc: "Turn a small PNG, JPG or SVG into a Base64 data URI for CSS or an email template, in the tab — against a 1 MB upload limit on one site and a 100 MB upload on the other.",
+    title: "Image to Base64 — a Data URI Built Without Upload",
+    desc: "A small PNG, JPG or SVG as a Base64 data URI for CSS or an e-mail template, built in the tab, against the 1 MB and 100 MB upload caps on the big sites.",
     keywords: "image to base64, base64 image converter, data uri generator, png to base64, base64 encode image without upload, css background image base64, svg to base64",
     eyebrow: "Alternatives · Images as data URIs",
     h1: "A small image as a string, without the photo leaving the machine",

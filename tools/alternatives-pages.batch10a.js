@@ -195,8 +195,8 @@ const TENTH_A = [
   {
     slug: "cm-to-feet-height-converter",
     key: "Calculator.net & Omni Calculator",
-    title: "CM to Feet and Inches — Height Converter Without the Rounding Trap",
-    desc: "Convert a height between centimetres and feet and inches with the exact 2.54 cm inch, see what 170 cm is to the decimal, and compare Calculator.net's height converter and Omni's.",
+    title: "CM to Feet and Inches: 170 cm Is 5 ft 6.9 in",
+    desc: "170 cm is 5 ft 6.9 in, not 5 ft 7. Convert a height both ways at the exact 2.54 cm inch, with the decimal kept and the rounding named.",
     keywords: "cm to feet, cm to feet and inches, height converter, 170 cm in feet, feet to cm, convert height to inches, 5 foot 11 in cm",
     eyebrow: "Alternatives · Height",
     h1: "170 cm is 5 ft 6.9 in — and calling that 5 ft 7 is a different number",
@@ -274,8 +274,8 @@ const TENTH_A = [
   {
     slug: "reading-time-calculator",
     key: "WordCounter.net & Omni Calculator",
-    title: "Reading Time Calculator — Words to Minutes, Read and Said Aloud",
-    desc: "How long a text takes to read or to say — 1,000 words at 200 a minute is five minutes — beside WordCounter's reading and speaking lines and Omni's words-per-minute calculator.",
+    title: "Reading Time: 1,000 Words Is 5 Minutes at 200 wpm",
+    desc: "1,000 words is five minutes at 200 a minute. How long a text takes to read or to say aloud, at the rate you pick, with both counts at once.",
     keywords: "how long to read a text, how long to read 1000 words, words per minute reading, speaking time calculator, 5 minute read how many words, words to minutes for a speech",
     eyebrow: "Alternatives · Reading time",
     h1: "Five minutes for a thousand words — if 200 a minute is the reader you have",

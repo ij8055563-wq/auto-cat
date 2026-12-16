@@ -107,8 +107,8 @@ const SIXTH_A = [
   {
     slug: "loan-calculator-no-lead-form",
     key: "Bankrate & NerdWallet",
-    title: "Loan Calculator Without a Lead Form — Payment and Schedule",
-    desc: "Work out a monthly payment, the total interest and every instalment, for a level-payment or equal-principal loan, with no rate quote, no phone number and a CSV you can keep.",
+    title: "Loan Calculator, No Lead Form, Payment and CSV",
+    desc: "Monthly payment, total interest and every instalment for a level-payment or equal-principal loan: no rate quote, no phone number, a CSV you can keep.",
     keywords: "loan calculator, monthly payment calculator, amortization schedule calculator, mortgage payment calculator, loan calculator no sign up, equal principal loan schedule",
     eyebrow: "Alternatives · Loan payments",
     h1: "The payment, the interest and the schedule — without a rate quote",
@@ -190,8 +190,8 @@ const SIXTH_A = [
   {
     slug: "compound-interest-calculator-free",
     key: "Investor.gov & Calculator.net",
-    title: "Compound Interest Calculator — Monthly Deposits, No Account",
-    desc: "See what a lump sum and a monthly deposit become at any rate, with a year-by-year table, a chart and a CSV — beside the SEC's own calculator and Calculator.net's, both free.",
+    title: "Compound Interest Calculator, Monthly Deposits",
+    desc: "A lump sum and a monthly deposit at any rate, with a year-by-year table, a chart and a CSV, beside the SEC's calculator and Calculator.net's, both free.",
     keywords: "compound interest calculator, compound interest with monthly deposits, savings growth calculator, interest calculator no sign up, year by year compound interest table",
     eyebrow: "Alternatives · Compound interest",
     h1: "What a deposit a month becomes, year by year",

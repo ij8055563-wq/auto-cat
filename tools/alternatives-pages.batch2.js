@@ -88,8 +88,8 @@ const SECOND = [
   {
     slug: "diff-checker-online",
     key: "Diffchecker",
-    title: "Diff Checker Online — Compare Two Texts Free, No Upload",
-    desc: "Compare two texts, drafts or code files line by line in your browser: added, removed and changed words highlighted, ignore case and whitespace options, no account and no upload.",
+    title: "Diff Checker Online — Two Texts, Line by Line",
+    desc: "Added, removed and changed words highlighted line by line, with ignore-case and ignore-whitespace switches: two texts compared in the tab, no account.",
     keywords: "diff checker online, compare two texts, text diff tool free, diffchecker alternative, compare files line by line, diff tool no upload, word level diff",
     eyebrow: "Alternatives · Diff",
     h1: "Two versions of the same text, compared in the tab",

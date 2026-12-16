@@ -12,8 +12,8 @@ const FIFTH_B = [
   {
     slug: "bmi-calorie-calculator-no-account",
     key: "calculator.net & CDC",
-    title: "BMI and Calorie Calculator With No Account or E-mail",
-    desc: "Read your BMI, the healthy weight range for your height and the calories your body burns, from weight and height you type — and see what calculator.net and the CDC add on top.",
+    title: "BMI and Calorie Calculator, No Account or E-mail",
+    desc: "BMI, the healthy weight range for your height and the calories your body burns, from weight and height you type, with the CDC's bands on top.",
     keywords: "bmi calculator no sign up, calorie calculator tdee, bmr calculator mifflin st jeor, bmi calculator metric imperial, healthy weight range, daily calories to lose weight",
     eyebrow: "Alternatives · Body metrics",
     h1: "Height, weight, and a number that leaves no trace",

@@ -346,7 +346,7 @@ const FOURTEENTH_B = [
     slug: "solana-transaction-fee",
     key: "Solana docs & Helius",
     title: "What a Solana Transaction Pays Before You Sign It",
-    desc: "Five thousand lamports per signature, plus a priority fee of compute units times price. Work out the total in lamports, SOL and dollars — and the price that buys a landing.",
+    desc: "Five thousand lamports per signature plus compute units times the priority price: the total in lamports, SOL and dollars, and what a higher bid buys.",
     keywords: "solana fee calculator, priority fee calculator solana, solana base fee, 5000 lamports per signature, solana transfer cost, compute unit price fee",
     eyebrow: "Alternatives · Solana fees",
     h1: "Five thousand lamports to exist, and a bid to be included",

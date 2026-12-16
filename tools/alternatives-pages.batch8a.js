@@ -112,8 +112,8 @@ const EIGHTH_A = [
   {
     slug: "sql-minifier-oneline",
     key: "SQLFormat & Instant SQL Formatter",
-    title: "Minify SQL to One Line Without Sending the Query",
-    desc: "Strip a query's newlines and comments into one line you can paste into a config or a command, beside SQLFormat's in-browser formatter and Instant SQL Formatter's compact mode.",
+    title: "Minify SQL to One Line Without Uploading It",
+    desc: "Newlines and comments stripped into one line you can paste into a config or a command, with string literals left alone: no query sent anywhere.",
     keywords: "minify sql, sql one line, compress sql query, sql to single line converter, remove comments from sql, sql compressor online, strip sql comments",
     eyebrow: "Alternatives · SQL minify",
     h1: "A query on one line, without handing it to a formatter",

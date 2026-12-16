@@ -195,8 +195,8 @@ const NINTH_B = [
   {
     slug: "fifty-minute-timer",
     key: "TomatoTimers & Pomofocus",
-    title: "50 Minute Timer — a 50/10 Study Block That Keeps Running",
-    desc: "A 50-minute focus block with a 10-minute break, lengths you can set for any phase, and a task list — beside TomatoTimers and Pomofocus, and with no account, no sync and no app.",
+    title: "50 Minute Timer: a 50/10 Block That Keeps Running",
+    desc: "A 50-minute block and a 10-minute break, each phase length settable, with a task list beside the clock: no account, no sync, no app to install.",
     keywords: "50 minute timer, 50 10 study timer, study timer with breaks, 50 minute pomodoro, exam revision timer, timer with task list",
     eyebrow: "Alternatives · 50-minute timer",
     h1: "Fifty minutes on, ten off — the block that fits a chapter, not a sprint",

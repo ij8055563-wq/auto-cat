@@ -123,8 +123,8 @@ const FOURTH = [
   {
     slug: "uuid-generator-online",
     key: "uuidgenerator.net & UUIDTools.com",
-    title: "UUID Generator Online — v4 and v7, Drawn in Your Tab",
-    desc: "Generate up to 100 UUID v4 or time-sortable v7 values with the browser's own CSPRNG, read a UUID you were handed, and take a SHA digest — no server call, no API key, no signup.",
+    title: "UUID Generator Online — v4 and v7 in Your Tab",
+    desc: "Up to 100 UUID v4 or time-sortable v7 values from the browser's own CSPRNG, and a reader for one you were handed: no API key, no server call.",
     keywords: "uuid generator online, uuid v4 generator, uuid v7 generator, bulk uuid generator, uuidgenerator alternative, uuidtools alternative, guid generator, uuid generator no signup",
     eyebrow: "Alternatives · UUID",
     h1: "An identifier you cannot guess is only as good as where it was made",
@@ -207,8 +207,8 @@ const FOURTH = [
   {
     slug: "markdown-preview-online",
     key: "Dillinger & HackMD",
-    title: "Markdown Preview Online — Live, Local, and Safe to Export",
-    desc: "Write Markdown and read it rendered beside you, then export HTML with scripts, styles and event handlers escaped — no account, no cloud draft, and nothing uploaded to a server.",
+    title: "Markdown Preview Online — Live, Escaped Export",
+    desc: "Write Markdown and read it rendered beside the source, then export HTML with scripts, styles and event handlers escaped: no cloud draft, no upload.",
     keywords: "markdown preview online, markdown editor live preview, dillinger alternative, hackmd alternative, markdown to html no signup, markdown preview offline, safe markdown html export",
     eyebrow: "Alternatives · Markdown",
     h1: "Previewing a draft is not publishing it — keep the two apart",

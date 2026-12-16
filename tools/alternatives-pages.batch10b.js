@@ -352,8 +352,8 @@ const TENTH_B = [
   {
     slug: "amortization-schedule-calculator",
     key: "Calculator.net & Bankrate",
-    title: "Amortization Schedule Calculator — Every Payment, and What Extra Buys",
-    desc: "See each payment split into interest and principal, the balance after it and what an extra payment saves, beside Calculator.net's amortization table and Bankrate's calculator.",
+    title: "Amortization Schedule: Payment, Interest, Balance",
+    desc: "What each payment buys: interest first, principal after, and the balance left. See the month the split turns, and what one extra payment saves.",
     keywords: "amortization schedule table, mortgage amortization table, loan amortization calculator, principal and interest breakdown, extra payment amortization, amortization csv",
     eyebrow: "Alternatives · Amortization",
     h1: "The payment never changes; what it buys changes every month",

@@ -23,8 +23,8 @@ const SIXTH_B = [
   {
     slug: "pomodoro-timer-no-account",
     key: "Pomofocus & TomatoTimer",
-    title: "Pomodoro Timer Without an Account — 25/5/15, Offline, Free",
-    desc: "A 25/5/15 focus timer with a task checklist, a beep you can mute and today's finished-block count — no sign-in for the reports, no account for the mobile alarm, nothing stored.",
+    title: "Pomodoro Timer, No Account — 25/5/15 and Offline",
+    desc: "A 25/5/15 focus timer with a task checklist, a beep you can mute and today's finished-block count: no sign-in for the reports, nothing stored.",
     keywords: "pomodoro timer, online pomodoro timer no sign up, 25 minute timer, study timer with tasks, pomodoro timer offline, focus timer no account",
     eyebrow: "Alternatives · Focus timers",
     h1: "A focus block, a checklist, and nothing to sign in to",
