@@ -32,8 +32,8 @@ const ELEVENTH_B = [
   {
     slug: "solana-address-validator",
     key: "Formo & PGento",
-    title: "Check a Solana Address: 32 to 44 Characters, No Checksum",
-    desc: "Test whether a string is a well-formed Solana address, why 0, O, I and l cannot appear, and what two free validators check beyond base58 — with Solana's own 32-byte rule.",
+    title: "Solana Address: 32–44 Characters, No Checksum",
+    desc: "32 to 44 base58 characters, no checksum, and 0, O, I and l left out on purpose: test a string, and see why a typo can still decode cleanly.",
     keywords: "solana address validator, validate solana address, is this a valid solana address, solana address checker, solana address length, solana wallet address check, base58 address validator",
     eyebrow: "Alternatives · Solana address check",
     h1: "A Solana address has no checksum, so “valid” is a smaller word than it sounds",
@@ -113,8 +113,8 @@ const ELEVENTH_B = [
   {
     slug: "solana-private-key-bytes",
     key: "CyberChef & App DevTools",
-    title: "Solana Private Key to a 64-Byte Array, Kept Off Every Server",
-    desc: "Turn the base58 key a wallet exports into the 64-number array the CLI expects, and see why the array is 32 bytes of secret plus 32 of public key — with nothing uploaded.",
+    title: "Solana Key to a 64-Byte Array, Off Every Server",
+    desc: "A wallet exports 87 or 88 base58 characters; the CLI wants 64 numbers, 32 secret and 32 public. Convert in the tab, nothing uploaded.",
     keywords: "solana private key to byte array, base58 private key solana, solana keypair bytes, id json key array, solana secret key 64 bytes, convert base58 to byte array, solana key file format",
     eyebrow: "Alternatives · Solana key bytes",
     h1: "The same key in two spellings: 87 characters, or sixty-four numbers",

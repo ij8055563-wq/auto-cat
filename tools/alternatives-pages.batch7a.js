@@ -193,8 +193,8 @@ const SEVENTH_A = [
   {
     slug: "cron-expression-builder",
     key: "crontab.guru & Crontab Generator",
-    title: "Cron Expression Builder — Buttons, English and Next Runs",
-    desc: "Build a five-field cron expression with buttons, read it back in plain English and see the next ten run times — with no account and no cron service to sign up for.",
+    title: "Cron Builder: Buttons, Plain English, Next 10 Runs",
+    desc: "Build a five-field expression with buttons, read it back in plain English, and see the next ten run times — no cron service to sign up for.",
     keywords: "cron expression builder, cron generator, crontab generator online, build cron expression, cron schedule generator, cron maker, cron syntax helper",
     eyebrow: "Alternatives · Cron",
     h1: "Five fields, built with buttons, read back in English",

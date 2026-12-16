@@ -183,7 +183,7 @@ const PAGES = [
     slug: "rugcheck-vs-autocat",
     key: "RugCheck",
     title: "RugCheck vs AutoCat: Free Full Rug Check (2026)",
-    desc: "RugCheck answers the contract question. AutoCat prints that same report and adds price, tape, bundles, whale clusters and slippage — 176 free tools, no wallet.",
+    desc: "RugCheck answers the contract question. AutoCat prints that same report and adds price, tape, bundles, whale clusters and slippage — 176 tools and no wallet.",
     keywords: "rugcheck vs autocat, solana rug check, rugcheck alternative, free solana rug check, contract risk solana, rug pull checker",
     eyebrow: "Comparison · Rug check",
     h1: "RugCheck vs AutoCat: the same report, plus everything after it",

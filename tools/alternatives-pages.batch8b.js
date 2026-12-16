@@ -109,8 +109,8 @@ const EIGHTH_B = [
   {
     slug: "url-encoder-online",
     key: "urlencoder.org & urldecoder.org",
-    title: "URL-Encode a Link Without Posting It Somewhere",
-    desc: "Percent-encode a query value or a whole URL, read which characters changed, and decode a link you were sent — beside two pages that offer a 100 MB file box for the same job.",
+    title: "URL Encoder: Encode a Link, Decode One You Got",
+    desc: "A query value, a redirect or a signed token: percent-encode it in the tab and read the decode beside it, with no 100 MB file box to ignore.",
     keywords: "url encoder, percent encode a url, urlencode query string, encode a link for an email, url decoder online, encode utf-8 url, percent encoding of special characters",
     eyebrow: "Alternatives · URL encoding",
     h1: "Encode the link in front of you, and see what changed",

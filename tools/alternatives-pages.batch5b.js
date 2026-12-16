@@ -93,8 +93,8 @@ const FIFTH_B = [
   {
     slug: "utm-builder-free",
     key: "Google's Campaign URL Builder & Bitly",
-    title: "UTM Builder — Free Campaign Link Generator, No Sign-Up",
-    desc: "Build a tagged campaign link from five UTM fields with presets for Google, Meta, X and email, parse a link someone sent you, and print a QR code. Free, and no account.",
+    title: "UTM Builder: Free Campaign Links, No Sign-Up",
+    desc: "Five fields, presets for Google, Meta, X and email, a QR code for the same link, and a parser for a tagged URL someone sent you to read.",
     keywords: "utm builder, campaign url builder, utm link generator free, google campaign url builder alternative, utm parameters generator, bitly utm alternative, track campaign links, utm naming convention",
     eyebrow: "Alternatives · Campaign links",
     h1: "Five parameters, one clean link, no account",
@@ -173,8 +173,8 @@ const FIFTH_B = [
   {
     slug: "date-duration-calculator",
     key: "timeanddate & calculator.net",
-    title: "Date Calculator — Days Between Dates, Age, Add Days, Free",
-    desc: "Count the days, weeks and months between two dates, add or subtract days, and read an exact age with a birthday countdown — with holiday handling and no account.",
+    title: "Days Between Dates, Add Days, Exact Age — Free",
+    desc: "How long between two dates, what date 90 days from now is, and an exact age with a countdown to the next birthday, all on one screen.",
     keywords: "date calculator, days between dates, date duration calculator, add days to date, age calculator exact, business days calculator, timeanddate alternative, d day calculator",
     eyebrow: "Alternatives · Dates",
     h1: "Days between two dates, without counting on your fingers",

@@ -102,8 +102,8 @@ const FIFTH_A = [
   {
     slug: "time-zone-meeting-planner",
     key: "WorldTimeBuddy & timeanddate",
-    title: "Time Zone Converter and Meeting Planner — No Account Needed",
-    desc: "Convert a time across 38 cities with daylight saving handled, find the hour that works for up to four zones, and see how WorldTimeBuddy and timeanddate's planner compare.",
+    title: "Time Zone Meeting Planner: 38 Cities, No Account",
+    desc: "Four cities side by side on the date you pick, daylight saving handled by the browser, and the hour with the fewest people awake at 3 a.m.",
     keywords: "time zone converter, meeting planner across time zones, world clock converter, worldtimebuddy alternative, timeanddate meeting planner, best time for international call, dst converter, utc to kst",
     eyebrow: "Alternatives · Time zones",
     h1: "The hour that works in four time zones, without a sign-in",
@@ -183,8 +183,8 @@ const FIFTH_A = [
   {
     slug: "unit-converter-online",
     key: "unitconverters.net & Metric Conversions",
-    title: "Unit Converter Online — Exact Factors, No Account, Offline",
-    desc: "Convert length, weight, temperature, area, volume, speed, time, data size and energy in both directions as you type, with exact SI factors and the GB-versus-GiB answer.",
+    title: "Unit Converter: Nine Categories, Exact Factors",
+    desc: "Length, weight, temperature, area, volume, speed, time, data and energy in one box, converting as you type, with the factor printed.",
     keywords: "unit converter online, unitconverters alternative, metric conversion, kg to lbs, cm to inches, gb to gib, data size converter, temperature converter celsius fahrenheit",
     eyebrow: "Alternatives · Units",
     h1: "One box, both directions, the factor printed",

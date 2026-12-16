@@ -105,8 +105,8 @@ const SIXTH_B = [
   {
     slug: "slippage-calculator-crypto",
     key: "Jupiter & DexScreener",
-    title: "Slippage and Price Impact Calculator — Before You Sign",
-    desc: "Work out what a trade size does to a pool before you connect a wallet: liquidity and size in, the percentage the curve takes, the tokens you receive and the dollars lost.",
+    title: "Slippage and Price Impact: What Your Order Costs",
+    desc: "Selling 10% of a two-sided pool moves the price about 21% and fills at 9% worse on average: type the reserves and the size to see it.",
     keywords: "slippage calculator, price impact calculator, crypto slippage calculator, amm price impact, what slippage should i set, slippage calculator no wallet",
     eyebrow: "Alternatives · Slippage",
     h1: "What your size does to the pool, before the wallet opens",

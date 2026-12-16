@@ -113,8 +113,8 @@ const NINTH_B = [
   {
     slug: "compute-unit-limit",
     key: "Solana docs & Helius",
-    title: "Solana Compute Unit Limit — What to Set, and What It Costs",
-    desc: "The 200,000 CU default per instruction, the 1,400,000 cap per transaction, and what an over-set limit costs in priority fee — beside Solana's own docs and Helius's fee API.",
+    title: "Solana CU Limit: 200,000 Default, 1,400,000 Cap",
+    desc: "The default 200,000 units per instruction, the 1,400,000 cap, and why a limit set too high pays priority fee for units nothing used.",
     keywords: "compute unit limit calculator, setcomputeunitlimit, solana compute budget instructions, default 200000 compute units, max compute units per transaction, solana priority fee cost",
     eyebrow: "Alternatives · Compute units",
     h1: "A compute unit limit is a budget you pay for, used or not",

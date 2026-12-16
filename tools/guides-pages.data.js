@@ -470,7 +470,7 @@ const GUIDES = [
     key: "Slippage math",
     short: ["Calculate AMM slippage", "The number to work out before you buy"],
     title: "Free AMM Slippage Check Before You Sell a Token",
-    desc: "The constant-product formula behind AMM slippage, a worked example with real pool numbers, and how to size an exit you can actually get out of. Free, no wallet.",
+    desc: "The constant-product formula behind AMM slippage, a worked example with real pool numbers, and how to size an exit you can get out of. Free, and no wallet.",
     keywords: "calculate amm slippage, solana slippage calculator, price impact solana, raydium slippage, sell impact calculator, constant product slippage",
     eyebrow: "Guide 04 · Execution math",
     h1: "How to calculate AMM slippage before you sell",

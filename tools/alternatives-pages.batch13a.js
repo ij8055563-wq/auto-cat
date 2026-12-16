@@ -200,8 +200,8 @@ const THIRTEENTH_A = [
   {
     slug: "car-payment-calculator",
     key: "Calculator.net & Bankrate",
-    title: "Car Payment Calculator Without the Dealer's Form",
-    desc: "Work out a car payment from the price, the trade-in and the rate you were quoted — with the amortisation and the total interest, and no credit-score form to fill in first.",
+    title: "Car Payment Calculator: No Credit-Score Form First",
+    desc: "A $30,000 car at 7% over 60 months is $594 a month. Price, trade-in and rate in, the payment, the interest and the schedule out, no lead form.",
     keywords: "car payment calculator, auto loan calculator, car loan payment, car loan estimator, monthly car payment, car loan with trade in, down payment on a car",
     eyebrow: "Alternatives · Car payment",
     h1: "The dealer quotes a monthly number. The loan is the part you can check.",
@@ -281,8 +281,8 @@ const THIRTEENTH_A = [
   {
     slug: "tsv-to-json",
     key: "ConvertCSV & TableConvert",
-    title: "TSV to JSON: Tabs, Semicolons and Pipes, Converted",
-    desc: "Turn a tab-separated, semicolon or pipe-delimited file into JSON objects — with the delimiter chosen rather than guessed, and the table shown before it is exported.",
+    title: "TSV to JSON: Tabs, Semicolons and Pipes Converted",
+    desc: "A delimiter you choose rather than one the page guesses, the parsed table shown first, and JSON objects out of a tab-separated export.",
     keywords: "tsv to json, tab delimited to json, semicolon csv to json, convert tsv to json, tab separated values, delimiter detection csv, pipe delimited file",
     eyebrow: "Alternatives · Tab-delimited",
     h1: "Half the world's CSVs are not comma-separated",

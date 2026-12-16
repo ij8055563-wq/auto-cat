@@ -187,8 +187,8 @@ const SIXTH_C = [
   {
     slug: "remove-pages-from-pdf",
     key: "Adobe Acrobat online & iLovePDF",
-    title: "Remove Pages From a PDF Without Uploading or Signing In",
-    desc: "Drop a PDF, type the pages you want to keep, and download a new file without them — no Adobe sign-in, no 100 MB upload, no watermark and no page cap but the tab's memory.",
+    title: "Remove PDF Pages in the Tab: No Sign-In, No Upload",
+    desc: "Type the pages to keep and download a file without the rest: no Adobe sign-in, no 100 MB upload, no watermark, nothing leaves the tab.",
     keywords: "remove pages from pdf, delete pages from pdf free, pdf page remover no sign in, delete pdf pages without uploading, remove blank pages pdf, take pages out of a pdf",
     eyebrow: "Alternatives · PDF pages",
     h1: "Take the pages out, and leave the file on your disk",

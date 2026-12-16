@@ -276,8 +276,8 @@ const ELEVENTH_A = [
   {
     slug: "png-to-jpg-converter",
     key: "iLoveIMG & CloudConvert",
-    title: "PNG to JPG Without Uploading the Picture Anywhere",
-    desc: "Turn a PNG into a JPG inside the tab, watch the bytes fall as quality drops, and compare iLoveIMG's free plan and CloudConvert's ten credits a day and 1 GB file cap.",
+    title: "PNG to JPG in the Tab: Quality, Alpha, Byte Count",
+    desc: "Transparent pixels get a colour, the quality is yours to pick, and the exact byte count shows before you save — nothing is uploaded.",
     keywords: "png to jpg, convert png to jpg, png to jpg converter free, png to jpeg online, screenshot png to jpg, flatten png transparency to jpg, png to jpg no upload",
     eyebrow: "Alternatives · PNG to JPG",
     h1: "A PNG becomes a JPG, and the transparency has to go somewhere",

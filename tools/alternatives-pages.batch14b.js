@@ -264,8 +264,8 @@ const FOURTEENTH_B = [
   {
     slug: "utc-to-kst-converter",
     key: "timeanddate & World Time Buddy",
-    title: "UTC to KST: Nine Hours Ahead, and No Daylight Saving",
-    desc: "UTC 09:00 is 18:00 in Seoul, UTC 15:00 is midnight the next day, and KST never shifts — Korea has no daylight saving. Convert either direction, with the date line handled.",
+    title: "UTC to KST Converter: 09:00 UTC Is 18:00 in Seoul",
+    desc: "Korea is UTC+9 all year, with no daylight saving to look up: 15:00 UTC is midnight in Seoul. Convert either way and the date line follows.",
     keywords: "utc to kst converter, utc to korea time, kst time zone, convert utc to seoul time, kst time now, utc 9 offset",
     eyebrow: "Alternatives · UTC to KST",
     h1: "Nine hours, no exceptions — and a date that changes after 15:00 UTC",

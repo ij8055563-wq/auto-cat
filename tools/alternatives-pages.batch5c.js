@@ -14,8 +14,8 @@ const FIFTH_C = [
   {
     slug: "fdv-calculator-crypto",
     key: "Token Terminal & DexScreener",
-    title: "FDV Calculator — Dilution, Unlocks and the Price They Imply",
-    desc: "Put price and both supplies in and read the market cap, the FDV, the dilution multiple and the price full dilution implies — the arithmetic every token page leaves out.",
+    title: "FDV Calculator: Market Cap, Dilution and Unlocks",
+    desc: "Price, circulating supply and total supply in: the market cap, the FDV, the dilution multiple and the price that full dilution implies.",
     keywords: "fdv calculator, fully diluted valuation, market cap vs fdv, token dilution calculator, unlock schedule calculator, circ supply vs total supply, token terminal alternative, dexscreener fdv",
     eyebrow: "Alternatives · Token valuation",
     h1: "Market cap prices what exists. FDV prices what is coming",
@@ -95,8 +95,8 @@ const FIFTH_C = [
   {
     slug: "base58-decoder-solana",
     key: "AppDevTools & CyberChef",
-    title: "Base58 Decoder for Solana Addresses — Hex and [u8; 32]",
-    desc: "Convert a Solana address between Base58, hex and a Rust byte array in one page, with the byte length and the exact position of a bad character — no upload, no account.",
+    title: "Base58 Decoder: Solana Address to Hex and [u8; 32]",
+    desc: "One Solana address in base58, in hex and as a Rust byte array at once, with the byte count and the character that broke the input.",
     keywords: "base58 decoder, solana address to hex, base58 to bytes, base58 to u8 array, base58 encoder decoder online, appdevtools base58 alternative, cyberchef base58, solana address format",
     eyebrow: "Alternatives · Base58",
     h1: "An address is the same 32 bytes in three costumes",
@@ -175,8 +175,8 @@ const FIFTH_C = [
   {
     slug: "solana-priority-fee-calculator",
     key: "Helius & getRecentPrioritizationFees",
-    title: "Solana Priority Fee Calculator — Compute Units to Dollars",
-    desc: "Work out what a transaction pays before you sign it: compute unit limit × price per unit in micro-lamports, plus the 5,000-lamport base fee, in lamports, SOL and dollars.",
+    title: "Solana Priority Fee: CU Limit x Price, in Dollars",
+    desc: "Unit limit times the micro-lamport price, plus 5,000 lamports a signature: the total in lamports, SOL and dollars before you sign.",
     keywords: "solana priority fee calculator, compute unit price, microlamports per cu, solana transaction fee, base fee 5000 lamports, helius priority fee api, priority fee too low, solana fee estimate",
     eyebrow: "Alternatives · Solana fees",
     h1: "The fee, before the transaction exists",

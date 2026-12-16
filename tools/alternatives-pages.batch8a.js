@@ -271,8 +271,8 @@ const EIGHTH_A = [
   {
     slug: "current-time-in-city",
     key: "timeanddate & WorldTimeBuddy",
-    title: "What Time Is It in Another City Right Now",
-    desc: "The current hour in any city, with its date, UTC offset and whether it is already tomorrow — beside timeanddate's 143-place world clock and WorldTimeBuddy's saved layouts.",
+    title: "What Time Is It in Tokyo Now? Hour, Date, Offset",
+    desc: "The hour in Tokyo, Manila or New York this second, with the local date, the UTC offset and whether it is already tomorrow there. One button.",
     keywords: "current time in another city, what time is it in tokyo, world clock right now, time difference between two cities, utc offset right now, time in new york today, date line time difference",
     eyebrow: "Alternatives · Current time",
     h1: "The hour somewhere else, with the date it is already on",
@@ -350,8 +350,8 @@ const EIGHTH_A = [
   {
     slug: "loan-payoff-calculator",
     key: "NerdWallet & Calculator.net",
-    title: "What an Extra Payment Does to a Loan, in Numbers",
-    desc: "Add $100 a month and read the new payoff date, the interest saved and the last payment, with a schedule you can download — beside two calculators that stop at the payment.",
+    title: "Extra Payment: New Payoff Date and Interest Saved",
+    desc: "Add $100 a month and read the new payoff date, the interest saved and the last payment, on both fixed and equal-principal schedules.",
     keywords: "loan payoff calculator, extra payment calculator, how much interest do extra payments save, pay off a loan early, loan payoff date, amortization with extra payments, pay off sooner calculator",
     eyebrow: "Alternatives · Loan payoff",
     h1: "An extra $100 a month, and the date it buys back",

@@ -31,8 +31,8 @@ const THIRTEENTH_B = [
   {
     slug: "pool-fee-tier-calculator",
     key: "Uniswap docs & Raydium docs",
-    title: "Pool Fee Tiers: What 0.30% Costs on Your Swap",
-    desc: "A pool's fee tier is a number you can see before you trade: $12.50 on a $5,000 swap at 0.25%, $50 at 1%. Put your size and the pool's fee side by side with the price impact.",
+    title: "Pool Fee Tiers: What 0.25% Costs on a $5,000 Swap",
+    desc: "$12.50 on a $5,000 swap at 0.25%, $50 at 1%: what a Uniswap or Raydium pool fee costs at your size, and when price impact outweighs it.",
     keywords: "uniswap fee tiers, pool fee tier, lp fee calculator, raydium swap fee, 0.3% pool fee, dex pool fee, fee tier meaning",
     eyebrow: "Alternatives · Pool fees",
     h1: "The fee is on the pool's page. The cost is arithmetic on your size.",
