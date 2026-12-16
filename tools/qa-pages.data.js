@@ -2172,8 +2172,8 @@ const PAGES = [
     tag: "HTTP · Auth",
     question: "Should an API answer a bad token with 401 or with 403?",
     shortQ: "401 vs 403 in an API",
-    title: "401 vs 403 in an API: Wrong Credentials or Wrong Scope? | AutoCat",
-    desc: "401 says no valid credentials arrived and must carry a WWW-Authenticate challenge; 403 says they were valid and the action is refused. Both answers, measured on the wire.",
+    title: "401 vs 403 in an API: Credentials or Scope? | AutoCat",
+    desc: "401 means no valid credentials and must carry WWW-Authenticate; 403 means the request was understood and refused, a valid key without the scope it needs.",
     keywords: "401 vs 403, 401 unauthorized vs 403 forbidden, www-authenticate header, api 403 invalid token, bearer challenge, insufficient scope 403, 407 proxy authentication",
     lede: "Both answers mean no, and a client that treats them as the same will either log out a user whose token was fine or retry with one that will never be accepted. The difference is a header and the promise behind it.",
     short: [

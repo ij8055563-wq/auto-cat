@@ -560,8 +560,8 @@ module.exports = [
     tag: "Git · stash",
     question: "Why does git stash leave my new files behind?",
     shortQ: "A plain stash saves tracked changes only, unless you pass -u",
-    title: "Why git stash Leaves Untracked Files Behind (and What -u Does) | AutoCat",
-    desc: "git stash saves tracked and staged changes and leaves untracked files in the tree; -u takes them and -a takes ignored ones too. Measured on git 2.47.3, including what pop restores and what it keeps.",
+    title: "Why git stash Leaves Untracked Files: -u and -a | AutoCat",
+    desc: "A plain git stash saves tracked changes only: with one file edited and one staged, it saved two and left the untracked one as ??. -u takes untracked files.",
     keywords: "git stash untracked files, git stash -u, git stash include untracked, git stash pop conflict, git stash --index, git stash apply vs pop, git stash no local changes to save, git stash ignored files",
     lede: "The stash saved the edits and left the new file exactly where it was, and that is the documented behaviour, not a failure: a plain <code>git stash</code> records the working tree and the index as they differ from <code>HEAD</code>, and an untracked file is not a difference from <code>HEAD</code> at all. It is a file git has never been told about, so the stash that is meant to put the tree back the way it was leaves it alone — along with anything in <code>.gitignore</code>.",
     short: [

@@ -106,8 +106,8 @@ const PAGES = [
     tag: "Scheduling · cron",
     question: "Why does a six-field cron expression fire at the wrong time?",
     shortQ: "Why a six-field cron expression misfires",
-    title: "Five Fields or Six: Why Your Cron Fires at the Wrong Time | AutoCat",
-    desc: "crontab reads five fields and treats the rest as the command; Quartz reads six or seven with seconds first. The same line means noon daily in one and once a minute in the other, on a different clock.",
+    title: "Five-Field or Six-Field Cron: Why It Fires Late | AutoCat",
+    desc: "crontab reads minute hour day month weekday; Quartz puts seconds first. A five-field parser does not reject six fields, it hands ? to the shell.",
     keywords: "cron six fields, quartz cron seconds, cron 6 fields vs 5, cron timezone utc, cron L W #, why does my cron run at the wrong time",
     lede: "A cron expression is not one language. The five fields a Unix crontab reads are minute, hour, day, month, weekday — and everything after them is the command. Quartz and several schedulers read six or seven fields with seconds first. Paste one into the other and nothing complains: it simply fires on a different clock.",
     short: [
@@ -179,8 +179,8 @@ const PAGES = [
     tag: "SQL · joins",
     question: "Why does a LEFT JOIN drop rows as soon as I filter in WHERE?",
     shortQ: "Why a WHERE filter turns a LEFT JOIN into an inner join",
-    title: "Why a WHERE Clause Turns a LEFT JOIN Into an INNER JOIN | AutoCat",
-    desc: "Three orders with a LEFT JOIN became two when the filter moved into WHERE, and `= NULL` matched nothing. Both run in SQLite here; the fix is the ON clause or an IS NULL guard.",
+    title: "A WHERE Filter Turns LEFT JOIN Into INNER JOIN | AutoCat",
+    desc: "WHERE runs after the join and a NULL on the right side fails the comparison, so the unmatched left rows go. The same condition in ON keeps them.",
     keywords: "left join where clause, left join becomes inner join, sql null comparison, where is not null, sql three valued logic, left join filter on clause",
     lede: "A LEFT JOIN exists to keep the rows on the left when the right side has nothing to match. A filter on the right side in the WHERE clause throws exactly those rows away, because for them the right side is NULL and NULL fails the comparison — so the join is still written as a LEFT JOIN and behaves like an INNER JOIN.",
     short: [

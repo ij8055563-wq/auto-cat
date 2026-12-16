@@ -186,8 +186,8 @@ const PAGES3 = [
     question: "Python cheat sheet: comprehensions, asyncio, pathlib, venv and the traps",
     shortQ: "The Python cheat sheet",
     card: "What a comprehension shares with a generator, why awaiting in a loop is not concurrency, the mutable default argument that keeps its list, and the venv line that says which interpreter is running.",
-    title: "Python Cheat Sheet: Comprehensions, asyncio, pathlib, venv | AutoCat",
-    desc: "Comprehensions and generators measured in bytes and seconds, asyncio.gather and TaskGroup on the same tasks, pathlib over os.path, venv, and the traps: mutable defaults and late binding.",
+    title: "Python Cheat Sheet: Comprehensions, asyncio, venv | AutoCat",
+    desc: "A list comprehension at 120 bytes against a generator at 200, three sleeps in 0.30s with gather against 0.40s in sequence, pathlib, venv and late binding.",
     keywords: "python cheat sheet, python list comprehension, python dict comprehension, asyncio gather, asyncio TaskGroup, python pathlib, python venv, mutable default argument, python late binding closure, python integer division, python float comparison",
     lede: "Every number and every error on this page came from CPython 3.12.16 on 10 December 2026 — the sizes are sys.getsizeof, the timings are time.perf_counter, the exception text is the interpreter's own, and where behaviour changed in an earlier version the page says which.",
     short: [
@@ -536,8 +536,8 @@ const PAGES3 = [
     question: "Linux cheat sheet: chmod, chown, ps, ss, df, du, tar and systemd",
     shortQ: "The Linux cheat sheet",
     card: "What each octal digit grants on a file and on a directory, why 0777 left the setgid bit at 2777, which tar flag writes a path-free archive, why df and du disagree, and the systemctl and journalctl pair that says what a service did.",
-    title: "Linux Cheat Sheet: chmod, chown, ps, ss, df, du, tar, systemd | AutoCat",
-    desc: "chmod bits as the kernel checks them, the setgid that survived 0777, chown and root, ps and kill, ss and lsof, df against du, tar with and without a path, and the systemctl pair for a service.",
+    title: "Linux Cheat Sheet: chmod, chown, ps, ss, tar, df | AutoCat",
+    desc: "A directory needs x to enter and r to list, and chmod 1777 on a setgid directory printed 3777. chown, ps, ss, df against du, tar and the systemctl pair.",
     keywords: "linux cheat sheet, chmod 755 644, chmod setgid 2775, chown permission denied, ps aux vs ps -ef, kill -9 SIGTERM, ss -tulpn, lsof -i, df vs du, tar -czf extract, systemctl status restart, journalctl -u",
     lede: "The commands below were run on a Linux container on 10 December 2026: chmod, chown, stat, tar, df, du, ss and kill are their real output, and every mode number is what stat printed. Three of the tools this page covers — ps, lsof and systemctl — are not installed in that container, so those rows are marked as read from the procps-ng and systemd references rather than run.",
     short: [

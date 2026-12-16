@@ -532,7 +532,7 @@ ${footerNav()}
 function hub() {
   const url = SITE + "/errors/";
   const title = "Solana and Developer Errors Explained: 120 Messages";
-  const desc = "One hundred and twenty error messages decoded: Solana 0x1, 0x1770, 6001, Anchor 101 and the RPC codes, the browser, Node, HTTP and TLS messages, the errno table (ENOEXEC to ENAMETOOLONG), SQLite, Python and HTTP 431.";
+  const desc = "One hundred and twenty error messages decoded: Solana 0x1, 0x1770, 6001 and Anchor 101, the RPC codes, Node, HTTP, TLS, the errno table, SQLite and Python.";
   const GROUPS = [
     ["Amounts and fees", ["custom-program-error-0x1", "insufficient-funds-for-fee", "no-record-of-prior-credit", "insufficient-lamports-for-rent", "compute-budget-exceeded", "max-loaded-accounts-data-size-exceeded", "program-failed-to-complete", "unbalanced-instruction", "token-2022-transfer-fee-withheld"]],
     ["Accounts and tokens", ["account-not-initialized", "token-account-not-found", "account-owned-by-wrong-program", "account-frozen-error", "invalid-account-data", "incorrect-program-id", "account-already-in-use", "anchor-account-discriminator-mismatch-3002", "anchor-account-did-not-deserialize-3003", "token-error-0x4-owner-mismatch", "not-enough-account-keys", "account-borrow-failed", "token-2022-non-transferable", "token-mint-mismatch", "external-account-data-modified"]],

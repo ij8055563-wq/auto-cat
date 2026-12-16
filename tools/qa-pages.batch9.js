@@ -227,8 +227,8 @@ module.exports = [
     tag: "Python · functions",
     question: "Why does a Python default argument keep its value between calls?",
     shortQ: "A default is evaluated once, at def time",
-    title: "Why a Python Default Argument Is Shared Across Calls | AutoCat",
-    desc: "A Python default is evaluated once, when the function is defined, so a list default accumulates across calls: the second call sees the first call's item, and __defaults__ holds that one list.",
+    title: "Why a Python Default Argument Keeps Its Value | AutoCat",
+    desc: "def f(bucket=[]) builds the list once at def time, so three calls return [a], then [a,b], then [a,b,c] from one object. A None sentinel stops it.",
     keywords: "python mutable default argument, default evaluated once, def __defaults__, list default shared, python gotcha default dict, dataclass default_factory, b006",
     lede: "The default in <code>def f(bucket=[])</code> is not code that runs per call: it is a value created once, when the <code>def</code> executes, and stored on the function. Every call that omits the argument receives that one object, so anything the function appends is still there next time. The fix is a sentinel of <code>None</code>, and the reason linters flag it is that the bug looks like state.",
     short: [

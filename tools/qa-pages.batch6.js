@@ -733,8 +733,8 @@ const PAGES = [
     tag: "SQL · NULL",
     question: "Why does COUNT(column) return fewer rows than COUNT(*)?",
     shortQ: "Why COUNT(column) skips rows",
-    title: "COUNT(*) vs COUNT(column), and Why NULL = NULL Is Unknown | AutoCat",
-    desc: "COUNT(*) counts rows, COUNT(column) counts non-NULL values, and every comparison with NULL is UNKNOWN so WHERE never keeps it. Measured in SQLite 3.46: four rows, two counted, one returned.",
+    title: "COUNT(*) vs COUNT(col): Why NULL Rows Disappear | AutoCat",
+    desc: "Four orders with two empty coupons give 4 and 2. NULL = NULL is UNKNOWN, NOT IN with a NULL returns nothing, and a not-equal test drops the NULL rows.",
     keywords: "count star vs count column, sql null comparison, null = null unknown, not in null, sql three valued logic, count null rows",
     lede: "One four-row table produces 4, 2, 1 and 0 from four questions that look like the same question. NULL is not a value that equals itself; it is the absence of one, and every operator that meets it answers with a third truth value.",
     short: [
@@ -1118,8 +1118,8 @@ const PAGES = [
     tag: "JavaScript · async",
     question: "Why doesn't await inside forEach wait?",
     shortQ: "Why await in forEach does not wait",
-    title: "Why await Inside forEach Does Not Wait | AutoCat",
-    desc: "forEach calls the callback and ignores the promise it returns, so the line after the loop runs first and the callbacks finish in any order. Measured in node 22: after forEach, then 10, 20, 30.",
+    title: "await Inside forEach Does Not Wait: for-of or all | AutoCat",
+    desc: "forEach discards the promise an async callback returns, so the next line logs first. for...of runs the waits one at a time, Promise.all runs them together.",
     keywords: "await inside foreach, async foreach not waiting, for of await, promise.all map, foreach return promise, javascript sequential await",
     lede: "The await does work. It pauses the callback, and the callback is a function nobody is holding. forEach runs all of them without looking at what they return, and the next line runs while all of them are still waiting.",
     short: [

@@ -165,8 +165,8 @@ module.exports = [
     tag: "Python · dicts",
     question: "Why does deleting from a dict in a for loop raise RuntimeError: dictionary changed size?",
     shortQ: "The size is checked on every step; deleting changes it",
-    title: "dictionary changed size during iteration: What Python Checks | AutoCat",
-    desc: "CPython compares the dict's size on every step of a loop, so a delete or an insert raises RuntimeError — while changing a value does not, and a same-size add-and-delete passes silently.",
+    title: "dictionary changed size during iteration: Why | AutoCat",
+    desc: "Deleting a key raises, overwriting a value does not. CPython compares the length on every step, so for k in list(d) is the loop that can shrink the dict.",
     keywords: "dictionary changed size during iteration, python dict delete while iterating, runtimeerror dict size, list(d) copy, python popitem loop, dict comprehension filter, python mutate dict loop",
     lede: "The error is about size, not about mutation, and the distinction is the whole answer. Replacing a value under an existing key is fine and always has been; adding or removing a key changes the dict's length, and CPython's iterator compares that length with the one it recorded on every step. The check exists because the table can be resized underneath the iterator, which would make it skip or repeat entries — so Python refuses rather than guess.",
     short: [

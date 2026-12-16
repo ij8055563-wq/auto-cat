@@ -368,8 +368,8 @@ module.exports = [
     tag: "Node · paths",
     question: "Why does path.join('/a', '/b') give '/a/b' when path.resolve gives '/b'?",
     shortQ: "join appends every segment; resolve restarts at the last absolute one",
-    title: "path.join vs path.resolve: Why an Absolute Segment Is Discarded | AutoCat",
-    desc: "join concatenates its arguments and normalises the result, so a second absolute path is just appended. resolve works right to left from the cwd and throws away everything left of an absolute segment.",
+    title: "path.join vs path.resolve: /a, /b Gives /a/b or /b | AutoCat",
+    desc: "join appends and normalises; resolve restarts at the last absolute segment. Neither sanitises: ../../etc/passwd resolves to /etc/passwd either way.",
     keywords: "path.join vs path.resolve, node path absolute segment, path.join leading slash, path.resolve cwd, path traversal join, node path normalize, win32 join drive letter",
     lede: "The two functions look like synonyms and are not. <code>path.join</code> glues its arguments together with the separator and normalises the result — it never looks at the working directory and never treats a later absolute segment as a restart. <code>path.resolve</code> works from the right, from the current directory, and the first absolute segment it meets discards everything to its left. One answers <code>/a/b</code>, the other <code>/b</code>, and both are doing exactly what they document.",
     short: [
@@ -647,8 +647,8 @@ module.exports = [
     tag: "Git · undo",
     question: "What do git reset --soft, --mixed and --hard each change?",
     shortQ: "HEAD always moves; soft keeps the index, mixed resets it, hard resets the files",
-    title: "git reset --soft vs --mixed vs --hard, and the Reflog Way Back | AutoCat",
-    desc: "One three-commit repository, three reset modes, and the exact index, worktree and reflog state each leaves — plus how the commit comes back from ORIG_HEAD before gc prunes it.",
+    title: "git reset --soft vs --mixed vs --hard: What Moves | AutoCat",
+    desc: "soft moves HEAD and keeps the index staged, mixed resets the index, hard rewrites the files too. Untracked files survive; the reflog brings the commit back.",
     keywords: "git reset soft mixed hard, git reset difference, git reset undo commit, git reflog recover, orig_head, git reset keep, reset hard data loss, git reset head~1",
     lede: "All three modes move the branch to another commit; what differs is how much of the working state comes with it. <code>--soft</code> moves only the pointer, leaving the index exactly as it was, so the difference between the old and the new commit is staged. <code>--mixed</code>, the default, also rewrites the index to match the new commit — your changes become unstaged. <code>--hard</code> rewrites the files as well, and that is the mode that deletes work.",
     short: [

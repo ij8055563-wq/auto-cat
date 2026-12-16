@@ -31,8 +31,8 @@ const PAGES2 = [
     question: "Git cheat sheet: the commands you type, and the undo for each",
     shortQ: "The Git cheat sheet",
     card: "Twenty commands in daily use, the exact difference between the three reset modes, the reflog line that brings a hard reset back, and why force-with-lease is not the same flag as force.",
-    title: "Git Cheat Sheet: Branch, Undo, Reflog, Force-With-Lease | AutoCat",
-    desc: "The Git commands you actually type, with the undo for each: switch, merge --no-ff, reset --soft against --mixed and --hard, amend, revert on a shared branch, reflog recovery and force-with-lease.",
+    title: "Git Cheat Sheet: Branch, Undo, Reflog, Force-Lease | AutoCat",
+    desc: "The command you type and the undo for each: reset --soft against --mixed and --hard, amend, revert on a shared branch, reflog for 90 days, force-with-lease.",
     keywords: "git cheat sheet, git reset soft mixed hard, git restore staged, git reflog recover commit, git revert vs reset, git force-with-lease, git switch vs checkout, git undo commit",
     lede: "Git keeps three copies of your work — the working tree, the index and the last commit — and almost every confusing command is about which one it moves. The lines below were run in git 2.47.3 on 10 December 2026 in a scratch repository whose author and dates were fixed, so the short hashes reproduce.",
     short: [
@@ -363,8 +363,8 @@ const PAGES2 = [
     question: "SQL cheat sheet: joins, NULLs, GROUP BY and window functions",
     shortQ: "The SQL cheat sheet",
     card: "What a LEFT JOIN really returns once a WHERE clause touches the right table, why NOT IN with a NULL returns nothing, the three ranking functions on ties, and the integer division that costs an afternoon.",
-    title: "SQL Cheat Sheet: Joins, NULL, GROUP BY, Window Functions | AutoCat",
-    desc: "The LEFT JOIN a WHERE clause turns into an inner join, the NULL that makes NOT IN return nothing, the three ranking functions on ties, and the integer division that costs an afternoon.",
+    title: "SQL Cheat Sheet: Joins, NULL, GROUP BY, Windows | AutoCat",
+    desc: "WHERE runs before SELECT, a right-table filter cancels a LEFT JOIN, count(*) counts rows while count(col) skips NULLs, and ranking functions break ties.",
     keywords: "sql cheat sheet, left join where clause, sql null not in, row_number rank dense_rank, sql window functions, sql group by having, sql integer division, sql upsert on conflict",
     lede: "SQL is read in a different order than it is written, and most of its surprises come from that one fact: WHERE runs before SELECT, so an alias is not there in most engines, and a filter on the right side of a LEFT JOIN quietly turns it into an inner join. Every result below was run on SQLite 3.47.2 through node v22.14.0 on 10 December 2026, and each dialect note says where PostgreSQL or MySQL answers differently.",
     short: [
