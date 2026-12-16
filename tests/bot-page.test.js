@@ -39,7 +39,9 @@ ok("the one-click group link is exact",
   html.indexOf("https://t.me/autocat_sol_ai_bot?startgroup=true") !== -1 &&
   (html.match(/t\.me\/autocat_sol_ai_bot\?startgroup=true/g) || []).length >= 2,
   (html.match(/startgroup=true/g) || []).length);
-ok("the DM link is offered as the low-commitment option", html.indexOf("https://t.me/autocat_sol_ai_bot?start=1") !== -1);
+ok("the DM link opens on a finished check, not an empty welcome",
+  html.indexOf("https://t.me/autocat_sol_ai_bot?start=scan_") !== -1 &&
+  html.indexOf("https://t.me/autocat_sol_ai_bot?start=1") === -1);
 ok("the headline names the job in plain words", /A free Telegram bot that tells your group which coins are scams/.test(html));
 ok("the opening sentence is beginner language, not scanner jargon",
   /answers in about three seconds with one colour and one sentence/.test(html));
