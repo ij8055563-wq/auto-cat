@@ -460,6 +460,24 @@ ${footer()}
 `;
 }
 
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06, and the line the rules draw around it: the 130 answer pages
+   are sealed on purpose (tests/qa-pages.test.js: "the only outbound links are
+   the four desks"), because a reader who searched for a Buffer error should
+   not meet a coin brand. The hub is not inside that rule, and the hub is the
+   one page all 130 link to, so the door goes here and only here. Tag
+   web_qa_hub is its own field precisely because the pages cannot carry one. */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 The same answers, without the search box.</b> One bot, 30 commands and 176 free tools: format JSON, decode a JWT, parse a cron line or make a QR code in the chat. Free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
+}
+
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/qa/";
@@ -633,6 +651,8 @@ ${cardsFor(g)}`).join("\n\n")}
     </article>
 
 ${fastTrade()}
+
+${tgbCta()}
 
     <p class="disclaimer-box"><b>Scope.</b> These answers explain how a standard or a public API behaves, and each one names the date its evidence was read. Another implementation, version or RPC provider can differ. Nothing here is financial advice, and nothing here is a security review of a token. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
   </div>

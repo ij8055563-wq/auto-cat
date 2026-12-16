@@ -416,6 +416,24 @@ ${footer()}
 `;
 }
 
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06. The 51 sheets are sealed on the same rule as /qa/ (their
+   test pins the four desks as the only outbound links); the hub is outside
+   that rule, so the door lives on the hub. Tag web_cs_hub is its own field
+   because no sheet page can carry a tag. The copy avoids the coin framing the
+   hub's own tests forbid — a developer looking for a jq sheet is not a
+   trader. */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 The same syntax, answered in the chat.</b> One bot, 30 commands and 176 free tools: format JSON, decode a JWT, parse a cron line, test a regex or make a QR code. Free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_cs_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
+}
+
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/cheatsheets/";
@@ -594,6 +612,8 @@ ${PAGES.map(p => `      <li>
       </div>
       <p class="prtn-note">Affiliate links · AutoCat earns a commission if you subscribe, and what you pay is unchanged. Every sheet above works without them.</p>
     </aside>
+
+${tgbCta()}
 
 ${disclaimer()}
 

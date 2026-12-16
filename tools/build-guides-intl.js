@@ -575,7 +575,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="${SITE}/">${esc(ui.ctaPrimary)}</a>
         <a class="btn" href="/scan/">${esc(ui.ctaScans)}</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">${esc(ui.ctaTg)}</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_lang" target="_blank" rel="noopener noreferrer">${esc(ui.ctaTg)}</a>
       </div>
     </section>
 
@@ -623,7 +623,7 @@ ${footerNav(g.lang)}
 function sitemapEntries() {
   /* lastmod is the page's own date, not the cluster's: a batch written on a
      later day than the first one should not claim the older stamp. */
-  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug), lastmod: guideModified(g), priority: "0.8" }));
+  return GUIDES_INTL.map(g => ({ loc: urlFor(g.lang, g.slug).replace(/\.html$/, ""), lastmod: guideModified(g), priority: "0.8" }));
 }
 function updateSitemap() {
   const file = path.join(ROOT, "sitemap.xml");

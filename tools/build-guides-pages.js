@@ -476,7 +476,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_gde" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
       </div>
     </section>
 
@@ -561,6 +561,21 @@ function intlCards() {
           <p>${esc(g.desc)}</p>
           <span class="go">Read in ${INTL_LABEL[g.lang]} →</span>
         </a></li>`).join("\n");
+}
+
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06. The 42 guide pages already link the bot; the hub did not.
+   Tag web_gde is shared with those pages (#07), so the cluster's whole
+   answer to "does a guide reader ever open the bot" sits in one field. */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 The check these guides describe, in one tap.</b> Paste any Solana address into the bot and it prints the market panel and the RugCheck summary in about three seconds — 30 commands, free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_gde" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
 }
 
 /* ---------------- the hub ---------------- */
@@ -740,6 +755,8 @@ ${intlCards()}
 
 ${fastTrade()}
 
+${tgbCta()}
+
 ${disclaimer()}
   </div>
 </main>
@@ -857,7 +874,7 @@ function css() {
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
   return [{ loc: SITE + "/guides/", priority: "0.9" }].concat(
-    GUIDES.map(p => ({ loc: urlFor(p.slug), priority: "0.8" }))
+    GUIDES.map(p => ({ loc: urlFor(p.slug).replace(/\.html$/, ""), priority: "0.8" }))
   );
 }
 function updateSitemap() {

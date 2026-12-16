@@ -502,13 +502,17 @@ ${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="
        the ten hand-written pages (ORIGINAL, not written by page()) get it on
        the next build and no page can end up with two. */
 const TG_CTA_HREF = "https://t.me/autocat_sol_ai_bot?start=web_scan";
+const TG_GROUP_HREF = "https://t.me/autocat_sol_ai_bot?startgroup=true";
 const TG_CTA_MARK = "<!-- ======================= TELEGRAM BOT CTA ======================= -->";
 function tgCta(sym) {
   const what = sym ? "The same " + esc(sym) + " scan" : "The same scan";
   return `    ${TG_CTA_MARK}
     <section class="tg-cta" aria-label="Scan in the Telegram bot">
       <p><b>🤖 ${what} in Telegram.</b> Paste any Solana address into the bot and it prints the same market panel and RugCheck summary in about three seconds — free, no wallet, no sign-up.</p>
-      <a class="btn primary" data-tgbot href="${TG_CTA_HREF}" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+      <div class="tg-cta-btns">
+        <a class="btn primary" data-tgbot href="${TG_CTA_HREF}" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="btn ghost" data-tgbot href="${TG_GROUP_HREF}" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
     </section>`;
 }
 

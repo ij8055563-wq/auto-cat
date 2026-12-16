@@ -414,7 +414,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=compare">Open the free 176-tool terminal →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_cmp" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
       </div>
     </section>
 
@@ -475,6 +475,21 @@ ${footerNav()}
 </body>
 </html>
 `;
+}
+
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06. The 31 comparison pages already carry the bot as a ghost
+   button; the hub that links all of them did not. Tag web_cmp is shared with
+   those pages (#07). */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 The free side of every comparison, inside the chat.</b> One bot, 30 commands and 176 free tools — a rug read in three seconds, /price and /trending on demand. No wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_cmp" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
 }
 
 /* ---------------- the hub ---------------- */
@@ -647,6 +662,8 @@ ${groupsHtml}
 
 ${fastTrade()}
 
+${tgbCta()}
+
 ${disclaimer()}
   </div>
 </main>
@@ -662,7 +679,7 @@ ${footerNav()}
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
   return [{ loc: SITE + "/compare/", priority: "0.9" }].concat(
-    PAGES.map(p => ({ loc: urlFor(p.slug), priority: "0.8" }))
+    PAGES.map(p => ({ loc: urlFor(p.slug).replace(/\.html$/, ""), priority: "0.8" }))
   );
 }
 function updateSitemap() {

@@ -628,6 +628,8 @@ ${related}
     </section>
 
 ${sourcesBlock(p)}
+
+${tgbCta("web_alt")}
   </div>
 </main>
 
@@ -637,6 +639,27 @@ ${footerNav()}
 </body>
 </html>
 `;
+}
+
+/* ---------------- the Telegram bot CTA (2026-12-17) ----------------
+   Playbook #05. This cluster had no door to the bot at all: 116 pages that
+   answer "how do I do X without uploading" and not one of them could hand
+   the reader to the chat that does the same job. The block is one shape,
+   printed by page() and hub(), so a rebuild cannot produce two variants.
+   Tag: web_alt (the underscore matters — the bot reads a bare alphanumeric
+   payload as a ticker and drops the count). Second button: ?startgroup=true
+   (playbook #08) — a bot in a group answers every member, which is worth
+   more than one extra visitor. data-tgbot is the site's click marker and the
+   copy is English because every page in this cluster is lang="en". */
+function tgbCta(tag) {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 The same job without an upload — in Telegram.</b> One bot, 30 commands and 176 free tools: format JSON, make a QR code, split a PDF or check a token address right in the chat. Free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=${tag}" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
 }
 
 /* ---------------- the hub ---------------- */
@@ -803,6 +826,8 @@ ${fastTrade()}
       <h2>Free alternatives, without an upload: questions</h2>
 ${faqHtml}
     </section>
+
+${tgbCta("web_alt")}
   </div>
 </main>
 
@@ -817,7 +842,7 @@ ${footerNav()}
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
   return [{ loc: SITE + "/alternatives/", priority: "0.9" }].concat(
-    PAGES.map(p => ({ loc: urlFor(p.slug), priority: "0.8" }))
+    PAGES.map(p => ({ loc: urlFor(p.slug).replace(/\.html$/, ""), priority: "0.8" }))
   );
 }
 function updateSitemap() {

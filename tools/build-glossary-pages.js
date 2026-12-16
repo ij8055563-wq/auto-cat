@@ -456,7 +456,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal ($0) →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_glo" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
       </div>
     </section>
 
@@ -511,6 +511,21 @@ ${footerNav()}
 </body>
 </html>
 `;
+}
+
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06. Same block shape as /errors/: the hub had no door to the
+   bot, the 60 term pages already did. The tag is web_glo on both, so a
+   single /api/visit field answers "what does the glossary cluster send". */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 Every term, plus the check it points to.</b> The 176-tool bot answers /price, /trending and /fear and reads a mint in about three seconds — free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_glo" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
 }
 
 /* ---------------- the hub ---------------- */
@@ -691,6 +706,8 @@ ${termChips(null)}
       </div>
     </section>
 
+${tgbCta()}
+
 ${fastTrade()}
 
 ${disclaimer()}
@@ -768,7 +785,7 @@ function css() {
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
   return [{ loc: SITE + "/glossary/", priority: "0.9" }].concat(
-    TERMS.map(p => ({ loc: urlFor(p.slug), priority: "0.7" }))
+    TERMS.map(p => ({ loc: urlFor(p.slug).replace(/\.html$/, ""), priority: "0.7" }))
   );
 }
 function updateSitemap() {

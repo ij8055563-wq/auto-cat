@@ -469,7 +469,7 @@ ${tools}
       <div class="cta-row">
         <a class="btn primary" href="https://autocatsol.com/?utm_source=errors">Open the free 176-tool terminal ($0) →</a>
         <a class="btn" href="/scan/">Live token scans →</a>
-        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_err" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
       </div>
     </section>
 
@@ -526,6 +526,24 @@ ${footerNav()}
 </body>
 </html>
 `;
+}
+
+/* ---------------- the Telegram bot CTA for the hub (2026-12-17) ----------
+   Playbook #06. The hub is the one page every one of the 120 error pages
+   links, and it was the only page in the cluster with no door to the bot. The
+   inner pages already carry the bot as a ghost button; they get their tag
+   from the same round (#07, web_err) so the two read in one language.
+   The 120 inner pages are NOT touched by this block: they keep their own
+   markup and only their href gains the ?start= payload. */
+function tgbCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>🤖 Ask the bot instead of the search box.</b> Paste a mint for a 3-second rug read, or ask for /price, /trending and /fear — 30 commands, 176 free tools, no wallet and no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_err" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
 }
 
 /* ---------------- the hub ---------------- */
@@ -716,6 +734,8 @@ ${errChips(null)}
       </div>
     </section>
 
+${tgbCta()}
+
 ${fastTrade()}
 
 ${disclaimer()}
@@ -813,7 +833,7 @@ function css() {
 /* ---------------- sitemap (insert missing rows, keep everything else) ---------------- */
 function sitemapEntries() {
   return [{ loc: SITE + "/errors/", priority: "0.9" }].concat(
-    ERRORS.map(p => ({ loc: urlFor(p.slug), priority: "0.7" }))
+    ERRORS.map(p => ({ loc: urlFor(p.slug).replace(/\.html$/, ""), priority: "0.7" }))
   );
 }
 function updateSitemap() {
