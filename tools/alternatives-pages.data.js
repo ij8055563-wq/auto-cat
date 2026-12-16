@@ -41,8 +41,8 @@ const FIRST = [
   {
     slug: "pdf-merge-without-upload",
     key: "Smallpdf & iLovePDF",
-    title: "Merge PDFs Without Uploading Them — Free, No Sign-Up",
-    desc: "Merge or split PDFs in your browser with no upload, no account and no watermark, and see how the free caps at Smallpdf (2 tasks a day, 5 MB) and iLovePDF (25 files, 100 MB) compare.",
+    title: "Merge PDFs in the Tab: No Upload, No Watermark",
+    desc: "Merge, extract a page range or split every page into a ZIP inside the tab, with no task counter and no watermark, against Smallpdf's 2 tasks a day and 5 MB.",
     keywords: "merge pdf without uploading, merge pdf offline, free pdf merger no sign up, smallpdf alternative, ilovepdf alternative, split pdf in browser, pdf merge no watermark",
     eyebrow: "Alternatives · PDF merge",
     h1: "Merge PDFs without handing the file to a server",

@@ -115,8 +115,8 @@ const TWELFTH_A = [
   {
     slug: "vat-calculator-add-or-remove",
     key: "Calculator.net VAT & Omni VAT",
-    title: "VAT Calculator: Add It to a Net Price or Take It Out",
-    desc: "Add VAT at any rate to a net price, or take it back out of a gross one, with the arithmetic on the row — beside Calculator.net's four-value form and Omni's add-or-remove calculator.",
+    title: "VAT Calculator: Add It, or Take It Out of Gross",
+    desc: "Add VAT to a net price or take it out of a gross one: 110,000 at 10% holds 10,000 of VAT, not 11,000. The formula is printed and eight currencies are offered.",
     keywords: "vat calculator, add vat, remove vat, vat inclusive price, reverse vat, sales tax calculator, gst calculator",
     eyebrow: "Alternatives · VAT",
     h1: "Twenty percent on top is not the same twenty percent inside",

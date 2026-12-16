@@ -169,8 +169,8 @@ const THIRD = [
   {
     slug: "cron-expression-parser",
     key: "crontab.guru",
-    title: "Cron Expression Parser — Plain English and Next Run Times",
-    desc: "Paste a five-field cron expression to read it in plain English, see the next ten run times from a chosen moment, and break it down field by field — free, in your browser, nothing uploaded.",
+    title: "Cron Expression Parser: Plain English and 10 Runs",
+    desc: "Paste a five-field cron expression to read it in plain English, see the next ten runs from any start, and the day-of-month OR rule behind a Sunday run.",
     keywords: "cron expression parser, crontab guru alternative, cron to english, next run times cron, cron schedule validator, five field cron, cron day of week or",
     eyebrow: "Alternatives · Cron",
     h1: "What a cron expression means, and when it next runs",

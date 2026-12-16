@@ -272,8 +272,8 @@ const SIXTH_A = [
   {
     slug: "tip-split-calculator",
     key: "Calculator.net & Splitwise",
-    title: "Tip Calculator and Bill Split — No App, No Account, Free",
-    desc: "Add a tip and tax to a bill, split it between up to 50 people, and see the exact share or a share rounded up to a whole unit — without an app, an account or a running total of who owes whom.",
+    title: "Tip Calculator and Bill Split, Up to 50 People",
+    desc: "Add a tip and tax to a bill, split it up to 50 ways, and read the exact share or a share rounded up to a whole note, with the surplus that rounding leaves.",
     keywords: "tip calculator, bill split calculator, split the bill without an app, tip and tax calculator, how much each person pays, tip calculator no sign up",
     eyebrow: "Alternatives · Tips and splitting",
     h1: "One bill, one tip, and everyone's share",

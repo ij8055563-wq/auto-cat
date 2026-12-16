@@ -32,8 +32,8 @@ const TENTH_A = [
   {
     slug: "json-to-csv-converter",
     key: "TableConvert & ConvertCSV",
-    title: "Convert JSON to CSV Without Uploading the File or an API Key",
-    desc: "Turn a JSON array into a CSV a spreadsheet will open — quoted commas, leading zeros and the header row handled — beside TableConvert's 10 MB free converter and ConvertCSV's JSON Lines box.",
+    title: "JSON to CSV Without Uploading or an API Key",
+    desc: "Turn a JSON array into a CSV a spreadsheet opens: quoted commas, the header row and 007 kept as text, with the parsed rows shown before you copy or download.",
     keywords: "convert json array to csv, convert json to csv online, json array to csv, json lines to csv, json to excel, json to spreadsheet, csv from api response",
     eyebrow: "Alternatives · JSON to CSV",
     h1: "A JSON array becomes a spreadsheet, and the file stays on your disk",

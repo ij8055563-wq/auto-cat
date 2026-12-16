@@ -273,8 +273,8 @@ const SEVENTH_A = [
   {
     slug: "character-limit-checker",
     key: "Character Count Online & WordCounter.net",
-    title: "Character Limit Checker — X, SMS, Instagram, Meta in One Box",
-    desc: "Count characters with and without punctuation against the limit that actually applies — 280 for X, 160 for an SMS, 2,200 for an Instagram caption — and see how much room is left as you type.",
+    title: "Character Limit Checker: X, SMS, Instagram, Meta",
+    desc: "Count characters with and without spaces against the limit that applies: 280 for X, 160 for an SMS, 2,200 for an Instagram caption, 3,000 for LinkedIn.",
     keywords: "character limit checker, twitter character counter, instagram caption character limit, sms character count, tweet length checker, meta description length, character counter for posts",
     eyebrow: "Alternatives · Character limits",
     h1: "The limit that applies, and how much of it is left",

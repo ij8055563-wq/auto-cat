@@ -275,8 +275,8 @@ const NINTH_B = [
   {
     slug: "rent-split-calculator",
     key: "FairTally & Splitwise",
-    title: "Split Rent Between Roommates — Even Share, Rounded to Cash",
-    desc: "Divide the rent by the people in the flat, round each share up to a note people actually carry, and see the surplus — beside FairTally's income and custom splits and Splitwise's balances.",
+    title: "Rent Split Calculator: Even Share, Rounded to Cash",
+    desc: "Divide the rent by the people in the flat, round each share up to a $1, $5, $10 or 100-unit note, up to 50 people, and see the surplus that rounding leaves.",
     keywords: "split rent calculator, rent split between roommates, divide rent evenly, rent per person, shared house rent calculator, split bills with roommates",
     eyebrow: "Alternatives · Rent split",
     h1: "Rent divided by three — and the rounding nobody agrees on",
@@ -355,8 +355,8 @@ const NINTH_B = [
   {
     slug: "slippage-tolerance-calculator",
     key: "Jupiter & DexScreener",
-    title: "Slippage Tolerance Calculator — the Largest Trade Inside 1%",
-    desc: "Set a tolerance and a pool, and read the largest buy or sell that stays inside it, with the price impact and the dollars it costs — beside Jupiter's quote API and DexScreener's pool data.",
+    title: "Slippage Tolerance: Largest Trade Inside 1%",
+    desc: "Set a tolerance and a pool, then read the largest buy or sell that stays inside it, with the price impact, the fee and the dollars lost before you sign.",
     keywords: "slippage tolerance calculator, largest trade before slippage, 1 percent slippage, how much can i buy without moving price, pool depth calculator, slippage setting",
     eyebrow: "Alternatives · Slippage tolerance",
     h1: "One percent is a rule until you work out what it lets you buy",

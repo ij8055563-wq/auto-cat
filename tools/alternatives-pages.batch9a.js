@@ -33,8 +33,8 @@ const NINTH_A = [
   {
     slug: "jwt-expiration-check",
     key: "jwt.io & token.dev",
-    title: "Is This JWT Expired? Check exp and nbf Without Sending It",
-    desc: "Paste a token and read exp and nbf as UTC dates, with the minutes left or the time since it lapsed — beside jwt.io's decoder and token.dev's signing-key box, with nothing uploaded.",
+    title: "Is This JWT Expired? exp and nbf as UTC Dates",
+    desc: "Paste a token and read exp, nbf and iat as UTC dates, with the minutes left or the time since it lapsed, and nothing sent to a server.",
     keywords: "jwt expiration check, is my jwt expired, jwt exp nbf iat, jwt expiry time checker, token expiry decoder, jwt not valid yet, check jwt expiration online",
     eyebrow: "Alternatives · JWT expiry",
     h1: "Is this token still good? Read exp, nbf and iat in the tab",
@@ -114,8 +114,8 @@ const NINTH_A = [
   {
     slug: "age-calculator-by-birthday",
     key: "Calculator.net & Omni Calculator",
-    title: "Age Calculator From a Birthday — Exact Age and Countdown",
-    desc: "How old someone is exactly — years, months and days, days lived, and the countdown to the next birthday — beside Calculator.net's age calculator and Omni's, which counts in any unit you pick.",
+    title: "Age Calculator: Exact Age and Birthday Countdown",
+    desc: "Exact age in years, months and days, total days lived, and the countdown to the next birthday, counted by calendar date with the birthday kept in the tab.",
     keywords: "age calculator by birthday, how old am i, age in days, birthday countdown calculator, exact age calculator online, age on a date",
     eyebrow: "Alternatives · Age",
     h1: "How old, exactly — days lived and the next birthday on one card",
@@ -356,8 +356,8 @@ const NINTH_A = [
   {
     slug: "doubling-time-calculator",
     key: "Omni Calculator & Moneychimp",
-    title: "Doubling Time Calculator — and What the Rule of 72 Misses",
-    desc: "How long an amount takes to double at a given rate, exactly, with the Rule of 72 beside it — beside Omni's Rule of 72 page and Moneychimp's, which both print the shortcut next to the real answer.",
+    title: "Doubling Time Calculator: Exact vs Rule of 72",
+    desc: "At 7% the Rule of 72 says 10.29 years; the exact answer is 10.2, ln(2) over ln(1.07). Pick your compounding, add a monthly deposit, and read each year.",
     keywords: "doubling time calculator, rule of 72 calculator, how long to double money, when will my money double, 72 rule investment, doubling years from interest rate",
     eyebrow: "Alternatives · Doubling time",
     h1: "How long until it doubles — the rule, and the number behind the rule",

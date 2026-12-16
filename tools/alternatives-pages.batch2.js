@@ -10,8 +10,8 @@ const SECOND = [
   {
     slug: "base64-decode-without-upload",
     key: "base64encode.org & Base64.Guru",
-    title: "Base64 Encode & Decode Without Uploading — UTF-8 Safe",
-    desc: "Encode or decode Base64, Base64URL and percent-encoding in your browser, UTF-8 safe for Korean, Japanese and emoji, with no upload — and what a 100 MB upload box and a form POST really do.",
+    title: "Base64 Encode and Decode: UTF-8, Base64URL",
+    desc: "Encode or decode Base64, Base64URL and percent-encoding in the browser, with Korean, Japanese and emoji intact, and read a local file without any upload.",
     keywords: "base64 decode without uploading, base64 encoder online, base64url decode, utf-8 base64, base64encode alternative, base64 guru alternative, decode base64 file in browser",
     eyebrow: "Alternatives · Base64 & URL encoding",
     h1: "Base64, encoded and decoded in the tab",

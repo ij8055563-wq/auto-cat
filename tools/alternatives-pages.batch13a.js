@@ -34,8 +34,8 @@ const THIRTEENTH_A = [
   {
     slug: "calorie-deficit-calculator",
     key: "Calculator.net & Omni Calculator",
-    title: "Calorie Deficit Calculator — Calories to Lose a Pound",
-    desc: "Turn your own maintenance calories into a daily deficit, with six loss rates and the floor printed beside them — and see what Calculator.net and Omni's deficit calculators ask for first.",
+    title: "Calorie Deficit Calculator: Six Rates and a Floor",
+    desc: "Turn maintenance calories into six daily deficit rates, with 1,200 and 1,500 kcal floors printed beside them and no projected date built on an estimate.",
     keywords: "calorie deficit calculator, daily calorie deficit, how many calories to lose a pound, 500 calorie deficit, calorie deficit for weight loss, deficit from maintenance calories, calories to eat to lose weight",
     eyebrow: "Alternatives · Calorie deficit",
     h1: "A deficit is arithmetic. The argument is how big, and how low.",

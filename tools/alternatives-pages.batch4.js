@@ -33,8 +33,8 @@ const FOURTH = [
   {
     slug: "sql-formatter-online",
     key: "Instant SQL Formatter & SQLFormat.org",
-    title: "SQL Formatter Online Without Sending Your Schema to a Server",
-    desc: "Format or minify a query in your tab with strings, quoted names and comments carried through untouched, and see where Instant SQL Formatter and SQLFormat.org process the SQL you paste.",
+    title: "SQL Formatter: Strings and Comments Untouched",
+    desc: "Format or minify a query in your tab: clauses on their own lines, a literal containing SELECT left alone, and no runtime download after the page loads.",
     keywords: "sql formatter online, format sql without uploading, sql beautifier, instant sql formatter alternative, sqlformat alternative, sql formatter no sign up, minify sql online, sql formatter offline",
     eyebrow: "Alternatives · SQL",
     h1: "A query names your tables. Format it where it already is.",
@@ -293,8 +293,8 @@ const FOURTH = [
   {
     slug: "word-counter-online",
     key: "WordCounter.net & Character Count Online",
-    title: "Word Counter Online — Counts and Reading Time, No Upload",
-    desc: "Characters with and without spaces, words, sentences, paragraphs, reading and speaking time and keyword density, counted as you type — and where WordCounter.net sends the text you paste.",
+    title: "Word Counter: Counts, Reading Time, No Upload",
+    desc: "Characters with and without spaces, words, sentences, reading and speaking time, keyword density and platform limits, counted in the tab as you type.",
     keywords: "word counter online, character counter with spaces, word count tool no upload, wordcounter alternative, charactercountonline alternative, reading time calculator, essay word count, korean 1000 characters",
     eyebrow: "Alternatives · Word count",
     h1: "A draft under a word limit is not a document to hand to a server",
