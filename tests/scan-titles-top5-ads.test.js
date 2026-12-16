@@ -187,8 +187,8 @@ ok("BONK head is not a dollar-token monitor line",
   !/Reserve|Custodian|Backing|Treasury|Collateral/.test(bonk.slice(0, bonk.indexOf("</head>"))));
 
 ok("the token data rows count 288", ALL.length === 288, ALL.length);
-ok("only the sixteen dollar-token pages and the seventeen stock pages carry a title override",
-  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length + STABLE6.length + STOCK.length,
+ok("only the sixteen dollar-token pages, the seventeen stock pages and the MetaDAO page carry a title override",
+  ALL.filter(function (t) { return t.titleOverride; }).length === STABLE.length + STABLE6.length + STOCK.length + 1,
   ALL.filter(function (t) { return t.titleOverride; }).map(function (t) { return t.slug; }));
 
 /* the seventeen stock, pre-IPO and Solomon pages read their own product, not a

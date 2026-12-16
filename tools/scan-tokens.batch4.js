@@ -408,6 +408,9 @@ const ADDED4 = [
   },
   {
     slug: "meta", sym: "META", name: "MetaDAO", mint: "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta", cat: "defi",
+    titleOverride: "META (MetaDAO): Futarchy Governance, Treasury &amp; Rug Check | AutoCat",
+    h1Override: "META (MetaDAO) — Futarchy Token Risk & Liquidity Scan",
+    descOverride: "MetaDAO (META) runs proposals through futarchy: conditional markets decide, not votes. Read how the mechanism works, what backs the token, and the live RugCheck report.",
     blurb: "META is MetaDAO's governance token: the token behind a futarchy experiment where markets, not votes, decide proposals.",
     lede: "META is the token of MetaDAO, the Solana project that runs decisions through prediction markets rather than ordinary voting. This page reads its live price, tape, pool depth and RugCheck flags.",
     about: [
