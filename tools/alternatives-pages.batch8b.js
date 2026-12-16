@@ -188,7 +188,7 @@ const EIGHTH_B = [
     slug: "text-sha256-hash",
     key: "emn178 Online Tools & CyberChef",
     title: "Hash a Text With SHA-256 and Keep It in the Tab",
-    desc: "SHA-1, SHA-256 or SHA-512 of a string you would rather not post anywhere, with the digest in hex and no share link that carries the input — beside two tools that already run locally.",
+    desc: "SHA-1, SHA-256 or SHA-512 of a string, in hex, with nothing stored and no share link that carries the input. What a 64-character digest can and cannot prove.",
     keywords: "sha256 hash text, hash a string online, sha256 generator, hash a secret without uploading, hmac sha256 online, hash a password locally, sha512 of a string",
     eyebrow: "Alternatives · Text hash",
     h1: "A fingerprint for a string that should not travel",

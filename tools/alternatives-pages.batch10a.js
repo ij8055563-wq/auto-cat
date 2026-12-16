@@ -113,8 +113,8 @@ const TENTH_A = [
   {
     slug: "percentage-change-calculator",
     key: "Calculator.net & Omni Calculator",
-    title: "Percentage Change Calculator — Increase or Decrease, Formula Shown",
-    desc: "Work out the percent change between two numbers — up, down, or from a negative start — with the formula printed beside it, and Calculator.net's change box and Omni's worked steps for comparison.",
+    title: "Percent Change Calculator: Up, Down, Formula Shown",
+    desc: "60 to 72 is a 20% rise; 100 to 50 is a 50% drop, and the way back is 100%. The change is 100 x (final - initial) / |initial|, with the base named every time.",
     keywords: "percent change between two numbers, percent increase calculator, percent decrease calculator, percentage difference vs change, percent change formula, percent change from negative number",
     eyebrow: "Alternatives · Percent change",
     h1: "The subtraction is easy; dividing by the right base is where people go wrong",

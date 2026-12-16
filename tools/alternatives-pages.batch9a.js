@@ -276,8 +276,8 @@ const NINTH_A = [
   {
     slug: "percent-off-calculator",
     key: "Calculator.net & Omni Calculator",
-    title: "Percent Off Calculator — Final Price and What You Save",
-    desc: "A price and a percentage in, the final price and the amount saved out — plus the price before the sale — beside Calculator.net's percent-off page and Omni's, with the formula under every answer.",
+    title: "Percent Off Calculator: Final Price and Saving",
+    desc: "Price and percent in, final price and saving out, or the reverse from the price now. Two stackable discounts are 32% off, not 35%, and the formula is printed.",
     keywords: "percent off calculator, 20 percent off calculator, sale price calculator, how much is 30 percent off, final price after discount, original price from sale price",
     eyebrow: "Alternatives · Percent off",
     h1: "Thirty percent off: what you pay, what you save, and what the tag was",

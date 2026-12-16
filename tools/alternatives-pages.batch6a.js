@@ -25,8 +25,8 @@ const SIXTH_A = [
   {
     slug: "percentage-calculator-no-signup",
     key: "Calculator.net & Omni Calculator",
-    title: "Percentage Calculator — Percent Of, Change, Discount, No Sign-Up",
-    desc: "Work out a percent of a number, the change between two, a discount with the price before it and tax added or removed on one screen — and see what the two biggest calculator sites do differently.",
+    title: "Percentage Calculator: Percent Of, Change and Tax",
+    desc: "Four jobs on one screen: a percent of a number, the change between two, a discount with the price before it, and tax added or removed. Formula above each.",
     keywords: "percentage calculator, percent of a number, percentage change calculator, discount calculator, tax added or removed percent, percentage calculator no sign up",
     eyebrow: "Alternatives · Percentages",
     h1: "Four percentage jobs on one screen, with no account",

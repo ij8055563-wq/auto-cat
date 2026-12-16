@@ -89,8 +89,8 @@ const THIRD = [
   {
     slug: "jwt-decoder-online",
     key: "jwt.io",
-    title: "JWT Decoder Online — Read Header, Claims and Expiry",
-    desc: "Decode a JWT in your browser: header, payload, every claim, with exp, nbf and iat turned into readable UTC times and alg:none flagged — no upload, and no claim that the signature was verified.",
+    title: "JWT Decoder Online: Header, Claims, exp in UTC",
+    desc: "Decode the header and payload in the tab, read exp, nbf and iat as UTC, and get alg none flagged. A decoded token is not a verified one, and the page says so.",
     keywords: "jwt decoder online, decode jwt token, jwt.io alternative, read jwt expiry, jwt claims decoder, jwt decoder no upload, alg none jwt",
     eyebrow: "Alternatives · JWT",
     h1: "A JWT is readable by anyone who holds it — decode it where it is",

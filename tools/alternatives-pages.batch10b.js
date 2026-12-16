@@ -112,8 +112,8 @@ const TENTH_B = [
   {
     slug: "wifi-qr-code-generator",
     key: "QR Code Generator & QRCode Monkey",
-    title: "Wi-Fi QR Code Generator — Guest Network, Free, Never Expires",
-    desc: "Make a static Wi-Fi QR code that joins a guest to your network without the password being typed, beside QR Code Generator's free WIFI type and QRCode Monkey's, and see what the code really contains.",
+    title: "Wi-Fi QR Code Generator: Guest Network, Static",
+    desc: "The code is a WIFI payload, so it carries the password that lets a guest in. Build it in the tab with four error-correction levels and download a PNG or SVG.",
     keywords: "wi-fi qr code for guests, guest wifi qr code, share wifi password qr, wifi qr code free no signup, wpa2 qr code, qr code for wifi network",
     eyebrow: "Alternatives · Wi-Fi QR",
     h1: "The code holds the password — which is the point, and the risk",

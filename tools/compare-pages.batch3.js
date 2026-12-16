@@ -22,8 +22,8 @@ const PAGES3 = [
   {
     slug: "autocat-vs-solscan",
     key: "Solscan",
-    title: "AutoCat vs Solscan: Explorer Data vs a Free Risk Read",
-    desc: "Solscan shows you the chain; AutoCat turns the same public data into a risk score, a bundle read and a slippage number. What each does best, side by side.",
+    title: "AutoCat vs Solscan: Explorer Records or a Verdict",
+    desc: "Solscan shows the chain: token page, holders, transfers. AutoCat reads the same public data into a 0-100 risk score, a bundle read and a slippage estimate.",
     keywords: "solscan vs autocat, solscan alternative, free solana explorer tools, solscan token page, solana token risk score free, autocat solscan",
     eyebrow: "Comparison · Explorer vs research desk",
     h1: "Solscan shows the chain. AutoCat grades what it shows.",
@@ -208,8 +208,8 @@ const PAGES3 = [
   {
     slug: "autocat-vs-nansen",
     key: "Nansen",
-    title: "AutoCat vs Nansen: Free Solana Reads or Paid Labels",
-    desc: "Nansen labels wallets and sells the dataset. AutoCat reads Solana mints, bundles and pool depth for free in the browser. What each is for, and where they overlap.",
+    title: "AutoCat vs Nansen: Free Mint Read or Paid Labels",
+    desc: "Nansen sells a labelled wallet graph across several chains and prices it. AutoCat is Solana-only and free: authorities, the bundle, the depth at your size.",
     keywords: "nansen vs autocat, nansen alternative free, solana smart money tracking free, wallet labels solana, nansen solana, free on chain analytics solana",
     eyebrow: "Comparison · Analytics vs a read",
     h1: "Nansen labels the wallets. AutoCat reads the mint in front of you.",
@@ -270,8 +270,8 @@ const PAGES3 = [
   {
     slug: "autocat-vs-trojan",
     key: "Trojan Bot",
-    title: "AutoCat vs Trojan Bot: Check a Mint Before You Snipe",
-    desc: "Trojan Bot is a Telegram sniper that trades for you. AutoCat is the free read that happens before it — mint authority, bundle, pool depth, no wallet needed.",
+    title: "AutoCat vs Trojan Bot: Read the Mint, Then Snipe",
+    desc: "Trojan snipes at launch in Telegram with a wallet it creates for you. AutoCat places no order and reads authorities, bundle and pool depth in about 3 seconds.",
     keywords: "trojan bot vs autocat, trojan bot review, solana telegram sniper, is trojan bot safe, check token before sniping, solana sniper bot alternative",
     eyebrow: "Comparison · Sniper vs a read",
     h1: "Trojan Bot trades in a chat. AutoCat checks what the bot is buying.",

@@ -31,7 +31,7 @@ const EIGHTH_A = [
     slug: "regex-replace-online",
     key: "regex101 & ExtendsClass",
     title: "Regex Find and Replace, Tested Before You Run It",
-    desc: "Swap every match with $1 capture groups and read the result as you type — beside regex101, whose diagram, debugger and flavour converter are Pro features, and ExtendsClass's six-flavour tester.",
+    desc: "Swap every match with $1 capture groups and read the result as you type in the browser's own engine. regex101 keeps its diagram and debugger behind Pro.",
     keywords: "regex find and replace, regex replace online, regex substitution tool, bulk replace with regex, javascript regex replace test, sed replace in browser, regex replacement capture groups",
     eyebrow: "Alternatives · Regex replace",
     h1: "Find and replace with a regex, and read every swap before it lands",

@@ -949,7 +949,7 @@ const PAGES = [
     faqHead: "OKX Web3, Phantom and Solflare: questions people ask",
     crumbLast: "OKX Web3 vs Phantom vs Solflare",
     title: "OKX Web3 vs Phantom vs Solflare: Wallets (2026)",
-    desc: "Three Solana wallets compared on chains, hardware support, in-wallet swaps and the security questions worth asking before you fund one — plus a free pre-trade read.",
+    desc: "All three hold SOL and keep the keys on your side. What differs is chains, hardware support, in-wallet swaps and how much of the security model you can see.",
     keywords: "okx web3 vs phantom vs solflare, best solana wallet, phantom alternative, solflare wallet, solana wallet comparison, okx wallet solana",
     eyebrow: "Comparison · Wallets",
     h1: "OKX Web3 vs Phantom vs Solflare: which wallet, and why",
