@@ -52,8 +52,8 @@ const PAGES = [
     question: "Cron expressions cheat sheet: 20 lines and what each one really does",
     shortQ: "The cron expressions cheat sheet",
     card: "Twenty cron lines with what each one actually runs, from every five minutes to the Friday-the-13th line that fires 627 times.",
-    title: "Cron Expressions Cheat Sheet: 20 Lines and the OR Trap | AutoCat",
-    desc: "Twenty cron expressions you actually need, each with what it really runs — plus the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.",
+    title: "Cron Expressions Cheat Sheet: 20 Lines, OR Trap | AutoCat",
+    desc: "Twenty cron expressions with what each runs, the day-of-month OR day-of-week rule that turns one line into 627 runs, and what changes in Quartz.",
     keywords: "cron expressions cheat sheet, crontab examples, cron every 5 minutes, cron day of week, cron */15, crontab percent, quartz cron expression, crontab friday the 13th",
     lede: "Fifty-one sheets, each one page: the lines worth keeping, a table of what each one really does, and the traps that only show up in production — a Partial that adds undefined, a satisfies that does not widen, a default argument that keeps its list, an await in a loop that never overlaps, a -d that strips the newlines out of a file, a timeout that exits 28, a directory without an x bit, a setgid bit that survives 0777, the three reset modes and the reflog that undoes them, a port published on every interface, a LEFT JOIN cancelled by a WHERE clause, a counter lost in a subshell, the cron day-of-month OR rule, a /g regex that remembers where it stopped, a JWT that decodes perfectly and verifies to nothing, a semver range that never installs the rc, a date-only string that is UTC while its time is local, a CSV quote that shifts every field after it, an unquoted variable that becomes five arguments, a jq field that is missing and one that is null, a key the client offers before the one you meant, a database that starts a second after depends_on was satisfied, a boot journal that was never written to disk, a certificate with no SAN, an archive left at zero bytes by a missing compressor, a table that is not in the search path, a directory that lost its x bit to chmod -R, a symlink that sed -i replaced with a file, and a filename with a space that xargs split in two. Every example was run or read on 10 and 12 December 2026 and names the runtime it came from.",
     short: [
@@ -192,8 +192,8 @@ const PAGES = [
     question: "JavaScript regex cheat sheet: flags, patterns and the five traps",
     shortQ: "The JavaScript regex cheat sheet",
     card: "Every flag, twenty patterns, and the five traps that only bite in JavaScript: a stateful g, a Unicode class that needs u, lookbehind on older Safari.",
-    title: "JavaScript Regex Cheat Sheet: Flags, Patterns, Traps | AutoCat",
-    desc: "What each JavaScript regex flag changes, twenty patterns worth keeping, and the five traps that only bite here — a stateful /g, \\p without u, lookbehind on older Safari.",
+    title: "JavaScript Regex Cheat Sheet: Flags and Traps | AutoCat",
+    desc: "JavaScript regex flags and their traps: /g test() returns true then false, \\p{L} without u matches the letter p, and lookbehind only from Safari 16.4.",
     keywords: "javascript regex cheat sheet, js regex flags, regex lookbehind safari, regex lastindex, unicode property escapes, regex test true then false, regex catastrophic backtracking",
     lede: "Most regular expressions that break in JavaScript break for one of five reasons, and none of them is the pattern you see in the debugger: a /g regex that remembers where it stopped, a Unicode class that needs a flag to mean anything, lookbehind on a browser that predates it, a $ that is stricter than the PCRE you copied from, and a nested quantifier that turns one short string into a minute of CPU. Each one below was run in node v22.14.0 and the output is quoted.",
     short: [
@@ -360,8 +360,8 @@ const PAGES = [
     question: "JWT claims and headers cheat sheet: what each field means and what to check",
     shortQ: "The JWT claims and headers cheat sheet",
     card: "Seven registered claims and every header field, with the check a verifier owes each one and the forgery that fails it in one line.",
-    title: "JWT Claims and Headers Cheat Sheet: iss, sub, aud, exp | AutoCat",
-    desc: "Every registered JWT claim and header field in one table — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier must check on each, and why decoding proves nothing.",
+    title: "JWT Cheat Sheet: iss, sub, aud, exp and header alg | AutoCat",
+    desc: "Registered JWT claims and headers — iss, sub, aud, exp, nbf, iat, jti, alg, kid, crit — what a verifier checks on each, and why decoding proves nothing.",
     keywords: "jwt claims cheat sheet, jwt header fields, iss sub aud exp nbf iat jti, jwt decode vs verify, alg none attack, jwt kid, jwt validation checklist",
     lede: "A JWT is two base64url JSON objects and a signature. The objects are readable by anyone and mean nothing until the signature is checked, and the signature means nothing until the claims are checked. This sheet is the two tables — every registered claim, every header field, and the check a verifier owes each one — plus a verification written out in full, with the output it printed on 10 December 2026.",
     short: [
@@ -810,8 +810,8 @@ const PAGES = [
     question: "HTTP status codes cheat sheet: 100 to 511 and the pairs people mix up",
     shortQ: "The HTTP status codes cheat sheet",
     card: "Every code worth knowing with the header it owes, and the pairs that get confused: 401 and 403, 502 and 504, 429 and the Retry-After it should carry.",
-    title: "HTTP Status Codes Cheat Sheet: 1xx to 5xx and the Pairs | AutoCat",
-    desc: "The status codes a real API sends, 100 to 511, with the RFC line behind each — plus 401 vs 403, 429 and Retry-After, 502 vs 504, and the retries that make it worse.",
+    title: "HTTP Status Codes Cheat Sheet: 100-511, 401 vs 403 | AutoCat",
+    desc: "Status codes 100 to 511 with the RFC line behind each, plus 401 against 403, 429 and Retry-After, 502 against 504, and the retries that make it worse.",
     keywords: "http status codes cheat sheet, 401 vs 403, 429 retry-after, 502 vs 504, http status code list, 422 unprocessable content, 3xx redirect, 503 service unavailable",
     lede: "A status code is one digit of class and two of detail, and the class is the part every client reads first. The detail is where the arguments are: whether a 403 should have been a 401, whether a 429 should carry a time, whether a 504 means the upstream is slow or the gateway gave up. This sheet is the codes worth knowing, each with the RFC line behind it, and the pairs that are worth getting right because the wrong one changes what every client and every log does next.",
     short: [

@@ -205,8 +205,8 @@ const PAGES2 = [
     question: "Docker cheat sheet: run, exec, logs, prune and the flags that bite",
     shortQ: "The Docker cheat sheet",
     card: "The dozen commands in daily use, what -p 8080:80 exposes that 127.0.0.1:8080:80 does not, the Dockerfile lines that decide whether a container stops, and which prune deletes what.",
-    title: "Docker Cheat Sheet: Run, Exec, Logs, Prune and Ports | AutoCat",
-    desc: "Every command you type in a day, what -p 8080:80 publishes and what 127.0.0.1:8080:80 keeps private, the Dockerfile lines that change signals and health, and which prune deletes what.",
+    title: "Docker Cheat Sheet: Run, Exec, Ports, Logs, Prune | AutoCat",
+    desc: "Port publishing on 0.0.0.0 against 127.0.0.1, EXPOSE that publishes nothing, the 10-second stop that ends at exit 137, and which prune removes what.",
     keywords: "docker cheat sheet, docker run -p, docker exec vs run, docker logs tail, docker system prune, docker compose down -v, dockerfile entrypoint cmd, docker healthcheck, docker exit code 137",
     lede: "Docker has about a dozen commands in daily use and a few hundred flags. This page is the dozen, the flags that change what a container can reach, and the defaults that decide how it stops. Every line was read from the Docker CLI and Dockerfile reference on 10 December 2026 rather than from a running daemon — the machine this sheet was written on has none — so a version difference between this and your engine is a version difference, not a typo.",
     short: [
@@ -532,8 +532,8 @@ const PAGES2 = [
     question: "Bash cheat sheet: pipes, grep, awk, sort and file permissions",
     shortQ: "The Bash cheat sheet",
     card: "The pipe's exit status, the read loop that keeps its variable, grep's third exit code, awk fields, the sort that reads 10 before 9, and the difference a directory's r and x really make.",
-    title: "Bash Cheat Sheet: Pipes, grep, awk, sort, Permissions | AutoCat",
-    desc: "What a pipeline returns and what pipefail changes, the read loop that keeps its variable, grep's three exit codes, awk fields, the sort that puts 10 before 9, and directory permissions.",
+    title: "Bash Cheat Sheet: Pipes, set -e, awk, grep, chmod | AutoCat",
+    desc: "Pipe status and pipefail, a counter lost in a subshell, grep's exit codes, awk fields, the sort that puts 10 before 9, and the x bit a directory needs.",
     keywords: "bash cheat sheet, bash pipefail, while read loop variable, grep exit code 2, awk fields sum, sort -k numeric, cut csv comma, xargs print0, chmod 755 644, umask",
     lede: "A shell script is mostly plumbing, and the failures are mostly plumbing too: a pipeline that reports success, a loop whose counter is gone, a CSV cut in the wrong place, a directory that cannot be entered although it is readable. Every output on this page came from bash 5.2.37, GNU grep and mawk 1.3.4 on 10 December 2026, and where macOS ships something older the note says so.",
     short: [

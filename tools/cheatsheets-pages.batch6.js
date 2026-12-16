@@ -205,7 +205,7 @@ const PAGES6 = [
     shortQ: "The nginx config cheat sheet",
     card: "How nginx picks a location, what one trailing slash does to a proxied path, and the three defaults behind a 413, a 502 and a header that never arrived.",
     title: "nginx Config Cheat Sheet: location, proxy_pass | AutoCat",
-    desc: "The location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and a 502.",
+    desc: "Location matching order, alias against root, the trailing slash that rewrites a proxied path, add_header inheritance, and the defaults behind a 413 and 502.",
     keywords: "nginx config cheat sheet, nginx location priority, nginx proxy_pass trailing slash, nginx alias vs root, add_header not inherited, client_max_body_size 413, nginx try_files, worker_connections, nginx http2 directive",
     lede: "Almost every nginx surprise is one of four things: a location that was never reached because a regex matched first, a path that arrived at the application with its prefix removed, a header that a nested block dropped, or a default value nobody looked up. This page is those four with the reference values beside them, read from the nginx 1.31.11 documentation on 12 December 2026.",
     checked: "12 December 2026",

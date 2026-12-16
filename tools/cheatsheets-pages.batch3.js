@@ -38,8 +38,8 @@ const PAGES3 = [
     question: "TypeScript cheat sheet: utility types, narrowing, satisfies and tsconfig",
     shortQ: "The TypeScript cheat sheet",
     card: "What Partial, Required, Pick and Omit resolve to, why satisfies keeps a literal that an annotation widens, how a union ends at never, and the tsconfig flags that decide whether any of it is checked.",
-    title: "TypeScript Cheat Sheet: Utility Types, satisfies, tsconfig | AutoCat",
-    desc: "What Partial, Required, Pick and Omit resolve to, why satisfies keeps the type an annotation widens, a union that ends at never, and the tsconfig flags that decide whether null is an error.",
+    title: "TypeScript Cheat Sheet: Utility Types, satisfies | AutoCat",
+    desc: "What Partial, Required, Pick and Omit resolve to, why satisfies keeps the literal an annotation widens, the union that ends at never, and the tsconfig flags.",
     keywords: "typescript cheat sheet, typescript utility types, typescript satisfies, partial required pick omit, typescript narrowing, discriminated union never, tsconfig strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, moduleResolution bundler, verbatimModuleSyntax",
     lede: "TypeScript's types are erased before the code runs, so the only honest evidence of what a type is is what the compiler prints. Everything below came from tsc 5.9.3 on 10 December 2026: the resolved shapes were read through the compiler's own type checker, and every error line is tsc's output with its code, its file position and the exit code that came with it.",
     short: [
@@ -360,8 +360,8 @@ const PAGES3 = [
     question: "curl cheat sheet: GET, POST JSON, headers, auth, timeouts and -w",
     shortQ: "The curl cheat sheet",
     card: "The one flag each job needs: GET with -G and --data-urlencode, POST with --json, a bearer token, a timeout that exits 28, and -w printing the status curl saw instead of the body it got.",
-    title: "curl Cheat Sheet: POST JSON, Headers, Auth, Timeouts, -w | AutoCat",
-    desc: "curl 8.14.1 measured against a local echo server: GET and POST JSON, --data against --data-binary, -u and bearer tokens, --max-time with exit 28, --fail-with-body with exit 22, -v and -w.",
+    title: "curl Cheat Sheet: POST JSON, Auth, Timeouts and -w | AutoCat",
+    desc: "curl POST JSON with --json, --max-time exiting 28, --fail-with-body keeping the body on a 404, and Expect: 100-continue starting one byte past 1 MiB.",
     keywords: "curl cheat sheet, curl post json, curl -H authorization bearer, curl basic auth -u, curl --max-time, curl -w write-out, curl -G data-urlencode, curl --fail-with-body, curl -v verbose, curl exit code 28, curl Expect 100-continue, curl 1MB upload delay, curl --expect100-timeout, curl -H Expect:",
     lede: "curl is one binary with a few hundred options, and most days need four answers: how to send JSON, how to send a token, how to stop it hanging, and how to see what actually happened. Every line below was run with curl 8.14.1 on 10 December 2026 against a local server written for this page, whose echo of the request is quoted, plus one HTTPS request to this site for the HTTP/2 case.",
     short: [
