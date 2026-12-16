@@ -113,8 +113,8 @@ const SEVENTH_A = [
   {
     slug: "json-diff-checker",
     key: "Diffchecker & JSON Diff",
-    title: "JSON Diff — Compare Two JSON Documents Without Uploading",
-    desc: "Compare two JSON documents and see which keys changed, with no account and no monthly try limit — against Diffchecker's five unified tries a month and a semantic diff tool that runs in its own tab.",
+    title: "JSON Diff: Compare Two Documents Without Uploading",
+    desc: "Compare two JSON documents and see which keys changed, with no account and no try limit, against Diffchecker's five unified tries a month.",
     keywords: "json diff, compare two json files, json compare tool, semantic json diff, jsondiff alternative, json diff online, diffchecker json",
     eyebrow: "Alternatives · JSON diffs",
     h1: "Two JSON documents, one difference: which key changed",

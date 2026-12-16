@@ -28,8 +28,8 @@ const PAGES5 = [
   {
     slug: "autocat-vs-dextools",
     key: "DEXTools",
-    title: "AutoCat vs DEXTools: The Mint Read Behind the Chart",
-    desc: "DEXTools charts a token across a hundred chains and folds its checks into one DEXTscore. AutoCat prints the parts — authorities, bundle, exit cost — free, with no wallet.",
+    title: "AutoCat vs DEXTools: Mint Read Behind the Chart",
+    desc: "DEXTools charts a token across 100+ chains and folds its checks into a DEXTscore. AutoCat prints the parts — authorities, bundle, exit cost — free, no wallet.",
     keywords: "autocat vs dextools, dextools comparison, dextools alternative solana, dextscore explained, free solana token check, solana contract authority, check token without wallet",
     eyebrow: "Comparison · Score vs the parts",
     relatedHead: "DEXTools: the multi-chain chart",

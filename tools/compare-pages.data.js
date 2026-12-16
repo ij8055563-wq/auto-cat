@@ -318,7 +318,7 @@ const PAGES = [
     slug: "gmgn-vs-autocat",
     key: "GMGN",
     title: "GMGN vs AutoCat: Wallet-Free Solana Research",
-    desc: "GMGN is a trading terminal that starts with a wallet. AutoCat is a free 176-tool research desk with no wallet and no sign-up — then trade on GMGN, Trojan, OKX or Bybit.",
+    desc: "GMGN is a trading terminal that starts with a wallet. AutoCat is a free research desk with no wallet or sign-up — then trade on GMGN, Trojan, OKX or Bybit.",
     keywords: "gmgn vs autocat, gmgn alternative, wallet free solana terminal, solana research tool no wallet, gmgn smart money, free solana trading tools",
     eyebrow: "Comparison · Research vs execution",
     h1: "GMGN vs AutoCat: execute there, research here",

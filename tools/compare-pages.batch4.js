@@ -100,8 +100,8 @@ const PAGES4 = [
   {
     slug: "autocat-vs-geckoterminal",
     key: "GeckoTerminal",
-    title: "AutoCat vs GeckoTerminal: Pool Chart vs Contract Read",
-    desc: "GeckoTerminal is free and shows the pool: price, liquidity, holders, net buys. AutoCat reads the mint itself — authorities, bundle, exit cost — with no wallet needed.",
+    title: "AutoCat vs GeckoTerminal: Pool Chart vs Mint Read",
+    desc: "GeckoTerminal is free and shows the pool: price, liquidity, holders, net buys. AutoCat reads the mint — authorities, bundle, exit cost — with no wallet.",
     keywords: "geckoterminal vs autocat, geckoterminal alternative, geckoterminal security score, free dexscreener alternative, pool data solana",
     eyebrow: "Comparison · Chart vs a read",
     relatedHead: "GeckoTerminal: the free chart",

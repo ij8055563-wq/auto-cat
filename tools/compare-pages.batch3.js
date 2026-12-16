@@ -84,8 +84,8 @@ const PAGES3 = [
   {
     slug: "autocat-vs-jupiter-terminal",
     key: "Jupiter Terminal",
-    title: "AutoCat vs Jupiter Terminal: Swap Widget or Free Check",
-    desc: "Jupiter Terminal is an embeddable swap widget that routes your order. AutoCat is the free read that tells you whether the token deserves the order — no wallet needed.",
+    title: "AutoCat vs Jupiter Terminal: Widget vs Token Check",
+    desc: "Jupiter Terminal is an embeddable swap widget that routes your order. AutoCat is the free read on whether the token deserves the order — no wallet needed.",
     keywords: "jupiter terminal vs autocat, jupiter terminal embed, solana swap widget, jupiter aggregator alternative, check token before swap, free solana swap research",
     eyebrow: "Comparison · Execution vs research",
     h1: "Jupiter Terminal executes the swap. AutoCat checks the token first.",
@@ -146,8 +146,8 @@ const PAGES3 = [
   {
     slug: "autocat-vs-solsniffer",
     key: "SolSniffer",
-    title: "AutoCat vs SolSniffer: Honeypot Score vs the Full Read",
-    desc: "SolSniffer gives a Solana token one sniff score. AutoCat shows the score, the authorities, the bundle and the pool depth behind it — free, with no wallet or account.",
+    title: "AutoCat vs SolSniffer: Score vs the Parts",
+    desc: "SolSniffer gives a Solana token one sniff score. AutoCat shows the authorities, the bundle and the pool depth behind that score — free, no wallet or account.",
     keywords: "solsniffer vs autocat, solsniffer alternative, solana honeypot checker free, solana token audit score, free rug check solana, solsniffer sniff score",
     eyebrow: "Comparison · Two checkers",
     h1: "SolSniffer gives a number. AutoCat shows what is under it.",

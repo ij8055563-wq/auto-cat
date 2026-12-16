@@ -369,7 +369,7 @@ const GUIDES2 = [
     key: "DexScreener filters",
     short: ["DexScreener filters", "Six settings that remove the noise"],
     title: "DexScreener Filters for Solana: 6 Free Settings",
-    desc: "DexScreener's filters hide the pairs you would never trade. Which six settings do the work on Solana, what each one removes, and where the filters stop helping. Free reads.",
+    desc: "DexScreener's filters hide the pairs you would never trade. Which six settings do the work on Solana, what each removes, and where the filters stop helping.",
     keywords: "dexscreener filters, dexscreener solana filter, how to filter dexscreener, liquidity filter dexscreener, dexscreener settings, find solana pairs",
     eyebrow: "Guide 14 · Screening",
     h1: "DexScreener filters for Solana: the six that matter",

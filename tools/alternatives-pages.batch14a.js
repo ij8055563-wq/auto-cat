@@ -20,7 +20,7 @@ const FOURTEENTH_A = [
     slug: "extract-pages-from-pdf",
     key: "Adobe Acrobat & Sejda",
     title: "Extract Pages From a PDF Without Uploading It",
-    desc: "Pull seven pages out of a three-hundred-page file in the tab: Adobe's extractor takes 500 pages and 100 MB and asks you to sign in after the upload; Sejda splits by range. Neither needs your file.",
+    desc: "Pull a page range out of a PDF in the tab. Adobe's extractor takes 500 pages and 100 MB and asks you to sign in after upload; Sejda splits by range.",
     keywords: "extract pages from pdf, extract pdf pages online, pull pages out of a pdf, pdf page extractor, extract one page from pdf, save selected pdf pages",
     eyebrow: "Alternatives · Extract PDF pages",
     h1: "Seven pages out of three hundred, and the other 293 never leave the machine",

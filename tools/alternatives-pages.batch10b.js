@@ -33,8 +33,8 @@ const TENTH_B = [
   {
     slug: "passphrase-generator",
     key: "Bitwarden & EFF",
-    title: "Passphrase Generator — EFF Word List, Entropy in Bits, No Sign-Up",
-    desc: "Build a passphrase from a published word list, see the entropy it carries and the crack time it implies, and compare Bitwarden's free generator with EFF's own dice instructions.",
+    title: "Passphrase Generator: EFF Word List, Entropy Shown",
+    desc: "Build a passphrase from a published word list, see its entropy and the crack time it implies, and compare Bitwarden's generator with EFF's dice method.",
     keywords: "diceware passphrase generator, diceware passphrase, correct horse battery staple, eff wordlist passphrase, memorable password generator, word password generator no signup",
     eyebrow: "Alternatives · Passphrases",
     h1: "Six words from a 7,776-word list is about 77 bits, and one thing you can remember",
@@ -272,8 +272,8 @@ const TENTH_B = [
   {
     slug: "wcag-contrast-checker",
     key: "WebAIM & Coolors",
-    title: "WCAG Contrast Checker — 4.5:1 for Text, 3:1 for Large, In the Tab",
-    desc: "Check a text and background pair against WCAG AA and AAA, with the ratio computed and the large-text thresholds named, beside WebAIM's contrast checker and Coolors' colour tool.",
+    title: "WCAG Contrast Checker: 4.5:1 Body, 3:1 Large Text",
+    desc: "Check a text and background pair against WCAG AA and AAA, with the ratio computed and the large-text thresholds named, beside WebAIM's and Coolors' tools.",
     keywords: "wcag aa aaa contrast checker, contrast ratio calculator, aa aaa contrast, 4.5:1 contrast, accessible text colour, colour contrast checker no signup",
     eyebrow: "Alternatives · Contrast",
     h1: "4.5:1 is the line for body text — 3:1 is the line for the headline above it",

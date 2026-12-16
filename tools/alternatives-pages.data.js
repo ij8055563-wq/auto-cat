@@ -279,8 +279,8 @@ const FIRST = [
   {
     slug: "regex-tester-online",
     key: "regex101 & RegExr",
-    title: "Regex Tester Online — JavaScript, Private, Nothing Uploaded",
-    desc: "Test a JavaScript regular expression with live highlighting, every capture group and a replacement preview in your browser — and see when regex101 or RegExr is the better chair for a PCRE pattern.",
+    title: "Regex Tester Online: JavaScript, Nothing Uploaded",
+    desc: "Test a JavaScript regex with live highlighting, every capture group and a replacement preview in your browser, and see when regex101 or RegExr fits PCRE.",
     keywords: "regex tester online, regex tester no upload, javascript regex tester, regex101 alternative, regexr alternative, test regex offline, regex capture groups",
     eyebrow: "Alternatives · Regular expressions",
     h1: "Test the pattern where the string already is",
