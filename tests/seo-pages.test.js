@@ -78,10 +78,12 @@ TOKENS.forEach(function (row) {
   var title = attr(head, /<title>([^<]+)<\/title>/);
   var desc = attr(head, /<meta name="description" content="([^"]*)"/);
   ok(sym + " has a title with its symbol", title.indexOf(sym) !== -1, title);
-  ok(sym + " title is a sane length", title.length >= 40 && title.length <= 75, title.length);
+  /* 2026-12-17 (twelfth CTR pass): the cluster's band is 60 characters
+     including the " | AutoCat" brand, the width Google prints. */
+  ok(sym + " title fits the 60-character snippet", title.length >= 40 && title.length <= 60, title.length);
   ok(sym + " has a unique title", !titles[title], title);
   titles[title] = sym;
-  ok(sym + " description is a sane length", desc.length >= 70 && desc.length <= 200, desc.length);
+  ok(sym + " description fits the 130-158 band", desc.length >= 130 && desc.length <= 158, desc.length);
   ok(sym + " has a unique description", !descs[desc], desc);
   descs[desc] = sym;
 

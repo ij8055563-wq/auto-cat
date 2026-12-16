@@ -656,10 +656,10 @@ const ADDED6 = [
   },
   {
     slug: "cash", sym: "CASH", name: "CASH", mint: "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH", cat: "defi",
-    titleOverride: "CASH Freeze Authority, Permanent Control &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "CASH Freeze Authority &amp; Permanent Control | AutoCat",
     h1Override: "CASH freeze authority, permanent control & liquidity monitor",
     appNameOverride: "AutoCat CASH Freeze Authority & Liquidity Monitor",
-    descOverride: "Live CASH price, the 24h tape and a multi-million-dollar USDC pool, with the permanent-control, freeze and mint authority rows RugCheck reports for this Token-2022 dollar.",
+    descOverride: "Live CASH price, the 24h tape and a multi-million-dollar USDC pool, with the permanent-control, freeze and mint authority rows RugCheck reports.",
     blurb: "CASH is a dollar token on Token-2022 with permanent control enabled — the strongest set of issuer levers of any dollar here.",
     lede: "CASH is a dollar token that trades at its peg in one of the deepest pools in this batch, on a Token-2022 mint whose report carries the most control rows here. This page reads the issuer rows before the chart, as a dollar token should be read.",
     about: [
@@ -677,10 +677,10 @@ const ADDED6 = [
   },
   {
     slug: "jupusd", sym: "JupUSD", name: "Jupiter USD", mint: "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD", cat: "defi",
-    titleOverride: "JupUSD Reserve, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "JupUSD Reserve, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "JupUSD reserve, freeze authority & liquidity monitor",
     appNameOverride: "AutoCat JupUSD Reserve & Freeze Authority Monitor",
-    descOverride: "Live JupUSD price, the 24h tape and a multi-million-dollar pool on Solana, with the mint, freeze and concentration rows RugCheck reports for this dollar token's mint.",
+    descOverride: "Live JupUSD price, the 24h tape and a multi-million-dollar pool on Solana, with the mint, freeze and concentration rows RugCheck reports.",
     blurb: "JupUSD is a Jupiter-issued dollar with the busiest pool in this batch — three million dollars traded against a peg that barely moved.",
     lede: "JupUSD is the dollar token issued under the Jupiter name, and its pool is the busiest in this batch: several million traded in a day against a price that did not move. This page reads the pool, the peg and the issuer rows for the exact mint.",
     about: [
@@ -698,7 +698,7 @@ const ADDED6 = [
   },
   {
     slug: "usx", sym: "USX", name: "USX", mint: "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG", cat: "defi",
-    titleOverride: "USX Freeze Authority, Reserve &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USX Freeze Authority, Reserve &amp; Liquidity | AutoCat",
     h1Override: "USX freeze authority, reserve & liquidity monitor",
     appNameOverride: "AutoCat USX Reserve & Freeze Authority Monitor",
     descOverride: "Live USX price, the deepest dollar pool in this scan set and the mint and freeze authority rows RugCheck reports for this dollar token's mint.",
@@ -719,7 +719,7 @@ const ADDED6 = [
   },
   {
     slug: "hyusd", sym: "hyUSD", name: "hyUSD", mint: "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E", cat: "defi",
-    titleOverride: "hyUSD Vault Concentration &amp; Freeze Authority Monitor | AutoCat",
+    titleOverride: "hyUSD Vault Concentration &amp; Freeze Authority | AutoCat",
     h1Override: "hyUSD vault concentration & freeze authority monitor",
     appNameOverride: "AutoCat hyUSD Vault Concentration Monitor",
     descOverride: "Live hyUSD price, the 24h tape and a million-dollar USDC pool, with the concentration and mint authority rows RugCheck reports for this dollar mint.",
@@ -740,7 +740,7 @@ const ADDED6 = [
   },
   {
     slug: "eusx", sym: "eUSX", name: "eUSX", mint: "3ThdFZQKM6kRyVGLG48kaPg5TRMhYMKY1iCRa9xop1WC", cat: "defi",
-    titleOverride: "eUSX Yield Accrual, Parent Pool &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "eUSX Yield Accrual &amp; Parent Pool | AutoCat",
     h1Override: "eUSX yield accrual, parent pool & liquidity monitor",
     appNameOverride: "AutoCat eUSX Yield Accrual Monitor",
     descOverride: "Live eUSX price and the premium over its parent dollar, with the pool depth and the mint, concentration and metadata rows RugCheck reports for this mint.",
@@ -761,7 +761,7 @@ const ADDED6 = [
   },
   {
     slug: "prime", sym: "PRIME", name: "PRIME", mint: "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7", cat: "defi",
-    titleOverride: "PRIME Deep Pool, Freeze Authority &amp; Name Mismatch Monitor | AutoCat",
+    titleOverride: "PRIME Deep Pool &amp; Freeze Authority | AutoCat",
     h1Override: "PRIME deep pool, freeze authority & name mismatch monitor",
     appNameOverride: "AutoCat PRIME Deep Pool & Freeze Authority Monitor",
     descOverride: "Live PRIME price in the deepest pool in this scan set, with the name mismatch, freeze authority and concentration rows RugCheck reports for this mint.",
@@ -803,7 +803,7 @@ const ADDED6 = [
   },
   {
     slug: "jlusdc", sym: "jlUSDC", name: "Jupiter Lend USDC", mint: "9BEcn9aPEmhSPbPQeFGjidRiEKki46fVQDyPpSQXPA2D", cat: "defi",
-    titleOverride: "jlUSDC Lend Receipt, Pool Depth &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "jlUSDC Lend Receipt, Pool Depth &amp; Liquidity | AutoCat",
     h1Override: "jlUSDC lend receipt, pool depth & liquidity monitor",
     appNameOverride: "AutoCat jlUSDC Lend Receipt Monitor",
     descOverride: "Live jlUSDC price, its premium over a dollar, and the tens-of-thousands-of-dollars pool it actually trades in, kept apart from the vault it represents.",

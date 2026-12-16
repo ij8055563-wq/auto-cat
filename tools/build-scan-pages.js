@@ -106,13 +106,41 @@ const ALL = ORIGINAL.concat(NEW);
    is not a new page. The per-page "verified against DexScreener and RugCheck"
    line is a third thing — the date that token's address and report were read
    — and it stays whatever the token's own entry says. */
-const TODAY = "2026-12-10";
+const TODAY = "2026-12-17";
 const PUBLISHED = "2026-12-08";
-const BUILD = "2026-12-10-scan-titles";
+const BUILD = "2026-12-17-scan-ctr";
 /* the tail every generated token title ends with — see titleHead() below.
    Declared here because the validation loop reads titleFor() before the
-   helpers are reached. */
-const TITLE_TAIL = " Rug Check: Mint &amp; Freeze Authority, Holders | AutoCat";
+   helpers are reached.
+
+   2026-12-17 (the twelfth CTR pass): the tail lost ", Holders" so that the
+   whole title — ticker, tail and the ten-character " | AutoCat" brand — fits
+   the 60 characters Google prints before it truncates. The old tail was 58
+   characters on its own and put 283 of the 289 pages over. Holders is still
+   the second thing the description says, and the h1 still names it. */
+const TITLE_TAIL = " Rug Check: Mint &amp; Freeze Authority | AutoCat";
+
+/* the generated descriptions, declared here for the same reason as the tail:
+   the validation loop below runs before the helpers are reached. */
+const DESC_LINES = {
+  meme: [
+    "{sym} memecoin rug check from public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth and the live 24h tape.",
+    "{sym} rug check on a Solana memecoin: RugCheck risk score and flags, the mint and freeze authority, top holders, pool depth and the live price."
+  ],
+  defi: [
+    "{sym} DeFi token read from public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth and the live 24h tape.",
+    "{sym} DeFi token on Solana: RugCheck risk score and flags, the mint and freeze authority, top holders, pool depth and the live 24h price."
+  ],
+  ai: [
+    "{sym} AI-agent token read from public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth and the live 24h tape.",
+    "{sym} AI-agent token on Solana: RugCheck risk score and flags, the mint and freeze authority, top holders, pool depth and the live price."
+  ],
+  desci: [
+    "{sym} research token read from public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth and the live 24h tape.",
+    "{sym} research token on Solana: RugCheck risk score and flags, the mint and freeze authority, top holders, pool depth and the live price."
+  ]
+};
+
 
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 let problems = 0;
@@ -126,11 +154,14 @@ ALL.forEach(t => {
   if (seenMint[t.mint]) bad("duplicate mint " + t.mint + " (" + t.slug + " / " + seenMint[t.mint] + ")");
   seenSlug[t.slug] = 1; seenMint[t.mint] = t.slug;
   const title = titleFor(t);
-  if (title.length < 40 || title.length > 75) bad(t.slug + ": title length " + title.length);
+  /* the band the twelfth CTR pass holds every page in: 60 raw characters
+     (entities as the browser receives them) including the brand, and a
+     description of 130-158. A rebuild that breaks either fails here. */
+  if (title.length < 40 || title.length > 60) bad(t.slug + ": title length " + title.length);
   if (seenTitle[title]) bad("duplicate title " + title);
   seenTitle[title] = 1;
   const desc = descFor(t);
-  if (desc.length < 70 || desc.length > 200) bad(t.slug + ": description length " + desc.length);
+  if (desc.length < 130 || desc.length > 158) bad(t.slug + ": description length " + desc.length);
   if (seenDesc[desc]) bad("duplicate description for " + t.slug);
   seenDesc[desc] = 1;
   if (!CATS_ALL.some(c => c[0] === t.cat)) bad(t.slug + ": unknown category " + t.cat);
@@ -159,28 +190,50 @@ function esc(s) {
    table above prints for that exact mint: the RugCheck score and flags, the
    mint authority, the freeze authority, the holder count.
 
-   Length is held inside the 40-75 character check below. The name goes in
-   only when it still fits, so a 51-character long-tail name falls back to the
-   ticker rather than pushing the title past 75. No number is interpolated:
+   Length is held inside the 40-60 character check below. The name goes in
+   only when it still fits, so almost every long-tail name falls back to the
+   ticker rather than pushing the title past 60. No number is interpolated:
    every figure on the page is fetched live at read time, and a holder count
    or liquidity depth frozen into a meta tag would be stale within the hour —
    the rule names the fields, the panel prints the numbers. */
-function titleHead(t) {
+function namedHead(t, max) {
   const withName = t.sym + " (" + t.name + ")";
   const nameIsQuery = t.name && t.name.toLowerCase() !== t.sym.toLowerCase();
-  return nameIsQuery && (withName + TITLE_TAIL).length <= 75 ? withName : t.sym;
+  return nameIsQuery && withName.length <= max ? withName : t.sym;
+}
+function titleHead(t) {
+  /* 11 is what 60 leaves after the 49-character tail, so the name survives in
+     the title only where it is short enough to still fit the snippet. */
+  return namedHead(t, 60 - TITLE_TAIL.length);
 }
 function titleFor(t) {
   return t.titleOverride || (titleHead(t) + TITLE_TAIL);
 }
 function h1For(t) {
-  return t.h1Override || (titleHead(t) + " rug check — mint &amp; freeze authority, top holders, liquidity");
+  /* The h1 has no snippet width, so it keeps the name for every token the old
+     75-character title check used to name (a 17-character "SYM (NAME)").
+     The twelfth pass tightened the title head and, before this split, quietly
+     dropped the name out of 71 h1s — the body of those pages is not part of
+     a head change. */
+  return t.h1Override || (namedHead(t, 17) + " rug check — mint &amp; freeze authority, top holders, liquidity");
 }
 function appNameFor(t) {
   return t.appNameOverride || ("AutoCat " + t.sym + " Rug Check & Authority Monitor");
 }
+/* The generated description, 130-158 characters (2026-12-17, twelfth CTR
+   pass). The old one ran to 202 characters, so Google cut it mid-sentence,
+   and it spent the first half on "free public data ... no wallet, no
+   sign-up" — cost claims a searcher does not search for. What is left is the
+   three things a RugCheck reader is looking at: the score and flags, the two
+   authorities, and the holders and pool. Two wordings per category so the
+   cluster is not 253 copies of one sentence; the pick is fixed per slug, so
+   a rebuild writes the same description every time. Only fields the page
+   itself prints are named — no figure is frozen into a meta tag. */
 function descFor(t) {
-  return t.descOverride || (t.sym + " rug check from free public data: RugCheck risk score and flags, mint and freeze authority, top holders, pool depth, price and 24h volume — no wallet, no sign-up.");
+  if (t.descOverride) return t.descOverride;
+  const lines = DESC_LINES[t.cat] || DESC_LINES.meme;
+  const seed = t.slug.split("").reduce((n, c) => n + c.charCodeAt(0), 0);
+  return lines[seed % lines.length].replace("{sym}", t.sym);
 }
 function catLabel(cat) { const c = CATS_ALL.find(x => x[0] === cat); return c ? c[1] : cat; }
 /* "2026-12-10" -> "10 December 2026", for the lines that address a reader. */

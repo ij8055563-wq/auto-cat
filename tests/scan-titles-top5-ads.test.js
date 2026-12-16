@@ -53,7 +53,10 @@ var ALL = DATA.ORIGINAL.concat(DATA.ADDED, DATA2.ADDED2, DATA3.ADDED3, DATA4.ADD
 var bySlug = {};
 ALL.forEach(function (t) { bySlug[t.slug] = t; });
 
-var PATTERN = /^(Reserve|Custodian|Backing|Treasury|Collateral), Freeze Authority &amp; Liquidity Monitor \| AutoCat$/;
+/* 2026-12-17: the monitor lines end at "Liquidity" now — " Monitor" cost the
+   eight characters that kept every one of them over the 60-character
+   snippet. The shape (which row this dollar token is read for) is the same. */
+var PATTERN = /^(Reserve|Custodian|Backing|Treasury|Collateral), Freeze Authority &amp; Liquidity \| AutoCat$/;
 var titles = {}, descs = {};
 
 STABLE.forEach(function (slug) {
@@ -66,8 +69,8 @@ STABLE.forEach(function (slug) {
     PATTERN.test(String(t.titleOverride || "").slice(t.sym.length + 1)), t.titleOverride);
   ok(slug + " title override names its own symbol", String(t.titleOverride || "").indexOf(t.sym + " ") === 0, t.titleOverride);
   ok(slug + " title override keeps no whale/sniper line", !/whale|sniper/i.test(String(t.titleOverride || "")));
-  ok(slug + " title stays 40-75 characters",
-    String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 75,
+  ok(slug + " title stays 40-60 characters",
+    String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 60,
     String(t.titleOverride || "").length);
   ok(slug + " title is unique", !titles[t.titleOverride], t.titleOverride);
   titles[t.titleOverride] = slug;
@@ -78,7 +81,7 @@ STABLE.forEach(function (slug) {
     t.h1Override);
 
   ok(slug + " carries a description override",
-    typeof t.descOverride === "string" && t.descOverride.length >= 70 && t.descOverride.length <= 200,
+    typeof t.descOverride === "string" && t.descOverride.length >= 130 && t.descOverride.length <= 158,
     t.descOverride && t.descOverride.length);
   ok(slug + " description override is unique", !descs[t.descOverride]);
   descs[t.descOverride] = slug;
@@ -136,20 +139,24 @@ STABLE6.forEach(function (slug) {
   if (!t) return;
 
   ok(slug + " carries a title override", typeof t.titleOverride === "string" && t.titleOverride.length > 0);
-  ok(slug + " title override ends in the monitor line",
-    /Monitor \| AutoCat$/.test(String(t.titleOverride || "")), t.titleOverride);
+  /* 2026-12-17: the wave-A monitor lines end at the read they name (a
+     control, a reserve, a vault, a lend receipt) rather than the shared word
+     "Monitor", which was the eight characters that kept them over 60. */
+  ok(slug + " title override ends in the brand and names a read",
+    /(Monitor|Control|Authority|Liquidity|Pool|Depth|Concentration) \| AutoCat$/.test(String(t.titleOverride || "")),
+    t.titleOverride);
   ok(slug + " title override names its own symbol", String(t.titleOverride || "").indexOf(t.sym + " ") === 0, t.titleOverride);
   ok(slug + " title override keeps no whale/sniper line", !/whale|sniper/i.test(String(t.titleOverride || "")));
-  ok(slug + " title stays 40-75 characters",
-    String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 75,
+  ok(slug + " title stays 40-60 characters",
+    String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 60,
     String(t.titleOverride || "").length);
   ok(slug + " title is unique", !titles[t.titleOverride], t.titleOverride);
   titles[t.titleOverride] = slug;
 
   ok(slug + " h1 override is the lower-case monitor line",
     new RegExp("^" + t.sym + " .*monitor$").test(String(t.h1Override || "")), t.h1Override);
-  ok(slug + " description override is 70-200 characters",
-    typeof t.descOverride === "string" && t.descOverride.length >= 70 && t.descOverride.length <= 200,
+  ok(slug + " description override is 130-158 characters",
+    typeof t.descOverride === "string" && t.descOverride.length >= 130 && t.descOverride.length <= 158,
     t.descOverride && t.descOverride.length);
   ok(slug + " description override is unique", !descs[t.descOverride]);
   descs[t.descOverride] = slug;
@@ -180,7 +187,7 @@ STABLE6.forEach(function (slug) {
    token must not spread to the memecoins. */
 var bonk = read("scan/bonk.html");
 ok("BONK carries the rug-check title rule",
-  bonk.indexOf("<title>BONK Rug Check: Mint &amp; Freeze Authority, Holders | AutoCat</title>") !== -1);
+  bonk.indexOf("<title>BONK Rug Check: Mint &amp; Freeze Authority | AutoCat</title>") !== -1);
 ok("BONK h1 is the rug-check line",
   bonk.indexOf("<h1>BONK rug check — mint &amp; freeze authority, top holders, liquidity</h1>") !== -1);
 ok("BONK head is not a dollar-token monitor line",
@@ -200,7 +207,7 @@ STOCK.forEach(function (slug) {
   ok(slug + " carries a title override", typeof t.titleOverride === "string" && t.titleOverride.length > 0);
   ok(slug + " title names its own symbol", String(t.titleOverride || "").indexOf(t.sym + " ") === 0, t.titleOverride);
   ok(slug + " title keeps no whale/sniper line", !/whale|sniper/i.test(String(t.titleOverride || "")));
-  ok(slug + " title is 40-75 chars", String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 75,
+  ok(slug + " title is 40-60 chars", String(t.titleOverride || "").length >= 40 && String(t.titleOverride || "").length <= 60,
     String(t.titleOverride || "").length);
   var page = bySlug[slug] && read("scan/" + slug + ".html");
   var headPage = page.slice(0, page.indexOf("</head>") + 7);

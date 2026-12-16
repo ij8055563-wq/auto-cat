@@ -138,10 +138,10 @@ const ADDED4 = [
     slug: "usdc", sym: "USDC", name: "USD Coin", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", cat: "defi",
     /* playbook #88: a dollar token is read for its reserve, its freeze
        authority and its pool depth, not for a sniper entry. */
-    titleOverride: "USDC Reserve, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDC Reserve, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDC reserve, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDC Reserve, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDC price, 24h tape and pool depth on Solana, plus the RugCheck rows a dollar token is read for — mint and freeze authority, holder spread, reserve issuer — with the terminal scan one tap away.",
+    descOverride: "Live USDC price, 24h tape and pool depth on Solana, plus the RugCheck rows a dollar token is read for: mint and freeze authority and the reserve issuer.",
     blurb: "USDC is the dollar most Solana markets are priced in — native here, with a freeze authority Circle can use.",
     lede: "USDC on Solana is Circle's native dollar token, not a bridge. This page reads its live price, tape, pool depth and RugCheck flags, and explains what the authority rows mean for a regulated stablecoin.",
     about: [
@@ -159,10 +159,10 @@ const ADDED4 = [
   },
   {
     slug: "usdt", sym: "USDT", name: "USDT", mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", cat: "defi",
-    titleOverride: "USDT Reserve, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDT Reserve, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDT reserve, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDT Reserve, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDT price, 24h tape and Solana pool depth, with the issuer, mint and freeze authority rows RugCheck reports for Tether's own mint, and a one-tap terminal scan.",
+    descOverride: "Live USDT price, 24h tape and Solana pool depth, with the issuer and the mint and freeze authority rows RugCheck reports for Tether's mint.",
     blurb: "USDT is Tether's dollar on Solana: the most traded stablecoin in the world, with issuer-only minting and freezing.",
     lede: "USDT on Solana is Tether's own issuance, not a bridge. This page reads its live price, tape, pool depth and RugCheck flags and explains the authority rows that come with an issuer-controlled dollar.",
     about: [
@@ -180,10 +180,10 @@ const ADDED4 = [
   },
   {
     slug: "pyusd", sym: "PYUSD", name: "PayPal USD", mint: "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", cat: "defi",
-    titleOverride: "PYUSD Reserve, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "PYUSD Reserve, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "PYUSD reserve, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat PYUSD Reserve, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live PYUSD price, 24h tape and Token-2022 pool depth on Solana, with the mint, freeze authority and extension rows RugCheck reports for PayPal's dollar, and a one-tap terminal scan.",
+    descOverride: "Live PYUSD price, 24h tape and Token-2022 pool depth on Solana, with the mint, freeze authority and extension rows RugCheck reports for PayPal's dollar.",
     blurb: "PYUSD is PayPal's dollar token, issued by Paxos on Solana's Token-2022 program rather than the older token standard.",
     lede: "PYUSD is the PayPal-branded stablecoin issued by Paxos, minted on Solana using the Token-2022 program. This page reads its live price, tape, pool depth and RugCheck flags, and explains why the program id differs from every memecoin here.",
     about: [
@@ -201,10 +201,10 @@ const ADDED4 = [
   },
   {
     slug: "usdg", sym: "USDG", name: "Global Dollar", mint: "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH", cat: "defi",
-    titleOverride: "USDG Reserve, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDG Reserve, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDG reserve, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDG Reserve, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDG price, 24h tape and pool depth on Solana, with the mint and freeze authority rows RugCheck reports for the Global Dollar mint, and a one-tap terminal scan.",
+    descOverride: "Live USDG price, 24h tape and pool depth on Solana, with the mint and freeze authority rows RugCheck reports for the Global Dollar mint.",
     blurb: "USDG is the Global Dollar network's stablecoin: a Paxos-issued dollar built for partners rather than retail trading pairs.",
     lede: "USDG is the token of the Global Dollar network, a consortium stablecoin issued on regulated rails. This page reads its live price, tape, pool depth and RugCheck flags and links the terminal scan.",
     about: [
@@ -222,10 +222,10 @@ const ADDED4 = [
   },
   {
     slug: "usd1", sym: "USD1", name: "World Liberty Financial USD", mint: "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB", cat: "defi",
-    titleOverride: "USD1 Custodian, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USD1 Custodian, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USD1 custodian, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USD1 Custodian, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USD1 price, 24h tape and Solana pool depth, with the mint and freeze authority rows RugCheck reports for World Liberty Financial's dollar, and a one-tap terminal scan.",
+    descOverride: "Live USD1 price, 24h tape and Solana pool depth, with the mint and freeze authority rows RugCheck reports for World Liberty Financial's dollar.",
     blurb: "USD1 is World Liberty Financial's dollar token: a politically connected stablecoin with a custodian rather than a bank issuer.",
     lede: "USD1 is the dollar token issued by World Liberty Financial. This page reads its live price, tape, pool depth and RugCheck flags and links the terminal scan with the mint filled in.",
     about: [
@@ -243,10 +243,10 @@ const ADDED4 = [
   },
   {
     slug: "usde", sym: "USDe", name: "USDe", mint: "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT", cat: "defi",
-    titleOverride: "USDe Backing, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDe Backing, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDe backing, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDe Backing, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDe price, 24h tape and pool depth on Solana, with the RugCheck authority rows and the funding-rate context a synthetic dollar is read against, plus a one-tap terminal scan.",
+    descOverride: "Live USDe price, 24h tape and pool depth on Solana, with the RugCheck authority rows and the funding-rate context a synthetic dollar is read against.",
     blurb: "USDe is Ethena's synthetic dollar: a delta-hedged position rather than a bank deposit, and it prices like one in a crisis.",
     lede: "USDe is Ethena's synthetic dollar, backed by hedged positions rather than fiat reserves. This page reads its live price, tape, pool depth and RugCheck flags and explains why its peg is a different animal from USDC's.",
     about: [
@@ -264,10 +264,10 @@ const ADDED4 = [
   },
   {
     slug: "usdy", sym: "USDY", name: "Ondo US Dollar Yield", mint: "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6", cat: "defi",
-    titleOverride: "USDY Treasury, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDY Treasury, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDY treasury, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDY Treasury, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDY price, 24h tape and Solana pool depth, with RugCheck authority rows and the accrual premium to redemption value that a tokenised Treasury is read against.",
+    descOverride: "Live USDY price, 24h tape and Solana pool depth, with the RugCheck authority rows and the accrual premium a tokenised Treasury is read against.",
     blurb: "USDY is Ondo's yield-bearing dollar: tokenised short-term Treasuries that accrue instead of paying a coupon.",
     lede: "USDY is Ondo Finance's tokenised Treasury product on Solana. This page reads its live price, tape, pool depth and RugCheck flags, and explains why its price is not exactly one dollar.",
     about: [
@@ -285,10 +285,10 @@ const ADDED4 = [
   },
   {
     slug: "usds", sym: "USDS", name: "USDS", mint: "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", cat: "defi",
-    titleOverride: "USDS Collateral, Freeze Authority &amp; Liquidity Monitor | AutoCat",
+    titleOverride: "USDS Collateral, Freeze Authority &amp; Liquidity | AutoCat",
     h1Override: "USDS collateral, freeze authority &amp; liquidity monitor",
     appNameOverride: "AutoCat USDS Collateral, Freeze Authority & Liquidity Monitor",
-    descOverride: "Live USDS price, 24h tape and pool depth on Solana, with the RugCheck authority rows and the freeze module Sky's dollar carries, plus a one-tap terminal scan of the mint.",
+    descOverride: "Live USDS price, 24h tape and pool depth on Solana, with the RugCheck authority rows and the freeze module that Sky's dollar carries.",
     blurb: "USDS is Sky's dollar — the stablecoin that used to be DAI, with a freeze function the older token never had.",
     lede: "USDS is the stablecoin issued by Sky, the protocol formerly known as MakerDAO. This page reads its live price, tape, pool depth and RugCheck flags and explains the upgrade path from DAI.",
     about: [
@@ -408,9 +408,9 @@ const ADDED4 = [
   },
   {
     slug: "meta", sym: "META", name: "MetaDAO", mint: "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta", cat: "defi",
-    titleOverride: "META (MetaDAO): Futarchy Governance, Treasury &amp; Rug Check | AutoCat",
+    titleOverride: "META (MetaDAO): Futarchy &amp; Rug Check | AutoCat",
     h1Override: "META (MetaDAO) — Futarchy Token Risk & Liquidity Scan",
-    descOverride: "MetaDAO (META) runs proposals through futarchy: conditional markets decide, not votes. Read how the mechanism works, what backs the token, and the live RugCheck report.",
+    descOverride: "MetaDAO (META) runs proposals through futarchy: conditional markets decide, not votes. Read how the mechanism works and the live RugCheck report.",
     blurb: "META is MetaDAO's governance token: the token behind a futarchy experiment where markets, not votes, decide proposals.",
     lede: "META is the token of MetaDAO, the Solana project that runs decisions through prediction markets rather than ordinary voting. This page reads its live price, tape, pool depth and RugCheck flags.",
     about: [
@@ -564,9 +564,9 @@ const ADDED4 = [
   },
   {
     slug: "avici", sym: "AVICI", name: "Avici", mint: "BANKJmvhT8tiJRsBSS1n2HryMBPvT5Ze4HU95DUAmeta", cat: "ai",
-    titleOverride: "AVICI: Live Price, Market Cap, Holders &amp; Rug Check | AutoCat",
+    titleOverride: "AVICI: Price, Market Cap, Holders &amp; Rug Check | AutoCat",
     h1Override: "AVICI — live price, market cap, holders and rug check",
-    descOverride: "AVICI is a MetaDAO-launched Solana token: this page reads its live price, market-cap, pool depth, top holders and RugCheck flags from public data, with no wallet or sign-up.",
+    descOverride: "AVICI is a MetaDAO-launched Solana token: this page reads its live price, market cap, pool depth, top holders and RugCheck flags from public data.",
     blurb: "AVICI is a MetaDAO-launched token: a project that raised through futarchy markets rather than a conventional sale.",
     lede: "AVICI is a Solana token launched through MetaDAO's futarchy structure. This page reads its live price, tape, pool depth and RugCheck flags and explains what the launch mechanism means for holders.",
     about: [

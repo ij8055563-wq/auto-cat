@@ -17,8 +17,8 @@
 const WAVEA2 = [
   {
     slug: "aaplx", sym: "AAPLx", name: "Apple xStock", mint: "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp", cat: "defi",
-    titleOverride: "AAPLx Apple xStock Price, Custody &amp; Freeze Authority | AutoCat", h1Override: "AAPLx Apple xStock price, custody &amp; freeze authority",
-    appNameOverride: "AutoCat AAPLx Apple xStock Price & Custody Scan", descOverride: "Live AAPLx price, 24h tape and pool depth on Solana, with the custody, mint and freeze authority rows a tokenised share is read for, plus the terminal scan one tap away.",
+    titleOverride: "AAPLx Apple xStock Price &amp; Freeze Authority | AutoCat", h1Override: "AAPLx Apple xStock price, custody &amp; freeze authority",
+    appNameOverride: "AutoCat AAPLx Apple xStock Price & Custody Scan", descOverride: "Live AAPLx price, 24h tape and pool depth on Solana, with the custody, mint and freeze authority rows a tokenised share is read for.",
     blurb: "AAPLx is Apple as a Solana token: the most-owned share in the world, priced in a pool that never takes a night off.",
     lede: "AAPLx is the xStock version of Apple. This page reads its live price, the tape and depth of its deepest pool, and RugCheck's report for the exact mint, then hands the address to the terminal scan.",
     about: [
@@ -36,8 +36,8 @@ const WAVEA2 = [
   },
   {
     slug: "googlx", sym: "GOOGLx", name: "Alphabet xStock", mint: "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN", cat: "defi",
-    titleOverride: "GOOGLx Alphabet xStock Price, Custody &amp; Concentration | AutoCat", h1Override: "GOOGLx Alphabet xStock price, custody &amp; concentration",
-    appNameOverride: "AutoCat GOOGLx Alphabet xStock Price & Concentration Scan", descOverride: "Live GOOGLx price, 24h tape and pool depth on Solana, with the custody row, the single-holder concentration RugCheck reports, and the terminal scan one tap away.",
+    titleOverride: "GOOGLx Alphabet xStock Price &amp; Ownership | AutoCat", h1Override: "GOOGLx Alphabet xStock price, custody &amp; concentration",
+    appNameOverride: "AutoCat GOOGLx Alphabet xStock Price & Concentration Scan", descOverride: "Live GOOGLx price, 24h tape and pool depth on Solana, with the custody row and the single-holder concentration that RugCheck reports.",
     blurb: "GOOGLx is Alphabet in token form: an advertising auction, a cloud business and a pile of long-shot bets, all under one ticker.",
     lede: "GOOGLx is the xStock for Alphabet. The page prints its live price, the depth of its deepest pool and RugCheck's flags for the mint, then opens the AutoCat terminal scan with the address already filled in.",
     about: [
@@ -55,7 +55,7 @@ const WAVEA2 = [
   },
   {
     slug: "qqqx", sym: "QQQx", name: "Nasdaq xStock", mint: "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ", cat: "defi",
-    titleOverride: "QQQx Nasdaq xStock Price, Index Tracking &amp; Pool Depth | AutoCat", h1Override: "QQQx Nasdaq xStock price, index tracking &amp; pool depth",
+    titleOverride: "QQQx Nasdaq xStock Price &amp; Index Tracking | AutoCat", h1Override: "QQQx Nasdaq xStock price, index tracking &amp; pool depth",
     appNameOverride: "AutoCat QQQx Nasdaq xStock Price & Pool Depth Scan", descOverride: "Live QQQx price against the index it tracks, the pool that sets it, and the mint, freeze and permanent-delegate rows RugCheck reports for this Nasdaq token.",
     blurb: "QQQx is a hundred companies in one token: an index you can hold in a Solana wallet, with nobody to blame for a bad quarter.",
     lede: "QQQx tracks the Nasdaq-100 as an xStock. This page reads the mint's live price, its deepest pool and RugCheck's report; the terminal scan opens with the same address for the wallet-level questions.",
@@ -74,7 +74,7 @@ const WAVEA2 = [
   },
   {
     slug: "gldx", sym: "GLDx", name: "Gold xStock", mint: "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re", cat: "defi",
-    titleOverride: "GLDx Gold xStock Price, Bullion Custody &amp; Pool Depth | AutoCat", h1Override: "GLDx Gold xStock price, bullion custody &amp; pool depth",
+    titleOverride: "GLDx Gold xStock Price &amp; Bullion Custody | AutoCat", h1Override: "GLDx Gold xStock price, bullion custody &amp; pool depth",
     appNameOverride: "AutoCat GLDx Gold xStock Price & Pool Depth Scan", descOverride: "Live GLDx price, the 24h tape and the USDC pool behind it, with the bullion custody question and the top-10 ownership RugCheck reports for this gold mint.",
     blurb: "GLDx is gold with a contract address: no earnings, no dividend, and a price that answers to real yields rather than to a business.",
     lede: "GLDx is the xStock for gold. The page shows its live price, the pool that sets it and RugCheck's report for the mint, then links the terminal scan for the wallets on the other side.",
@@ -93,8 +93,8 @@ const WAVEA2 = [
   },
   {
     slug: "mstrx", sym: "MSTRx", name: "MicroStrategy xStock", mint: "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ", cat: "defi",
-    titleOverride: "MSTRx MicroStrategy xStock Price, Bitcoin Exposure &amp; Risk | AutoCat", h1Override: "MSTRx MicroStrategy xStock price, Bitcoin exposure &amp; risk",
-    appNameOverride: "AutoCat MSTRx MicroStrategy xStock Price & Risk Scan", descOverride: "Live MSTRx price and the 24h tape on Solana, with the custody and authority rows RugCheck reports and what the Bitcoin holdings behind the share mean for the pool.",
+    titleOverride: "MSTRx MicroStrategy xStock Price &amp; Risk | AutoCat", h1Override: "MSTRx MicroStrategy xStock price, Bitcoin exposure &amp; risk",
+    appNameOverride: "AutoCat MSTRx MicroStrategy xStock Price & Risk Scan", descOverride: "Live MSTRx price and the 24h tape on Solana, with the custody and authority rows RugCheck reports and the Bitcoin holdings behind the share.",
     blurb: "MSTRx is equity in a company whose main asset is bitcoin, quoted on Solana against SOL: leverage on leverage, with a ticker.",
     lede: "MSTRx is the xStock for MicroStrategy. This page reads its live price against SOL, the tape on its deepest pool and RugCheck's flags for the mint, then opens the terminal scan on the same address.",
     about: [
@@ -112,8 +112,8 @@ const WAVEA2 = [
   },
   {
     slug: "amznx", sym: "AMZNx", name: "Amazon xStock", mint: "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg", cat: "defi",
-    titleOverride: "AMZNx Amazon xStock Price, Custody &amp; Top-10 Ownership | AutoCat", h1Override: "AMZNx Amazon xStock price, custody &amp; top-10 ownership",
-    appNameOverride: "AutoCat AMZNx Amazon xStock Price & Ownership Scan", descOverride: "Live AMZNx price, 24h tape and the depth of its deepest pool, with the custody, freeze authority and top-10 ownership rows RugCheck reports for this share token.",
+    titleOverride: "AMZNx Amazon xStock Price &amp; Top-10 Holders | AutoCat", h1Override: "AMZNx Amazon xStock price, custody &amp; top-10 ownership",
+    appNameOverride: "AutoCat AMZNx Amazon xStock Price & Ownership Scan", descOverride: "Live AMZNx price, 24h tape and its deepest pool, with the custody, freeze authority and top-10 ownership rows RugCheck reports for this share.",
     blurb: "AMZNx is Amazon as a token: a retail business that runs on thin margins and a cloud business that pays for everything else.",
     lede: "AMZNx is the xStock for Amazon. The page prints its live price, the depth of the pool behind it and RugCheck's report for the mint, with the terminal scan one tap away.",
     about: [
@@ -131,7 +131,7 @@ const WAVEA2 = [
   },
   {
     slug: "metax", sym: "METAx", name: "Meta xStock", mint: "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu", cat: "defi",
-    titleOverride: "METAx Meta xStock Price, Custody &amp; LP Unlock Status | AutoCat", h1Override: "METAx Meta xStock price, custody &amp; LP unlock status",
+    titleOverride: "METAx Meta xStock Price &amp; LP Unlock Status | AutoCat", h1Override: "METAx Meta xStock price, custody &amp; LP unlock status",
     appNameOverride: "AutoCat METAx Meta xStock Price & LP Scan", descOverride: "Live METAx price, 24h tape and pool depth on Solana, with the LP-unlock and permanent-control rows RugCheck reports, and the terminal scan one tap away.",
     blurb: "METAx is Meta as a Solana token: an advertising auction with a capital-spending problem, priced around the clock.",
     lede: "METAx is the xStock for Meta. This page reads its price, its deepest pool and RugCheck's report, including the liquidity-lock flag that most equity tokens here carry.",
@@ -150,7 +150,7 @@ const WAVEA2 = [
   },
   {
     slug: "msftx", sym: "MSFTx", name: "Microsoft xStock", mint: "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX", cat: "defi",
-    titleOverride: "MSFTx Microsoft xStock Price, Custody &amp; Liquidity Flags | AutoCat", h1Override: "MSFTx Microsoft xStock price, custody &amp; liquidity flags",
+    titleOverride: "MSFTx Microsoft xStock Price &amp; Liquidity Flags | AutoCat", h1Override: "MSFTx Microsoft xStock price, custody &amp; liquidity flags",
     appNameOverride: "AutoCat MSFTx Microsoft xStock Price & Liquidity Scan", descOverride: "Live MSFTx price and the 24h tape in a thinner pool, with the custody, freeze and low-liquidity rows RugCheck reports before you size an order against it.",
     blurb: "MSFTx is Microsoft as a token: enterprise software, a cloud that sells compute, and a stake in the most talked-about AI lab.",
     lede: "MSFTx is the xStock for Microsoft. The page shows its live price, its deepest pool and RugCheck's flags for the mint, including the low-liquidity warning this row carries on the same report.",
@@ -169,7 +169,7 @@ const WAVEA2 = [
   },
   {
     slug: "mcdx", sym: "MCDx", name: "McDonald's xStock", mint: "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2", cat: "defi",
-    titleOverride: "MCDx McDonald's xStock Price, Custody &amp; Dividend Terms | AutoCat", h1Override: "MCDx McDonald's xStock price, custody &amp; dividend terms",
+    titleOverride: "MCDx McDonald's xStock Price &amp; Dividend Terms | AutoCat", h1Override: "MCDx McDonald's xStock price, custody &amp; dividend terms",
     appNameOverride: "AutoCat MCDx McDonald's xStock Price & Dividend Scan", descOverride: "Live MCDx price, the 24h tape and pool depth on Solana, with the custody and authority rows RugCheck reports and how the issuer handles the share's dividend.",
     blurb: "MCDx is McDonald's as a token: a franchise machine that earns royalties and rent, dressed up as a hamburger business.",
     lede: "MCDx is the xStock for McDonald's. This page reads the live price, the pool behind it and RugCheck's report for the mint, then opens the terminal scan with the same address.",
@@ -188,7 +188,7 @@ const WAVEA2 = [
   },
   {
     slug: "hoodx", sym: "HOODx", name: "Robinhood xStock", mint: "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg", cat: "defi",
-    titleOverride: "HOODx Robinhood xStock Price, Custody &amp; 24h Turnover | AutoCat", h1Override: "HOODx Robinhood xStock price, custody &amp; 24h turnover",
+    titleOverride: "HOODx Robinhood xStock Price &amp; 24h Turnover | AutoCat", h1Override: "HOODx Robinhood xStock price, custody &amp; 24h turnover",
     appNameOverride: "AutoCat HOODx Robinhood xStock Price & Turnover Scan", descOverride: "Live HOODx price, the 24h tape and the turnover of its deepest pool, with the LP-unlock and custody rows RugCheck reports for this brokerage share token.",
     blurb: "HOODx is Robinhood as a token: a brokerage whose revenue rises when retail traders are excited and falls when they are not.",
     lede: "HOODx is the xStock for Robinhood. This page reads its live price, the depth of its pool and RugCheck's flags, including unlocked liquidity, then hands the mint to the terminal scan.",
@@ -207,8 +207,8 @@ const WAVEA2 = [
   },
   {
     slug: "spcx", sym: "SPCX", name: "SpaceX - Backpack Securities", mint: "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb", cat: "defi",
-    titleOverride: "SPCX SpaceX Token Price, Custody &amp; Daily Volume | AutoCat", h1Override: "SPCX SpaceX token price, custody &amp; daily volume",
-    appNameOverride: "AutoCat SPCX SpaceX Token Price & Volume Scan", descOverride: "Live SPCX price, the busiest tape in this scan set and the pool depth behind it, with the custody and authority rows RugCheck reports for SpaceX's private-share token.",
+    titleOverride: "SPCX SpaceX Token Price, Custody &amp; Volume | AutoCat", h1Override: "SPCX SpaceX token price, custody &amp; daily volume",
+    appNameOverride: "AutoCat SPCX SpaceX Token Price & Volume Scan", descOverride: "Live SPCX price, the busiest tape in this scan set and the pool depth behind it, with the custody and authority rows RugCheck reports for SpaceX.",
     blurb: "SPCX is SpaceX exposure on Solana before any listing: a private valuation, a public pool, and an issuer that can still mint.",
     lede: "SPCX is the Backpack Securities token tied to SpaceX. This page reads its price, its unusually deep pool and RugCheck's report, then opens the terminal scan on the mint.",
     about: [
@@ -226,7 +226,7 @@ const WAVEA2 = [
   },
   {
     slug: "ttwo", sym: "TTWO", name: "Take-Two Interactive Software - Backpack Securities", mint: "TTWofwAge91oFhZs7kpQdyrVRkmevgM88xijGvQFbKo", cat: "defi",
-    titleOverride: "TTWO Take-Two Token Price, Custody &amp; Pool Depth | AutoCat", h1Override: "TTWO Take-Two token price, custody &amp; pool depth",
+    titleOverride: "TTWO Take-Two Price, Custody &amp; Pool Depth | AutoCat", h1Override: "TTWO Take-Two token price, custody &amp; pool depth",
     appNameOverride: "AutoCat TTWO Take-Two Token Price & Pool Scan", descOverride: "Live TTWO price, the 24h tape and a thin pool, with the LP-unlock and low-liquidity rows RugCheck reports before an order of yours moves the price.",
     blurb: "TTWO is Take-Two on Solana: a games publisher whose whole valuation is waiting on one release date.",
     lede: "TTWO is the Backpack Securities token for Take-Two Interactive. The page prints its live price, the depth of its pool and RugCheck's report, then carries the mint into the terminal scan.",
@@ -245,8 +245,8 @@ const WAVEA2 = [
   },
   {
     slug: "usdv", sym: "USDv", name: "Solomon USDv", mint: "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk", cat: "defi",
-    titleOverride: "USDv Solomon Stablecoin Peg, Authority &amp; Pool Depth | AutoCat", h1Override: "USDv Solomon stablecoin peg, authority &amp; pool depth",
-    appNameOverride: "AutoCat USDv Stablecoin Peg & Pool Scan", descOverride: "Live USDv price and its premium or discount to a dollar, the pool depth behind it, and the mint authority and holder rows RugCheck reports for Solomon's stablecoin.",
+    titleOverride: "USDv Solomon Peg, Authority &amp; Pool Depth | AutoCat", h1Override: "USDv Solomon stablecoin peg, authority &amp; pool depth",
+    appNameOverride: "AutoCat USDv Stablecoin Peg & Pool Scan", descOverride: "Live USDv price and its premium or discount to a dollar, with the pool depth and the mint authority and holder rows RugCheck reports for Solomon.",
     blurb: "USDv is a dollar token from Solomon Labs: a stablecoin whose peg is a promise, and whose RugCheck page is unusually clean.",
     lede: "USDv is Solomon's dollar token, quoted against USDC on Solana. This page reads its price, its deepest pool and RugCheck's report, which returns no token-level hazards at all.",
     about: [
@@ -281,7 +281,7 @@ const WAVEA2 = [
   },
   {
     slug: "openai", sym: "OPENAI", name: "OpenAI PreStocks", mint: "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF", cat: "ai",
-    titleOverride: "OPENAI Pre-IPO Price, Custody &amp; RugCheck Risk Score | AutoCat", h1Override: "OPENAI pre-IPO price, custody &amp; RugCheck risk score",
+    titleOverride: "OPENAI Pre-IPO Price, Custody &amp; RugCheck Risk | AutoCat", h1Override: "OPENAI pre-IPO price, custody &amp; RugCheck risk score",
     appNameOverride: "AutoCat OPENAI Pre-IPO Price & Risk Scan", descOverride: "Live OPENAI price on Solana, the 24h tape and pool depth, with the pre-IPO custody claim and the concentration rows RugCheck reports for the PreStocks mint.",
     blurb: "OPENAI is a PreStocks token tied to the most watched private company in the world, priced by a pool instead of a round.",
     lede: "OPENAI here is the PreStocks token for OpenAI, not a share and not a claim on the lab's model weights. The page reads its price, pool and RugCheck report for the exact mint.",
@@ -319,8 +319,8 @@ const WAVEA2 = [
   },
   {
     slug: "neuralink", sym: "NEURALINK", name: "Neuralink PreStocks", mint: "PrekqLJvJ3qVdXmBGDiexvwUTF4rLFDa6HWS4HJbw9S", cat: "ai",
-    titleOverride: "NEURALINK Pre-IPO Price, Custody &amp; Liquidity Check | AutoCat", h1Override: "NEURALINK pre-IPO price, custody &amp; liquidity check",
-    appNameOverride: "AutoCat NEURALINK Pre-IPO Price & Liquidity Scan", descOverride: "Live NEURALINK price and a thinner 24h tape, with the pool depth, the custody claim and the low-liquidity, LP-unlock rows RugCheck reports for this PreStocks mint.",
+    titleOverride: "NEURALINK Pre-IPO Price, Custody &amp; Liquidity | AutoCat", h1Override: "NEURALINK pre-IPO price, custody &amp; liquidity check",
+    appNameOverride: "AutoCat NEURALINK Pre-IPO Price & Liquidity Scan", descOverride: "Live NEURALINK price and a thinner 24h tape, with pool depth, the custody claim and the low-liquidity, LP-unlock rows RugCheck reports.",
     blurb: "NEURALINK is a PreStocks token for a company that has not sold a product yet, priced by a pool that is thinner than its holder count suggests.",
     lede: "NEURALINK is the PreStocks token tied to Neuralink. The page prints its price, its deepest pool and RugCheck's report, including the low-liquidity and unlocked-LP rows.",
     about: [
