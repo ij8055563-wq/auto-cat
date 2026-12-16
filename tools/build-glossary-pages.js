@@ -517,7 +517,7 @@ ${footerNav()}
 function hub() {
   const url = SITE + "/glossary/";
   const title = "Solana Glossary: " + N + " Terms Traders Check Before a Buy";
-  const desc = "Sixty Solana and memecoin terms in plain English — rug pull, bundler, impermanent loss, TVL, DEX aggregator, Token-2022 — each with its free on-chain check and the limit of that check.";
+  const desc = "Sixty Solana and memecoin terms in plain English — rug pull, bundler, impermanent loss, TVL, Token-2022 — each with a free check and its limit.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [

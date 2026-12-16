@@ -706,8 +706,8 @@ ${fastTradeFoot()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = "https://autocatsol.com/scan/";
-  const title = "Popular Solana Token Scans — " + ALL.length + " Live Whale &amp; Rug Checks | AutoCat";
-  const desc = "Live Solana token scans for " + ALL.length + " tokens — memecoins, AI agents and DeFi — each with price, volume, pool depth, a RugCheck risk summary and a one-tap terminal scan.";
+  const title = "Popular Solana Token Scans — " + ALL.length + " Live Rug Checks | AutoCat";
+  const desc = "Live Solana token scans for " + ALL.length + " tokens — memecoins, AI agents and DeFi — with price, volume, pool depth, a RugCheck summary and a one-tap terminal scan.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [

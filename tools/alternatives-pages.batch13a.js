@@ -209,7 +209,7 @@ const THIRTEENTH_A = [
     badges: ["Price to payment", "CSV schedule", "No credit check"],
     verdictHead: "Get the loan amount and the rate in writing, then check the monthly number against them.",
     verdict: [
-      "<b>Calculator.net</b> is the most complete free version: price, term, rate, cash incentives, down payment, title and registration fees, with tax worked out, the upfront payment shown, total interest and total cost, and both a monthly and a yearly amortisation table. Its worked example — $50,000 at 5% over 60 months — comes to $754.85 a month and $5,290.96 of interest.",
+      "<b>Calculator.net</b> is the most complete free version: price, term, rate, cash incentives, down payment, title and registration fees, with tax worked out, the upfront payment shown, total interest and total cost, and both a monthly and a yearly amortisation table. Its worked example — $40,000 at 5% over 60 months — comes to $754.85 a month and $5,290.96 of interest.",
       "<b>Bankrate</b> adds the thing a calculator cannot: rates. Its page explains that the APR is set by the lender and moves with your credit score, that terms usually run 24 to 84 months, and that a subprime score can cost about ten percentage points — then offers prequalification, which is where a name, an address and a date of birth get involved.",
       "<b>AutoCat</b> takes a loan amount and a rate and gives you the payment, the interest, the schedule and the CSV. It does not know your tax rate or your trade-in, so the deal's price has to be reduced to the amount borrowed before it goes in — which is also the step that shows the dealer's number for what it is."
     ],
@@ -235,7 +235,7 @@ const THIRTEENTH_A = [
     ],
     limitsHead: "What the monthly number leaves out",
     limits: [
-      "A payment is not a cost. Six years at a low rate can be cheaper per month and dearer in total than four years at a higher one, and the difference is only visible in the total-interest line — $5,290.96 against a shorter term's smaller figure on the same $50,000. The other half is what a longer term does to the car's value: a 72-month loan on a car that depreciates 50% in three years is a loan that is underwater for most of its life.",
+      "A payment is not a cost. Six years at a low rate can be cheaper per month and dearer in total than four years at a higher one, and the difference is only visible in the total-interest line — $5,290.96 against a shorter term's smaller figure on the same $40,000. The other half is what a longer term does to the car's value: a 72-month loan on a car that depreciates 50% in three years is a loan that is underwater for most of its life.",
       "Dealer finance has its own arithmetic. An advertised 0% is usually a choice between the rebate and the rate, not both; a “doc fee” and an extended warranty are added after the negotiated price; and the trade-in is a second negotiation that the monthly payment is designed to hide. Reduce all of it to the amount borrowed and the rate on the contract, and the calculator answers the only question that matters."
     ],
     toolHead: "The free AutoCat alternative",
