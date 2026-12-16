@@ -384,7 +384,11 @@ var fsPages = require("fs"), pathPages = require("path");
   ok(f + " exists", exists);
   if (!exists) return;
   var body = fsPages.readFileSync(fp, "utf8");
-  ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="https://autocatsol.com/' + f.replace(/\.html$/, "") + '"') !== -1);
+  /* guides.html is the old research-library page at /guides: since
+     2026-12-17 its canonical names the /guides/ hub, so the two hubs do
+     not compete; the policy pages still name their own address. */
+  var wantCanon = f === "guides.html" ? "https://autocatsol.com/guides/" : "https://autocatsol.com/" + f.replace(/\.html$/, "");
+  ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="' + wantCanon + '"') !== -1);
   ok(f + " links back to the home page", body.indexOf('class="lg-back" href="/"') !== -1);
   ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides.html"') !== -1);
   ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));

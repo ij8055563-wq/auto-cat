@@ -1130,7 +1130,10 @@ function sitemap() {
      URLs here too, so rebuilding the scan cluster never drops them. */
   rows.push(["https://autocatsol.com/compare/", COMPARE.MODIFIED || COMPARE.TODAY, "monthly", "0.9"]);
   COMPARE.PAGES.forEach(p => rows.push(["https://autocatsol.com/compare/" + p.slug + ".html", COMPARE.MODIFIED || COMPARE.TODAY, "monthly", "0.8"]));
-  rows.push(["https://autocatsol.com/guides.html", TODAY, "monthly", "0.8"]);
+  /* The old research-library page at /guides (guides.html) is kept for its
+     inbound links but is no longer a second hub: its canonical names
+     https://autocatsol.com/guides/ (2026-12-17), so it is not listed here —
+     /guides/ is the one sitemap row for the guides cluster. */
   /* the /guides/ cluster is written by tools/build-guides-pages.js; keep its
      URLs here too, so rebuilding the scan cluster never drops them. */
   rows.push(["https://autocatsol.com/guides/", GUIDES_DATA.MODIFIED || GUIDES_DATA.TODAY, "monthly", "0.9"]);

@@ -210,7 +210,7 @@ GUIDES.forEach(function (p) {
   ok("sitemap lists guides/" + p.slug + ".html",
     sm.indexOf("<loc>https://autocatsol.com/guides/" + p.slug + "</loc>") !== -1);
 });
-ok("sitemap still lists guides.html", sm.indexOf("<loc>https://autocatsol.com/guides</loc>") !== -1);
+ok("sitemap lists only the /guides/ hub — the old guides.html canonicalizes to it and is not listed", sm.indexOf("<loc>https://autocatsol.com/guides</loc>") === -1 && lib.indexOf('rel="canonical" href="https://autocatsol.com/guides/"') !== -1);
 ok("sitemap still lists the compare hub", sm.indexOf("<loc>https://autocatsol.com/compare/</loc>") !== -1);
 ok("sitemap still lists the scan hub", sm.indexOf("<loc>https://autocatsol.com/scan/</loc>") !== -1);
 ok("sitemap is well-formed enough to close", sm.trim().endsWith("</urlset>"));

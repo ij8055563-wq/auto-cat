@@ -7,8 +7,10 @@
    under .nojekyll, so the tree IS the deployment) and found 0 broken
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
    #fragments, 0 missing; 5,188 asset references, 0 broken; 1000 sitemap
-   URLs, all served. (The sitemap is 1001 URLs since 2026-12-16, when
-   /ai.html was listed — see the exceptions below.) That result is worth nothing tomorrow unless
+   URLs, all served. (The sitemap is 1000 URLs since 2026-12-17, when the old
+   /guides row was dropped: guides.html is the research-library page kept for
+   its inbound links, and its canonical now names the /guides/ hub — see the
+   exceptions below.) That result is worth nothing tomorrow unless
    something keeps re-checking it, because every page family here is
    written by a builder and every builder is one edit away from emitting
    a link that goes nowhere. This file is that something: the audit's
@@ -30,7 +32,8 @@
         the page's own URL, written without the .html extension since
         2026-12-17 (Cloudflare Pages answers /x.html with a 308 to /x), and
         a directory written with its trailing "/".
-        Two pages are exempt on purpose (see the exceptions below).
+        Two pages carry no canonical and one names the hub it duplicates
+        (see the exceptions below).
 
      4. Social images. Every page carries an og:image and it resolves to a
         real file; every twitter:image that is declared resolves too
@@ -46,7 +49,7 @@
         manifest, alternate) resolves; an <img> whose src is a same-site
         file is an image file, not an HTML page behind an image tag.
 
-     7. sitemap.xml. 1001 <loc> entries, no duplicates, every one served
+     7. sitemap.xml. 1000 <loc> entries, no duplicates, every one served
         here, every one agreeing with its page's canonical and none of
         them noindex; and every indexable page on disk is listed.
 
@@ -68,6 +71,13 @@
        only by following a link. The Product Hunt launch points at it, so
        it was listed with lastmod 2026-12-16 — and that is pinned here, so
        a later edit cannot quietly drop it again.
+     - guides.html is the old research-library page at /guides (67,721 B),
+       kept in the tree for its 371 inbound links and the 13 test files that
+       read it. Two guide hubs existed (guides.html and guides/index.html,
+       both self-canonical and both in the sitemap) until 2026-12-17: now
+       guides.html's rel=canonical and og:url name https://autocatsol.com/guides/,
+       its sitemap row is gone, and only the /guides/ hub is listed. The
+       location is pinned below so a rebuild cannot quietly revert it.
 
    Anywhere else, a new canonical problem, a new sitemap mismatch or a
    new broken link fails this file rather than shipping.
@@ -85,7 +95,7 @@ const assert = require("node:assert/strict");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const HOST = "autocatsol.com";
-const SITEMAP_SIZE = 1001;
+const SITEMAP_SIZE = 1000;
 
 /* Directories that hold HTML but publish no page: the test suite, the
    builders, the MCP server, the CLI, the GitHub Action and packed asset
@@ -96,7 +106,11 @@ const PAGE_SKIP_DIRS = new Set(["node_modules", ".git", ".github", "tests", "too
 /* Documented exceptions — see the header. Keyed by repository path. */
 const NO_CANONICAL = new Set(["404.html", "embed.html"]);
 const SITEMAP_CANONICAL_DIFFERS = new Set(["embed.html"]);
-const SITEMAP_MAY_OMIT = new Set([]);
+/* guides.html canonicalizes to the /guides/ hub since 2026-12-17 (the two
+   guide hubs no longer compete), and its sitemap row was removed; it is not
+   noindex, so it is exempt from "every indexable page is listed". */
+const CANONICAL_NAMES = new Map([["guides.html", SITE + "/guides/"]]);
+const SITEMAP_MAY_OMIT = new Set(["guides.html"]);
 
 /* ---------- the tree ---------- */
 
@@ -416,7 +430,7 @@ async function runAudit() {
   }
 
   for (const p of pages) {
-    const expect = selfUrl(p.file);
+    const expect = CANONICAL_NAMES.get(p.file) || selfUrl(p.file);
     if (p.canonical.length === 0) {
       if (!NO_CANONICAL.has(p.file)) canonicalProblems.push({ page: p.file, issue: "no canonical", expect });
       continue;
@@ -572,7 +586,7 @@ test("an <img> pointing at this site points at an image", async () => {
   nothing(a.notAnImage, "img src is not an image file");
 });
 
-test("sitemap.xml lists 1001 URLs, all served, all canonical, none noindex", async () => {
+test("sitemap.xml lists 1000 URLs, all served, all canonical, none noindex", async () => {
   const a = await audit();
   assert.equal(a.locs.length, SITEMAP_SIZE, "sitemap.xml holds " + a.locs.length + " URLs, not " + SITEMAP_SIZE);
   nothing(a.duplicateLocs.map(loc => ({ loc })), "sitemap entries are duplicated");
@@ -596,4 +610,10 @@ test("the documented exceptions are still what the header says", async () => {
   const landing = a.byFile.get("ai.html");
   assert.ok(landing, "ai.html is gone");
   assert.ok(a.locs.includes(SITE + "/ai"), "ai.html left the sitemap — it was listed on 2026-12-16 and the header says so");
+
+  const library = a.byFile.get("guides.html");
+  assert.ok(library, "guides.html is gone");
+  assert.equal(library.canonical[0], SITE + "/guides/", "guides.html canonical must name the /guides/ hub");
+  assert.ok(!a.locs.includes(SITE + "/guides"), "/guides is back in the sitemap — it would compete with /guides/");
+  assert.ok(a.locs.includes(SITE + "/guides/"), "/guides/ left the sitemap");
 });

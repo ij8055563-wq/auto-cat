@@ -4,7 +4,7 @@
 
 No paywall. No sign-up. No wallet connection. Every number comes from free public APIs and is read client-side.
 
-The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — inside an AI client through **`autocat-mcp`**, a free read-only MCP server for Claude Desktop, Cursor and Windsurf — and behind the page sits a static site of **1001 indexed pages**.
+The same reads also run in a terminal — **`autocat-scan` CLI v1.0.0**, one command, zero dependencies — inside an AI client through **`autocat-mcp`**, a free read-only MCP server for Claude Desktop, Cursor and Windsurf — and behind the page sits a static site of **1000 indexed pages**.
 
 **[▶ Open the live 176-tool terminal → autocatsol.com](https://autocatsol.com/)**
 
@@ -91,9 +91,9 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 | 🧪 **Live 19 lab (100 tools)** | Ten searchable suites of ten, one CA lighting all of them. | 🔬 Token forensics · 💧 Liquidity & pool depth · 📈 Momentum & volume · 🐋 Whale & wallet behaviour · 🛡️ Security & contract guard · 🧮 Trading & execution math · 🎯 Valuation & mcap targets · ⚡ Solana network & microstructure · 🧯 Portfolio & risk control · 📤 Export, alerts & benchmarks |
 | 🤖 **Telegram bot (30 commands)** | The same reads in chat, no browser. | `/check`, `/analyze`, `/signal`, `/whale`, `/meta`, `/graduating`, `/wallet`, `/rent`, `/trending`, `/call`, `/ask`, `/links` |
 
-## The static site behind the terminal — 1001 pages
+## The static site behind the terminal — 1000 pages
 
-`sitemap.xml` lists **1001 pages**, all static, no build step:
+`sitemap.xml` lists **1000 pages**, all static, no build step:
 
 | Family | Pages | What it is |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ diff fallbacks are in [`action/README.md`](action/README.md).
 
 ## What it does
 
-AutoCat is a static site — the terminal page, 1001 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
+AutoCat is a static site — the terminal page, 1000 indexed pages around it, a Telegram bot and the `autocat-scan` CLI — that turns public Solana data into a readable receipt for any token or wallet. You paste a contract address or a wallet address; the page fetches the public report, the market tape and the on-chain history, and draws it.
 
 | Tool | What you get |
 | --- | --- |

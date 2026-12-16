@@ -242,7 +242,7 @@ ok("the ItemList counts one hundred and fifteen", (() => {
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 1001 URLs", (sitemap.match(/<loc>/g) || []).length === 1001,
+ok("sitemap.xml holds 1000 URLs", (sitemap.match(/<loc>/g) || []).length === 1000,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH9.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "</loc>", "g")) || []).length === 1));

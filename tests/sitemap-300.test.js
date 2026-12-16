@@ -77,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1001 URLs", locs.length === 1001, locs.length);
+ok("sitemap has exactly 1000 URLs", locs.length === 1000, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -132,9 +132,13 @@ except the number.
 
    What is still deliberately outside the index and so outside the sitemap:
    the holder announcement, holders/index.html, which describes a feature
-   that is not switched on yet, and 404.html, the error page GitHub Pages
+   that is not switched on yet, 404.html, the error page GitHub Pages
    serves for an address that does not exist — it carries noindex,follow on
-   purpose. Neither may ever be added to the sitemap, which now holds 1001
+   purpose — and guides.html, the old research-library page at /guides:
+   since 2026-12-17 its canonical names the /guides/ hub (its title,
+   og:url and canonical all defer to https://autocatsol.com/guides/), and
+   its sitemap row was removed so the two guide hubs no longer compete.
+   None of them may ever be added to the sitemap, which now holds 1000
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -154,7 +158,7 @@ except the number.
    URLs — the number twenty test files and the 4408 note both assume. */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
-const NON_INDEXED = new Set(["holders/index.html", "404.html"].concat(LANG_ROOTS));
+const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html"].concat(LANG_ROOTS));
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 /* the twelve language doors exist, are noindex,follow, and stay out of the
@@ -596,4 +600,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1001 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1000 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
