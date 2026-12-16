@@ -566,8 +566,8 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Free Solana & Developer Guides: " + GUIDES.length + " Checklists, No Wallet | AutoCat";
-  const desc = "Forty-two free, in-depth guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows — PDF, JWT, cron, JSON/CSV, diffs, SQL, WCAG contrast and hashing. No sign-up, no wallet connection.";
+  const title = "Solana and Developer Guides: " + GUIDES.length + " Free Checklists | AutoCat";
+  const desc = GUIDES.length + " free guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows for PDF, JWT, cron, JSON, SQL and hashing.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [

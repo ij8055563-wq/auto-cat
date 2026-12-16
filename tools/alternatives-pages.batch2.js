@@ -167,8 +167,8 @@ const SECOND = [
   {
     slug: "image-compressor-no-upload",
     key: "TinyPNG & iLoveIMG",
-    title: "Compress Images Without Uploading — JPG, PNG, WebP, Free",
-    desc: "Shrink and resize JPG, PNG and WebP photos in your browser, see the exact before and after bytes, and compare with TinyPNG's 20 images of 5 MB and iLoveIMG's 30 files of 200 MB free caps.",
+    title: "Compress Images in the Browser — JPG, PNG, WebP",
+    desc: "Shrink and resize JPG, PNG and WebP photos in the browser, see the exact before and after bytes, and compare TinyPNG's 20-image and iLoveIMG's 30-file caps.",
     keywords: "image compressor no upload, compress jpg without uploading, reduce image size online free, tinypng alternative, iloveimg alternative, compress png in browser, resize photo offline",
     eyebrow: "Alternatives · Images",
     h1: "Shrink the photo where it already sits",

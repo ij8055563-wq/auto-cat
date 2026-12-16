@@ -228,8 +228,8 @@ const PAGES2 = [
   {
     slug: "phantom-vs-solflare-vs-backpack",
     key: "Phantom",
-    title: "Phantom vs Solflare vs Backpack: Which Wallet (2026)",
-    desc: "Phantom, Solflare and Backpack compared in 2026 on chains, hardware support, swaps and recovery — plus the free, wallet-free research to run first.",
+    title: "Phantom vs Solflare vs Backpack: Which to Pick",
+    desc: "Phantom, Solflare and Backpack compared in 2026 on chains, hardware support, swaps and recovery, plus the free, wallet-free research to run before you choose.",
     keywords: "phantom vs solflare, backpack vs phantom, best solana wallet, solflare wallet, phantom wallet, solana wallet comparison",
     eyebrow: "Comparison · Wallets",
     crumbLast: "Phantom vs Solflare vs Backpack",

@@ -33,8 +33,8 @@ const PAGES4 = [
   {
     slug: "dextools-alternative",
     key: "DEXTools",
-    title: "DEXTools Alternative: A Free Solana Read, No Wallet",
-    desc: "A free DEXTools alternative for Solana: the DEXTscore is a composite, so AutoCat prints the parts — mint authority, bundle, pool depth — with no wallet or sign-up.",
+    title: "DEXTools Alternative: Free Mint and Bundle Read",
+    desc: "A free DEXTools alternative for Solana: the DEXTscore is one composite number, so AutoCat prints the parts — mint authority, bundle, pool depth — no wallet.",
     keywords: "dextools alternative, free dextools, dextscore, dextools vs autocat, free solana token analysis, check token without wallet, dextools pricing alternative",
     eyebrow: "Comparison · Free alternative",
     relatedHead: "DEXTools: the multi-chain chart",

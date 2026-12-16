@@ -195,8 +195,8 @@ const NINTH_A = [
   {
     slug: "market-cap-calculator",
     key: "CoinGecko & CoinMarketCap APIs",
-    title: "Crypto Market Cap Calculator — Price × Circulating Supply",
-    desc: "Work out a token's market cap from price and circulating supply, and see what full dilution implies — beside the CoinGecko and CoinMarketCap APIs that return the number for a key and a credit budget.",
+    title: "Crypto Market Cap Calculator — Price × Supply",
+    desc: "Work out a token's market cap from price and circulating supply, see what full dilution implies, and compare the CoinGecko and CoinMarketCap APIs behind it.",
     keywords: "market cap calculator crypto, calculate market cap from price, circulating supply times price, market cap formula, coinmarketcap api alternative, coingecko api credits",
     eyebrow: "Alternatives · Market cap",
     h1: "Market cap is two numbers multiplied — and one of them is a choice",

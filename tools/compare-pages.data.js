@@ -250,8 +250,8 @@ const PAGES = [
   {
     slug: "dexscreener-tools-alternative",
     key: "DexScreener",
-    title: "DexScreener Alternative: Free Bundles & Slippage",
-    desc: "DexScreener shows the chart. AutoCat adds what the chart leaves out — bundle X-ray, whale clusters, a pool-depth ladder, slippage math and 176 free tools, no wallet.",
+    title: "DexScreener Alternative: Bundles and Slippage",
+    desc: "DexScreener shows the chart; AutoCat adds what it leaves out — a bundle X-ray, whale clusters, a pool-depth ladder and slippage math, with no wallet.",
     keywords: "dexscreener alternative tools, dexscreener bundle detector, solana slippage calculator, pool depth ladder, free solana chart analysis",
     eyebrow: "Comparison · Companion screen",
     h1: "A DexScreener companion: the analysis the chart leaves out",

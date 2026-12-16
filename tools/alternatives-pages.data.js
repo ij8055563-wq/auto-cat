@@ -120,8 +120,8 @@ const FIRST = [
   {
     slug: "json-formatter-no-upload",
     key: "JSONFormatter.org & JSONLint",
-    title: "JSON Formatter With No Upload — Private, Offline, Free",
-    desc: "Format, validate, minify and sort JSON in your browser with line and column errors and no account — and why JSONFormatter.org's Save Online and JSONLint's ad stack are the parts to check.",
+    title: "JSON Formatter, No Upload — Validate and Minify",
+    desc: "Format, validate and minify JSON in the browser with line and column errors, and see what JSONFormatter.org's Save Online and JSONLint's ad stack do with it.",
     keywords: "json formatter no upload, private json formatter, json validator offline, jsonformatter alternative, jsonlint alternative, format json without uploading, json formatter no sign up",
     eyebrow: "Alternatives · JSON",
     h1: "A JSON formatter that never asks where your data goes",
@@ -202,8 +202,8 @@ const FIRST = [
   {
     slug: "unix-timestamp-converter",
     key: "EpochConverter",
-    title: "Unix Timestamp Converter — Seconds to Date, Any Zone, Free",
-    desc: "Convert Unix time to a date and back in seconds, milliseconds, microseconds or nanoseconds, across eight named zones or your own — with the digits that tell a seconds value from a millisecond one.",
+    title: "Unix Timestamp Converter — Epoch to Date and Back",
+    desc: "Convert Unix time to a date and back in seconds, milliseconds, microseconds or nanoseconds, across eight zones, with the digit count that separates units.",
     keywords: "unix timestamp converter, epoch converter, epoch to date, timestamp to date, unix time milliseconds, epochconverter alternative, convert unix time online",
     eyebrow: "Alternatives · Unix time",
     h1: "Unix time, converted without leaving the tab",

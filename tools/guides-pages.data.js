@@ -41,7 +41,7 @@ const GUIDES = [
     key: "Bundler detection",
     short: ["Spot a Solana bundler", "Six on-chain signals, in the order they show up"],
     title: "Spot a Solana Bundler: 6 Free On-Chain Checks",
-    desc: "Six on-chain signals that expose a Solana bundle — same-slot buys, shared funders, identical bags, insider networks, first sells and LP — and how to check each one free.",
+    desc: "Six on-chain signals that expose a Solana bundle — same-slot buys, shared funders, identical bags, insider networks, first sells, LP — and how to check each.",
     keywords: "how to spot solana bundler, solana bundle check, bundled wallets solana, solana sniper wallets, bundle detection solana, solana token launch bundle",
     eyebrow: "Guide 01 · Launch forensics",
     h1: "How to spot a Solana bundler",
