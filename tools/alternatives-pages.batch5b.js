@@ -254,8 +254,8 @@ const FIFTH_B = [
   {
     slug: "color-converter-online",
     key: "W3Schools & WebAIM",
-    title: "Color Converter — HEX, RGB, HSL and WCAG Contrast, Free",
-    desc: "Convert HEX, RGB and HSL in both directions as you type, keep the alpha, read a WCAG AA and AAA contrast verdict on real text, and copy an eleven-step palette as CSS.",
+    title: "Colour Converter: HEX, RGB, HSL and a WCAG Verdict",
+    desc: "Type in any of HEX, RGB or HSL and read the other two with alpha kept, plus the contrast ratio against real text: 4.5:1 passes AA, 7:1 passes AAA, 3:1 large.",
     keywords: "color converter, hex to rgb, rgb to hsl, hex to hsl converter, wcag contrast checker, accessible color contrast, colour palette generator css, color picker online",
     eyebrow: "Alternatives · Colour",
     h1: "The colour in all three notations, and whether it can be read",

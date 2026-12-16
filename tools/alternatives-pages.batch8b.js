@@ -265,8 +265,8 @@ const EIGHTH_B = [
   {
     slug: "resize-image-online",
     key: "iLoveIMG & Squoosh",
-    title: "Resize an Image to an Exact Width, No Upload",
-    desc: "Scale a photo to 1280 px, 800 px or an exact width, pick the format and quality, and keep the file on your disk — beside iLoveIMG's bulk resize and Squoosh's local encoder.",
+    title: "Resize a Photo to 1280 px or an Exact Width",
+    desc: "Six width presets from 2560 to 320 px, an exact-pixel field, JPEG, WebP or PNG out with a quality slider, and a queue. The image never leaves the tab.",
     keywords: "resize image online, resize image to 1280, resize photo without uploading, image resizer no sign up, change image dimensions, scale a photo for the web, resize png exact size",
     eyebrow: "Alternatives · Image resize",
     h1: "The photo is 4032 px wide. The page needs 1280.",
@@ -344,8 +344,8 @@ const EIGHTH_B = [
   {
     slug: "random-string-generator",
     key: "RANDOM.ORG & Generate-Random.org",
-    title: "Generate an API Key Longer Than 32 Characters",
-    desc: "Draw a random string of 32, 64 or 128 characters from the character sets you switch on — beside RANDOM.ORG's 32-character cap and Generate-Random's token generators.",
+    title: "Random String to 128 Characters, Drawn in the Tab",
+    desc: "Draw an API key, salt or session ID up to 128 characters: 32 bytes is 43 base64url or 64 hex characters, and RANDOM.ORG stops its own draw at 32.",
     keywords: "random string generator, api key generator, generate a webhook secret, long random string, random token generator, crypto random string online, 64 character random string",
     eyebrow: "Alternatives · Random strings",
     h1: "A secret long enough to be a secret",

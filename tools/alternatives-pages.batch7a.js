@@ -31,8 +31,8 @@ const SEVENTH_A = [
   {
     slug: "json-minifier-no-upload",
     key: "JSONFormatter.org & CodeBeautify",
-    title: "JSON Minifier — Shrink a Payload in the Tab, No Upload",
-    desc: "Compact a JSON document to one line, sort its keys and see the byte count fall, in a page that keeps no copy — and what the two big JSON sites do with the document you paste there.",
+    title: "JSON Minifier: One Line, Sorted Keys, No Upload",
+    desc: "Compact a JSON document to one line, sort its keys and watch the byte count fall, in a page that keeps no copy of what you paste and asks for no file URL.",
     keywords: "json minifier, minify json online, compact json, remove whitespace from json, json minify no upload, json size reduce, jsonminifier alternative",
     eyebrow: "Alternatives · Minifying JSON",
     h1: "The payload, not the pretty version: minify JSON where nothing keeps a copy",

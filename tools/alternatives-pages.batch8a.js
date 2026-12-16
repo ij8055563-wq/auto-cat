@@ -191,8 +191,8 @@ const EIGHTH_A = [
   {
     slug: "utm-link-decoder",
     key: "Google Campaign URL Builder & UTM.io",
-    title: "Read the UTMs in a Campaign Link — Decode and Audit",
-    desc: "Paste a campaign URL and see every utm_ parameter in a table, with the capitals, spaces and unknown keys that quietly break GA4 reports — beside a builder that only writes links.",
+    title: "Read the UTMs in a Link: Decode and Check Them",
+    desc: "Paste a campaign URL and every utm_ parameter lands in a table, with capitals, spaces, unknown keys and empty required fields flagged before they split GA4.",
     keywords: "utm decoder, check utm parameters, campaign url decoder, utm link audit, ga4 utm parameter checker, decode google analytics campaign link, utm capitals warning",
     eyebrow: "Alternatives · UTM decoding",
     h1: "The link in your inbox already has the campaign tags. What are they?",

@@ -194,8 +194,8 @@ const ELEVENTH_B = [
   {
     slug: "pyeong-to-square-meters",
     key: "unitconverters.net & Omni Calculator",
-    title: "Pyeong to Square Metres: the Unit the Big Converters Leave Out",
-    desc: "Convert pyeong to m² at 400/121, read a Korean apartment both ways, and see the 66-unit and 13-unit converters that do not list pyeong at all.",
+    title: "Pyeong to Square Metres at 400/121, Both Ways",
+    desc: "A pyeong is 400/121 m², or 3.305785, so an 84 m² Korean flat is 25.41 pyeong. The two big area converters list 66 and 13 units and neither carries pyeong.",
     keywords: "pyeong to square meters, 평 to m2, pyeong calculator, korean apartment pyeong, 84 square meters in pyeong, pyeong to square feet, 평수 계산",
     eyebrow: "Alternatives · Pyeong",
     h1: "25.4 pyeong is 84 m² — the number behind every Korean listing",
@@ -273,8 +273,8 @@ const ELEVENTH_B = [
   {
     slug: "unified-diff-patch",
     key: "Diffchecker & DiffNow",
-    title: "Make a Unified Diff or a Patch From Two Files, in the Tab",
-    desc: "Produce a .diff a reviewer can apply, not just a highlighted view: compare two versions, copy the patch and download it, beside Diffchecker's unified view and DiffNow's saved reports.",
+    title: "Unified Diff to a Patch You Can Apply With git",
+    desc: "Compare two files and download a .diff a reviewer can apply: three lines of context around each hunk, a header naming the files, and a missing-newline marker.",
     keywords: "unified diff generator, create a patch file, diff to patch, git diff format online, download .diff, compare files and export patch, patch from two texts",
     eyebrow: "Alternatives · Diff to patch",
     h1: "A diff you can read is not the same as a patch you can apply",

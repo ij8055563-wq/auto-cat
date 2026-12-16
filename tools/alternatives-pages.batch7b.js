@@ -28,8 +28,8 @@ const SEVENTH_B = [
   {
     slug: "markdown-to-html-converter",
     key: "MarkdownToHTML & StackEdit",
-    title: "Markdown to HTML — a Finished Page You Can Keep",
-    desc: "Convert Markdown into a complete HTML file with escaped raw HTML and a preview beside the source — beside a converter that asks what CSS you want next and an editor that syncs to your Drive.",
+    title: "Markdown to HTML: Escaped Output and a Full Page",
+    desc: "Paste Markdown, read the render beside it, then copy clean HTML or download a whole page. Raw HTML inside the markdown is escaped and link schemes filtered.",
     keywords: "markdown to html converter, md to html, markdown file to html page, markdowntohtml alternative, convert readme to html, markdown export html, static page from markdown",
     eyebrow: "Alternatives · Markdown to HTML",
     h1: "From a .md file to a page you can open, without a build step",
@@ -271,8 +271,8 @@ const SEVENTH_B = [
   {
     slug: "color-shades-generator",
     key: "Coolors & ColorHexa",
-    title: "Colour Shades Generator — a Ladder From One Hex",
-    desc: "Build a tint and shade ladder from a single brand colour, copy the eleven steps as CSS, and check each one for WCAG contrast — beside a palette site that puts its shade view behind Pro.",
+    title: "Colour Shades: 11 Steps From One Hex, With Ratios",
+    desc: "Type a hex and get eleven steps from near-black to near-white on one hue, each with its WCAG ratio against black and white, copyable as CSS. 4.5:1 passes AA.",
     keywords: "color shades generator, tints and shades generator, brand color palette, lighter and darker shades of a color, hex shade generator, color palette from one color, shade ladder css",
     eyebrow: "Alternatives · Colour shades",
     h1: "One brand colour, eleven usable steps, and a contrast verdict on each",
@@ -351,8 +351,8 @@ const SEVENTH_B = [
   {
     slug: "vcard-qr-code-generator",
     key: "QR Code Generator & QR TIGER",
-    title: "vCard QR Code — a Contact Card That Never Expires",
-    desc: "Put your name, phone and email behind a QR code so a scan adds you to the address book — a static code made in the tab, beside a 14-day trial and a plan where vCard codes are paid.",
+    title: "vCard QR: a Contact Card That Does Not Expire",
+    desc: "The card itself is inside the code, so a scan adds you to the address book with no page load, no trial and no renewal where a subscription makes vCards paid.",
     keywords: "vcard qr code, contact qr code generator, digital business card qr, add to contacts qr code, vcard qr no signup, qr code for contact details, static contact qr",
     eyebrow: "Alternatives · vCard QR",
     h1: "A contact card behind a square, with nothing to renew",

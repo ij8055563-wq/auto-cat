@@ -33,8 +33,8 @@ const TWELFTH_B = [
   {
     slug: "diff-checker-ignore-whitespace",
     key: "DiffNow & Diffchecker",
-    title: "A Diff That Ignores Whitespace, CRLF and Blank Lines",
-    desc: "Compare two versions of a file when only the whitespace changed — CRLF against LF, trailing spaces, a re-indent — and see where DiffNow and Diffchecker put that switch.",
+    title: "Diff That Ignores Whitespace, Case and Blank Lines",
+    desc: "Compare CRLF against LF, a re-indent or trailing spaces and see the one real change instead of a rewrite of 900 lines. Three switches, nothing uploaded.",
     keywords: "diff ignore whitespace, crlf vs lf diff, compare files ignoring whitespace, ignore line endings diff, trailing spaces diff, whitespace only change",
     eyebrow: "Alternatives · Whitespace diff",
     h1: "Every line changed, and nothing did: that is a line-ending",
@@ -197,8 +197,8 @@ const TWELFTH_B = [
   {
     slug: "utm-qr-code-generator",
     key: "Google's builder & Bitly",
-    title: "Put a UTM Link and Its QR Code in One Place",
-    desc: "Tag a campaign link, then turn the tagged link itself into a QR code — beside Google's Campaign URL Builder, which has no QR, and Bitly's free 5 links and 2 QR codes a month.",
+    title: "A UTM Tagged Link and Its QR Code in One Screen",
+    desc: "Write the campaign tags, then encode the tagged link itself as a static QR that never expires, and see why five tags past 120 characters are harder to scan.",
     keywords: "utm qr code, utm qr code generator, qr code with campaign tags, tagged link qr code, campaign qr code free, qr code utm parameters",
     eyebrow: "Alternatives · UTM QR",
     h1: "A QR code is a link with the tags baked in",
@@ -361,8 +361,8 @@ const TWELFTH_B = [
   {
     slug: "six-digit-pin-generator",
     key: "RANDOM.ORG & Bitwarden",
-    title: "Six-Digit PIN Generator Drawn in Your Own Browser",
-    desc: "Make a six-digit PIN or a one-time code with the browser's own random source, not a server draw — beside RANDOM.ORG's string generator and Bitwarden's password generator.",
+    title: "Six-Digit PIN: 1,000,000 Codes, Drawn in the Tab",
+    desc: "A six-digit PIN has a million values, about 20 bits, enough for a door and not for a bank. Draw ten at once from the browser's own source, leading zeros kept.",
     keywords: "6 digit code generator, six digit pin generator, random pin number, 4 digit pin generator, one time code generator, numeric code random",
     eyebrow: "Alternatives · PIN codes",
     h1: "A million codes, and the question is who drew yours",

@@ -187,8 +187,8 @@ const SIXTH_B = [
   {
     slug: "solana-rent-exempt-calculator",
     key: "Solana docs & getMinimumBalanceForRentExemption",
-    title: "Solana Rent-Exempt Calculator — Lamports to SOL at Today's Rate",
-    desc: "Work out the rent-exempt deposit an account needs at the rate mainnet is charging today, with the SIMD-0437 rate history beside it, and convert lamports to SOL in both directions.",
+    title: "Solana Rent-Exempt: (128 + Bytes) × Today's Rate",
+    desc: "The minimum balance an account needs at the rate mainnet charges today, 2,575 lamports a byte, with the SIMD-0437 steps beside it and lamports read as SOL.",
     keywords: "solana rent exempt, lamports to sol calculator, rent exempt minimum solana, solana account rent calculator, lamports converter, solana rent rate simd-0437",
     eyebrow: "Alternatives · Solana rent",
     h1: "The deposit an account needs — at the rate that is live now",

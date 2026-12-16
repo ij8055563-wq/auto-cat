@@ -378,8 +378,8 @@ const FOURTH = [
   {
     slug: "csv-to-json-online",
     key: "TableConvert & ConvertCSV.com",
-    title: "CSV to JSON Online — Rows, Quotes and Where They Go",
-    desc: "Convert a CSV export to JSON, or JSON back to CSV, with quoted commas and line breaks parsed properly and a table preview before you copy — no 10 MB rule, no upload, both directions.",
+    title: "CSV to JSON and Back, With RFC 4180 Quoting",
+    desc: "Convert a CSV export to JSON or JSON back to CSV in the tab, with quoted commas and line breaks parsed by RFC 4180, a table preview, and no 10 MB upload rule.",
     keywords: "csv to json online, convert csv to json, json to csv converter, tableconvert alternative, convertcsv alternative, csv to json no upload, csv quotes line breaks, csv json converter free",
     eyebrow: "Alternatives · CSV",
     h1: "A CSV export is a customer list. Convert it where it was exported",

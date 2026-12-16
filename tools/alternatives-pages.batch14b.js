@@ -19,8 +19,8 @@ const FOURTEENTH_B = [
   {
     slug: "utm-parameters-list",
     key: "Google's Campaign URL Builder & Analytics Help",
-    title: "UTM Parameters: Five, Six, and Which One Is Required",
-    desc: "Google's builder offers six UTM fields and its own Analytics help lists five. Here is what each parameter does, which two are required, and a link built and read back in the tab.",
+    title: "UTM Parameters: Six Fields, Two of Them Required",
+    desc: "What each of the six utm_ parameters does, why Analytics help lists five and the builder six, which are required, and a link built and read back in the tab.",
     keywords: "utm parameters, utm parameters list, utm_source utm_medium utm_campaign, utm_id parameter, five utm parameters, utm parameter examples",
     eyebrow: "Alternatives · UTM parameters",
     h1: "Six boxes on the builder, five in the documentation, two that are required",
@@ -100,8 +100,8 @@ const FOURTEENTH_B = [
   {
     slug: "token-unlock-calculator",
     key: "Tokenomist & CoinGecko",
-    title: "What a Token Unlock Does to the Position You Hold",
-    desc: "A 200M unlock over twelve months is 3.8M tokens a week, and if the market cap stays flat the price falls by the share the float grew. Work out the emission and the price it implies.",
+    title: "Token Unlock: 200M a Year Is 3.8M a Week",
+    desc: "A 400M float releasing 200M over twelve months issues about 3.8M a week, and half again as much supply is a 33% lower price if the market cap stands still.",
     keywords: "token unlock calculator, token unlock schedule, vesting unlock calculator, unlock dilution, circulating supply unlock, token emission calculator",
     eyebrow: "Alternatives · Token unlocks",
     h1: "The unlock is on a calendar; the dilution is arithmetic",
@@ -183,8 +183,8 @@ const FOURTEENTH_B = [
   {
     slug: "five-minute-timer",
     key: "vClock & TomatoTimers",
-    title: "Five Minute Timer: 300 Seconds, a Beep and a Task",
-    desc: "A five-minute countdown that beeps at zero, keeps the task you are doing in a list, and needs no account — beside vClock's hour-minute-second timer and TomatoTimers' free pomodoro.",
+    title: "Five-Minute Timer: 300 Seconds and a Task List",
+    desc: "A 300-second countdown that beeps at zero and counts the block against the task you typed before starting, with no account and no 25-minute rhythm imposed.",
     keywords: "5 minute timer, five minute timer, 5 min countdown, five minute countdown online, timer 5 minutes no signup, short countdown timer",
     eyebrow: "Alternatives · Five-minute timer",
     h1: "Three hundred seconds, and one thing to do in them",

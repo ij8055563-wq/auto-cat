@@ -113,8 +113,8 @@ const THIRTEENTH_B = [
   {
     slug: "fully-diluted-market-cap-stock",
     key: "StockAnalysis & CompaniesMarketCap",
-    title: "Fully Diluted Market Cap for a Stock, From the Share Count",
-    desc: "A listed company's market cap is on every screener. The fully diluted one, with options, RSUs and convertibles counted, is arithmetic on two numbers most pages never put side by side.",
+    title: "Fully Diluted Market Cap: Price Times Every Share",
+    desc: "Market cap counts the shares that exist; the fully diluted one counts options, restricted stock and convertibles too. Two counts, two valuations, one screen.",
     keywords: "fully diluted market cap, shares outstanding market cap, diluted shares outstanding, market cap per share, stock market cap from shares, diluted share count",
     eyebrow: "Alternatives · Diluted market cap",
     h1: "Two share counts, two valuations, and only one of them is on the screen",
@@ -355,8 +355,8 @@ const THIRTEENTH_B = [
   {
     slug: "markdown-cheat-sheet",
     key: "Markdown Guide & GitHub Docs",
-    title: "Markdown Cheat Sheet You Can Paste Into and Watch",
-    desc: "Every element worth knowing — headings, tables, task lists, what GitHub supports and what it does not — with the source beside the render, so the syntax is tested rather than memorised.",
+    title: "Markdown Cheat Sheet: 21 Elements You Can Test",
+    desc: "Ten basic elements and eleven extended ones, with the source beside the render so each syntax is tested, not memorised. Footnotes stay a Pandoc extra.",
     keywords: "markdown cheat sheet, markdown syntax reference, gfm cheat sheet, markdown table syntax, markdown task list syntax, markdown quick reference",
     eyebrow: "Alternatives · Markdown cheat sheet",
     h1: "A cheat sheet is a table you have to test to trust",

@@ -24,8 +24,8 @@ const SIXTH_C = [
   {
     slug: "file-checksum-sha256-no-upload",
     key: "emn178 online-tools & sha256sum",
-    title: "SHA-256 File Checksum Without Uploading — Verify a Download",
-    desc: "Drop a downloaded file, read its SHA-256, SHA-1 or SHA-512 digest in the tab, and paste the checksum the site published to get a match or a mismatch — no upload, no account.",
+    title: "SHA-256 of a File in the Tab, With a Compare Box",
+    desc: "Drop a downloaded file and read its SHA-256, SHA-1 or SHA-512 in hex or Base64, then paste the published digest and read match or mismatch. Nothing uploaded.",
     keywords: "sha256 checksum, verify file hash, file checksum without uploading, sha256 online no upload, verify a download checksum, hash a file in browser",
     eyebrow: "Alternatives · File checksums",
     h1: "Check the download where the file already is",
@@ -106,8 +106,8 @@ const SIXTH_C = [
   {
     slug: "webp-converter-no-upload",
     key: "CloudConvert & Convertio",
-    title: "PNG to WebP Converter Without Uploading — Convert and Resize",
-    desc: "Convert a PNG, JPG or AVIF to WebP in the browser, resize it while you do, and see the new file size in bytes before you download — with no 10-a-day credit counter and no upload.",
+    title: "PNG to WebP in the Tab, Resized in the Same Pass",
+    desc: "Convert a PNG, JPG or AVIF to WebP without an upload, resize it in the same pass and read the new size in bytes before you download. No 10-a-day credits.",
     keywords: "png to webp, convert image to webp, webp converter no upload, jpg to webp online, resize image and convert webp, image format converter free",
     eyebrow: "Alternatives · WebP conversion",
     h1: "Convert to WebP and resize in the same pass",

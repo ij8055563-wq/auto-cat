@@ -191,8 +191,8 @@ const TENTH_B = [
   {
     slug: "markdown-table-generator",
     key: "TablesGenerator & TableConvert",
-    title: "Markdown Table Generator — Paste a Spreadsheet, Copy GFM Syntax",
-    desc: "Turn spreadsheet cells into a GitHub-flavoured Markdown table with the pipes and the alignment row right, and compare TablesGenerator's editor with TableConvert's 30+ formats.",
+    title: "Markdown Table Generator: Pipes and an Align Row",
+    desc: "Paste cells from a spreadsheet and copy a GitHub-flavoured table with the pipes, the dash row and the colons that set alignment, plus a stray-pipe preview.",
     keywords: "markdown table generator, gfm table, markdown table from excel, pipe table generator, markdown table alignment, table to markdown converter",
     eyebrow: "Alternatives · Markdown tables",
     h1: "A Markdown table is one blank line and one escaped pipe away from plain text",

@@ -356,8 +356,8 @@ const TENTH_A = [
   {
     slug: "business-days-calculator",
     key: "Calculator.net & timeanddate",
-    title: "Business Days Calculator — Weekdays Between Two Dates, Holidays Apart",
-    desc: "Count the working days between two dates, with the weekend days split out and holidays taken off, beside Calculator.net's day counter and timeanddate's country holiday calendars.",
+    title: "Business Days Between Two Dates, Holidays Off",
+    desc: "Count the weekdays between two dates, with weekend days split out and holidays taken off. December 2026 has 23 weekdays and 8 weekend days to start from.",
     keywords: "working days calculator, working days between dates, count weekdays, networkdays calculator, business days from today, holidays between two dates",
     eyebrow: "Alternatives · Business days",
     h1: "December 2026 has 23 weekdays — the holidays are the part a calendar cannot guess",

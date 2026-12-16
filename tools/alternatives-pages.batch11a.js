@@ -196,8 +196,8 @@ const ELEVENTH_A = [
   {
     slug: "uuid-validator",
     key: "Online Developer Tool & parseformat",
-    title: "UUID Validator: Version, Variant and the Digits That Decide",
-    desc: "Check whether a string is a real UUID, which version the 13th digit claims and whether the variant bits agree — beside two browser validators and the bit rules in RFC 9562.",
+    title: "UUID Validator: Version, Variant and the 16 Bytes",
+    desc: "Check the 8-4-4-4-12 layout, then the version digit and the 8, 9, a or b variant RFC 9562 requires, and read the identifier's 16 bytes as hex and as Base64.",
     keywords: "uuid validator, validate uuid, is this a valid uuid, guid validator, uuid version checker, uuid variant bits, check uuid format",
     eyebrow: "Alternatives · UUID validation",
     h1: "Thirty-six characters, and two of them decide what kind of UUID it is",
