@@ -480,8 +480,8 @@ ${footerNav()}
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/compare/";
-  const title = "Free Solana Tool Alternatives: 31 Comparisons, No Wallet | AutoCat";
-  const desc = "Thirty-one side-by-side comparisons — RugCheck, Birdeye, DexScreener, DEXTools, Bubblemaps, GeckoTerminal, Solscan, Jupiter Terminal, SolSniffer, Nansen, Cielo, bot, wallet and launchpad pages — against AutoCat's 176 free tools. No sign-up, no wallet connection.";
+  const title = "31 Solana Tool Comparisons: RugCheck to Nansen | AutoCat";
+  const desc = "31 comparisons of RugCheck, Birdeye, DexScreener, DEXTools, Bubblemaps, Solscan, Jupiter and Nansen against AutoCat's 176 tools. No wallet, no account.";
   const ld = {
     "@context": "https://schema.org",
     "@graph": [

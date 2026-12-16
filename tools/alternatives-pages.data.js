@@ -580,8 +580,8 @@ const SHORT = {
 /* The hub's own copy. The table is the one screen that answers the whole
    question: which free cap the incumbent has, and where the work moves to. */
 const HUB = {
-  title: "Free Alternatives With No Upload and No Sign-Up | AutoCat",
-  desc: "One hundred and fifteen free alternatives to the tools that make you upload, sign up or hold an API key: PDF, splitting one, JSON, keys sorted, diffs, cron, images, Base64, Markdown, passwords, hashes, calories, colours, QR, UTM codes, JWT expiry, market cap, APY, VAT, Excel cells, a car payment, a pool fee, a token unlock, an ISO date, a phone pattern and more — each with the incumbent's real cap.",
+  title: "115 Free Alternatives With No Upload or Sign-Up | AutoCat",
+  desc: "115 alternatives to tools that force an upload or an account — PDF merge, JSON, images, Base64, passwords, QR, JWT, APY and VAT, each with its real cap.",
   h1: "One hundred and fifteen jobs finished in the tab, with no account and nothing uploaded",
   lede: "Every page here was written from one question: when the free tier says 5 MB, 20 images a session, two tasks a day, three unlock events a month, 32 characters a string or one API key per account, what is the thing you are actually giving up? These one hundred and fifteen comparisons answer it with the numbers each vendor publishes, credit the tool where it is still better, and show the free AutoCat page that does the same job inside your browser. No account, no wallet, nothing uploaded.",
   matrixHead: "The one hundred and fifteen jobs, the incumbent's free cap, and where the work moves",
