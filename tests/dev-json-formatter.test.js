@@ -96,11 +96,22 @@ const abs = Array.from(new Set(Array.from(html.matchAll(/https?:\/\/[^\s"'<>)]+/
 const DESK_URLS = ["https://t.me/solana_trojanbot?start=r-00junjne4u5",
   "https://gmgn.ai/?ref=jE7Ondch", "https://web3.okx.com/join/AUTOCAT",
   "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link"];
+/* 2026-12-17: every /dev/ page now ends in the Telegram bot CTA block —
+   two links to the bot (`?start=web_dev` and `?startgroup=true`) — so that
+   host is expected too; the tag budget and the block are the same ones the
+   /dev/ hub prints. This is a link a visitor clicks, not a resource the page
+   fetches, so the "no off-site request" promise below is untouched. */
+const BOT_URLS = "https://t.me/autocat_sol_ai_bot";
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
   u.indexOf("https://acceptable.a-ads.com") !== 0 &&
+  u.indexOf(BOT_URLS) !== 0 &&
   DESK_URLS.indexOf(u) === -1);
-ok("no off-site resource URL beyond the AdSense tag, the sponsor row and the four desks", offSite.length === 0, offSite.slice(0, 5));
+ok("no off-site resource URL beyond the AdSense tag, the sponsor row, the four desks and the bot CTA", offSite.length === 0, offSite.slice(0, 5));
+ok("the bot CTA block is on the page with both buttons",
+  html.indexOf(BOT_URLS + "?start=web_dev") !== -1 &&
+  html.indexOf(BOT_URLS + "?startgroup=true") !== -1 &&
+  (html.match(/data-tgbot/g) || []).length === 2);
 ok("the four desks are on the page", DESK_URLS.every(u => html.indexOf(u) !== -1));
 ok("the one off-site request the page makes is the sponsor frame",
   html.indexOf("//acceptable.a-ads.com/2464504/") !== -1);
