@@ -566,7 +566,7 @@ function intlCards() {
 /* ---------------- the hub ---------------- */
 function hub() {
   const url = SITE + "/guides/";
-  const title = "Solana and Developer Guides: " + GUIDES.length + " Free Checklists | AutoCat";
+  const title = "Solana and Developer Guides: " + GUIDES.length + " Long-Form Reads | AutoCat";
   const desc = GUIDES.length + " free guides: Solana risk checks for bundles, honeypots, LP and slippage, plus developer workflows for PDF, JWT, cron, JSON, SQL and hashing.";
   const ld = {
     "@context": "https://schema.org",
