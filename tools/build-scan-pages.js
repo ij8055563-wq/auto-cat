@@ -476,6 +476,62 @@ ${FT_LINKS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="
     </div>`;
 }
 
+/* ---------------- the Telegram bot CTA (playbook #07) ----------------
+   2026-12-17: the /scan/ shelf is the largest untapped surface on the site —
+   290 pages that a 663-visitor-a-day site draws a good share of its search
+   traffic to, none of which named the bot. One block under the related scans
+   (and above the disclaimer, so the page still ends on its "not financial
+   advice" line) hands a reader who has just read a token's public data the
+   same read inside Telegram.
+
+   Deliberate choices, all of them things a rebuild could quietly undo:
+
+     * it is NOT part of tools/footer-more.js. That line is links-only and
+       index,follow by rule (the 2026-12-10 audit), and
+       tests/internal-circulation.test.js asserts no t.me link sits in it. A
+       bot link belongs in its own block above the footer, which is what this
+       is.
+     * the tag is ?start=web_scan, never scan_web: a tag beginning with
+       scan_/check_/rug_/s_/ca_ is read as a token deep link by the bot's
+       START_SCAN_RE and never counted (playbook §2-1).
+     * data-tgbot is the marker the rest of the site uses on its bot links, so
+       the existing click bookkeeping recognises this one too.
+     * the copy is English because every page in this cluster is lang="en";
+       the playbook's Korean sample line would read as a defect here.
+     * the block carries its own marker comment and is refreshed in place, so
+       the ten hand-written pages (ORIGINAL, not written by page()) get it on
+       the next build and no page can end up with two. */
+const TG_CTA_HREF = "https://t.me/autocat_sol_ai_bot?start=web_scan";
+const TG_CTA_MARK = "<!-- ======================= TELEGRAM BOT CTA ======================= -->";
+function tgCta(sym) {
+  const what = sym ? "The same " + esc(sym) + " scan" : "The same scan";
+  return `    ${TG_CTA_MARK}
+    <section class="tg-cta" aria-label="Scan in the Telegram bot">
+      <p><b>🤖 ${what} in Telegram.</b> Paste any Solana address into the bot and it prints the same market panel and RugCheck summary in about three seconds — free, no wallet, no sign-up.</p>
+      <a class="btn primary" data-tgbot href="${TG_CTA_HREF}" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+    </section>`;
+}
+
+/* ---------------- the Telegram bot CTA above the fold (2026-12-17) ----------------
+   The bottom block only reached a reader who scrolled through the whole
+   page. This one sits right under the intro paragraph, before the live
+   market panel, so the bot is one tap from the first screen on a phone.
+   Same link and same ?start=web_scan tag as the bottom block (never a tag
+   that starts with scan_/check_/rug_/s_/ca_, which the bot reads as a token
+   deep link); data-tgbot is the site's existing click marker. It is its
+   own block with its own marker so a rebuild updates it in place and the
+   ten hand-written pages get it too, without touching the bottom block. */
+const TG_TOP_HREF = "https://t.me/autocat_sol_ai_bot?start=web_scan";
+const TG_TOP_MARK = "<!-- ======================= TELEGRAM TOP CTA ======================= -->";
+function tgTop(sym) {
+  const what = sym ? "the same " + esc(sym) + " scan" : "the same scan";
+  return `    ${TG_TOP_MARK}
+    <div class="tg-top" role="group" aria-label="Scan in Telegram">
+      <p><b>🤖 Scan in Telegram — free bot</b> Paste any Solana address and it prints ${what} in about three seconds: live market panel and RugCheck summary. No wallet, no sign-up.</p>
+      <a class="btn" data-tgbot href="${TG_TOP_HREF}" target="_blank" rel="noopener noreferrer">Scan in Telegram ↗</a>
+    </div>`;
+}
+
 /* ---------------- the three-scan block (shared by all pages) ----------------
    Playbook #286: a short "Related Solana Token Scans" row above the full
    list, so every token page offers three contextual next reads instead of
@@ -651,6 +707,8 @@ function page(t) {
     <p class="lg-meta">Contract <code>${t.mint}</code> · verified against DexScreener and RugCheck on ${t.verified || "8 December 2026"} · <span data-updated>loading live numbers…</span></p>
     <p class="lg-lede">${t.lede}</p>
 
+${tgTop(t.sym)}
+
     <!-- ======================= LIVE MARKET PANEL ======================= -->
     <section class="live" aria-label="${esc(t.sym)} live market panel">
       <div class="live-head">
@@ -727,6 +785,8 @@ ${readNext(t)}
 ${relatedThree(t)}
 
 ${related(t)}
+
+${tgCta(t.sym)}
 
     <p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about ${esc(t.name)} (${esc(t.sym)}). It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify the contract address <code>${t.mint}</code> yourself before you swap. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
   </div>
@@ -909,6 +969,8 @@ ${JSON.stringify(ld, null, 2)}
     <p class="lg-meta">Updated ${longDate(TODAY)} · <span data-hub-updated>prices load in a moment</span></p>
     <p class="lg-lede">${ALL.length} tokens that get asked about most — memecoins, AI agents, DeFi and DePIN — each with its own page: live price and tape from DexScreener, a RugCheck risk summary, and a one-tap jump into the AutoCat terminal scan with the address already filled in. No wallet, no sign-up, nothing to install.</p>
 
+${tgTop()}
+
     <!-- 🔥 Popular scans today (playbook #86) — the five pages a returning
          visitor is most likely to want, one tap from the top of the hub. -->
     <div class="topscans" aria-label="Popular scans today">
@@ -935,6 +997,8 @@ ${fastTrade()}
       <h2>What this is not</h2>
       <p>None of these pages is a signal, a rating or a recommendation. RugCheck's score covers token-level hazards such as mint authority, freeze authority and LP locks; it says nothing about whether a token will go up, and a clean score on a memecoin with no product is still a memecoin with no product. Read the panel, then read the chart, then decide for yourself.</p>
     </article>
+
+${tgCta()}
 
     <p class="disclaimer-box"><b>Not financial advice.</b> Every figure on this site is free public data, printed with its source. Crypto assets are extremely volatile and you can lose everything you put in. Verify each contract address yourself before you swap. See <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy</a>.</p>
   </div>
@@ -1284,7 +1348,13 @@ ALL.forEach(t => {
   const file = path.join(SCAN, t.slug + ".html");
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, "utf8");
-  const re = /\n[ \t]*<!-- =+ RELATED SCANS =+ -->[\s\S]*?<\/section>(?=\s*\n\s*<p class="disclaimer-box">)/;
+  /* The end of the block is found by what follows it. Since 2026-12-17 the
+     disclaimer is no longer the next thing after the related list: the
+     Telegram bot CTA sits between them, and its own </section> would have
+     closed this match there — dropping the CTA on every rebuild. Either
+     neighbour is accepted, so the CTA can be moved or removed later without
+     taking the related list with it. */
+  const re = /\n[ \t]*<!-- =+ RELATED SCANS =+ -->[\s\S]*?<\/section>(?=\s*\n\s*(?:<!-- =+ TELEGRAM BOT CTA =+ -->|<p class="disclaimer-box">))/;
   if (!re.test(html)) { console.log("  ! no related block in " + t.slug + ".html"); return; }
   const next = html.replace(re, "\n" + related(t));
   if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related: " + t.slug + ".html"); }
@@ -1330,6 +1400,60 @@ ALL.forEach(t => {
 
 writeIfChanged(path.join(SCAN, "index.html"), hub());
 writeIfChanged(path.join(ROOT, "sitemap.xml"), sitemap());
+
+/* the Telegram bot CTA (playbook #07) on every page of the cluster, the ten
+   hand-written ones included: page() and hub() print it, this pass adds it to
+   the pages they do not write (ORIGINAL) and refreshes the one already there,
+   so the tag, the copy or the target can be changed in one place later on.
+   The presence check keeps a rebuild from printing it twice. */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, "utf8");
+  const re = /[ \t]*<!-- =+ TELEGRAM BOT CTA =+ -->[\s\S]*?<\/section>/;
+  let next;
+  if (re.test(html)) {
+    next = html.replace(re, function () { return tgCta(t.sym); });
+  } else {
+    const anchor = /(\n[ \t]*<p class="disclaimer-box">)/;
+    const foot = /(\n[ \t]*<footer class="lg-foot">)/;
+    if (anchor.test(html)) {
+      next = html.replace(anchor, function (m) { return "\n" + tgCta(t.sym) + "\n" + m; });
+    } else if (foot.test(html)) {
+      next = html.replace(foot, function (m) { return "\n" + tgCta(t.sym) + "\n" + m; });
+    } else {
+      console.log("  ! no CTA anchor in " + t.slug + ".html");
+      return;
+    }
+  }
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ bot CTA: " + t.slug + ".html"); }
+});
+
+/* the Telegram bot CTA above the fold, on every token page, the ten
+   hand-written ones included: page() prints it for the generated pages and
+   this pass adds it to the pages it does not write (ORIGINAL) and refreshes
+   the one already there, so the tag, the copy or the target can be changed
+   in one place later on. The presence check keeps a rebuild from printing it
+   twice; the anchor is the live-panel marker every token page carries. */
+ALL.forEach(t => {
+  const file = path.join(SCAN, t.slug + ".html");
+  if (!fs.existsSync(file)) return;
+  const html = fs.readFileSync(file, "utf8");
+  const re = /[ \t]*<!-- =+ TELEGRAM TOP CTA =+ -->[\s\S]*?<\/div>/;
+  let next;
+  if (re.test(html)) {
+    next = html.replace(re, function () { return tgTop(t.sym); });
+  } else {
+    const anchor = /(\n[ \t]*<!-- =+ LIVE MARKET PANEL =+ -->)/;
+    if (anchor.test(html)) {
+      next = html.replace(anchor, function (m) { return "\n" + tgTop(t.sym) + "\n" + m; });
+    } else {
+      console.log("  ! no top CTA anchor in " + t.slug + ".html");
+      return;
+    }
+  }
+  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ top CTA: " + t.slug + ".html"); }
+});
 
 /* ⚡ fast-trade card + footer chips on every page, the ten originals included
    (their articles are hand-written, so they are patched in place and the
