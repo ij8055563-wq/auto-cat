@@ -256,9 +256,10 @@ console.log("\n== the pages and the docs ==");
 const readme = read("README.md");
 ok("README names this guard", /dev-tool-edge-cases/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-/* 102 since 2026-12-17: guides-308 (the /guides.html -> /guides/ rule) and
-   sitemap-lastmod (every row dated by its own file's last commit). */
-ok("the suite is 102 files", testFiles.length === 102, testFiles.length);
+/* 103 since 2026-12-17: guides-308 (the /guides.html -> /guides/ rule),
+   sitemap-lastmod (every row dated by its own file's last commit) and
+   noindex-headers (the three repository files stay out of search results). */
+ok("the suite is 103 files", testFiles.length === 103, testFiles.length);
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");

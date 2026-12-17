@@ -1,0 +1,35 @@
+# Cloudflare Pages headers — https://developers.cloudflare.com/pages/configuration/headers/
+#
+# The three files below are the repository's own paperwork, not pages. The
+# deploy folder carries them because GitHub serves a repository from this
+# tree, and Cloudflare Pages uploads the same tree, so autocatsol.com answers
+# /README.md with text/markdown (51 KB of build notes), /LICENSE and /CNAME
+# with application/octet-stream. A search result that lands on any of them
+# shows a visitor a file instead of the site.
+#
+# Two locks, on purpose:
+#
+#   1. robots.txt already disallows the three (added 2026-12-17, playbook
+#      "next ten" #5). That keeps a crawler from spending its budget here at
+#      all.
+#   2. This file adds X-Robots-Tag: noindex, nofollow to the same three.
+#      A disallowed address is never fetched, so Google reads this header only
+#      if the Disallow line above is ever lifted — which is exactly when it is
+#      needed: whoever reopens the address for crawling still does not get the
+#      file indexed. Crawlers that ignore robots.txt, AI fetch agents and link
+#      unfurlers read it today.
+#
+# Nothing a visitor can browse is touched: three rules, three exact paths, no
+# wildcard and nothing on "/". tests/noindex-headers.test.js pins the three
+# paths, that each one carries the header, that no other path is listed, and
+# that the same three are the ones robots.txt blocks — so a future deploy
+# cannot quietly drop this file, widen it over a real page, or drift apart
+# from robots.txt.
+/README.md
+  X-Robots-Tag: noindex, nofollow
+
+/LICENSE
+  X-Robots-Tag: noindex, nofollow
+
+/CNAME
+  X-Robots-Tag: noindex, nofollow
