@@ -208,10 +208,11 @@ ok("the ToolRun call is the page's own, once and only on the press",
   count(easy, 'window.acToolRun("password")') === 1 &&
   easy.indexOf('window.acToolRun("password")') > easy.indexOf('go.addEventListener("click"'),
   count(easy, 'window.acToolRun("password")'));
-ok("the page keeps its six plain script blocks and the shared strip",
+ok("the page keeps its seven plain script blocks, the strip and the search box",
   (easy.match(/<script([^>]*)>/g) || []).map(function (t) { return t; })
-    .filter(function (t) { return t.indexOf("ld+json") === -1 && t.indexOf("pagead2") === -1; }).length === 6 &&
-  count(easy, '<script src="/assets/js/pin-recent.js" defer></script>') === 1);
+    .filter(function (t) { return t.indexOf("ld+json") === -1 && t.indexOf("pagead2") === -1; }).length === 7 &&
+  count(easy, '<script src="/assets/js/pin-recent.js" defer></script>') === 1 &&
+  (easy.match(/src="\/assets\/js\/tool-search\.js(\?[^"]*)?" defer/g) || []).length === 1);
 ok("the twelve cards are still twelve",
   (easy.match(/<a class="card" href="/g) || []).length === 12);
 ok("no pill reuses the card class", count(block, 'class="card"') === 0);

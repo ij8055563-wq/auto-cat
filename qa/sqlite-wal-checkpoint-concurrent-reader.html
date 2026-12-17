@@ -208,7 +208,7 @@
 
     <article>
       <h2>The measurement, start to finish</h2>
-      <p>The three columns are <i>busy</i>, <i>the number of frames in the log</i>, and <i>how many were checkpointed</i>. With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, <code>PASSIVE</code> copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only <code>TRUNCATE</code> reset it to zero.</p>
+      <p>The last two columns are <i>the number of frames in the log</i> and <i>how many were checkpointed</i>. With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, <code>PASSIVE</code> copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only <code>TRUNCATE</code> reset it to zero.</p>
       <pre><code>import sqlite3, os
 con = sqlite3.connect('wal.db', isolation_level=None)
 con.execute('PRAGMA journal_mode=WAL')      # 'wal'
@@ -224,14 +224,14 @@ for i in range(1, 2001):
     con.execute('INSERT INTO t VALUES (?)', (i,))
 # rows (2001,)  wal 8,289,472 bytes</code></pre>
       <table>
-        <thead><tr><th>Checkpoint mode</th><th>Returned</th><th>WAL after</th></tr></thead>
+        <thead><tr><th>Checkpoint mode</th><th>Returned</th><th>Returned after</th><th>WAL after</th></tr></thead>
         <tbody>
-          <tr><td><code>PASSIVE</code></td><td><code>(0, 2012, 3)</code></td><td><code>8,289,472</code></td></tr>
-          <tr><td><code>FULL</code></td><td><code>(1, 2012, 3)</code></td><td><code>8,289,472</code></td></tr>
-          <tr><td><code>RESTART</code></td><td><code>(1, 2012, 3)</code></td><td><code>8,289,472</code></td></tr>
-          <tr><td><code>TRUNCATE</code></td><td><code>(1, 2012, 3)</code></td><td><code>8,289,472</code></td></tr>
-          <tr><td><code>PASSIVE</code> after the reader commits</td><td><code>(0, 2012, 2012)</code></td><td><code>8,289,472</code></td></tr>
-          <tr><td><code>TRUNCATE</code> after the reader commits</td><td><code>(0, 0, 0)</code></td><td><code>0</code></td></tr>
+          <tr><td><code>PASSIVE</code></td><td><code>(0, 2012, 3)</code></td><td>0.2 ms</td><td><code>8,289,472</code></td></tr>
+          <tr><td><code>FULL</code></td><td><code>(1, 2012, 3)</code></td><td>5,008 ms</td><td><code>8,289,472</code></td></tr>
+          <tr><td><code>RESTART</code></td><td><code>(1, 2012, 3)</code></td><td>5,008 ms</td><td><code>8,289,472</code></td></tr>
+          <tr><td><code>TRUNCATE</code></td><td><code>(1, 2012, 3)</code></td><td>5,007 ms</td><td><code>8,289,472</code></td></tr>
+          <tr><td><code>PASSIVE</code> after the reader commits</td><td><code>(0, 2012, 2012)</code></td><td>10 ms</td><td><code>8,289,472</code></td></tr>
+          <tr><td><code>TRUNCATE</code> after the reader commits</td><td><code>(0, 0, 0)</code></td><td>2 ms</td><td><code>0</code></td></tr>
         </tbody>
       </table>
 
@@ -259,7 +259,7 @@ r2.in_transaction                                          # True</code></pre>
           <tr><td><code>TRUNCATE</code></td><td>everything</td><td>yes</td><td>yes, to 0 bytes</td></tr>
         </tbody>
       </table>
-      <div class="note"><p>Every blocking mode returned immediately in this run rather than waiting: the busy handler is what would make them wait, and the default timeout in this Python build was <code>busy_timeout 5000</code> ms. They returned busy=1 because the reader was inside a transaction, not because the timeout was short.</p></div>
+      <div class="note"><p>Every blocking mode sat on the busy handler in this run: with the default <code>busy_timeout</code> of 5,000 ms, FULL, RESTART and TRUNCATE each waited about 5,008 ms before returning busy=1, and the same three returned in under a millisecond once <code>busy_timeout</code> was set to 0. The handler is what turns a blocked checkpoint into a five-second call, but it is not why the answer was busy: the reader inside a transaction is, and no timeout is long enough to outlast one.</p></div>
 
       <h2>The settings that decide how often you see it</h2>
       <p>The auto-checkpoint runs a PASSIVE checkpoint whenever the log passes 1,000 pages, which is why a database under short transactions never grows: each commit adds frames, the next one past the threshold copies them and the file is reused. Set <code>wal_autocheckpoint=0</code> — as this measurement did, to see the mechanism — and the log only grows until something asks for a checkpoint. In a program that holds a read transaction open across a batch of writes, exactly this happens with the default in place as well, only more slowly.</p>

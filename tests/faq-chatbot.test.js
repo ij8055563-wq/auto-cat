@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Tests for the FAQ section and the floating AutoCat AI helper (2026-12-07).
+   Tests for the home page's FAQ (2026-12-07, reworked 2026-12-18).
 
-   Three jobs:
+   The ten-question accordion stays; the floating 🐱 helper that used to sit
+   in the bottom-right corner was removed on 2026-12-18, at the owner's
+   request, and this file now holds both halves of that in place:
 
    1. Shape. Ten native <details> accordions with a numbered question and an
-      answer each, the bottom-right helper (button, panel, log, chips, form),
-      a footer link, and the seven-language copy behind both.
+      answer each, the copy-CA button, the Telegram door in the footer, and
+      the seven-language copy behind all of it.
 
-   2. The engine. The helper's matcher is booted headless and asked the words
-      the brief names — rug, whale, tps, fee, kelly, bot, ca, airdrop, safe,
-      plus Korean, Japanese, Chinese, Spanish, Vietnamese and Indonesian
-      questions — and a pasted Solana CA. It must answer from the page's own
-      copy and never from a server.
+   2. The floating helper is gone. No #autocatChatWidget, no button, no panel,
+      no chat engine, no acw-* styles, and the ↑Top pill is back in its own
+      corner instead of lifted above a bubble.
 
-   3. What must not move: 176 tools (30 bot commands, 24 of them on cards + 152 desks), the 18 earlier
-      test files' ground rules, no new-build bar, and no live-holder count.
+   3. What must not move: 176 tools (30 bot commands, 24 of them on cards +
+      152 desks), the earlier test files' ground rules, no new-build bar, and
+      no live-holder count.
 
    Run:  node tests/faq-chatbot.test.js
    ===================================================================== */
@@ -68,31 +69,44 @@ ok("the FAQ explains unknown", faq.indexOf("unknown") !== -1);
 ok("the FAQ warns about DMs", /will ever DM you first/.test(faq));
 ok("the FAQ links the 289 /scan pages", faq.indexOf("289 static pages") !== -1);
 ok("the FAQ has a copy-CA button", faq.indexOf("data-fc-copy") !== -1);
-ok("the FAQ has an ask-the-cat button", faq.indexOf("data-fc-ask") !== -1);
+ok("the footer sends the reader to the Telegram bot",
+  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot"[^>]*data-i18n-key="faq\.ask"/.test(faq));
+ok("the bot link opens in a new tab without handing over the opener",
+  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer"/.test(faq));
+ok("nothing in the FAQ opens the old helper any more", faq.indexOf("data-fc-ask") === -1);
 ok("the footer links the FAQ", html.indexOf('<a href="#faqSection" data-i18n-key="foot.faq">FAQ</a>') !== -1);
 
-/* ---------------- 2. the helper markup ---------------- */
-["autocatChatWidget", "autocatChatBtn", "autocatChatPanel", "acwLog", "acwChips", "acwForm", "acwInput", "acwClose", "acwTitle", "acwSub", "acwNote"]
-  .forEach(function (id) {
-    check('element id="' + id + '"', count('id="' + id + '"'), 1);
-  });
-var widget = slice('<div id="autocatChatWidget"', "<!--");
-ok("the helper starts closed", widget.indexOf('data-acw="false"') !== -1);
-ok("the panel starts hidden", /<section id="autocatChatPanel"[^>]*hidden/.test(widget));
-ok("the button is a real button with aria", /<button id="autocatChatBtn"[^>]*aria-expanded="false"[^>]*aria-controls="autocatChatPanel"/.test(widget));
-ok("the widget is placed after the back-to-top pill", html.indexOf('id="autocatChatWidget"') > html.indexOf('id="toTop"'));
-ok("the back-to-top pill is lifted above the bubble", /\.to-top\{bottom:90px\}/.test(html));
+/* ---------------- 2. the floating helper is gone ---------------- */
+["autocatChatWidget", "autocatChatBtn", "autocatChatPanel", "acwLog", "acwChips", "acwForm", "acwInput",
+  "acwClose", "acwTitle", "acwSub", "acwNote", "acwEasy"].forEach(function (id) {
+  check('element id="' + id + '" is gone', count('id="' + id + '"'), 0);
+});
+check("no floating-helper markup is left", count("FLOATING AI HELPER"), 0);
+check("no chat engine script is left", count('<script id="faq-chat-widget"'), 0);
+check("no acw-* style is left", (html.match(/\.acw-[a-z-]+/g) || []).length, 0);
+check("nothing defines window.AutoCatChat", count("AutoCatChat"), 0);
+check("nothing calls the intent engine", count("INTENTS"), 0);
+ok("the ↑Top pill is not lifted above a bubble any more", html.indexOf(".to-top{bottom:90px}") === -1);
+ok("the ↑Top pill keeps its own corner", /\.to-top\{\s*position:fixed;right:18px;bottom:18px/.test(html));
+ok("the phone keeps the pill at 12px", /@media \(max-width:620px\)\{\s*\.to-top\{right:12px;bottom:12px/.test(html));
+ok("the back-to-top pill is still on the page", html.indexOf('id="toTop"') !== -1);
+
+/* the one script the FAQ still needs is the copy button, and it is local */
+var copyTag = '<script id="faq-copy-ca">';
+ok("the FAQ copy button has its own small script", html.indexOf(copyTag) !== -1);
+var copySrc = slice(copyTag, "</script>");
+ok("the copy script writes the real CA", copySrc.indexOf("D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump") !== -1);
+ok("the copy script never calls a server", copySrc.indexOf("fetch(") === -1 && copySrc.indexOf("XMLHttpRequest") === -1);
+ok("the copy button is delegated, not bound per language paint", copySrc.indexOf('closest("[data-fc-copy]")') !== -1);
 
 /* ---------------- 3. constraints that must not move ---------------- */
-ok("171 tools is still the count", html.indexOf("176 tools") !== -1);
+ok("176 tools is still the count", html.indexOf("176 tools") !== -1);
 ok("30 bot commands / 152 desks still hold", html.indexOf("30 commands") !== -1 && html.indexOf("152 browser desks") !== -1);
 check("version.json build stamp is untouched", html.indexOf('var BUILD = "2026-12-08-live20b";') !== -1, true);
 ["updateBar", "update-bar", "checkBuild", "ub-x", "autocat_build_reload", "AutoCatCheckBuild"]
   .forEach(function (s) { check("no " + s + " came back", count(s), 0); });
 check("nothing fetches version.json", count('fetch("version.json'), 0);
-ok("the helper never calls a server", slice('<script id="faq-chat-widget"', "</script>").indexOf("fetch(") === -1 &&
-  slice('<script id="faq-chat-widget"', "</script>").indexOf("XMLHttpRequest") === -1);
-ok("no live-holder count in the new copy", !/(\d+\s*(holders|홀더|ホルダー|持有者|tenedores))/i.test(faq + slice('<script id="faq-chat-widget"', "</script>")));
+ok("no live-holder count in the FAQ copy", !/(\d+\s*(holders|홀더|ホルダー|持有者|tenedores))/i.test(faq));
 ok("ai.html is not touched by this build", fs.readFileSync(path.join(root, "ai.html"), "utf8").indexOf("faqSection") === -1);
 
 /* ---------------- 4. the seven-language table ---------------- */
@@ -121,14 +135,12 @@ function entry(key) {
   return parts;
 }
 
+/* the keys the FAQ still uses: its ten questions and answers, its three
+   headings, and the copy button's two states */
 var faqKeys = [];
 for (var n = 1; n <= 10; n++) { faqKeys.push("faq.q" + n, "faq.a" + n); }
-["faq.eb", "faq.h2", "faq.lede", "faq.foot", "faq.ask", "foot.faq"].forEach(function (k) { faqKeys.push(k); });
-["chat.title", "chat.sub", "chat.greet", "chat.ph", "chat.note", "chat.copyCa", "chat.copied", "chat.openBot",
-  "chat.jump", "chat.chip1", "chat.chip2", "chat.chip3", "chat.chip4", "chat.chip5",
-  "chat.a.tools", "chat.a.whale", "chat.a.tps", "chat.a.fee", "chat.a.kelly", "chat.a.airdrop",
-  "chat.a.arena", "chat.a.price", "chat.a.buy", "chat.a.scanPages", "chat.a.safe", "chat.a.nomatch", "chat.a.found",
-  "chat.a.caScan", "chat.scanBtn", "chat.a.hi"].forEach(function (k) { faqKeys.push(k); });
+["faq.eb", "faq.h2", "faq.lede", "faq.foot", "faq.ask", "foot.faq", "chat.copyCa", "chat.copied"]
+  .forEach(function (k) { faqKeys.push(k); });
 
 var emptyCells = [];
 faqKeys.forEach(function (k) {
@@ -137,8 +149,15 @@ faqKeys.forEach(function (k) {
   if (e.length !== 7) ok("copy key " + k + " has seven languages", false, e.length);
   e.forEach(function (s, idx) { if (!String(s).trim()) emptyCells.push(k + "[" + idx + "]"); });
 });
-ok("every FAQ/chat string is translated in all seven languages", emptyCells.length === 0, emptyCells.slice(0, 6));
+ok("every FAQ string is translated in all seven languages", emptyCells.length === 0, emptyCells.slice(0, 6));
 ok("faq.* copy is copied into the static table", html.indexOf('k.indexOf("faq.") === 0') !== -1);
+
+/* the FAQ's footer now points at the Telegram bot in every language */
+["faq.lede", "faq.foot"].forEach(function (k) {
+  var e = entry(k);
+  ok(k + " sends the reader to @autocat_sol_ai_bot in all seven languages",
+    !!e && e.every(function (s) { return String(s).indexOf("@autocat_sol_ai_bot") !== -1; }), e);
+});
 
 /* every data-i18n-key in the FAQ must exist in the table */
 var used = {};
@@ -148,100 +167,38 @@ var used = {};
 var missing = Object.keys(used).filter(function (k) { return !entry(k); });
 ok("every FAQ data-i18n-key resolves", missing.length === 0, missing);
 
-/* ---------------- 5. boot the engine headless ---------------- */
-var tag = '<script id="faq-chat-widget">';
-var s0 = html.indexOf(tag) + tag.length;
+/* ---------------- 5. the copy script boots headless ---------------- */
+var s0 = html.indexOf(copyTag) + copyTag.length;
 var s1 = html.indexOf("</script>", s0);
 var engineSrc = html.slice(s0, s1);
-var win = { open: function () {} };
+var win = { AutoCatI18n: null };
+var listeners = 0;
 var doc = {
   readyState: "complete",
-  addEventListener: function () {},
+  addEventListener: function () { listeners += 1; },
   getElementById: function () { return null; },
   querySelector: function () { return null; },
   querySelectorAll: function () { return []; },
-  createElement: function () { return { style: {}, setAttribute: function () {}, appendChild: function () {} }; },
+  createElement: function () { return { style: {}, setAttribute: function () {}, select: function () {} }; },
   body: { appendChild: function () {}, removeChild: function () {} }
 };
 try {
   new Function("window", "document", "navigator", engineSrc)(win, doc, { clipboard: null });
-  ok("the helper script boots without a DOM", true);
+  ok("the copy script boots without a DOM", true);
 } catch (e) {
-  ok("the helper script boots without a DOM", false, e.message);
+  ok("the copy script boots without a DOM", false, e.message);
 }
-var Chat = win.AutoCatChat;
-ok("the matcher is exported", !!Chat && typeof Chat.ask === "function");
-ok("the CA is exported", !!Chat && Chat.ca === "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump");
+ok("it binds one delegated click listener and nothing else", listeners === 1, listeners);
+ok("it leaves no chat engine behind", win.AutoCatChat === undefined);
 
-function answer(q) { return Chat.ask(q); }
-function expect(q, key, label) {
-  var r = answer(q);
-  check(label || ('"' + q + '" -> ' + key), r.a, key);
-}
-if (Chat) {
-  /* the keywords the brief names */
-  expect("rug", "chat.a.safe");
-  expect("is this safe?", "chat.a.safe");
-  expect("whale", "chat.a.whale");
-  expect("tps", "chat.a.tps");
-  expect("fee", "chat.a.fee");
-  expect("kelly", "chat.a.kelly");
-  expect("airdrop", "chat.a.airdrop");
-  expect("ca", "faq.a5");
-  expect("what is the contract address", "faq.a5");
-  expect("telegram bot", "faq.a4");
-  expect("how do I use the 176 tools?", "chat.a.tools");
-  expect("free?", "faq.a1");
-  expect("wallet login", "faq.a2");
-
-  /* a keyword that must survive the short-word rule */
-  var scan = answer("scan");
-  ok('"scan" is not read as the "ca" keyword', !scan.a || scan.a !== "faq.a5", scan);
-
-  /* the other six languages */
-  expect("수수료 얼마예요?", "chat.a.fee", "Korean fee question");
-  expect("이거 안전한가요?", "chat.a.safe", "Korean safety question");
-  expect("고래 어디 있어요", "chat.a.whale", "Korean whale question");
-  expect("무료인가요?", "faq.a1", "Korean free question");
-  expect("手数料はいくら？", "chat.a.fee", "Japanese fee question");
-  expect("这个安全吗？", "chat.a.safe", "Chinese safety question");
-  expect("¿es gratis?", "faq.a1", "Spanish free question");
-  expect("phí giao dịch", "chat.a.fee", "Vietnamese fee question");
-  expect("apakah aman?", "chat.a.safe", "Indonesian safety question");
-
-  /* a pasted CA keeps its case and asks for the scanner */
-  var ca = answer("check D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump please");
-  check("a pasted CA is detected", ca.kind, "ca");
-  check("the CA keeps its original case", ca.ca, "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump");
-  check("a CA answer offers the scan", ca.a, "chat.a.caScan");
-
-  /* a short mint is not a CA */
-  var notCa = answer("bonk");
-  ok("a symbol is not treated as a CA", notCa.kind !== "ca", notCa);
-
-  /* nonsense falls back honestly */
-  var none = answer("zzzqqq");
-  check("an unknown word says so", none.kind, "nomatch");
-
-  /* everything the engine answers points at a real export */
-  ok("no answer key is a bare token", ["rug", "whale", "tps", "fee", "kelly", "airdrop", "ca", "safe"].every(function (q) {
-    var r = answer(q);
-    return typeof r.a === "string" && r.a.indexOf(".") !== -1;
-  }));
-}
-
-/* ---------------- 6. the jump targets exist ---------------- */
-["scanPanel", "rugRadarPanel", "tokenAuditPanel", "token2022Panel", "quickChecklistPanel",
-  "whale-cluster", "walletPanel", "bubblePanel", "devExitPanel", "alertRadar", "backtestLab",
-  "live19Suite4", "live19Suite6", "live19Suite8", "live19Suite9", "arena", "chart", "buy", "tools", "live19Kit", "faqSection"]
-  .forEach(function (id) {
-    ok("jump target #" + id + " exists", html.indexOf('id="' + id + '"') !== -1);
-  });
-ok("the /scan hub the helper opens exists", fs.existsSync(path.join(root, "scan", "index.html")));
-ok("the helper scans a CA through the page's own scanner", engineSrc.indexOf("window.AutoCatScan(ca)") !== -1);
+/* ---------------- 6. what the FAQ names is on the page ---------------- */
+["faqSection", "scanPanel", "tools"].forEach(function (id) {
+  ok("the FAQ's #" + id + " exists", html.indexOf('id="' + id + '"') !== -1);
+});
+ok("the /scan hub the FAQ names exists", fs.existsSync(path.join(root, "scan", "index.html")));
 
 if (failures) {
-  console.error("\n" + failures + " FAQ/chatbot check" + (failures === 1 ? "" : "s") + " failed.");
+  console.error("\n" + failures + " FAQ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll FAQ/chatbot checks passed.");
+console.log("\nAll FAQ checks passed.");

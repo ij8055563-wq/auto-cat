@@ -255,6 +255,41 @@ ok("and the prose quotes the same two numbers",
     /^Gain 3\.4 kg to reach 53\.4 kg/.test(page.nodes.bmiDelta.textContent), page.nodes.bmiDelta.textContent);
 }
 
+/* ================================================================== 2-0 */
+/* 2026-12-18: the age input and the band now say the same thing. The field
+   takes 14 and up and the card prints the adult cut-offs, so the line under
+   the band names that for a reader under 20 instead of leaving the prose to
+   claim the page was not built for them. */
+console.log("\n== bmi: the age input, the adult band and the prose agree ==");
+ok("the age field still accepts 14 and up", /id="age"[^>]*\bmin="14"/.test(bmiHtml));
+ok("the page no longer says it is not built for anyone under 20",
+  bmiHtml.indexOf("not built for anyone under 20") === -1, "still present");
+ok("nor that it is not built for children or teenagers",
+  bmiHtml.indexOf("not built for children or teenagers") === -1, "still present");
+ok("the disclaimer names the band and the calorie rows as adult figures",
+  /They are also adult figures/.test(bmiHtml));
+{
+  const out = open(BMI_FILE, {
+    heightCm: "170", weightKg: "60", age: "17", activity: "moderate",
+    unitMetric: { checked: true }, sexMale: { checked: true }
+  });
+  const n = out.nodes;
+  ok("a 17-year-old still gets the BMI", n.bmiValue.textContent === "20.8", n.bmiValue.textContent);
+  ok("and the line under it says the band is the adult one, read on a growth chart",
+    /^Adult range /.test(n.bmiCategoryNote.textContent) && /growth chart/.test(n.bmiCategoryNote.textContent),
+    n.bmiCategoryNote.textContent);
+}
+{
+  const adult = open(BMI_FILE, {
+    heightCm: "170", weightKg: "60", age: "30", activity: "moderate",
+    unitMetric: { checked: true }, sexMale: { checked: true }
+  });
+  ok("an adult's line keeps the band and no growth-chart caveat",
+    /^Adult range /.test(adult.nodes.bmiCategoryNote.textContent)
+    && adult.nodes.bmiCategoryNote.textContent.indexOf("growth chart") === -1,
+    adult.nodes.bmiCategoryNote.textContent);
+}
+
 /* ================================================================== 2 */
 console.log("\n== bmi: the equation's two forms, and no third ==");
 ok("the male form is +5", near(B.bmr("male", 70, 175, 30), 1648.75), B.bmr("male", 70, 175, 30));
@@ -461,9 +496,13 @@ console.log("\n== the pages, the docs and the suite ==");
   const own = scripts(f).join("\n");
   ok(f + ": still no request of its own",
     ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource"].every(t => own.indexOf(t) === -1));
+  /* 2026-12-18: one same-origin file, /assets/js/pin-recent.js, joined every
+     /dev/ page — the "My toolbox" strip (a tool you open is remembered and
+     can be starred, no account, no request). Still no third party, no CDN, no
+     stylesheet, and the tool works with the strip blocked. */
   ok(f + ": still one self-contained file",
     Array.from(read(f).matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1])
-      .every(u => u.indexOf("pagead2.googlesyndication.com") !== -1));
+      .every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 || u === "/assets/js/pin-recent.js"));
 });
 
 const readme = read("README.md");
@@ -475,8 +514,8 @@ const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.
    (the /guides.html -> /guides/ rule), sitemap-lastmod (every row dated by
    its own file's last commit) and noindex-headers (the three repository
    files stay out of search results). */
-ok("the suite is 105 files", testFiles.length === 105, testFiles.length);
-  ok("the README counts agree with the tree", /all 105 files, 115 tests/.test(readme) && /\*\*105 test files, 115 tests\.\*\*/.test(readme));
+ok("the suite is 106 files", testFiles.length === 106, testFiles.length);
+  ok("the README counts agree with the tree", /all 106 files, 116 tests/.test(readme) && /\*\*106 test files, 116 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " bmi/loan check" + (failures === 1 ? "" : "s") + " failed.");

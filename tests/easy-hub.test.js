@@ -175,9 +175,13 @@ var plain = Array.from(easy.matchAll(/<script([^>]*)>/g)).map(function (m) { ret
 /* 2026-12-11: +1 for the Meta pixel block that every ad landing page carries */
 /* 2026-12-16: +1 for the visitor counter in <head> — the page is an ad landing,
    so its visits have to reach the site's counter before the reader can leave */
-check("the plain script blocks are the GA4 pair, the language switch, the strip, the pixel and the counter", plain.length, 6);
-check("the fourth is the shared pinned & recent file",
+/* 2026-12-18: +1 for /assets/js/tool-search.js, the big search bar at the top
+   of the page and its 🤖 Ask Bot door (one file, the index inline, no request) */
+check("the plain script blocks are the GA4 pair, the language switch, the strip, the search box, the pixel and the counter", plain.length, 7);
+check("the strip and the search box are both loaded, once each",
   plain.filter(function (a) { return a.indexOf('src="/assets/js/pin-recent.js"') !== -1; }).length, 1);
+check("and the search box beside it",
+  plain.filter(function (a) { return a.indexOf('src="/assets/js/tool-search.js') !== -1; }).length, 1);
 var ld = Array.from(easy.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(function (m) { return m[1]; });
 ok("three JSON-LD blocks", ld.length === 3, ld.length);
 var parsed = [];

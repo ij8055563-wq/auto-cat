@@ -690,6 +690,63 @@ ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length)
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
 ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and thirty") !== -1);
 
+/* ---------- 9. the three claims corrected on 2026-12-18 ---------- */
+/* A verification pass had reported that the hex block and the table on the
+   165-byte page named two different accounts, and that the WAL page said its
+   blocking checkpoints returned immediately. The first was a misread — the
+   hex is the table's own account — so the block now names the account and
+   prints both spellings of each address; the second was real, and the page
+   now carries what the same SQLite 3.46.1 run measures. Both are pinned so a
+   later edit cannot quietly take them back to the shape that was doubted. */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58(buf) {
+  let n = buf.length ? BigInt("0x" + buf.toString("hex")) : 0n;
+  let s = "";
+  while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n; }
+  let zeros = 0;
+  while (zeros < buf.length && buf[zeros] === 0) zeros++;
+  return "1".repeat(zeros) + s;
+}
+
+const token = fs.readFileSync(path.join(QA, "solana-token-account-165-byte-layout.html"), "utf8");
+const tokenRows = [...token.matchAll(/<tr><td>(\d+)<\/td><td>(\d+)<\/td><td>([^<]+)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)]
+  .map(m => ({ offset: Number(m[1]), bytes: Number(m[2]), field: m[3], cell: m[4].replace(/<[^>]*>/g, "") }));
+const fieldAt = off => tokenRows.find(r => r.offset === off);
+const tokenBlock = (token.match(/<pre><code>(G9BN[\s\S]*?)<\/code><\/pre>/) || [])[1] || "";
+const blockLines = tokenBlock.split("\n").filter(l => /^[0-9a-f]{2}/.test(l));
+const hexField = i => blockLines[i].trim().split(/\s+/).slice(0, 2).join("");
+const hexAfter = i => blockLines[i].trim().split(/\s+/)[0];
+
+ok("the token page's table is the eleven fields, 0 to 165",
+  tokenRows.length === 11 && tokenRows.every((r, i) => i === 0 || r.offset === tokenRows[i - 1].offset + tokenRows[i - 1].bytes)
+  && tokenRows[10].offset + tokenRows[10].bytes === 165,
+  tokenRows.map(r => r.offset));
+ok("the hex block opens with the account the table names",
+  /^G9BNkvUpMriLPjeqm7XdJShtNBAegbXHjqMUq9P9x65G\s/.test(tokenBlock));
+ok("the hex block's mint, read base58, is the table's mint",
+  !!fieldAt(0) && /^[0-9a-f]{64}$/.test(hexField(0)) && base58(Buffer.from(hexField(0), "hex")) === fieldAt(0).cell,
+  [hexField(0), fieldAt(0) && fieldAt(0).cell]);
+ok("the hex block's owner, read base58, is the table's owner",
+  !!fieldAt(32) && /^[0-9a-f]{64}$/.test(hexField(1)) && base58(Buffer.from(hexField(1), "hex")) === fieldAt(32).cell,
+  [hexField(1), fieldAt(32) && fieldAt(32).cell]);
+ok("the hex block's amount, read little-endian, is the table's amount",
+  !!fieldAt(64) && BigInt("0x" + Buffer.from(hexAfter(2), "hex").reverse().toString("hex")) === BigInt(fieldAt(64).cell),
+  [hexAfter(2), fieldAt(64) && fieldAt(64).cell]);
+ok("the prose ties the two spellings together instead of leaving them apart",
+  /written base58 instead of hex/.test(token) && token.indexOf("9KZUqNC9...ZfNjb2yA") !== -1
+  && token.indexOf("CiHDdyjV...B6r2d3Qq") !== -1);
+
+const wal = fs.readFileSync(path.join(QA, "sqlite-wal-checkpoint-concurrent-reader.html"), "utf8");
+ok("the WAL page no longer says the blocking modes returned immediately",
+  wal.indexOf("returned immediately in this run") === -1);
+ok("it says they sat on the busy handler, with the measured 5,008 ms",
+  /sat on the busy handler/.test(wal) && /about 5,008 ms/.test(wal) && /busy_timeout<\/code> was set to 0/.test(wal));
+ok("the measurement table carries the time each mode took",
+  /<th>Returned after<\/th>/.test(wal) && (wal.match(/<td>5,008 ms<\/td>/g) || []).length === 2
+  && /<td>0\.2 ms<\/td>/.test(wal) && /<td>5,007 ms<\/td>/.test(wal));
+ok("and the frame counts the page was measured on are unchanged",
+  /\(1, 2012, 3\)/.test(wal) && /\(0, 2012, 2012\)/.test(wal) && wal.indexOf("8,289,472") !== -1);
+
 if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);

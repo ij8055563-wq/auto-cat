@@ -61,8 +61,8 @@ ok("it declares its language", /<html lang="en">/.test(html));
 /* ---------- 1. one self-contained file, no network ---------- */
 const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 const externalScripts = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-ok("the only external <script src> is the AdSense site tag",
-  externalScripts.every(u => u === ADSENSE_SRC), externalScripts);
+ok("the only external <script src> is the AdSense site tag and the toolbox",
+  externalScripts.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js"), externalScripts);
 ok("no stylesheet link at all", !/<link[^>]+rel="?stylesheet/i.test(html));
 ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));

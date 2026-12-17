@@ -84864,7 +84864,9 @@ close_authority
 
 The same 165 bytes as the RPC returned them
 
-Base64 in, hex out, and the offsets above fall on the field boundaries. The mint and owner are the first two 32-byte runs; everything from 72 is either a tag of zero or a zero-filled field until the amount appears again.
+Base64 in, hex out, for the same account the table above names — G9BNkvUpMriLPjeqm7XdJShtNBAegbXHjqMUq9P9x65G — and the offsets fall on the field boundaries. The mint and owner are the first two 32-byte runs, and each one is the address printed above, written base58 instead of hex: 7b9eacd3...f732676d is 9KZUqNC9...ZfNjb2yA , and ae03b4fd...a968883e is CiHDdyjV...B6r2d3Qq . Everything from 72 is either a tag of zero or a zero-filled field until the amount appears again.
+
+G9BNkvUpMriLPjeqm7XdJShtNBAegbXHjqMUq9P9x65G 165 bytes, space 165
 
 7b9eacd3e1b7695eddc959e39756e128 a1d0313f26dc51019bead329f732676d mint 0..32
 ae03b4fd1f977e8880493f50b4d549a7 a5b7efe4b8f16397d7eb6f08a968883e owner 32..64
@@ -91433,7 +91435,7 @@ It clears the moment the reader commits. After COMMIT on the reader, TRUNCATE re
 
 The measurement, start to finish
 
-The three columns are busy , the number of frames in the log , and how many were checkpointed . With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, PASSIVE copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only TRUNCATE reset it to zero.
+The last two columns are the number of frames in the log and how many were checkpointed . With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, PASSIVE copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only TRUNCATE reset it to zero.
 
 import sqlite3, os
 con = sqlite3.connect('wal.db', isolation_level=None)
@@ -91452,30 +91454,37 @@ con.execute('INSERT INTO t VALUES (?)', (i,))
 
 Checkpoint mode
 Returned
+Returned after
 WAL after
 
 PASSIVE
 (0, 2012, 3)
+0.2 ms
 8,289,472
 
 FULL
 (1, 2012, 3)
+5,008 ms
 8,289,472
 
 RESTART
 (1, 2012, 3)
+5,008 ms
 8,289,472
 
 TRUNCATE
 (1, 2012, 3)
+5,007 ms
 8,289,472
 
 PASSIVE after the reader commits
 (0, 2012, 2012)
+10 ms
 8,289,472
 
 TRUNCATE after the reader commits
 (0, 0, 0)
+2 ms
 0
 
 Why a reader pins the log
@@ -91525,7 +91534,7 @@ everything
 yes
 yes, to 0 bytes
 
-Every blocking mode returned immediately in this run rather than waiting: the busy handler is what would make them wait, and the default timeout in this Python build was busy_timeout 5000 ms. They returned busy=1 because the reader was inside a transaction, not because the timeout was short.
+Every blocking mode sat on the busy handler in this run: with the default busy_timeout of 5,000 ms, FULL, RESTART and TRUNCATE each waited about 5,008 ms before returning busy=1, and the same three returned in under a millisecond once busy_timeout was set to 0. The handler is what turns a blocked checkpoint into a five-second call, but it is not why the answer was busy: the reader inside a transaction is, and no timeout is long enough to outlast one.
 
 The settings that decide how often you see it
 
@@ -99354,7 +99363,7 @@ Ready
 Copy summary
 Reset
 
-This is arithmetic, not a diagnosis. BMI and the calorie equations do not know your medical history, medication, pregnancy, muscle mass or eating-disorder history, and they are not built for anyone under 20, who is read on growth charts. A number on this page is a starting point for a conversation with a doctor or a registered dietitian, not a plan.
+This is arithmetic, not a diagnosis. BMI and the calorie equations do not know your medical history, medication, pregnancy, muscle mass or eating-disorder history. They are also adult figures: the band above is the adult cut-off table, and anyone under 20 is read on a growth chart rather than on it, while the calorie rows come from an equation fitted to adults. A number on this page is a starting point for a conversation with a doctor or a registered dietitian, not a plan.
 
 How to use the BMI and calorie calculator
 
@@ -99419,7 +99428,7 @@ How many calories do I need to lose half a kilogram a week?
 A kilogram of body mass is usually costed at about 7,700 kcal, so half a kilogram a week is a deficit of about 550 kcal a day. If your daily energy use is 2,556 kcal, that means eating around 2,006. The first weeks usually move faster because of water, and the rate slows as the body gets lighter and burns less. A target under about 1,200 kcal a day for women or 1,500 for men is below what most guidelines consider safe without supervision.
 
 Is this medical advice?
-No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results, and is not built for children or teenagers, who are read on growth charts. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason.
+No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results. It is built on adult figures: the bands are the adult cut-offs, so anyone under 20 is read on a growth chart instead, and the calorie rows come from an equation fitted to adults. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason.
 
 More free tools
 

@@ -35,7 +35,7 @@
 {"@type":"Question","name":"Why does BMI not tell the whole story?","acceptedAnswer":{"@type":"Answer","text":"BMI only knows weight and height, so it cannot tell muscle from fat, or where the fat sits. A muscular athlete can read as overweight with a body fat percentage of 12, and a person who has lost muscle with age can read as healthy while carrying too much fat. Waist circumference, body fat measurement and a doctor's reading of the whole picture say more. BMI survives because it is cheap, consistent and good enough to spot risk across millions of people."}},
 {"@type":"Question","name":"How accurate is the Mifflin-St Jeor equation?","acceptedAnswer":{"@type":"Answer","text":"In most validation studies it lands within about 10% of measured resting energy expenditure for non-obese adults, which is close to the best any equation does without measuring. It tends to overestimate in people with a lot of body fat and underestimate in very muscular people, because muscle burns more at rest than fat does. If you track calories for a few weeks and the scale does not move the way the numbers predicted, the scale is the better evidence."}},
 {"@type":"Question","name":"How many calories do I need to lose half a kilogram a week?","acceptedAnswer":{"@type":"Answer","text":"A kilogram of body mass is usually costed at about 7,700 kcal, so half a kilogram a week is a deficit of about 550 kcal a day. If your daily energy use is 2,556 kcal, that means eating around 2,006. The first weeks usually move faster because of water, and the rate slows as the body gets lighter and burns less. A target under about 1,200 kcal a day for women or 1,500 for men is below what most guidelines consider safe without supervision."}},
-{"@type":"Question","name":"Is this medical advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results, and is not built for children or teenagers, who are read on growth charts. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason."}}
+{"@type":"Question","name":"Is this medical advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results. It is built on adult figures: the bands are the adult cut-offs, so anyone under 20 is read on a growth chart instead, and the calorie rows come from an equation fitted to adults. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason."}}
 ]}
 </script>
 <script type="application/ld+json">
@@ -596,7 +596,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   </section>
 
   <div class="warn">
-    <p><b>This is arithmetic, not a diagnosis.</b> BMI and the calorie equations do not know your medical history, medication, pregnancy, muscle mass or eating-disorder history, and they are not built for anyone under 20, who is read on growth charts. A number on this page is a starting point for a conversation with a doctor or a registered dietitian, not a plan.</p>
+    <p><b>This is arithmetic, not a diagnosis.</b> BMI and the calorie equations do not know your medical history, medication, pregnancy, muscle mass or eating-disorder history. They are also adult figures: the band above is the adult cut-off table, and anyone under 20 is read on a growth chart rather than on it, while the calorie rows come from an equation fitted to adults. A number on this page is a starting point for a conversation with a doctor or a registered dietitian, not a plan.</p>
   </div>
 
   <h2 id="how">How to use the BMI and calorie calculator</h2>
@@ -651,7 +651,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   </details>
   <details>
     <summary>Is this medical advice?</summary>
-    <p>No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results, and is not built for children or teenagers, who are read on growth charts. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason.</p>
+    <p>No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results. It is built on adult figures: the bands are the adult cut-offs, so anyone under 20 is read on a growth chart instead, and the calorie rows come from an equation fitted to adults. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason.</p>
   </details>
 
   <h2 id="more">More free tools</h2>
@@ -1269,7 +1269,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
          chosen a sex still gets it. */
       setText(el.bmiValue, value.toFixed(1));
       setText(el.bmiCategory, cat ? cat.label : '—');
-      setText(el.bmiCategoryNote, cat ? 'Adult range ' + cat.note : '');
+      /* The band is the adult one whatever age was typed, and the input takes
+         14 and up, so the line under it says so: an adult cut-off read as a
+         teenager's own is the one thing this page can still mislead. */
+      setText(el.bmiCategoryNote, cat
+        ? 'Adult range ' + cat.note + (age < 20 ? ' — under 20, BMI is read on a growth chart, not this band' : '')
+        : '');
       if (el.gaugeMark) el.gaugeMark.style.left = E.gaugePercent(value).toFixed(2) + '%';
 
       var lb = function (k) { return E.kgToLb(k); };
@@ -1568,5 +1573,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   });
 })();
 </script>
+<script src="/assets/js/pin-recent.js" defer></script>
 </body>
 </html>

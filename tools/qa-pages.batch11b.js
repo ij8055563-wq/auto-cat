@@ -50,18 +50,18 @@ module.exports = [
           ],
         },
         table: {
-          head: ["Checkpoint mode", "Returned", "WAL after"],
+          head: ["Checkpoint mode", "Returned", "Returned after", "WAL after"],
           rows: [
-            ["<code>PASSIVE</code>", "<code>(0, 2012, 3)</code>", "<code>8,289,472</code>"],
-            ["<code>FULL</code>", "<code>(1, 2012, 3)</code>", "<code>8,289,472</code>"],
-            ["<code>RESTART</code>", "<code>(1, 2012, 3)</code>", "<code>8,289,472</code>"],
-            ["<code>TRUNCATE</code>", "<code>(1, 2012, 3)</code>", "<code>8,289,472</code>"],
-            ["<code>PASSIVE</code> after the reader commits", "<code>(0, 2012, 2012)</code>", "<code>8,289,472</code>"],
-            ["<code>TRUNCATE</code> after the reader commits", "<code>(0, 0, 0)</code>", "<code>0</code>"]
+            ["<code>PASSIVE</code>", "<code>(0, 2012, 3)</code>", "0.2 ms", "<code>8,289,472</code>"],
+            ["<code>FULL</code>", "<code>(1, 2012, 3)</code>", "5,008 ms", "<code>8,289,472</code>"],
+            ["<code>RESTART</code>", "<code>(1, 2012, 3)</code>", "5,008 ms", "<code>8,289,472</code>"],
+            ["<code>TRUNCATE</code>", "<code>(1, 2012, 3)</code>", "5,007 ms", "<code>8,289,472</code>"],
+            ["<code>PASSIVE</code> after the reader commits", "<code>(0, 2012, 2012)</code>", "10 ms", "<code>8,289,472</code>"],
+            ["<code>TRUNCATE</code> after the reader commits", "<code>(0, 0, 0)</code>", "2 ms", "<code>0</code>"]
           ],
         },
         p: [
-          "The three columns are <i>busy</i>, <i>the number of frames in the log</i>, and <i>how many were checkpointed</i>. With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, <code>PASSIVE</code> copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only <code>TRUNCATE</code> reset it to zero."
+          "The last two columns are <i>the number of frames in the log</i> and <i>how many were checkpointed</i>. With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, <code>PASSIVE</code> copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only <code>TRUNCATE</code> reset it to zero."
         ],
       },
       {
@@ -98,7 +98,7 @@ module.exports = [
             ["<code>TRUNCATE</code>", "everything", "yes", "yes, to 0 bytes"]
           ],
         },
-        note: "Every blocking mode returned immediately in this run rather than waiting: the busy handler is what would make them wait, and the default timeout in this Python build was <code>busy_timeout 5000</code> ms. They returned busy=1 because the reader was inside a transaction, not because the timeout was short."
+        note: "Every blocking mode sat on the busy handler in this run: with the default <code>busy_timeout</code> of 5,000 ms, FULL, RESTART and TRUNCATE each waited about 5,008 ms before returning busy=1, and the same three returned in under a millisecond once <code>busy_timeout</code> was set to 0. The handler is what turns a blocked checkpoint into a five-second call, but it is not why the answer was busy: the reader inside a transaction is, and no timeout is long enough to outlast one."
       },
       {
         h: "The settings that decide how often you see it",

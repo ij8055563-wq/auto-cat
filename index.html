@@ -2383,13 +2383,13 @@
   /* ===== /LIVE9:CSS ===== */
   /* ===== /LIVE8:CSS ===== */
 
-  /* ============ 30. FAQ + FLOATING AI HELPER (2026-12-07) ============
-     Two additions that share one palette: a ten-question accordion built on
-     native <details> (so it opens and closes with no script at all) and a
-     bottom-right helper bubble. The bubble sits where the ↑Top pill used to,
-     so .to-top is lifted above it — see the last rule in this block. */
+  /* ============ 30. FAQ (2026-12-07, bubble removed 2026-12-18) ============
+     A ten-question accordion built on native <details>, so it opens and
+     closes with no script at all. The floating 🐱 helper bubble that used to
+     share this block was removed on 2026-12-18, and the ↑Top pill with it
+     went back to the bottom-right corner it had before the bubble. */
 
-  /* ---- 30a. FAQ ---- */
+  /* ---- FAQ ---- */
   #faqSection .faq-grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
     margin-top:32px;align-items:start;
@@ -2447,7 +2447,7 @@
   .fc-foot p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
   .fc-ask{
     display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;
-    border:1px solid transparent;cursor:pointer;font-weight:800;font-size:13.5px;color:#08050f;
+    border:1px solid transparent;cursor:pointer;font-weight:800;font-size:13.5px;color:#08050f;text-decoration:none;
     background:linear-gradient(120deg,var(--green),#7ef7c4);white-space:nowrap;
     transition:transform .18s ease,box-shadow .18s ease;
   }
@@ -2464,172 +2464,12 @@
     .fc-ask{justify-content:center}
   }
 
-  /* ---- 30b. floating helper ---- */
-  #autocatChatWidget{
-    position:fixed;z-index:90;right:18px;bottom:18px;
-    display:flex;flex-direction:column;align-items:flex-end;
-    font-family:var(--font);
-  }
-  #autocatChatBtn{
-    position:relative;width:58px;height:58px;border-radius:50%;cursor:pointer;
-    display:grid;place-items:center;padding:0;
-    border:1px solid rgba(20,241,149,.55);
-    background:radial-gradient(circle at 32% 26%,rgba(153,69,255,.95),rgba(12,7,28,.98) 68%);
-    box-shadow:0 16px 38px -16px rgba(153,69,255,.95),0 0 0 6px rgba(20,241,149,.07);
-    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
-    -webkit-tap-highlight-color:transparent;
-  }
-  #autocatChatBtn:hover{transform:translateY(-3px);border-color:rgba(20,241,149,.9);box-shadow:0 20px 44px -14px rgba(20,241,149,.5),0 0 0 7px rgba(20,241,149,.1)}
-  #autocatChatBtn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-  .acw-cat{font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-  .acw-x{display:none;font-size:20px;line-height:1;font-weight:800;color:#fff}
-  #autocatChatWidget[data-acw="true"] #autocatChatBtn{background:radial-gradient(circle at 32% 26%,rgba(20,241,149,.9),rgba(9,6,20,.98) 70%)}
-  #autocatChatWidget[data-acw="true"] .acw-cat{display:none}
-  #autocatChatWidget[data-acw="true"] .acw-x{display:block}
-  .acw-ping{
-    position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;
-    background:var(--green);box-shadow:0 0 0 3px rgba(6,4,15,.9);
-    animation:acwPing 2.4s ease-in-out infinite;
-  }
-  #autocatChatWidget[data-acw="true"] .acw-ping,#autocatChatWidget[data-seen="true"] .acw-ping{display:none}
-  @keyframes acwPing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
-
-  #autocatChatPanel{
-    position:absolute;right:0;bottom:70px;
-    width:min(392px,calc(100vw - 36px));
-    max-height:min(80vh,660px);
-    display:flex;flex-direction:column;overflow:hidden;
-    border-radius:22px;border:1px solid rgba(153,69,255,.5);
-    background:linear-gradient(180deg,#100a24 0%,#0a0616 46%,#07040f 100%);
-    box-shadow:0 34px 90px -34px rgba(0,0,0,.95),0 0 0 1px rgba(20,241,149,.08) inset;
-    animation:acwIn .22s cubic-bezier(.2,.9,.3,1) both;
-  }
-  #autocatChatPanel[hidden]{display:none}
-  @keyframes acwIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-  .acw-head{
-    display:flex;align-items:center;gap:10px;padding:13px 14px;
-    background:linear-gradient(120deg,rgba(153,69,255,.22),rgba(20,241,149,.1));
-    border-bottom:1px solid rgba(255,255,255,.08);flex:0 0 auto;
-  }
-  .acw-av{
-    width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;
-    background:rgba(6,4,15,.72);border:1px solid rgba(20,241,149,.4);flex:0 0 auto;
-  }
-  .acw-id{min-width:0}
-  .acw-id b{display:block;font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.01em}
-  .acw-id em{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .acw-close{
-    margin-left:auto;flex:0 0 auto;width:28px;height:28px;border-radius:9px;cursor:pointer;
-    border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--muted);
-    font-size:13px;line-height:1;display:grid;place-items:center;
-  }
-  .acw-close:hover{color:#fff;border-color:rgba(20,241,149,.6)}
-  .acw-log{
-    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-    padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;
-  }
-  .acw-log::-webkit-scrollbar{width:6px}
-  .acw-log::-webkit-scrollbar-thumb{background:rgba(153,69,255,.4);border-radius:99px}
-  .acw-msg{display:flex;flex-direction:column;gap:8px;max-width:100%;animation:fcFade .2s ease both}
-  .acw-msg .acw-body{
-    font-size:12.8px;line-height:1.66;padding:10px 12px;border-radius:14px;
-    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:var(--text);
-    overflow-wrap:anywhere;
-  }
-  .acw-msg.is-me{align-items:flex-end}
-  .acw-msg.is-me .acw-body{
-    background:linear-gradient(120deg,rgba(20,241,149,.24),rgba(20,241,149,.1));
-    border-color:rgba(20,241,149,.42);color:#eafff5;max-width:86%;
-  }
-  .acw-msg .acw-body b{color:#fff}
-  .acw-msg .acw-body code{font-family:var(--mono);font-size:11px;color:var(--green);overflow-wrap:anywhere}
-  .acw-tools{display:flex;flex-wrap:wrap;gap:6px}
-  .acw-tool{
-    display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:10px;cursor:pointer;
-    font-size:11.5px;font-weight:800;text-align:left;line-height:1.3;
-    border:1px solid rgba(153,69,255,.48);background:rgba(153,69,255,.14);color:#e8dbff;
-    transition:background .16s ease,border-color .16s ease,transform .16s ease;
-  }
-  .acw-tool:hover{background:rgba(153,69,255,.26);border-color:rgba(153,69,255,.85);color:#fff;transform:translateY(-1px)}
-  .acw-tool i{font-style:normal;opacity:.75;font-size:10px}
-  .acw-acts{display:flex;flex-wrap:wrap;gap:6px;padding-top:2px}
-  .acw-act{
-    display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;cursor:pointer;
-    font-size:11px;font-weight:800;text-decoration:none;
-    border:1px solid rgba(20,241,149,.45);background:rgba(20,241,149,.1);color:var(--green);
-  }
-  .acw-act:hover{background:rgba(20,241,149,.2);color:#fff;border-color:rgba(20,241,149,.8)}
-  .acw-act.acw-go{background:linear-gradient(120deg,rgba(20,241,149,.24),rgba(20,241,149,.1));border-color:rgba(20,241,149,.72);font-size:11.5px}
-  .acw-act.acw-go:hover{background:rgba(20,241,149,.3);border-color:rgba(20,241,149,.95)}
-  /* ---- 30c. the beginner row (2026-12-10) ----
-     Four one-tap jobs above the question chips. A first-time visitor reads
-     one emoji and one line, taps it, and gets a plain sentence plus the
-     button that opens the tool — no keyword to guess. Two columns, so the
-     44px tap targets fit a 360px phone without a horizontal scroll. */
-  .acw-easyrow{
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
-    padding:11px 14px 0;flex:0 0 auto;border-top:1px solid rgba(255,255,255,.06);margin-top:6px;
-  }
-  .acw-easy-t{grid-column:1/-1;font-size:9.8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
-  .acw-easy{
-    display:flex;align-items:center;min-height:44px;padding:8px 9px;border-radius:11px;cursor:pointer;
-    font-family:inherit;font-size:11.5px;font-weight:800;line-height:1.3;text-align:left;color:#eafff5;
-    border:1px solid rgba(20,241,149,.42);background:linear-gradient(120deg,rgba(20,241,149,.15),rgba(20,241,149,.05));
-    transition:border-color .16s ease,background .16s ease,transform .16s ease;
-  }
-  .acw-easy:hover{border-color:rgba(20,241,149,.85);background:rgba(20,241,149,.17);transform:translateY(-1px)}
-  .acw-easy:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-  .acw-easyrow + .acw-chiprow{border-top:0;margin-top:9px}
-  .acw-chiprow{display:flex;flex-wrap:wrap;gap:6px;overflow:visible;padding:10px 14px 0;flex:0 0 auto;border-top:1px solid rgba(255,255,255,.06);margin-top:6px}
-  .acw-chip{
-    flex:0 0 auto;max-width:100%;padding:6px 10px;border-radius:999px;cursor:pointer;
-    font-size:10.8px;font-weight:700;font-family:inherit;line-height:1.3;white-space:normal;text-align:left;
-    border:1px solid rgba(255,255,255,.17);background:rgba(255,255,255,.055);color:#cdc6e8;
-    transition:color .16s ease,border-color .16s ease,background .16s ease;
-  }
-  .acw-chip:hover{color:var(--text);border-color:rgba(20,241,149,.55);background:rgba(20,241,149,.09)}
-  .acw-form{display:flex;gap:7px;padding:10px 14px;flex:0 0 auto}
-  .acw-form input{
-    flex:1 1 auto;min-width:0;min-height:44px;padding:11px 14px;border-radius:12px;font-family:inherit;font-size:12.5px;
-    border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.075);color:var(--text);outline:none;
-    transition:border-color .16s ease,background .16s ease;
-  }
-  .acw-form input::placeholder{color:var(--muted-2)}
-  .acw-form input:focus{border-color:rgba(20,241,149,.65);background:rgba(20,241,149,.06)}
-  .acw-send{
-    flex:0 0 auto;width:44px;height:44px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.22);
-    background:linear-gradient(120deg,var(--green),#7ef7c4);color:#06110c;font-size:18px;font-weight:900;
-    display:grid;place-items:center;box-shadow:0 8px 22px -12px rgba(20,241,149,.9);
-  }
-  .acw-send:hover{filter:brightness(1.08)}
-  .acw-note{
-    margin:0;padding:0 14px 11px;font-size:9.8px;line-height:1.55;color:rgba(255,255,255,.46);flex:0 0 auto;
-  }
   .fc-flash{animation:fcFlash 1.7s ease}
   @keyframes fcFlash{
     0%{box-shadow:0 0 0 0 rgba(20,241,149,.85)}
     35%{box-shadow:0 0 0 4px rgba(20,241,149,.55)}
     100%{box-shadow:0 0 0 0 rgba(20,241,149,0)}
   }
-  /* the ↑Top pill rides above the helper bubble instead of under it */
-  .to-top{bottom:90px}
-  @media (max-width:620px){
-    #autocatChatWidget{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-    #autocatChatBtn{width:52px;height:52px}
-    .acw-cat{font-size:23px}
-    #autocatChatPanel{
-      position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom,0px));
-      width:auto;max-height:calc(100dvh - 104px);border-radius:20px;
-    }
-    .acw-log{padding:12px 12px 4px}
-    .acw-easyrow{padding:9px 12px 0;gap:6px}
-    .acw-easy{font-size:11px;padding:8px}
-    .acw-chiprow{padding:8px 12px 0}
-    .acw-form{padding:9px 12px}
-    .to-top{right:10px;bottom:74px;padding:8px 10px;font-size:10.5px;gap:4px}
-    .to-top.is-on{opacity:.78}
-  }
-
   /* ============ 31. iOS SAFARI FIELD ZOOM (2026-12-10) ============
      Safari on iOS zooms the whole page in when a focused field's text is
      smaller than 16px, and it never zooms back out — on a 390px phone that
@@ -6788,7 +6628,7 @@
       <div class="reveal">
         <p class="eyebrow" data-i18n-key="faq.eb">FAQ · straight answers</p>
         <h2 data-i18n-key="faq.h2">Everything people ask before they click. <span class="grad">Answered in one screen.</span></h2>
-        <p class="lede" data-i18n-key="faq.lede">The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it; tap again to close. If your question is not on the list, the 🐱 helper in the corner knows all 176 tools and jumps you straight to the right one.</p>
+        <p class="lede" data-i18n-key="faq.lede">The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it; tap again to close. If your question is not on the list, ask the 🐱 bot <b>@autocat_sol_ai_bot</b> in Telegram — it knows all 176 tools.</p>
       </div>
 
       <div class="faq-grid">
@@ -6894,8 +6734,8 @@
       </div>
 
       <div class="fc-foot reveal">
-        <p data-i18n-key="faq.foot">Still unclear? The 🐱 helper reads all 176 tools and takes you to the one that answers it.</p>
-        <button type="button" class="fc-ask" data-fc-ask data-i18n-key="faq.ask">Ask the cat 🐱</button>
+        <p data-i18n-key="faq.foot">Still unclear? The 🐱 bot <b>@autocat_sol_ai_bot</b> reads all 176 tools and answers 24/7 in Telegram.</p>
+        <a class="fc-ask" href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer" data-i18n-key="faq.ask">Ask the cat 🐱</a>
       </div>
     </div>
   </section>
@@ -7663,33 +7503,6 @@
 </footer>
 
 <a class="to-top" id="toTop" href="#top" aria-label="Back to top">↑ Top</a>
-
-<!-- ================= FLOATING AI HELPER ================= -->
-<div id="autocatChatWidget" data-acw="false">
-  <button id="autocatChatBtn" type="button" aria-expanded="false" aria-controls="autocatChatPanel" aria-label="AutoCat AI helper">
-    <span class="acw-cat" aria-hidden="true">🐱</span>
-    <span class="acw-x" aria-hidden="true">✕</span>
-    <span class="acw-ping" aria-hidden="true"></span>
-  </button>
-  <section id="autocatChatPanel" role="dialog" aria-label="AutoCat AI helper" hidden>
-    <header class="acw-head">
-      <span class="acw-av" aria-hidden="true">🐱</span>
-      <div class="acw-id">
-        <b id="acwTitle">AutoCat AI helper</b>
-        <em id="acwSub">176 tools · free · no wallet · 24/7</em>
-      </div>
-      <button class="acw-close" id="acwClose" type="button" aria-label="Close helper">✕</button>
-    </header>
-    <div class="acw-log" id="acwLog" role="log" aria-live="polite"></div>
-    <div class="acw-easyrow" id="acwEasy" role="group" aria-label="The four most asked jobs"></div>
-    <div class="acw-chiprow" id="acwChips" role="group" aria-label="Quick questions"></div>
-    <form class="acw-form" id="acwForm" autocomplete="off">
-      <input id="acwInput" type="text" maxlength="120" placeholder="Ask about a tool, a CA, or “is this safe?”" aria-label="Ask the AutoCat helper">
-      <button class="acw-send" type="submit" aria-label="Send">→</button>
-    </form>
-    <p class="acw-note" id="acwNote">Answers are built in your browser from this page's own tool index — no server, no wallet, nothing sent. Not financial advice.</p>
-  </section>
-</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -15458,7 +15271,7 @@ window.AutoCatSurvive = (function () {
     "l19.t.grade": "Overall Desk Grade (A–F)",
     "faq.eb": "FAQ · straight answers",
     "faq.h2": "Everything people ask before they click. <span class=\"grad\">Answered in one screen.</span>",
-    "faq.lede": "The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it, tap again to close. If your question is not on the list, the 🐱 helper in the corner knows all 176 tools and jumps you straight to the right one.",
+    "faq.lede": "The ten questions that come back in every DM, ad comment and Telegram room — answered the same way here. Tap one to open it, tap again to close. If your question is not on the list, ask the 🐱 bot <b>@autocat_sol_ai_bot</b> in Telegram — it knows all 176 tools.",
     "faq.q1": "Are all 176 tools really free?",
     "faq.a1": "Yes — all of them, with no asterisk. <b>30 commands</b> live in the Telegram bot <b>@autocat_sol_ai_bot</b>, <b>24 of them with a card on this page</b>, and <b>152 browser desks</b> sit here: <b>176 tools</b> in total, every one free, with no paywall, no trial, no sign-up and no card. They run on free public data feeds, so there is nothing to meter and nothing to bill.",
     "faq.q2": "Do I need to connect a wallet or sign in?",
@@ -15479,7 +15292,7 @@ window.AutoCatSurvive = (function () {
     "faq.a9": "Nobody from AutoCat will ever DM you first to connect a wallet, send SOL, “verify” a seed phrase or join a presale. There is no presale, no team allocation and no airdrop that needs your seed. A DM offering a “boost”, a “listing fee” or a “private CA” is not us — block it. The only official links are the ones on this page and in the footer.",
     "faq.q10": "Is the code open, and how do I check it myself?",
     "faq.a10": "The site is public on GitHub (<b>ij8055563-wq/auto-cat</b>) with every commit visible, and the token launched on pump.fun with mint and freeze authority revoked, 0% team allocation and no presale. The signal scorecard on this page grades the cat's own calls in public, and the whitepaper lists every data source. Check the repo and the chain rather than taking our word for it.",
-    "faq.foot": "Still unclear? The 🐱 helper reads all 176 tools and takes you to the one that answers it.",
+    "faq.foot": "Still unclear? The 🐱 bot <b>@autocat_sol_ai_bot</b> reads all 176 tools and answers 24/7 in Telegram.",
     "faq.ask": "Ask the cat 🐱",
     "foot.faq": "FAQ",
     "chat.title": "AutoCat AI helper",
@@ -16955,41 +16768,32 @@ window.AutoCatHotCore = (function () {
 
 
 
-<script id="faq-chat-widget">
+<script id="faq-copy-ca">
 /* =====================================================================
-   🐱 FAQ accordion + the floating AutoCat AI helper (2026-12-07)
+   🐱 FAQ — the one button inside it that needs a script (2026-12-18)
    ---------------------------------------------------------------------
-   The FAQ is native <details>; this block only adds two delegated buttons
-   (copy the CA, open the helper).
+   The ten answers are native <details>, so the accordion opens and closes
+   with no script at all. This block answers the single button under the CA
+   answer: "Copy CA" writes the contract address from this page's own copy of
+   it, and the button says it copied for a moment. No request, no storage.
 
-   The helper is a client-side intent engine and costs nothing to run:
-     • INTENTS — keyword table (English + Korean + Japanese + Chinese +
-       Spanish + Vietnamese + Indonesian) matched against what is typed.
-     • INDEX   — built once from the tools already on this page: the 24 bot
-       commands in #tools, every *Panel desk, and the 100 Live 19 cards, so
-       a jump button always scrolls a real element into view.
-     • Answers come from the seven-language table in the i18n block above
-       through AutoCatI18n.t(), so the language picker translates the chat
-       too. A supplied keyword/extract is not sent to any server.
+   The floating 🐱 helper that used to sit in the bottom-right corner was
+   removed on 2026-12-18; the 🐱 button in the FAQ footer now opens the
+   Telegram bot in a new tab, and the search bar at the top of the page has
+   its own 🤖 Ask Bot door.
    ===================================================================== */
 (function () {
   "use strict";
 
   var CA = "D1UtZkqwNgo6nXzrxWqZAy3PSF64BsQE8hfbvH6gpump";
-  var BOT = "https://t.me/autocat_sol_ai_bot";
-  var I = window.AutoCatI18n;
 
   function T(key, fb) {
+    var I = window.AutoCatI18n;
     if (I && typeof I.t === "function") {
       var s = I.t(key);
       if (s && s !== key) return s;
     }
     return fb === undefined ? key : fb;
-  }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
   }
 
   /* ---------- clipboard (same two-step the page already uses) ---------- */
@@ -17016,500 +16820,19 @@ window.AutoCatHotCore = (function () {
     return Promise.resolve(legacyCopy(text));
   }
 
-  /* ---------- the tool palette worth naming outright ---------- */
-  var TOOL = {
-    scanner: { l: "\ud83d\udd0d AI Scanner 2.0", s: "#scanPanel" },
-    rugRadar: { l: "\ud83d\udd0e Rug-Pull Radar", s: "#rugRadarPanel" },
-    tokenAudit: { l: "\ud83d\udd13 Token Authority & LP Audit", s: "#tokenAuditPanel" },
-    t2022: { l: "\ud83d\udee1\ufe0f Token-2022 Audit", s: "#token2022Panel" },
-    gate: { l: "\u2705 8-Point Pre-Trade Gate", s: "#quickChecklistPanel" },
-    whale: { l: "\ud83d\udc0b Whale Flow & Cluster Map", s: "#whale-cluster" },
-    wallet: { l: "\ud83d\udc5b Wallet X-Ray", s: "#walletPanel" },
-    bubble: { l: "\ud83d\udd78\ufe0f Holder Bubble Map", s: "#bubblePanel" },
-    devExit: { l: "\ud83c\udfaf Sniper & Dev Exit", s: "#devExitPanel" },
-    alerts: { l: "\ud83d\udd14 Whale & Price Alerts", s: "#alertRadar" },
-    backtest: { l: "\ud83e\uddea Strategy Backtester", s: "#backtestLab" },
-    whaleSuite: { l: "\ud83d\udc0b Whale behaviour suite", s: "#live19Suite4" },
-    mathSuite: { l: "\ud83e\uddee Execution math suite", s: "#live19Suite6" },
-    netSuite: { l: "\u26a1 Solana network suite", s: "#live19Suite8" },
-    riskSuite: { l: "\ud83e\uddef Portfolio risk suite", s: "#live19Suite9" },
-    scanHub: { l: "\ud83d\udcc4 289 /scan pages", s: "scan/" },
-    arena: { l: "\ud83c\udfae Paper-trading arena", s: "#arena" },
-    chart: { l: "\ud83d\udcc8 $AUTOCAT chart", s: "#chart" },
-    buy: { l: "\ud83d\udecd\ufe0f How to buy", s: "#buy" },
-    tools: { l: "\ud83e\udd16 176-tool desk", s: "#tools" },
-    live19: { l: "\u2728 Live 19 lab", s: "#live19Kit" },
-    smartEntry: { l: "\u26a1 Smart Money Entry Signal", s: "#smartEntrySignalPanel" },
-    mtf: { l: "\ud83d\udcc8 Multi-Timeframe Momentum", s: "#mtfMomentumPanel" },
-    liqWarn: { l: "\ud83d\udca7 Liquidity & Rug Warning", s: "#liqWarningSignalPanel" },
-    breakout: { l: "\ud83d\ude80 Breakout & Volume Spike", s: "#breakoutSignalPanel" },
-    riskZone: { l: "\ud83c\udfaf Take-Profit / Risk Zone", s: "#riskZoneSignalPanel" },
-    faq: { l: "\u2753 FAQ", s: "#faqSection" }
-  };
-
-  /* ---------- the beginner row: four one-tap jobs ----------
-     The four things a first-time visitor actually comes for. Each answer is
-     one plain sentence, and the button under it opens the page that does the
-     job — /easy/ has all twelve, the photo and QR tools are files under
-     /dev/, and the coin check happens in this page's own scanner. */
-  var EASY = [
-    { k: "chat.ez1", a: "chat.eza1", l: "chat.ezl1", go: "/dev/image-compressor.html" },
-    { k: "chat.ez2", a: "chat.eza2", l: "chat.ezl2", go: "/dev/qr-generator.html" },
-    { k: "chat.ez3", a: "chat.eza3", l: "chat.ezl3", go: "#scanPanel" },
-    { k: "chat.ez4", a: "chat.eza4", l: "chat.ezl4", go: "/easy/" }
-  ];
-
-  /* ---------- intents: keywords -> answer + jump buttons ----------
-     A longer keyword scores higher, so "wallet xray" beats "wallet". */
-  var INTENTS = [
-    { k: ["faq", "question", "help me", "설명", "説明", "帮助", "ayuda", "giải thích", "bantuan"], a: "faq.lede", t: ["faq", "tools"] },
-    { k: ["176", "how do i use", "how to use", "tool", "tools", "desk", "start", "begin", "툴", "도구", "기능", "쓰는", "使い方", "ツール", "工具", "herramienta", "công cụ", "alat"], a: "chat.a.tools", t: ["tools", "live19"] },
-    { k: ["free", "cost", "pay", "paid", "subscription", "charge", "무료", "유료", "가격", "결제", "돈", "無料", "有料", "免费", "收费", "gratis", "pago", "miễn phí", "trả phí", "bayar"], a: "faq.a1", t: ["tools", "faq"] },
-    { k: ["wallet xray", "wallet x-ray", "지갑 엑스레이", "지갑 분석", "win rate", "승률", "dump habit", "지갑", "wallet", "ウォレット", "钱包", "billetera", "ví", "dompet"], a: "chat.a.whale", t: ["wallet", "devExit"] },
-    { k: ["wallet login", "wallet connect", "connect wallet", "need a wallet", "need wallet", "wallet needed", "login", "sign in", "sign up", "signup", "account", "지갑 연결", "지갑 필요", "로그인", "가입", "연결", "ログイン", "登録", "登录", "注册", "conectar", "registro", "iniciar sesión", "đăng nhập", "đăng ký", "masuk", "daftar"], a: "faq.a2", t: ["scanner", "faq"] },
-    { k: ["unknown", "where does the data", "data source", "source", "출처", "데이터", "unknown", "データ", "出所", "数据", "来源", "fuente", "datos", "nguồn", "dữ liệu", "sumber", "data"], a: "faq.a3", t: ["faq", "scanner"] },
-    { k: ["bot", "telegram", "tg", "command", "/price", "봇", "텔레그램", "명령어", "ボット", "电报", "机器人", "命令", "comando", "lệnh", "perintah"], a: "faq.a4", t: ["tools", "live19"] },
-    { k: ["ca", "contract", "address", "mint", "컨트랙트", "주소", "민트", "コントラクト", "アドレス", "合约", "地址", "contrato", "dirección", "endereço", "địa chỉ", "alamat", "kontrak"], a: "faq.a5", t: ["chart", "scanHub"] },
-    { k: ["phone", "mobile", "ios", "android", "desktop", "pc", "모바일", "폰", "핸드폰", "スマホ", "手机", "móvil", "teléfono", "điện thoại", "ponsel", "hp"], a: "faq.a6", t: ["faq"] },
-    { k: ["rug", "rugcheck", "safe", "safety", "scam token", "honeypot", "안전", "러그", "사기 토큰", "위험", "安全", "ラグ", "跑路", "seguro", "estafa", "an toàn", "lừa đảo", "aman", "penipuan"], a: "chat.a.safe", t: ["scanner", "t2022", "gate", "rugRadar"] },
-    { k: ["token-2022", "token2022", "transfer fee", "2022", "전송 수수료", "拡張", "扩展", "extensión", "tiện ích mở rộng", "ekstensi"], a: "faq.a7", t: ["t2022", "tokenAudit"] },
-    { k: ["whale", "whales", "big buy", "large sell", "고래", "큰 매수", "クジラ", "巨鲸", "ballena", "cá voi", "paus"], a: "chat.a.whale", t: ["whale", "bubble", "whaleSuite"] },
-    { k: ["tps", "slot", "congestion", "network", "latency", "속도", "네트워크", "혼잡", "ネットワーク", "拥堵", "网络", "red", "congestión", "mạng", "jaringan"], a: "chat.a.tps", t: ["netSuite", "scanner"] },
-    { k: ["fee", "priority fee", "gas", "slippage", "수수료", "요금", "슬리피지", "가스", "手数料", "手续费", "滑点", "comisión", "phí", "biaya"], a: "chat.a.fee", t: ["mathSuite", "netSuite"] },
-    { k: ["kelly", "position", "size", "sizing", "risk", "stop loss", "켈리", "포지션", "사이즈", "리스크", "손절", "ケリー", "ポジション", "止损", "仓位", "tamaño", "riesgo", "cỡ lệnh", "vị thế", "ukuran", "risiko"], a: "chat.a.kelly", t: ["mathSuite", "riskSuite", "gate"] },
-    { k: ["airdrop", "sybil", "에어드랍", "시빌", "エアドロップ", "空投", "女巫", "bản thảo", "airdrop"], a: "chat.a.airdrop", t: ["whaleSuite", "wallet"] },
-    { k: ["scan page", "/scan", "scan pages", "토큰 페이지", "코인 페이지", "ページ", "代币页", "página", "trang token", "halaman token"], a: "chat.a.scanPages", t: ["scanHub", "scanner"] },
-    { k: ["arena", "paper", "simulator", "game", "아레나", "페이퍼", "게임", "模擬", "游戏", "juego", "trò chơi", "permainan"], a: "chat.a.arena", t: ["arena"] },
-    { k: ["price", "chart", "market cap", "volume", "얼마", "시세", "가격", "차트", "시총", "価格", "チャート", "价格", "图表", "precio", "gráfico", "giá", "biểu đồ", "harga", "grafik"], a: "chat.a.price", t: ["chart", "chart"] },
-    { k: ["buy", "how to buy", "swap", "구매", "매수", "사는", "買い方", "购买", "comprar", "mua", "beli"], a: "chat.a.buy", t: ["buy", "chart"] },
-    { k: ["impersonat", "impostor", "phishing", "fake", "사칭", "피싱", "なりすまし", "冒充", "钓鱼", "suplantación", "giả mạo", "peniru"], a: "faq.a9", t: ["faq"] },
-    { k: ["open source", "github", "code", "repo", "transparen", "오픈소스", "코드", "깃허브", "オープンソース", "开源", "代码", "código", "abierto", "mã nguồn", "kode"], a: "faq.a10", t: ["faq"] },
-    { k: ["new signals", "signal desk", "signals", "signal", "\uc2dc\uadf8\ub110", "\uc2e0\uaddc \uc2dc\uadf8\ub110", "\u30b7\u30b0\u30ca\u30eb", "\u4fe1\u53f7", "se\u00f1al", "t\u00edn hi\u1ec7u", "sinyal"], a: "s20.a", t: ["smartEntry", "mtf", "riskZone"] },
-    { k: ["smart money", "smart-money", "accumulat", "net buy", "net buying", "\uc2a4\ub9c8\ud2b8\uba38\ub2c8", "\uc2a4\ub9c8\ud2b8 \uba38\ub2c8", "\ub9e4\uc9d1", "\uc21c\ub9e4\uc218", "\u30b9\u30de\u30fc\u30c8\u30de\u30cd\u30fc", "\u8cb7\u3044\u96c6\u3081", "\u806a\u660e\u94b1", "\u5438\u7b79", "\u51c0\u4e70", "dinero inteligente", "acumulaci\u00f3n", "ti\u1ec1n th\u00f4ng minh", "t\u00edch l\u0169y", "uang pintar", "akumulasi"], a: "s20.a", t: ["smartEntry", "whale"] },
-    { k: ["multi timeframe", "multi-timeframe", "timeframe", "momentum", "trend", "\uba40\ud2f0 \ud0c0\uc784\ud504\ub808\uc784", "\ubaa8\uba58\ud140", "\ucd94\uc138", "\u30de\u30eb\u30c1\u30bf\u30a4\u30e0\ud5c8\uc784", "\u30e2\u30e1\u30f3\u30bf\u30e0", "\u591a\u5468\u671f", "\u52a8\u91cf", "\u8d8b\u52bf", "tendencia", "momento", "\u0111a khung", "\u0111\u1ed9ng l\u01b0\u1ee3ng", "xu h\u01b0\u1edbng", "tren"], a: "s20.a", t: ["mtf", "breakout"] },
-    { k: ["liquidity", "rug warning", "lp lock", "\uc720\ub3d9\uc131", "\ub7ec\uadf8 \uacbd\uace0", "\ub7ec\uadf8 \uacbd\ubcf4", "\u6d41\u52d5\u6027", "\u6d41\u52a8\u6027", "\u8dd1\u8def\u8b66\u544a", "liquidez", "thanh kho\u1ea3n", "likuiditas"], a: "s20.a", t: ["liqWarn", "rugRadar"] },
-    { k: ["breakout", "break out", "volume spike", "\ub3cc\ud30c", "\uac70\ub798\ub7c9 \uae09\ub4f1", "\u30d6\u30ec\u30a4\u30af\u30a2\u30a6\u30c8", "\u51fa\u6765\u9ad8\u6025\u5897", "\u7a81\u7834", "rompimiento", "b\u1ee9t ph\u00e1", "tembus"], a: "s20.a", t: ["breakout"] },
-    { k: ["take profit", "take-profit", "risk zone", "tp zone", "\uc775\uc808", "\ub9ac\uc2a4\ud06c \uc874", "\uc774\uc775\uc2e4\ud604", "\u5229\u76ca\u78ba\u5b9a", "\u30ea\uc2a4\u30af\u5e2f", "\u6b62\u76c8", "\u98ce\u9669\u533a\u95f4", "ch\u1ed1t l\u1eddi", "v\u00f9ng r\u1ee7i ro", "zona risiko"], a: "s20.a", t: ["riskZone", "mathSuite"] },
-    { k: ["hello", "hi", "hey", "안녕", "하이", "こんにちは", "你好", "hola", "xin chào", "halo", "help"], a: "chat.a.hi", t: ["tools"] }
-  ];
-
-  /* Korean / CJK shorthand that should reach an English keyword too */
-  var BRIDGE = [
-    ["수수료", "fee"], ["고래", "whale"], ["안전", "safe"], ["지갑", "wallet"],
-    ["무료", "free"], ["봇", "bot"], ["주소", "address"], ["에어드랍", "airdrop"],
-    ["손절", "stop loss"], ["시총", "market cap"], ["차트", "chart"], ["구매", "buy"],
-    ["사칭", "fake"], ["코드", "code"], ["모바일", "mobile"]
-  ];
-
-  function norm(q) {
-    return String(q || "").toLowerCase().replace(/\s+/g, " ").trim();
-  }
-
-  var INDEX = null;
-  function buildIndex() {
-    if (INDEX) return INDEX;
-    INDEX = [];
-    var seen = {};
-    function add(label, sub, el, sel) {
-      var key = sel || (el && el.id) || label;
-      if (!key || seen[key]) return;
-      seen[key] = 1;
-      INDEX.push({
-        label: String(label || "").replace(/\s+/g, " ").trim(),
-        sub: String(sub || "").replace(/\s+/g, " ").trim(),
-        el: el || null,
-        sel: sel || null,
-        hay: (String(label || "") + " " + String(sub || "")).toLowerCase()
-      });
-    }
-    var cards = document.querySelectorAll("#tools .tool");
-    for (var i = 0; i < cards.length; i += 1) {
-      var what = cards[i].querySelector(".what");
-      add(cards[i].getAttribute("title") || "", what ? what.textContent : "", cards[i]);
-    }
-    var panels = document.querySelectorAll('[id$="Panel"]');
-    for (var p = 0; p < panels.length; p += 1) {
-      var el = panels[p];
-      if (el.id === "stripPanel" || el.id === "autocatChatPanel") continue;
-      var k = el.querySelector(".k"), h3 = el.querySelector("h3");
-      var label = k ? k.textContent : (h3 ? h3.textContent : el.id);
-      add(label, h3 ? h3.textContent : "", el);
-    }
-    var L19 = window.AutoCatLive19;
-    if (L19 && L19.TOOLS && L19.TOOLS.length) {
-      for (var j = 0; j < L19.TOOLS.length; j += 1) {
-        var tool = L19.TOOLS[j];
-        var node = document.getElementById("l19t-" + tool.id);
-        add(T(tool.name), L19.SUITES && L19.SUITES[tool.s] ? T(L19.SUITES[tool.s].name) : "", node);
-      }
-    }
-    return INDEX;
-  }
-
-  var B58 = /[1-9A-HJ-NP-Za-km-z]{32,44}/;
-
-  /* ---------- the matcher: pure, so the test can call it ---------- */
-  /* a short keyword has to be a whole word, so "ca" stops matching "scan" */
-  function hit(q, kw) {
-    if (kw.length <= 3 && /^[a-z0-9]+$/.test(kw)) {
-      return new RegExp("(^|[^a-z0-9])" + kw + "([^a-z0-9]|$)").test(q);
-    }
-    return q.indexOf(kw) >= 0;
-  }
-
-  function ask(raw) {
-    /* the CA is case-sensitive, so it is read from the raw string */
-    var m = String(raw || "").match(B58);
-    if (m && m[0].length >= 32) return { kind: "ca", ca: m[0], a: "chat.a.caScan", t: [] };
-    var q = norm(raw);
-    if (!q) return { kind: "empty", a: "chat.a.hi", t: ["tools", "scanner"] };
-
-    var expanded = q;
-    for (var b = 0; b < BRIDGE.length; b += 1) {
-      if (q.indexOf(BRIDGE[b][0]) >= 0 && q.indexOf(BRIDGE[b][1]) < 0) expanded += " " + BRIDGE[b][1];
-    }
-
-    var best = null, bestScore = 0;
-    for (var i = 0; i < INTENTS.length; i += 1) {
-      var it = INTENTS[i], score = 0;
-      for (var k = 0; k < it.k.length; k += 1) {
-        if (hit(expanded, it.k[k])) score += 10 + it.k[k].length;
-      }
-      if (score > bestScore) { bestScore = score; best = it; }
-    }
-    if (best && bestScore >= 10) return { kind: "answer", a: best.a, t: best.t.slice(), score: bestScore };
-
-    /* nothing in the intent table: search the live tool index */
-    var words = expanded.split(/[^a-z0-9\u00c0-\uffff]+/).filter(function (w) { return w.length >= 3; });
-    var idx = buildIndex(), hits = [];
-    for (var x = 0; x < idx.length; x += 1) {
-      var sc = 0;
-      for (var w = 0; w < words.length; w += 1) {
-        if (idx[x].hay.indexOf(words[w]) >= 0) sc += 10 + words[w].length;
-      }
-      if (sc > 0) hits.push({ e: idx[x], sc: sc });
-    }
-    hits.sort(function (a2, b2) { return b2.sc - a2.sc; });
-    if (hits.length) {
-      return { kind: "tools", a: "chat.a.found", found: hits.slice(0, 4).map(function (h) { return h.e; }) };
-    }
-    return { kind: "nomatch", a: "chat.a.nomatch", t: ["tools", "faq"] };
-  }
-
-  /* the matcher is exported before any DOM work, so a headless test can
-     boot this block with an empty document and still exercise it */
-  window.AutoCatChat = { ask: ask, index: buildIndex, ca: CA, easy: EASY };
-
-  /* ---------- DOM ---------- */
-  var W = document.getElementById("autocatChatWidget");
-  var btn = document.getElementById("autocatChatBtn");
-  var panel = document.getElementById("autocatChatPanel");
-  var log = document.getElementById("acwLog");
-  var form = document.getElementById("acwForm");
-  var input = document.getElementById("acwInput");
-  var chipBox = document.getElementById("acwChips");
-  var closeBtn = document.getElementById("acwClose");
-  if (!W || !btn || !panel || !log) return;
-
-  var model = [];
-
-  /* Land on a real element: open its Live 19 suite first, close the helper so
-     the page is visible, scroll it to the middle and ring it once. The page is
-     2 MB with lazy iframes and ads above the target, so layout can still grow
-     under a smooth scroll — one quiet correction after it settles fixes the
-     drift a single scrollIntoView leaves. */
-  function focusEl(el) {
-    if (!el) return;
-    var suite = el.closest ? el.closest(".l19-suite") : null;
-    if (suite && suite.hidden) {
-      var n = suite.id.replace("live19Suite", "");
-      var tab = document.getElementById("l19Tab" + n);
-      if (tab) tab.click();
-    }
-    close(false);
-    function place() {
-      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
-      catch (e) { el.scrollIntoView(); }
-      el.classList.remove("fc-flash");
-      void el.offsetWidth;
-      el.classList.add("fc-flash");
-      setTimeout(function () { el.classList.remove("fc-flash"); }, 1900);
-    }
-    setTimeout(place, 60);
-    /* keep it centred while the lazy iframes and ad slots above finish growing;
-       stop as soon as the element holds still, or the moment the reader scrolls */
-    var done = false, last = null, still = 0, tries = 0;
-    function stop() { done = true; }
-    window.addEventListener("wheel", stop, { passive: true, once: true });
-    window.addEventListener("touchstart", stop, { once: true });
-    function tick() {
-      if (done) return;
-      var abs = el.getBoundingClientRect().top + (window.pageYOffset || 0);
-      still = last !== null && Math.abs(abs - last) < 40 ? still + 1 : 0;
-      last = abs;
-      var r = el.getBoundingClientRect();
-      if (Math.abs(r.top + r.height / 2 - window.innerHeight / 2) > 90) place();
-      tries += 1;
-      if (tries < 7 && still < 2) setTimeout(tick, 500);
-    }
-    setTimeout(tick, 300);
-  }
-
-  function jump(sel) {
-    if (!sel) return;
-    if (sel.charAt(0) !== "#") { window.open(sel, "_blank", "noopener"); return; }
-    focusEl(document.getElementById(sel.slice(1)));
-  }
-
-  function acts() {
-    var row = document.createElement("div");
-    row.className = "acw-acts";
-    var cp = document.createElement("button");
-    cp.type = "button";
-    cp.className = "acw-act";
-    cp.textContent = T("chat.copyCa", "Copy CA");
-    cp.addEventListener("click", function () {
-      copyText(CA).then(function (ok) {
-        cp.textContent = ok ? T("chat.copied", "CA copied ✓") : T("chat.copyCa", "Copy CA");
-        setTimeout(function () { cp.textContent = T("chat.copyCa", "Copy CA"); }, 1600);
-      });
-    });
-    row.appendChild(cp);
-    var a = document.createElement("a");
-    a.className = "acw-act";
-    a.href = BOT;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = T("chat.openBot", "Open the bot") + " ↗";
-    row.appendChild(a);
-    return row;
-  }
-
-  function toolBtn(label, sel) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "acw-tool";
-    b.innerHTML = esc(label) + ' <i aria-hidden="true">→</i>';
-    b.addEventListener("click", function () { jump(sel); });
-    return b;
-  }
-
-  function paintLog() {
-    log.innerHTML = "";
-    for (var i = 0; i < model.length; i += 1) {
-      var m = model[i];
-      var wrap = document.createElement("div");
-      wrap.className = "acw-msg" + (m.me ? " is-me" : "");
-      var body = document.createElement("div");
-      body.className = "acw-body";
-      body.innerHTML = m.me ? esc(m.text) : T(m.a);
-      wrap.appendChild(body);
-
-      /* a beginner job answers with one sentence and one way out */
-      if (!m.me && m.go) {
-        var goRow = document.createElement("div");
-        goRow.className = "acw-acts";
-        var goA = document.createElement("a");
-        goA.className = "acw-act acw-go";
-        goA.href = m.go;
-        goA.textContent = T(m.goLabel, "Open") + " ↗";
-        if (m.go.charAt(0) === "#") {
-          goA.addEventListener("click", function (ev) { ev.preventDefault(); jump(m.go); });
-        } else {
-          goA.target = "_blank";
-          goA.rel = "noopener noreferrer";
-        }
-        goRow.appendChild(goA);
-        wrap.appendChild(goRow);
-      }
-
-      if (!m.me && m.found && m.found.length) {
-        var row = document.createElement("div");
-        row.className = "acw-tools";
-        for (var f = 0; f < m.found.length; f += 1) {
-          var e = m.found[f];
-          if (e.sel) row.appendChild(toolBtn(e.label, e.sel));
-          else if (e.el) {
-            (function (node, label) {
-              var b = document.createElement("button");
-              b.type = "button";
-              b.className = "acw-tool";
-              b.innerHTML = esc(label) + ' <i aria-hidden="true">→</i>';
-              b.addEventListener("click", function () { focusEl(node); });
-              row.appendChild(b);
-            }(e.el, e.label));
-          }
-        }
-        wrap.appendChild(row);
-      } else if (!m.me && m.t && m.t.length) {
-        var row2 = document.createElement("div");
-        row2.className = "acw-tools";
-        for (var j = 0; j < m.t.length; j += 1) {
-          var tk = TOOL[m.t[j]];
-          if (!tk) continue;
-          row2.appendChild(toolBtn(tk.l, tk.s));
-        }
-        wrap.appendChild(row2);
-      }
-
-      if (!m.me && m.kind === "ca" && m.ca) {
-        var row3 = document.createElement("div");
-        row3.className = "acw-tools";
-        var scan = document.createElement("button");
-        scan.type = "button";
-        scan.className = "acw-tool";
-        scan.innerHTML = esc(T("chat.scanBtn", "Scan this CA")) + ' <i aria-hidden="true">→</i>';
-        scan.addEventListener("click", function (ca) {
-          return function () {
-            var box = document.getElementById("scanInput");
-            if (box) box.value = ca;
-            if (typeof window.AutoCatScan === "function") { try { window.AutoCatScan(ca); } catch (e) {} }
-            jump("#scanPanel");
-          };
-        }(m.ca));
-        row3.appendChild(scan);
-        wrap.appendChild(row3);
-      }
-
-      if (!m.me) wrap.appendChild(acts());
-      log.appendChild(wrap);
-    }
-    log.scrollTop = log.scrollHeight;
-  }
-
-  function reply(q) {
-    model.push({ me: true, text: q });
-    var r = ask(q);
-    model.push({ me: false, a: r.a, t: r.t || [], found: r.found || null, kind: r.kind, ca: r.ca || null });
-    paintLog();
-  }
-
-  function easyRow() {
-    var box = document.getElementById("acwEasy");
-    if (!box) return;
-    box.innerHTML = "";
-    var head = document.createElement("div");
-    head.className = "acw-easy-t";
-    head.textContent = T("chat.ezT", "New here? Tap one");
-    box.appendChild(head);
-    for (var i = 0; i < EASY.length; i += 1) {
-      (function (e) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "acw-easy";
-        b.textContent = T(e.k);
-        b.setAttribute("data-easy", e.k);
-        b.addEventListener("click", function () {
-          model.push({ me: true, text: T(e.k) });
-          model.push({ me: false, a: e.a, go: e.go, goLabel: e.l });
-          paintLog();
-        });
-        box.appendChild(b);
-      }(EASY[i]));
-    }
-  }
-
-  function chips() {
-    if (!chipBox) return;
-    chipBox.innerHTML = "";
-    var keys = ["chat.chip1", "chat.chip6", "chat.chip2", "chat.chip5", "chat.chip3", "chat.chip4"];
-    for (var i = 0; i < keys.length; i += 1) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "acw-chip";
-      b.textContent = T(keys[i]);
-      b.setAttribute("data-q", keys[i]);
-      chipBox.appendChild(b);
-    }
-  }
-
-  function labels() {
-    var title = document.getElementById("acwTitle");
-    var sub = document.getElementById("acwSub");
-    var note = document.getElementById("acwNote");
-    if (title) title.textContent = T("chat.title");
-    if (sub) sub.textContent = T("chat.sub");
-    if (note) note.textContent = T("chat.note");
-    if (input) {
-      input.setAttribute("placeholder", T("chat.ph"));
-      input.setAttribute("aria-label", T("chat.ph"));
-    }
-  }
-
-  function close(want) {
-    var open = want === undefined ? W.getAttribute("data-acw") !== "true" : !!want;
-    W.setAttribute("data-acw", open ? "true" : "false");
-    panel.hidden = !open;
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) {
-      W.setAttribute("data-seen", "true");
-      setTimeout(function () {
-        try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
-      }, 70);
-    }
-  }
-
-  /* ---------- wire ---------- */
-  btn.addEventListener("click", function () { close(); });
-  if (closeBtn) closeBtn.addEventListener("click", function () { close(false); });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && W.getAttribute("data-acw") === "true") close(false);
-  });
-
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = input ? input.value : "";
-      if (!v || !v.trim()) return;
-      input.value = "";
-      reply(v);
-    });
-  }
-  if (chipBox) {
-    chipBox.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-q]") : null;
-      if (!b) return;
-      var label = b.textContent;
-      var r = ask(label);
-      model.push({ me: true, text: label });
-      model.push({ me: false, a: r.a, t: r.t || [], found: r.found || null, kind: r.kind, ca: r.ca || null });
-      paintLog();
-    });
-  }
-
-  /* FAQ buttons (delegated, so a language repaint cannot unbind them) */
+  /* ---------- the FAQ's Copy CA button (delegated, so a language
+       repaint cannot unbind it) ---------- */
   document.addEventListener("click", function (e) {
-    var el = e.target && e.target.closest ? e.target.closest("[data-fc-copy],[data-fc-ask]") : null;
+    var el = e.target && e.target.closest ? e.target.closest("[data-fc-copy]") : null;
     if (!el) return;
-    if (el.hasAttribute("data-fc-copy")) {
-      e.preventDefault();
-      copyText(CA).then(function (ok) {
-        var old = el.textContent;
-        if (!ok) return;
-        el.textContent = T("chat.copied", "CA copied ✓");
-        setTimeout(function () { el.textContent = old; }, 1700);
-      });
-      return;
-    }
     e.preventDefault();
-    close(true);
-    if (!model.length) model.push({ me: false, a: "chat.greet", t: ["tools", "scanner", "faq"] });
-    paintLog();
+    copyText(CA).then(function (ok) {
+      if (!ok) return;
+      var old = el.textContent;
+      el.textContent = T("chat.copied", "CA copied ✓");
+      setTimeout(function () { el.textContent = old; }, 1700);
+    });
   });
-
-  /* first paint */
-  labels();
-  easyRow();
-  chips();
-  model.push({ me: false, a: "chat.greet", t: ["tools", "scanner", "faq"] });
-  paintLog();
-
-  if (I && typeof I.onChange === "function") {
-    I.onChange(function () { labels(); easyRow(); chips(); paintLog(); });
-  }
-
-  window.AutoCatChat.open = close;
-  window.AutoCatChat.jump = jump;
 })();
 </script>
 <script>
@@ -17754,5 +17077,7 @@ window.AutoCatHotCore = (function () {
   });
 })();
 </script>
+<script src="/assets/js/tool-search.js?v=1218a" defer></script>
+<script src="/assets/js/pin-recent.js" defer></script>
 </body>
 </html>

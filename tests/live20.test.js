@@ -12,8 +12,8 @@
 
    Also: the 176-tool count (24 command cards + 52 classic desks + 100 new),
    the seven-item Signals menu, the FAQ item in the More menu, the seven
-   languages, the unread-not-green rule, the untouched ai.html and the
-   helper's wrapped question chips.
+   languages, the unread-not-green rule, the untouched ai.html, and the
+   removal of the floating helper (2026-12-18) together with its chips.
 
    Run:  node tests/live20.test.js
    ===================================================================== */
@@ -264,33 +264,19 @@ ok("every dynamic s20 key has seven non-empty cells and the new count", dynBad.l
   ok("the menu key " + k + " is translated", !!b && cells(b).length === 6, b ? cells(b).length : null);
 });
 
-/* ---------------- 10 · the helper ---------------- */
-check("the question chips wrap instead of scrolling", /\.acw-chiprow\{display:flex;flex-wrap:wrap/.test(html), true);
-ok("the chip row no longer clips horizontally", !/\.acw-chiprow\{[^}]*overflow-x:auto/.test(html));
-ok("six question chips are wired", html.indexOf('"chat.chip1", "chat.chip6", "chat.chip2"') !== -1);
-ok("the helper knows the five signal desks",
-  ["#smartEntrySignalPanel", "#mtfMomentumPanel", "#liqWarningSignalPanel", "#breakoutSignalPanel", "#riskZoneSignalPanel"]
-    .every(function (s) { return html.indexOf('s: "' + s + '"') !== -1; }));
-ok("the helper subtitle counts 176", html.indexOf("176 tools · free · no wallet · 24/7") !== -1);
-
-var tag = '<script id="faq-chat-widget">';
-var s0 = html.indexOf(tag) + tag.length;
-var s1 = html.indexOf("</script>", s0);
-var cwin = { open: function () {} };
-new Function("window", "document", "navigator", html.slice(s0, s1))(cwin, stubDoc, { clipboard: null });
-ok("the helper boots headless", !!cwin.AutoCatChat && typeof cwin.AutoCatChat.ask === "function");
-var asks = [
-  ["what are the 5 new signals?", "s20.a"],
-  ["smart money entry signal", "s20.a"],
-  ["multi timeframe momentum", "s20.a"],
-  ["liquidity and rug warning", "s20.a"],
-  ["breakout volume spike", "s20.a"],
-  ["take profit risk zone", "s20.a"]
-];
-asks.forEach(function (pair) {
-  var r = cwin.AutoCatChat.ask(pair[0]);
-  check('"' + pair[0] + '" reaches the signals answer', r && r.a, pair[1]);
-});
+/* ---------------- 10 · the helper's removal (2026-12-18) ---------------- */
+/* The five signal desks are still on the page; the floating 🐱 helper that
+   used to jump to them from the bottom-right corner was removed on
+   2026-12-18 at the owner's request. */
+["#smartEntrySignalPanel", "#mtfMomentumPanel", "#liqWarningSignalPanel", "#breakoutSignalPanel", "#riskZoneSignalPanel"]
+  .forEach(function (sel) {
+    ok("the signal desk " + sel + " is still on the page", html.indexOf('id="' + sel.slice(1) + '"') !== -1);
+  });
+check("no floating helper markup is left", html.indexOf('id="autocatChatWidget"'), -1);
+check("no helper script is left", html.indexOf('<script id="faq-chat-widget"'), -1);
+check("the helper's wrapped chip row went with it", html.indexOf(".acw-chiprow{"), -1);
+check("no acw-* style is left on the page", (html.match(/\.acw-[a-z-]+/g) || []).length, 0);
+check("nothing defines window.AutoCatChat", html.indexOf("AutoCatChat"), -1);
 
 /* ---------------- 11 · the rules kept ---------------- */
 var section = html.slice(html.indexOf('<section id="live20Signals"'), html.indexOf("<!-- ================= ⚡ LIVE 9.0 HOT MOVERS"));

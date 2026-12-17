@@ -73,8 +73,9 @@ ok("it has one h1", (html.match(/<h1[\s>]/g) || []).length === 1);
 
 /* ---------- 1. no upload, no CDN ---------- */
 const srcs = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-ok("only the AdSense tag and the locally served PDF engine are external scripts",
-  srcs.length === 2 && srcs.indexOf(ADSENSE) !== -1 && srcs.indexOf("/" + VENDOR) !== -1, srcs);
+ok("only the AdSense tag, the locally served PDF engine and the toolbox are external scripts",
+  srcs.length === 3 && srcs.indexOf(ADSENSE) !== -1 && srcs.indexOf("/" + VENDOR) !== -1 &&
+  srcs.indexOf("/assets/js/pin-recent.js") !== -1, srcs);
 ok("no stylesheet and no web font", !/<link[^>]+rel="?stylesheet/i.test(html) && html.indexOf("fonts.googleapis") === -1);
 ok("exactly one frame, and it is the labelled sponsor row",
   (html.match(/<iframe\b/g) || []).length === 1 && html.indexOf("<iframe data-aa='2464504'") !== -1);
@@ -263,17 +264,23 @@ if (pdf) {
   ok("llms.txt names the PDF tool", /, PDF,/.test(llms));
   ok("llms.txt stays inside its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <= 24576, Buffer.byteLength(llms, "utf8"));
 
-  /* ---------- 6. pinned & recent ---------- */
+  /* ---------- 6. the toolbox ---------- */
   const pinFile = path.join(ROOT, "assets", "js", "pin-recent.js");
-  ok("the shared strip file exists", fs.existsSync(pinFile));
+  ok("the shared toolbox file exists", fs.existsSync(pinFile));
   const pin = fs.existsSync(pinFile) ? fs.readFileSync(pinFile, "utf8") : "";
-  ok("it writes one localStorage key", pin.indexOf('"autocat.tools.v1"') !== -1);
+  /* 2026-12-18: the strip grew into "My toolbox" — one key for the saved
+     tools, one for the recent ones (six), and the old single-key strip is read
+     once, merged and removed so nobody loses a star. */
+  ok("it keeps the saved tools in the key the brief names", pin.indexOf('"autocat_fav_tools"') !== -1);
+  ok("it keeps the recent tools in the key the brief names", pin.indexOf('"autocat_recent_tools"') !== -1);
+  ok("it migrates the old single key instead of dropping it", pin.indexOf('"autocat.tools.v1"') !== -1);
   ok("it never reaches the network", NET.filter(t => pin.indexOf(t) !== -1).length === 0 &&
     pin.indexOf("document.cookie") === -1);
   ok("it names every tool on both shelves", (pin.match(/"[a-z0-9-]+": "[\s\S]*?"/g) || []).length >= 30);
   ["dev", "easy"].forEach(hubDir => {
     const h = fs.readFileSync(path.join(ROOT, hubDir === "dev" ? "dev" : "easy", "index.html"), "utf8");
-    ok("/" + hubDir + "/ loads the strip", h.indexOf('<script src="/assets/js/pin-recent.js" defer></script>') !== -1);
+    ok("/" + hubDir + "/ loads the toolbox", h.indexOf('<script src="/assets/js/pin-recent.js" defer></script>') !== -1);
+    ok("/" + hubDir + "/ loads the search box", h.indexOf('src="/assets/js/tool-search.js') !== -1);
   });
 
   /* ---------- 7. the share bar ---------- */

@@ -377,8 +377,13 @@ three.forEach(f => {
   ok(f + ": every inline script parses", inline.every(src => {
     try { new vm.Script(src, { filename: f }); return true; } catch (e) { return false; }
   }));
+  /* 2026-12-18: one same-origin file, /assets/js/pin-recent.js, joined every
+     /dev/ page — the "My toolbox" strip (a tool you open is remembered and
+     can be starred, no account, no request). Still no third party, no CDN, no
+     stylesheet, and the tool works with the strip blocked. */
   ok(f + ": still one self-contained file", !/<link[^>]+rel="?stylesheet/i.test(h) &&
-    Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi)).every(m => /googlesyndication\.com/.test(m[1])));
+    Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi))
+      .every(m => /googlesyndication\.com/.test(m[1]) || m[1] === "/assets/js/pin-recent.js"));
   ok(f + ": still no network call of its own",
     ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource"]
       .every(t => inline.join("\n").indexOf(t) === -1));
@@ -392,8 +397,8 @@ const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.
    guides), guides-308 (the /guides.html -> /guides/ rule), sitemap-lastmod
    (every row dated by its own file's last commit) and noindex-headers (the
    three repository files stay out of search results). */
-ok("the suite is 105 files", testFiles.length === 105, testFiles.length);
-  ok("the README counts agree with the tree", /all 105 files, 115 tests/.test(readme) && /\*\*105 test files, 115 tests\.\*\*/.test(readme));
+ok("the suite is 106 files", testFiles.length === 106, testFiles.length);
+  ok("the README counts agree with the tree", /all 106 files, 116 tests/.test(readme) && /\*\*106 test files, 116 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");
