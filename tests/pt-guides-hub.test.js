@@ -42,6 +42,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const REL = "pt/guides/index.html";
 const PAGE = path.join(ROOT, REL);
 const SITE = "https://autocatsol.com";
@@ -151,8 +152,10 @@ ok("the footer links the privacy page", html.indexOf('href="/privacy.html"') !==
 /* ---------- 4. the sitemap ---------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap.xml lists /pt/guides/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1, count(xml, "<loc>" + URL_SELF + "</loc>"));
+/* 2026-12-17: lastmod is the page's own last commit date, not the day the hub
+   was opened (HUB_DATE, which the copy above still states). */
 ok("the hub row is the door to its cluster (priority 0.9)",
-  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>" + HUB_DATE + "</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
+  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>" + lastmodForLoc(URL_SELF) + "</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
 const data = require("../tools/guides-intl.data.js");
 ok("INTL_DATA.HUBS names the Portuguese hub", (data.HUBS || []).some(h => h.lang === "pt"), data.HUBS);
 const scanBuild = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");

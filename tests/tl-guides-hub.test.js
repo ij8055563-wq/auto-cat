@@ -38,6 +38,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const REL = "tl/guides/index.html";
 const PAGE = path.join(ROOT, REL);
 const SITE = "https://autocatsol.com";
@@ -199,10 +200,12 @@ ok("a localized not-financial-advice box",
 /* ---------- 6. the sitemap ---------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap.xml lists /tl/guides/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1, count(xml, "<loc>" + URL_SELF + "</loc>"));
+/* 2026-12-17: lastmod is the page's own last commit date (see
+   tests/helpers/lastmod.js), for the hub and for its guides. */
 ok("the hub row is the door to its cluster (priority 0.9)",
-  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>2026-12-10</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
-ok("both guide rows carry the publication date",
-  GUIDES.every(s => new RegExp("<loc>" + URL_SELF + s + "</loc>\\s*<lastmod>2026-12-10</lastmod>").test(xml)));
+  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>" + lastmodForLoc(URL_SELF) + "</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
+ok("both guide rows carry their own page's date",
+  GUIDES.every(s => new RegExp("<loc>" + URL_SELF + s + "</loc>\\s*<lastmod>" + lastmodForLoc(URL_SELF + s) + "</lastmod>").test(xml)));
 ok("INTL_DATA.HUBS names the Filipino hub", (data.HUBS || []).some(h => h.lang === "tl"), data.HUBS);
 const scanBuild = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");
 ok("the scan builder writes the hub row from the data", scanBuild.indexOf("INTL_DATA.HUBS") !== -1);

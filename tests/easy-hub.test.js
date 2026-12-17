@@ -32,6 +32,7 @@ var path = require("path");
 var cp = require("child_process");
 
 var ROOT = path.join(__dirname, "..");
+var { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 var SITE = "https://autocatsol.com";
 var GA4 = "G-HHENTPNWC8";
 var ADSENSE = "ca-pub-5516996710274122";
@@ -282,7 +283,10 @@ ok("every page states the same thirty-two", /32 free dev tools/.test(ai) && /32 
 console.log("\n== discovery ==");
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 check("the sitemap lists /easy/ once", count(sm, "<loc>" + SITE + "/easy/</loc>"), 1);
-ok("the sitemap row carries this week's date", /<loc>https:\/\/autocatsol\.com\/easy\/<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/.test(sm));
+/* 2026-12-17: a row carries the date of its own file's last commit. */
+ok("the sitemap row carries the page's own date",
+  lastmodIn(sm, SITE + "/easy/") === lastmodForLoc(SITE + "/easy/"),
+  [lastmodIn(sm, SITE + "/easy/"), lastmodForLoc(SITE + "/easy/")]);
 check("the sitemap holds 1000 URLs", (sm.match(/<loc>/g) || []).length, 1000);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);

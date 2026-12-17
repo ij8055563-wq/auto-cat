@@ -24,7 +24,8 @@
         of 26 + BreadcrumbList + Organization.
      4. /hi/guides/ links here and this page links back to /hi/guides/ and
         /dev/, so neither the page nor the older hub stands as an orphan.
-     5. sitemap.xml lists /hi/dev/ once, with 2026-12-10 as lastmod, and the
+     5. sitemap.xml lists /hi/dev/ once, with the page's own last commit date
+        as lastmod since 2026-12-17, and the
         row survives a scan rebuild (the row is written by
         tools/build-scan-pages.js).
      6. The copy stays developer-first: no coin vocabulary, no profit
@@ -40,6 +41,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const REL = "hi/dev/index.html";
 const PAGE = path.join(ROOT, REL);
 const SITE = "https://autocatsol.com";
@@ -167,8 +169,10 @@ ok("/hi/guides/ links it from the footer as well as the body",
 /* ---------- 5. the sitemap ---------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap.xml lists /hi/dev/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1, count(xml, "<loc>" + URL_SELF + "</loc>"));
+/* 2026-12-17: lastmod is the page's own last commit date (see
+   tests/helpers/lastmod.js); the shape and the priority are unchanged. */
 ok("the hub row carries its own date and priority 0.8",
-  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>2026-12-10</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.8</priority>").test(xml));
+  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>" + lastmodForLoc(URL_SELF) + "</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.8</priority>").test(xml));
 ok("the sitemap lists nothing under hi/dev/ that is not on disk",
   Array.from(xml.matchAll(/<loc>([^<]*\/hi\/dev\/[^<]*)<\/loc>/g)).map(m => m[1])
     .every(l => fs.existsSync(path.join(ROOT, fileFor(new URL(l).pathname)))));

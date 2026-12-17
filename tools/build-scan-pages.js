@@ -32,6 +32,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const SCAN = path.join(ROOT, "scan");
@@ -101,8 +102,10 @@ const CATS_ALL = CATS.concat([["desci", "Science and research"]]);
 const NEW = ADDED.concat(ADDED2, ADDED3, ADDED4, ADDED5, ADDED6, WAVEA2, AUTOCAT);
 const ALL = ORIGINAL.concat(NEW);
 /* The cluster's own dates. TODAY is when this build last changed the pages,
-   so it is what sitemap lastmod, the hub's "Updated" line and every page's
-   JSON-LD dateModified carry. PUBLISHED is the date the pages already say
+   so it is what the hub's "Updated" line and every page's JSON-LD dateModified
+   carry. (sitemap lastmod left this list on 2026-12-17: a row now carries the
+   date of its own file's last commit — see withGitLastmod() below — and TODAY
+   is only the fallback for a page the repository does not track.) PUBLISHED is the date the pages already say
    they were published on, and it is not advanced by a rebuild: a title fix
    is not a new page. The per-page "verified against DexScreener and RugCheck"
    line is a third thing — the date that token's address and report were read
@@ -1118,6 +1121,74 @@ function alternativesBlock() {
   return `\n  <!-- /alternatives/ hub and its ${data.PAGES.length} no-upload alternatives, opened to the index ${day} -->\n` + rows.join("\n");
 }
 
+/* ---------------- lastmod: the date the file itself last changed ----------------
+   Until 2026-12-17 every row's <lastmod> was the date its cluster was built:
+   TODAY for the scans, a MODIFIED constant for each of the other clusters. That
+   told a crawler when the builder ran, not when the page changed — 660 of the
+   1,000 rows still read 12-10 to 12-12 while their pages had been edited since.
+   From today a row carries the date of the file it points at, taken from the
+   repository's own history (git log -1 --format=%cs -- <file>), which is what
+   Google asks for: the last time the document itself changed.
+
+   The dates are read in one pass, not one `git log` per row: the log is newest
+   first, so the first time a path appears is its last commit. Files the
+   repository does not track (a fresh checkout with no history, or a file added
+   but never committed) keep the cluster date they were given above, and the
+   run says how many kept it. A <loc> is never touched here — only the date
+   under it — so the 1,000 URLs stay exactly as they were. */
+let gitDates = null;
+function gitDatesByPath() {
+  if (gitDates) return gitDates;
+  gitDates = new Map();
+  let log = "";
+  try {
+    log = execFileSync("git", ["log", "--pretty=format:C%cs", "--name-only", "--no-renames"],
+      { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  } catch (e) {
+    console.log("  ! git history unavailable — sitemap lastmod keeps the cluster dates");
+    return gitDates;
+  }
+  let day = null;
+  for (const line of log.split("\n")) {
+    if (/^C\d{4}-\d{2}-\d{2}$/.test(line)) { day = line.slice(1); continue; }
+    const p = line.trim();
+    if (p && day && !gitDates.has(p)) gitDates.set(p, day);
+  }
+  return gitDates;
+}
+
+/* the file a <loc> opens, under the same rules the audit uses: "/" is
+   index.html, a trailing slash is a directory index, and /x is x.html unless
+   only x/index.html exists. */
+function fileForLoc(loc) {
+  const p = loc.replace(/^https:\/\/autocatsol\.com/, "");
+  if (p === "" || p === "/") return "index.html";
+  if (p.endsWith("/")) return p.slice(1) + "index.html";
+  const q = p.slice(1);
+  for (const cand of [q + ".html", q + "/index.html", q]) {
+    if (fs.existsSync(path.join(ROOT, cand))) return cand;
+  }
+  return null;
+}
+
+function withGitLastmod(xml) {
+  const dates = gitDatesByPath();
+  if (!dates.size) return xml;
+  let dated = 0, kept = 0;
+  const out = xml.replace(
+    /(<loc>)([^<]+)(<\/loc>\s*<lastmod>)([^<]*)(<\/lastmod>)/g,
+    function (m, open, loc, mid, old, close) {
+      const file = fileForLoc(loc);
+      const day = file && dates.get(file);
+      if (!day) { kept++; return m; }
+      dated++;
+      return open + loc + mid + day + close;
+    }
+  );
+  console.log("  sitemap lastmod: " + dated + " rows dated from git, " + kept + " kept their cluster date");
+  return out;
+}
+
 function sitemap() {
   const rows = [];
   rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
@@ -1208,7 +1279,7 @@ function sitemap() {
      store listing. It runs no analytics and no ads, which is why it is also
      on the ga4-tag CLEAN list and the affiliate-coverage exceptions. */
   rows.push(["https://autocatsol.com/ext/privacy.html", "2026-12-12", "yearly", "0.4"]);
-  return `<?xml version="1.0" encoding="UTF-8"?>
+  return withGitLastmod(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${rows.map(r => `  <url>
     <loc>${r[0].replace(/\.html$/, "")}</loc>
@@ -1217,7 +1288,7 @@ ${rows.map(r => `  <url>
     <priority>${r[3]}</priority>
   </url>`).join("\n")}${cheatsheetsBlock()}${qaBlock()}${devBlock()}${alternativesBlock()}${devToolsBlock()}
 </urlset>
-`;
+`);
 }
 
 /* ---------------- index.html footer rows ----------------

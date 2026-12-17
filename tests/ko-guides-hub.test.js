@@ -39,6 +39,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const REL = "ko/guides/index.html";
 const URL_SELF = SITE + "/ko/guides/";
@@ -184,7 +185,8 @@ ok("llms.txt stays under its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <
 const xml = read("sitemap.xml");
 ok("sitemap.xml lists /ko/guides/ once", count(xml, "<loc>" + URL_SELF + "</loc>") === 1);
 ok("the hub row is a door (priority 0.9)",
-  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>2026-12-10</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
+  /* 2026-12-17: lastmod is the page's own last commit date. */
+  new RegExp("<loc>" + URL_SELF + "</loc>\\s*<lastmod>" + lastmodForLoc(URL_SELF) + "</lastmod>\\s*<changefreq>monthly</changefreq>\\s*<priority>0.9</priority>").test(xml));
 const data = require("../tools/guides-intl.data.js");
 ok("INTL_DATA.HUBS names the Korean hub", (data.HUBS || []).some(h => h.lang === "ko"), data.HUBS);
 ok("the Korean cluster holds ten guides", data.GUIDES_INTL.filter(g => g.lang === "ko").length === 10,

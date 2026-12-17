@@ -41,6 +41,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const REL = "dev-tools/index.html";
 const PAGE = path.join(ROOT, REL);
 const SITE = "https://autocatsol.com";
@@ -237,8 +238,14 @@ ok("/dev-tools/ is listed once", locs.filter(l => l === SITE + "/dev-tools/").le
 const builder = fs.readFileSync(path.join(ROOT, "tools", "build-scan-pages.js"), "utf8");
 ok("the scan builder reads dev-tools/ at build time",
   builder.indexOf('path.join(ROOT, "dev-tools")') !== -1 && builder.indexOf("devToolsBlock()") !== -1);
+/* the date moved onto the file's own history on 2026-12-17 (lastmod is the
+   page's last commit), so the block keeps its shape and priority while the
+   day itself is checked against the repository. */
 ok("the sitemap row sits right before </urlset>",
-  /\n  <url>\n    <loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>\n    <lastmod>2026-12-09<\/lastmod>\n    <changefreq>monthly<\/changefreq>\n    <priority>0\.8<\/priority>\n  <\/url>\n<\/urlset>/.test(sitemap));
+  /\n  <url>\n    <loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>\n    <lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>\n    <changefreq>monthly<\/changefreq>\n    <priority>0\.8<\/priority>\n  <\/url>\n<\/urlset>/.test(sitemap));
+ok("the row carries the page's own last commit date",
+  lastmodIn(sitemap, SITE + "/dev-tools/") === lastmodForLoc(SITE + "/dev-tools/"),
+  [lastmodIn(sitemap, SITE + "/dev-tools/"), lastmodForLoc(SITE + "/dev-tools/")]);
 
 if (failures) {
   console.error("\n" + failures + " dev-tools page check" + (failures === 1 ? "" : "s") + " failed.");

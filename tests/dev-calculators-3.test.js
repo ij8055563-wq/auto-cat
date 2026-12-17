@@ -42,6 +42,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
 const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
@@ -277,10 +278,12 @@ ok("the sitemap holds 1000 URLs", locs.length === 1000, locs.length);
   ok("the sitemap lists /dev/" + slug + ".html once",
     locs.filter(l => l === SITE + "/dev/" + slug).length === 1);
 });
-ok("each new row carries 2026-12-10 as its lastmod",
-  xml.indexOf("<loc>" + SITE + "/dev/slippage-calculator</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
-  xml.indexOf("<loc>" + SITE + "/dev/fdv-calculator</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1 &&
-  xml.indexOf("<loc>" + SITE + "/dev/lamports-rent</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
+/* 2026-12-17: a row carries the date of its own file's last commit, so the
+   check is against the repository rather than a pinned day. */
+ok("each new row carries its own page's last commit date",
+  ["/dev/slippage-calculator", "/dev/fdv-calculator", "/dev/lamports-rent"].every(u =>
+    lastmodIn(xml, SITE + u) !== null && lastmodIn(xml, SITE + u) === lastmodForLoc(SITE + u)),
+  ["/dev/slippage-calculator", "/dev/fdv-calculator", "/dev/lamports-rent"].map(u => [u, lastmodIn(xml, SITE + u), lastmodForLoc(SITE + u)]));
 ok("the dev block says thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");

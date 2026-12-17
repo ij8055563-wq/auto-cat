@@ -40,7 +40,8 @@
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
      7. Sitemap and hub agree: 1000 URLs, the fifty-two /cheatsheets/ URLs once
-        each with 2026-12-12 as lastmod, the hub listing all fifty-one, and each
+        each carrying its own file's last commit date as lastmod since
+        2026-12-17, the hub listing all fifty-one, and each
         sheet linking the hub and the other fifty.
      8. The builders are reproducible and the scan builder owns the rows:
         build-cheatsheets-pages.js --check passes, and build-scan-pages.js
@@ -57,6 +58,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const SHEETS = path.join(ROOT, "cheatsheets");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
@@ -405,8 +407,13 @@ ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 52, shee
 ok("the hub is listed as a directory URL", sheetUrls.indexOf(SITE + "/cheatsheets/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /cheatsheets/" + s + ".html",
   sheetUrls.indexOf(SITE + "/cheatsheets/" + s) !== -1));
-ok("every /cheatsheets/ row carries the 2026-12-12 lastmod",
-  (sitemap.match(new RegExp("<loc>https://autocatsol\\.com/cheatsheets/[^<]*</loc>\\n    <lastmod>" + TODAY + "</lastmod>", "g")) || []).length === 52);
+/* 2026-12-17: lastmod is the date of the row's own file's last commit
+   (tests/helpers/lastmod.js), not the day the cluster was built, so the 52
+   rows are checked one by one against the repository. */
+const sheetRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/cheatsheets\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
+ok("every /cheatsheets/ row carries its own page's last commit date",
+  sheetRows.length === 52 && sheetRows.every(m => m[2] === lastmodForLoc(m[1])),
+  sheetRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-cheatsheets-pages.js"), "--check"],

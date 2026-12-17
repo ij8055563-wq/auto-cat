@@ -78,6 +78,10 @@
        guides.html's rel=canonical and og:url name https://autocatsol.com/guides/,
        its sitemap row is gone, and only the /guides/ hub is listed. The
        location is pinned below so a rebuild cannot quietly revert it.
+       The same day the address itself was settled: the deploy folder leaves
+       this file out, so /guides answers 308 to the hub like the other six,
+       and _redirects sends /guides.html there in one hop for the 368 links
+       that still name it (tests/guides-308.test.js pins both).
 
    Anywhere else, a new canonical problem, a new sitemap mismatch or a
    new broken link fails this file rather than shipping.

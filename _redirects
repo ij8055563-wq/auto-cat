@@ -1,0 +1,22 @@
+# Cloudflare Pages redirects — https://developers.cloudflare.com/pages/configuration/redirects/
+#
+# /guides was two pages this morning: guides.html, the old 67 KB research
+# library, answered the bare address, while /guides/ served the 42-guide hub —
+# and both printed themselves as canonical. Since 2026-12-17 there is one hub.
+# The Home link and 368 links across 326 other pages still name guides.html,
+# and the deploy folder (.pages-dist-1217e, built from this tree without that
+# file) no longer ships it, so the hub keeps the address: /guides is answered
+# the way the other six are (/easy, /dev, /scan, /qa, /cheatsheets,
+# /alternatives) — a 308 to the trailing-slash hub. That part needs no rule
+# here; Cloudflare Pages does it for a directory index.
+#
+# What is left is the address guides.html itself. With the file gone it would
+# 404 to every one of those links, so the rule below answers them with one 308
+# straight to the hub — one hop, where the same click used to cost two
+# (/guides.html -> /guides -> /guides/).
+#
+# Redirects in this file are followed whether or not an asset matches, so a
+# guides.html that slips back into a future deploy still cannot serve the old
+# page: this file wins. tests/guides-308.test.js pins the rule, the 308 and the
+# destination.
+/guides.html /guides/ 308

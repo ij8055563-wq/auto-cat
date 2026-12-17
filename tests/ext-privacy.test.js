@@ -30,6 +30,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const EXT_SRC = path.join(ROOT, "..", "drafts", "autocat-chrome-ext");
 const PAGE = "ext/privacy.html";
 const SITE = "https://autocatsol.com";
@@ -85,8 +86,10 @@ const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 ok("sitemap.xml holds 1000 URLs", locs.length === 1000, locs.length);
 ok("lists /ext/privacy.html once", locs.filter(l => l === SITE + "/ext/privacy").length === 1);
-ok("reports 2026-12-12 as its lastmod",
-  /<loc>https:\/\/autocatsol\.com\/ext\/privacy<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/.test(sitemap));
+/* 2026-12-17: the row carries the page's own last commit date. */
+ok("reports the page's own last commit date as its lastmod",
+  lastmodIn(sitemap, SITE + "/ext/privacy") === lastmodForLoc(SITE + "/ext/privacy"),
+  [lastmodIn(sitemap, SITE + "/ext/privacy"), lastmodForLoc(SITE + "/ext/privacy")]);
 
 /* ---------- 5. the policy still describes the package ---------- */
 console.log("\n== the policy still describes the package in drafts/");

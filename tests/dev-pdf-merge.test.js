@@ -47,6 +47,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const REL = "dev/pdf-merge.html";
 const FILE = path.join(ROOT, REL);
@@ -250,8 +251,11 @@ if (pdf) {
   const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
   ok("the sitemap holds 1000 URLs", locs.length === 1000, locs.length);
   ok("the sitemap lists the PDF page once", locs.filter(l => l === SITE + "/" + REL.replace(/\.html$/, "")).length === 1);
-  ok("its row carries 2026-12-10 as lastmod",
-    xml.indexOf("<loc>" + SITE + "/" + REL.replace(/\.html$/, "") + "</loc>\n    <lastmod>2026-12-10</lastmod>") !== -1);
+  /* 2026-12-17: the row carries the page's own last commit date. */
+  const pdfLoc = SITE + "/" + REL.replace(/\.html$/, "");
+  ok("its row carries the page's own last commit date",
+    lastmodIn(xml, pdfLoc) !== null && lastmodIn(xml, pdfLoc) === lastmodForLoc(pdfLoc),
+    [lastmodIn(xml, pdfLoc), lastmodForLoc(pdfLoc)]);
   ok("the dev block states thirty-two tools", xml.indexOf("<!-- /dev/ hub and its 32 free tools") !== -1);
 
   const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");

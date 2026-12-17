@@ -25,7 +25,8 @@
         (ten of them, the batch-five pages, compare on an account or an API key rather
         than an upload — the same shape, a wider axis)
         links another alternatives page twice by accident.
-     6. The cluster is in sitemap.xml (26 rows, lastmod 2026-12-12), in
+     6. The cluster is in sitemap.xml (26 rows, each dated by its own file's
+        last commit since 2026-12-17), in
         llms.txt (hub line + seventy-five direct links), and the home footer's
         "Free Beyond the Terminal" row carries the hub.
      7. Each page carries AdSense, the A-ADS unit and the four referral
@@ -44,6 +45,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const LAST_CHECKED = "12 December 2026";
 const MODIFIED = "2026-12-12";
@@ -168,8 +170,13 @@ ok("sitemap.xml holds 1000 URLs", locs.length === 1000, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
   locs.filter(l => l === SITE + "/alternatives/" + p.slug).length === 1));
-ok("every alternatives row reports 2026-12-12",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/alternatives\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 116);
+/* 2026-12-17: a row's lastmod is now the date of its own file's last commit
+   (tests/helpers/lastmod.js reads it from the repository), so the 116 rows are
+   checked one by one instead of sharing the day the cluster was built. */
+const altRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/alternatives\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
+ok("every alternatives row carries its own page's last commit date",
+  altRows.length === 116 && altRows.every(m => m[2] === lastmodForLoc(m[1])),
+  altRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 ok("no alternatives URL sits on disk unlisted",
   onDisk.every(f => locs.indexOf(SITE + "/alternatives/" + (f === "index.html" ? "" : f.replace(/\.html$/, ""))) !== -1));
 ok("the last URL is still /dev-tools/", /<loc>https:\/\/autocatsol\.com\/dev-tools\/<\/loc>[\s\S]*<\/urlset>$/.test(sitemap.trim()));

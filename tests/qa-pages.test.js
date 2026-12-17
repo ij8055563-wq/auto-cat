@@ -51,6 +51,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const QA = path.join(ROOT, "qa");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
@@ -650,15 +651,17 @@ ok("the sitemap lists the one hundred and thirty-one /qa/ URLs", qaUrls.length =
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 131, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
-/* 2026-12-12: each answer now carries its own date into the sitemap, so the
-   first hundred keep 2026-12-10 and the pages added that day (the hub and the
-   thirty answers) carry 2026-12-12. */
-ok("the first hundred /qa/ rows carry the 2026-12-10 lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-10<\/lastmod>/g) || []).length === 100);
-ok("the hub and the thirty answers added on 2026-12-12 carry that lastmod",
-  (sitemap.match(/<loc>https:\/\/autocatsol\.com\/qa\/[^<]*<\/loc>\n    <lastmod>2026-12-12<\/lastmod>/g) || []).length === 31);
-NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to 2026-12-12",
-  sitemap.indexOf("<loc>" + SITE + "/qa/" + s + "</loc>\n    <lastmod>2026-12-12</lastmod>") !== -1));
+/* 2026-12-17: a row's lastmod is the date of its own file's last commit
+   (tests/helpers/lastmod.js reads it from the repository). The answers used to
+   fall into two groups by the day they were written — the first hundred at
+   2026-12-10 and the thirty-one of 2026-12-12 — so they are checked one by one
+   now, which is also what keeps this from breaking on the next edit. */
+const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
+ok("every /qa/ row carries its own page's last commit date",
+  qaRows.length === 131 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
+NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
+  lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
 
 /* ---------- 8. the builders ---------- */
 const build = cp.spawnSync(process.execPath, [path.join(ROOT, "tools", "build-qa-pages.js"), "--check"],

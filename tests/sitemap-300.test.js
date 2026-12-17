@@ -486,9 +486,20 @@ try {
   const r = cp.spawnSync(process.execPath, [path.join(sandbox, "tools", "build-scan-pages.js")],
     { cwd: sandbox, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   const rebuilt = r.status === 0 ? fs.readFileSync(path.join(sandbox, "sitemap.xml"), "utf8") : null;
-  ok("a scan rebuild reproduces sitemap.xml byte for byte", rebuilt === xml,
+  /* 2026-12-17: the one column a sandbox rebuild cannot reproduce is lastmod —
+     a row carries the date of its own file's last commit, and the sandbox has
+     no .git and only part of the tree, so the builder falls back to the
+     cluster dates there. Everything else must still match byte for byte, and
+     the rebuild must still date every row (tests/sitemap-lastmod.test.js is
+     where the real dates are pinned). */
+  const stripDates = s => s.replace(/<lastmod>[^<]*<\/lastmod>/g, "<lastmod/>");
+  ok("a scan rebuild reproduces sitemap.xml byte for byte, apart from the lastmod column",
+    rebuilt !== null && stripDates(rebuilt) === stripDates(xml),
     r.status === 0 ? "rebuilt " + (rebuilt.match(/<loc>/g) || []).length + " URLs vs " + locs.length
       : (r.stderr || "").trim().split("\n").slice(-3));
+  ok("the rebuild still dates every row",
+    rebuilt !== null && (rebuilt.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length === locs.length,
+    rebuilt ? (rebuilt.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length : null);
 } finally {
   fs.rmSync(sandbox, { recursive: true, force: true });
 }
