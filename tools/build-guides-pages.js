@@ -6,7 +6,7 @@
      node tools/build-guides-pages.js --check    # validate only, no writes
 
    What it writes:
-     guides/<slug>.html   forty-two long-tail guides (data: tools/guides-pages.data.js
+     guides/<slug>.html   forty-seven long-tail guides (data: tools/guides-pages.data.js
                           and its batch2-7 files)
      guides/index.html    the guide hub
      guides/guides.css    the guide-only styles (shared palette, shared chrome)
@@ -41,7 +41,7 @@ const { newsNav } = require("./footer-news.js");
 const POPULAR_SCANS = ["sol", "bonk", "wif", "pengu", "usdc", "trump", "popcat"];
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-12-guides42a";
+const BUILD = "2026-12-17-guides47a";
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
 
@@ -387,6 +387,11 @@ function renderBlock(b) {
   if (b.note !== undefined) return `      <div class="note"><p>${b.note}</p></div>`;
   if (b.warn !== undefined) return `      <div class="warn"><p>${b.warn}</p></div>`;
   if (b.fine !== undefined) return `      <p class="fine">${b.fine}</p>`;
+  /* a fenced code sample (guides 43-47, the audit batch): five pages show a
+     check the reader can run, and the block keeps its own line breaks. The
+     text is escaped, so a sample can carry < and & without a browser reading
+     it as markup; the rule lives in guides.css. */
+  if (b.pre !== undefined) return `      <pre><code>${esc(b.pre)}</code></pre>`;
   if (b.table) {
     const head = b.table.head.map(h => `<th>${h}</th>`).join("");
     const rows = b.table.rows.map(r => `          <tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("\n");
@@ -512,7 +517,7 @@ ${faqHtml}
       <h2>Read next</h2>
       <ul class="cmp-links">
 ${seeAlso}
-          <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-seven long-tail reads on Solana risk, developer tools and data files</span></a></li>
       </ul>
       <p class="fine">The <a href="/guides/">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
       <h3 class="rel-h">Popular token scans</h3>
@@ -698,7 +703,7 @@ ${headerNav(true)}
       <p class="lg-eyebrow">Guide library · ${GUIDES.length} long-tail reads</p>
       <h1>Solana guides that answer the question before the buy</h1>
       <p class="lg-meta">Published ${PUBLISHED} · Checked ${LAST_CHECKED} · AutoCat research desk · every method runs on free public data · no wallet, no sign-up</p>
-      <p class="lg-lede">Forty-two guides for two kinds of question: the ones that come up between seeing a ticker and pressing buy — is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost — and the ones that come up while the data is already in your hands: merging a PDF without uploading it, reading a JWT's claims and expiry, auditing a cron schedule across time zones, converting a large JSON or CSV file on your own machine, tagging the links a launch sends traffic through, reading a diff before it is committed, formatting a query without rewriting it, checking a contrast ratio through a translucent layer, counting a password in bits, verifying a SHA-256 before a file runs, previewing a README, testing a regex against a hostile string, choosing a UUID version, re-encoding a photo, and converting a unit without inventing digits. Each one is written to be checked, not believed.</p>
+      <p class="lg-lede">Forty-seven guides for two kinds of question: the ones that come up between seeing a ticker and pressing buy — is this token a rug, is this launch bundled, is this address the real one, can this token be sold at all, what approvals am I carrying, who actually holds this supply, what will my exit cost — and the ones that come up while the data is already in your hands: merging a PDF without uploading it, reading a JWT's claims and expiry, auditing a cron schedule across time zones, converting a large JSON or CSV file on your own machine, tagging the links a launch sends traffic through, reading a diff before it is committed, formatting a query without rewriting it, checking a contrast ratio through a translucent layer, counting a password in bits, verifying a SHA-256 before a file runs, previewing a README, testing a regex against a hostile string, choosing a UUID version, re-encoding a photo, converting a unit without inventing digits, and — the five newest — auditing what a 750-page site actually publishes: an <code>aria-current</code> that names the wrong page, 25 media-query breakpoints with no dark-mode query, a DOM budget measured in elements rather than kilobytes, what an HTML validator says and what it rate-limits, and a URL design with two idioms in one sitemap. Each one is written to be checked, not believed.</p>
       <div class="cmp-badges">
         <span class="cmp-badge free">${GUIDES.length} guides</span>
         <span class="cmp-badge free">176 tools · $0</span>
@@ -711,7 +716,7 @@ ${headerNav(true)}
       <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
       <h2>Every method here is a check you can run free, before you press buy.</h2>
       <ul>
-        <li><b>Forty-two guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what does this JWT actually grant, which clock does this cron job run on, how large a file can this browser convert, and does this diff, query, colour pair or checksum say what I think it says.</li>
+        <li><b>Forty-seven guides, one question each:</b> is this token a rug, is this launch bundled, is this the real contract address, can it be sold, what approvals am I carrying, who holds the supply, what will my exit cost, what does this JWT actually grant, which clock does this cron job run on, how large a file can this browser convert, and does this diff, query, colour pair or checksum say what I think it says.</li>
         <li><b>No wallet, no sign-up, no paid data.</b> Every step uses free public sources — RugCheck, DexScreener, GeckoTerminal, a public Solana RPC — and the matching AutoCat tool does the read in one paste.</li>
         <li><b>Written to be checked, not believed.</b> Each guide says what the number means, where it can be wrong, and which of the 176 free tools prints it.</li>
       </ul>
@@ -722,7 +727,7 @@ ${headerNav(true)}
       <ul class="hub-grid">
 ${cards}
       </ul>
-      <p class="fine">The ten newest guides are the developer side of the same site, and that shelf now runs from guide 23: each one links a free tool that does the job in your tab — a diff checker, a SQL formatter, a WCAG contrast checker, a password generator, a SHA-256 hash, a Markdown preview, a regex tester, a UUID generator, an image compressor and a unit converter, beside the PDF merge, JWT decoder, cron parser, JSON/CSV converter and UTM builder the shelf opened with — and each one names what that tool cannot prove.</p>
+      <p class="fine">The five newest guides are site audits rather than trading checks — guide 43 to 47 — and each one is a count you can re-run on your own site: the <code>aria-current</code> on every breadcrumb, every <code>@media</code> condition, every DOM element and its depth, the four defects a validator and a string check share, and every URL in a sitemap with its extension, its depth and its canonical. The ten before them are the developer side of the same site, and that shelf runs from guide 23: each one links a free tool that does the job in your tab — a diff checker, a SQL formatter, a WCAG contrast checker, a password generator, a SHA-256 hash, a Markdown preview, a regex tester, a UUID generator, an image compressor and a unit converter, beside the PDF merge, JWT decoder, cron parser, JSON/CSV converter and UTM builder the shelf opened with — and each one names what that tool cannot prove.</p>
     </section>
 
     <section class="cmp-section">
@@ -835,6 +840,15 @@ function css() {
    being clipped. Guides let it wrap and keep the right alignment. */
 .termstrip .row{flex-wrap:wrap}
 .termstrip .row b{white-space:normal;overflow-wrap:break-word;text-align:right;margin-left:auto}
+
+/* a code sample under a step list: one rule, monospaced, padded like a note,
+   and scrolled sideways rather than wrapped, because a wrapped line of Python
+   reads as the wrong indentation */
+.cmp-section pre{margin:18px 0 0;padding:14px 16px;border:1px solid rgba(153,69,255,.24);border-radius:14px;
+  background:rgba(10,7,22,.72);overflow-x:auto;font-size:12.5px;line-height:1.6;color:#E9E4FF}
+.cmp-section pre code{display:block;white-space:pre;word-break:normal;overflow-wrap:normal;
+  background:none;border:0;padding:0;font-size:inherit;color:inherit}
+@media (max-width:560px){.cmp-section pre{font-size:11.5px;padding:12px 12px}}
 
 /* the one-tap share row (playbook 222) reuses .scan-share from scan.css and
    only re-colours the WhatsApp anchor: the rest of the row keeps the palette

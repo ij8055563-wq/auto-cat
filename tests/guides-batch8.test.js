@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   Guards for guide batch 8 — guides 33 to 42 — and the two numbers that
+   Guards for guide batch 8 — guides 33 to 42 — and the counts it moved
    were resynced in the same release.
 
      · the ten new pages exist, self-canonical, in the sitemap, on the
@@ -11,8 +11,8 @@
        /alternatives/ or /dev/
      · the site's own arithmetic agrees with the directories it describes:
        120 error pages in the home roadmap and the six i18n packs, 51
-       cheat sheets in the twelve language roots, 42 guides everywhere,
-       1000 sitemap URLs, and llms.txt inside its gzip budget
+       cheat sheets in the twelve language roots, 47 guides everywhere,
+       1005 sitemap URLs, and llms.txt inside its gzip budget
      · the counts resynced on 2026-12-12 (the roadmap page count, the home
        footer Q&A and developer-tool rows, the /qa/, /dev-tools/, /guides/
        and cron copy, and ai.html's shelf) stay at the live numbers
@@ -54,7 +54,7 @@ const NEW = [
 
 const DATA = require("../tools/guides-pages.data.js");
 const GUIDES = DATA.GUIDES;
-ok("the cluster holds 42 guides", GUIDES.length === 42, GUIDES.length);
+ok("the cluster holds 47 guides", GUIDES.length === 47, GUIDES.length);
 
 const hub = read("guides/index.html");
 const lib = read("guides.html");
@@ -100,7 +100,7 @@ const cheatSheets = fs.readdirSync(path.join(ROOT, "cheatsheets")).filter((f) =>
 const guidesOnDisk = fs.readdirSync(path.join(ROOT, "guides")).filter((f) => f.endsWith(".html")).length - 1;
 ok("errors/ holds 120 pages", errorPages === 120, errorPages);
 ok("cheatsheets/ holds 51 pages", cheatSheets === 51, cheatSheets);
-ok("guides/ holds 42 pages", guidesOnDisk === 42, guidesOnDisk);
+ok("guides/ holds 47 pages", guidesOnDisk === 47, guidesOnDisk);
 
 ok("the home roadmap counts 120 error pages", home.indexOf("<b>120</b> error pages") !== -1);
 ok("no page or pack still says 110 error pages",
@@ -111,14 +111,14 @@ const PACKS = ["es", "id", "ja", "ko", "vi", "zh"];
 PACKS.forEach((l) => {
   const json = read("i18n/" + l + ".json");
   ok("i18n/" + l + " reports 120 error pages", /<b>120/.test(json));
-  ok("i18n/" + l + " reports 1000 sitemap pages", json.indexOf("1000") !== -1);
+  ok("i18n/" + l + " reports 1005 sitemap pages", json.indexOf("1005") !== -1);
 });
 
 const ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
 ROOTS.forEach((l) => {
   const html = read(l + "/index.html");
   ok("/" + l + "/ says 51 cheat sheets", html.indexOf("51 cheat sheets") !== -1);
-  ok("/" + l + "/ says 42 guides in English", html.indexOf("42 guides in English") !== -1);
+  ok("/" + l + "/ says 47 guides in English", html.indexOf("47 guides in English") !== -1);
 });
 
 /* the stale numbers must not survive anywhere a reader can reach. README.md
@@ -142,7 +142,7 @@ SITE_FILES.forEach((f) => {
    gone and the live number is printed — so a later release that grows a
    cluster has to move the copy in the same commit. */
 const RESYNCED = [
-  ["index.html", "777 pages", "<b>1000 pages</b>"],
+  ["index.html", "777 pages", "<b>1005 pages</b>"],
   ["index.html", "Q&amp;A: 110 answers", "Q&amp;A: 130 answers"],
   ["index.html", "11 developer tools", "12 developer tools (nothing uploaded)"],
   ["guides.html", "One hundred and ten error", "One hundred and twenty error messages"],
@@ -165,12 +165,12 @@ PACKS.forEach((l) => {
   ok("i18n/" + l + " carries no 761 sitemap count", read("i18n/" + l + ".json").indexOf("761") === -1);
 });
 
-ok("sitemap.xml holds 1000 URLs", (sm.match(/<loc>/g) || []).length === 1000, (sm.match(/<loc>/g) || []).length);
-ok("llms.txt counts 42 guides", llms.indexOf("42 guides") !== -1 && llms.indexOf("Forty-two long-form guides") !== -1);
+ok("sitemap.xml holds 1005 URLs", (sm.match(/<loc>/g) || []).length === 1005, (sm.match(/<loc>/g) || []).length);
+ok("llms.txt counts 47 guides", llms.indexOf("47 guides") !== -1 && llms.indexOf("Forty-seven long-form guides") !== -1);
 /* the maintainer document, checked positively: it describes the tree it
    ships with, so a release that moves a count has to move this line too */
-ok("README.md counts 1000 pages and 42 guides",
-  read("README.md").indexOf("1000 pages") !== -1 && read("README.md").indexOf("42 + hub") !== -1);
+ok("README.md counts 1005 pages and 47 guides",
+  read("README.md").indexOf("1005 pages") !== -1 && read("README.md").indexOf("47 + hub") !== -1);
 const gz = zlib.gzipSync(llms, { level: 9 }).length;
 ok("llms.txt keeps its gzip budget", gz <= 8192, gz);
 /* the brief's rule for this release: no new llms.txt deep links, only the
@@ -191,4 +191,4 @@ if (failures) {
   console.error("\n" + failures + " guide-batch-8 check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll guide-batch-8 checks passed (10 guides, 42 in the cluster, 110 errors, 51 sheets, 1000 URLs, llms.txt inside its budget).");
+console.log("\nAll guide-batch-8 checks passed (10 guides, 47 in the cluster, 110 errors, 51 sheets, 1005 URLs, llms.txt inside its budget).");

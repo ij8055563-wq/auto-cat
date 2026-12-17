@@ -220,7 +220,7 @@ const TOOLS = [
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
   ["/cheatsheets/", "51 cheat sheets"],
-  ["/guides/", "42 guides in English"]
+  ["/guides/", "47 guides in English"]
 ];
 
 const GA4 = "G-HHENTPNWC8";

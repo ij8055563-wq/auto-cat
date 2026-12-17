@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aria-current and the Breadcrumb State That Lies | AutoCat</title>
+<meta name="description" content="aria-current is a vocabulary, not a flag: only page means the page you are on. A section chip marked page tells a screen reader the wrong thing on every page.">
+<meta name="keywords" content="aria-current, aria-current page, aria current true, breadcrumb accessibility, screen reader navigation, aria-label audit, accessible current page">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-17-guides47a">
+<link rel="canonical" href="https://autocatsol.com/guides/aria-current-and-breadcrumb-state">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="aria-current and the Breadcrumb State That Lies">
+<meta property="og:description" content="aria-current is a vocabulary, not a flag: only page means the page you are on. A section chip marked page tells a screen reader the wrong thing on every page.">
+<meta property="og:url" content="https://autocatsol.com/guides/aria-current-and-breadcrumb-state">
+<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="AutoCat logo — 176 free Solana AI tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="aria-current and the Breadcrumb State That Lies">
+<meta name="twitter:description" content="aria-current is a vocabulary, not a flag: only page means the page you are on. A section chip marked page tells a screen reader the wrong thing on every page.">
+<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="../scan/scan.css">
+<link rel="stylesheet" href="../compare/compare.css">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#webpage",
+      "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html",
+      "name": "aria-current and the Breadcrumb State That Lies",
+      "description": "aria-current is a vocabulary, not a flag: only page means the page you are on. A section chip marked page tells a screen reader the wrong thing on every page.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "about": {
+        "@type": "Thing",
+        "name": "ARIA state on Solana",
+        "description": "aria-current: page, step or location — and why a breadcrumb lies"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#breadcrumb"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://autocatsol.com/#logo"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://autocatsol.com/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "aria-current: page, step or location — and why a breadcrumb lies",
+          "item": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#howto",
+      "name": "How to check a breadcrumb in six steps",
+      "description": "Count the tokens, resolve every href against its own page, fix the template, listen to one trail with a screen reader and fail the build on two assertions.",
+      "totalTime": "PT6M",
+      "inLanguage": "en",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A Solana contract address"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "AutoCat — free 176-tool Solana research terminal"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "List every aria-current with its element and value",
+          "text": "A count per token first: if the only value on the site is page, a template wrote it, and the page count per token tells you which template.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-1"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Resolve each href against its page",
+          "text": "Relative and absolute alike; compare paths, not strings, because a relative ../guides/ and an absolute https://…/guides/ are the same target.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-2"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Keep one page per document, pointing at itself",
+          "text": "Everything else becomes true, or location if it points inside the same document. The last crumb is the only page in the trail.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-3"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Load one page with a screen reader and listen to the trail",
+          "text": "VoiceOver rotor or the NVDA elements list; the duplicate is audible in five seconds because both links announce current page.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-4"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Check the highlight against the same selector",
+          "text": "The CSS should select [aria-current=\"page\"] for the leaf and [aria-current=\"true\"] for the chip, so the visible state and the spoken one cannot drift apart.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-5"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Fail the build on the next deploy",
+          "text": "Two assertions, twenty lines, no browser and no network: never more than one page per document, and it must resolve to the document it sits in.",
+          "url": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#step-6"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does aria-current=\"page\" change how the link works?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a state, not a behaviour: the browser does not disable the link, does not remove it from the tab order and does not style it. Everything a sighted user notices comes from CSS selecting the attribute, and everything a screen reader says comes from the value you chose. A page whose chip is wrong looks perfect and reads wrong, which is why the defect survives design review."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between true and page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "true means \"this one, of this set\" and is announced as \"current\"; page claims the link is the page currently displayed and is announced as \"current page\". A section index is the first, the leaf of a trail is the second. Using page for both is the one-word bug that produced 611 wrong announcements on a site of this size, and it is a template edit rather than 611 edits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should a breadcrumb link on the current page be a link at all?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It can be, and keeping it as a link is friendlier than a dead span: the announcement already says the reader is there, and activating it simply reloads the page. Whatever you choose, the attribute goes on one element only, and that element's href must resolve to the document it sits in. A span cannot carry an href, so if you drop the link you also drop the thing the check compares."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why not just mark the whole breadcrumb aria-hidden?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because a breadcrumb is navigation a screen reader user benefits from most: it is how a page announces where it sits without reading the whole layout. Hiding it removes the trail, and the wrong token only mis-names one link in it. Fix the value, keep the trail, and let the last crumb be the one that says page."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://autocatsol.com/guides/aria-current-and-breadcrumb-state.html#app",
+      "name": "AutoCat — 176 Free Solana AI Tools",
+      "url": "https://autocatsol.com/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "description": "A free, read-only Solana research terminal: 176 tools for contract risk, bundle and cluster forensics, pool depth, slippage and paper trading, with no wallet and no sign-up.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "featureList": [
+        "RugCheck contract risk, mint and freeze authority",
+        "Bundle X-ray and wallet funding trace",
+        "Whale cluster map and sell-impact simulator",
+        "Pool-depth ladder and slippage simulator",
+        "Net-ROI calculator and 8-point pre-trade gate",
+        "30 Telegram commands and a $10,000 paper arena"
+      ],
+      "publisher": {
+        "@id": "https://autocatsol.com/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol"
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1861737372"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1861737372');
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/" aria-current="true">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/guides/">Guides</a><span class="sep">/</span><span>aria-current: page, step or location — and why a breadcrumb lies</span>
+    </nav>
+
+    <div class="cmp-hero g-hero">
+      <p class="lg-eyebrow">Guide 43 · ARIA state</p>
+      <h1>aria-current: page, step or location — and why a breadcrumb lies</h1>
+      <p class="lg-meta">Published 17 December 2026 · Checked 17 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up</p>
+      <p class="lg-lede">A breadcrumb is the cheapest accessibility markup on a page and the easiest to get wrong, because it is one attribute copied by a template. On a 750-page static site I counted 1,252 of them: every one used the same value, and 701 of those announced &quot;this is the current page&quot; about a page the reader was not on.</p>
+      <div class="cmp-badges">
+        <span class="cmp-badge free">1,252 aria-current</span>
+        <span class="cmp-badge free">176 tools · $0</span>
+        <span class="cmp-badge free">Free public data</span>
+        <span class="cmp-badge free">No wallet</span>
+      </div>
+    </div>
+
+    <div class="toc">
+        <a href="how-to-spot-solana-bundler.html">Spot a Solana bundler</a>
+        <a href="token-2022-freeze-authority-risks.html">Token-2022 freeze risks</a>
+        <a href="solana-whale-wallet-tracking-free.html">Track whale wallets free</a>
+        <a href="calculate-amm-slippage-before-selling.html">Calculate AMM slippage</a>
+        <a href="paper-trading-solana-memecoins.html">Paper trade memecoins</a>
+        <a href="solana-sniper-bot-detection.html">Spot sniper bots</a>
+        <a href="pumpfun-graduation-migration-guide.html">pump.fun graduation</a>
+        <a href="solana-jito-mev-protection-guide.html">Jito, tips and MEV</a>
+        <a href="solana-lp-burn-vs-lock-check.html">LP burned or locked</a>
+        <a href="check-solana-wallet-sybil-cluster.html">Find a sybil cluster</a>
+        <a href="how-to-spot-fake-solana-contract-address.html">Spot a fake contract address</a>
+        <a href="how-to-check-solana-token-honeypot.html">Check for a honeypot</a>
+        <a href="how-to-revoke-solana-token-approvals.html">Revoke token approvals</a>
+        <a href="dexscreener-filters-for-solana.html">DexScreener filters</a>
+        <a href="market-cap-vs-fdv-dilution-trap.html">Market cap vs FDV</a>
+        <a href="solana-priority-fee-and-jito-tip.html">Set a priority fee</a>
+        <a href="read-pumpfun-bonding-curve-timing.html">Read a bonding curve</a>
+        <a href="solana-wallet-drainer-signatures.html">Spot a drainer signature</a>
+        <a href="read-solana-token-holder-distribution.html">Read the holder distribution</a>
+        <a href="solana-stop-loss-take-profit.html">Stops and targets</a>
+        <a href="solana-rugpull-check.html">Check a token for a rug</a>
+        <a href="solana-token-check-before-buying.html">Check a token before buying</a>
+        <a href="merge-and-split-pdf-without-uploading.html">Merge and split PDFs</a>
+        <a href="jwt-claims-and-expiry-verification-checklist.html">Verify a JWT</a>
+        <a href="solana-scam-patterns-address-poisoning-airdrops.html">Five Solana scams</a>
+        <a href="base58-address-typo-and-checksum-limits.html">Catch an address typo</a>
+        <a href="cron-timezone-and-dst-next-run-audit.html">Audit a cron schedule</a>
+        <a href="convert-large-json-csv-locally.html">Convert big JSON/CSV</a>
+        <a href="solana-token-account-rent-and-closing.html">Audit token account rent</a>
+        <a href="onchain-timestamps-to-local-time.html">Slot time to your clock</a>
+        <a href="utm-links-for-a-token-launch.html">Tag every campaign link</a>
+        <a href="airdrop-list-csv-checks-before-sending.html">Checks before an airdrop</a>
+        <a href="review-a-diff-before-you-commit.html">Review a diff</a>
+        <a href="format-sql-without-rewriting-it.html">Format a SQL query</a>
+        <a href="wcag-contrast-and-alpha-blending.html">Check WCAG contrast</a>
+        <a href="password-entropy-and-passphrases.html">Measure a password</a>
+        <a href="verify-a-checksum-before-you-run-a-file.html">Verify a checksum</a>
+        <a href="preview-a-readme-before-you-publish-it.html">Preview a README</a>
+        <a href="test-a-regex-before-it-ships.html">Test a regex</a>
+        <a href="uuid-v4-or-v7-for-a-new-table.html">Choose v4 or v7</a>
+        <a href="compress-a-photo-without-losing-its-context.html">Compress a photo</a>
+        <a href="unit-conversion-factors-that-stay-exact.html">Convert units exactly</a>
+        <a href="media-query-and-dark-mode-audit.html">Audit media queries</a>
+        <a href="dom-depth-and-node-budget.html">Budget the DOM</a>
+        <a href="html-validator-findings.html">Read a validator</a>
+        <a href="url-design-extension-vs-slash.html">Choose a URL idiom</a>
+      <a href="/guides/">All guides</a>
+    </div>
+
+    <!-- ======================= QUICK ANSWER ======================= -->
+    <section class="verdict" aria-label="The short answer">
+      <p class="verdict-k"><span class="dot" aria-hidden="true"></span>The short answer</p>
+      <h2>Only the last crumb is the page you are on</h2>
+      <ul>
+        <li><b>Only the last crumb is <code>page</code>.</b> It is the one link in the trail that points at the document the reader already has open.</li>
+        <li><b>A section chip is <code>true</code>, not <code>page</code>.</b> A link to <code>/guides/</code> from inside a guide is "you are somewhere in this section"; <code>location</code> if it points at a place inside the same document.</li>
+        <li><b>One <code>page</code> per document, resolving to that document.</b> Two is not a style question: it makes a position marker into noise.</li>
+        <li><b>Compare resolved paths, not strings.</b> A relative <code>../guides/</code> and an absolute <code>https://…/guides/</code> are the same target, and a string check fails the correct one.</li>
+      </ul>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What the attribute actually promises</h2>
+      <p><code>aria-current</code> is a state attribute whose value is a vocabulary rather than a flag. The values are <code>page</code>, <code>step</code>, <code>location</code>, <code>date</code>, <code>time</code>, <code>true</code> and <code>false</code>, and assistive technology reads them differently.</p>
+      <table>
+        <thead><tr><th>Value</th><th>What it claims</th><th>NVDA and JAWS announce</th><th>Where it belongs</th></tr></thead>
+        <tbody>
+          <tr><td><code>page</code></td><td>this link is the page being displayed</td><td>"current page"</td><td>the last crumb, a page in a paginated list</td></tr>
+          <tr><td><code>step</code></td><td>this is the current step of a process</td><td>"current step"</td><td>checkout, wizard, multi-page form</td></tr>
+          <tr><td><code>location</code></td><td>the current location inside a container</td><td>"current location"</td><td>a crumb above the leaf, a point on a map or in a diagram</td></tr>
+          <tr><td><code>date</code></td><td>the current day in a set of days</td><td>"current date"</td><td>a calendar grid</td></tr>
+          <tr><td><code>time</code></td><td>the current hour in a timetable</td><td>"current time"</td><td>a schedule</td></tr>
+          <tr><td><code>true</code></td><td>this one, of this set</td><td>"current"</td><td>a section chip, a filter already applied</td></tr>
+          <tr><td><code>false</code></td><td>not current</td><td>nothing</td><td>identical to leaving the attribute off</td></tr>
+        </tbody>
+      </table>
+      <p>With no framework involved, the attribute is mostly met twice: once in the stylesheet as <code>[aria-current="page"]</code>, which draws the highlight, and once in the ear of somebody using a screen reader. That is why the mistake below is invisible to the person who made it — the highlight is in the right place, and only the announcement is wrong.</p>
+      <div class="note"><p>The attribute changes nothing visually on its own. The browser does not style it, does not scroll to it and does not block the link. Every visible consequence comes from CSS you wrote, and every spoken consequence comes from the token you chose.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Where 1,252 of them came from</h2>
+      <p>The site is 753 static HTML files, 750 of them in the sitemap, generated by a Python script with no build step. 743 of the 753 files carry at least one <code>aria-current</code>; 509 pages carry exactly two and 234 carry exactly one. Ten pages carry none.</p>
+      <p>All 1,252 sit on an <code>&lt;a&gt;</code> element, and all 1,252 use the value <code>page</code>. Across the site there is not one use of <code>true</code>, <code>location</code>, <code>step</code>, <code>date</code>, <code>time</code> or <code>false</code>. Hand-written navigation does not end up that uniform: two code paths wrote breadcrumbs, and both hard-coded the same token. The two-per-page pattern is a section chip ("Guides", "Scan", "Glossary") plus the last crumb, and on the pages where both exist, both say <code>page</code>.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Resolving every href: 551 right, 701 wrong</h2>
+      <p>Counting is easy once each <code>href</code> is resolved against the page it sits on.</p>
+      <table>
+        <thead><tr><th>Target of the <code>aria-current="page"</code> link</th><th>Count</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>The page it sits on</td><td>551</td><td><code>git-cheat-sheet.html</code> on that cheatsheet</td></tr>
+          <tr><td>The section index above the page</td><td>611</td><td><code>/cheatsheets/</code> on each of 19 cheatsheets</td></tr>
+          <tr><td>A section index in another language</td><td>90</td><td><code>/guides/</code> on <code>/de/guides/…</code></td></tr>
+          <tr><td><b>Total</b></td><td><b>1,252</b></td><td></td></tr>
+        </tbody>
+      </table>
+      <p>The 611 are the common shape of the error: a page sits inside a section, the chip links to the section index, and the chip claims to be the current page. The biggest groups are <code>/scan/</code> (290), <code>/qa/</code> (101), <code>/errors/</code> (71), <code>/glossary/</code> (61), <code>/compare/</code> (32) and <code>/cheatsheets/</code> (19). Since 509 pages carry a chip <em>and</em> a crumb, most of them announce two "current page" links at once, and only one of them is true.</p>
+      <p>The 90 are worse, because they cross a language boundary: a guide in German carries a "Guides" crumb pointing at the English <code>/guides/</code>, so a German reader on <code>/de/guides/…</code> is told, in German, that the English index is the page they are on. The attribute is doing three jobs at once — highlight, position, language — and only the highlight is right.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>What a screen reader does with a wrong one</h2>
+      <p>Two behaviours matter, and neither is exotic.</p>
+      <p><b>Announcement.</b> When focus lands on the section chip, the reader says the link name followed by "current page". A reader who has just opened <code>/errors/account-frozen-error.html</code> hears "Errors, current page, link" and then "Account frozen error, current page, link". One of those navigates to a 71-page index. Screen reader users use that phrase as a position marker, so a duplicate turns a marker into noise.</p>
+      <p><b>The link list.</b> NVDA's elements list and VoiceOver's rotor show the state per entry and list both links separately, so filtering by "links" gives no way to tell which one leaves the page.</p>
+      <p>There is a third, quieter effect: the highlight and the announced state come from the same selector, so they are wrong in the same direction. A sighted mouse user sees a chip that behaves correctly. The markup is only wrong for the people who cannot see the highlight.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>Relative and absolute hrefs are the same target</h2>
+      <p>Inside the 551 correct ones there is a split: 461 write a relative href and 90 write an absolute <code>https://</code> URL. Both resolve to the same document, but two generators disagree about what a breadcrumb link looks like — and a check that compares strings would call 90 correct pages broken while passing the 611 that are wrong.</p>
+      <p>Resolve first, then compare <code>urlparse(urljoin(page_url, href)).path</code> against <code>urlparse(page_url).path</code>, and put the report on the resolved path. That single choice is the difference between a check people trust and a check people switch off.</p>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The twenty-line check</h2>
+      <p>The fix is a template change — the chip becomes <code>aria-current="true"</code>, only the last crumb stays <code>page</code> — but the reason the defect survived a month of audits is that nothing compared the href to the page. So the check comes first.</p>
+      <pre><code>from urllib.parse import urljoin, urlparse
+
+for page, html in pages.items():
+    page_url = BASE + page
+    for href, value in aria_current_links(html):
+        target = urlparse(urljoin(page_url, href)).path
+        if value == &quot;page&quot; and target != urlparse(page_url).path:
+            report(page, href, value)   # fail the build</code></pre>
+      <p>Two assertions do the work: never more than one <code>aria-current="page"</code> in a document, and it must resolve to the document it is in. Everything else may be <code>true</code>, or nothing at all.</p>
+      <div class="note"><p>ARIA allows one <code>aria-current</code> per <em>set</em> of related items, so a page with a breadcrumb set and a separate tab set is not automatically wrong. What breaks the document is two <code>page</code> values in sets a reader meets as one navigation, which is exactly what a section chip and a crumb inside the same <code>&lt;nav&gt;</code> produce.</p></div>
+    </section>
+
+    <section class="cmp-section">
+      <h2>The rest of the ARIA in the same sweep</h2>
+      <p>A generator that gets one attribute wrong usually gets more wrong, so the same script counted the rest: 16,259 <code>aria-*</code> attributes in total, of which <code>aria-label</code> 7,212, <code>aria-hidden</code> 6,803, <code>aria-live</code> 458 (every one <code>polite</code>), <code>aria-labelledby</code> 403 and <code>aria-pressed</code> 54. The 599 <code>role="status"</code> elements already imply <code>polite</code>, and 308 of them spell it out anyway. None of that is fatal; all of it is the same habit, and the whole sweep runs in the pass that writes the sitemap.</p>
+    </section>
+
+    <!-- ======================= HOW TO ======================= -->
+    <section class="cmp-section" aria-label="Step by step">
+      <h2>How to check a breadcrumb in six steps</h2>
+      <p>Count the tokens, resolve every href against its own page, fix the template, listen to one trail with a screen reader and fail the build on two assertions. About five minutes, with nothing to install.</p>
+      <ol class="steps">
+        <li id="step-1"><b>List every aria-current with its element and value.</b> A count per token first: if the only value on the site is page, a template wrote it, and the page count per token tells you which template.</li>
+        <li id="step-2"><b>Resolve each href against its page.</b> Relative and absolute alike; compare paths, not strings, because a relative ../guides/ and an absolute https://…/guides/ are the same target.</li>
+        <li id="step-3"><b>Keep one page per document, pointing at itself.</b> Everything else becomes true, or location if it points inside the same document. The last crumb is the only page in the trail.</li>
+        <li id="step-4"><b>Load one page with a screen reader and listen to the trail.</b> VoiceOver rotor or the NVDA elements list; the duplicate is audible in five seconds because both links announce current page.</li>
+        <li id="step-5"><b>Check the highlight against the same selector.</b> The CSS should select [aria-current="page"] for the leaf and [aria-current="true"] for the chip, so the visible state and the spoken one cannot drift apart.</li>
+        <li id="step-6"><b>Fail the build on the next deploy.</b> Two assertions, twenty lines, no browser and no network: never more than one page per document, and it must resolve to the document it sits in.</li>
+      </ol>
+    </section>
+
+    <!-- ======================= TOOLS ======================= -->
+    <section class="cmp-section">
+      <h2>Read the state, then check the colours around it</h2>
+      <p>A breadcrumb's wrong token is invisible; the styles that draw the right one are measurable, and so is the diff that fixes it.</p>
+      <div class="tools">
+        <div class="tool"><b><a href="/guides/wcag-contrast-and-alpha-blending">WCAG contrast and alpha</a></b><span>The state you can see, measured: focus rings, chip text and dark mode on the same page.</span></div>
+        <div class="tool"><b><a href="/alternatives/wcag-contrast-checker">WCAG contrast checker</a></b><span>Pass or fail for the two colours a chip actually uses, with the ratio printed beside the verdict.</span></div>
+        <div class="tool"><b><a href="/dev/color-converter.html">Colour converter</a></b><span>The chip's alpha value, composited onto the page before it is judged.</span></div>
+        <div class="tool"><b><a href="/dev/diff-checker.html">Diff checker</a></b><span>The template change itself, reviewed with whitespace on before it goes to 750 pages.</span></div>
+      </div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Open the free 176-tool terminal →</a>
+        <a class="btn" href="/scan/">Live token scans →</a>
+        <a class="btn ghost" href="https://t.me/autocat_sol_ai_bot?start=web_gde" target="_blank" rel="noopener noreferrer">30 commands in Telegram ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= STATIC CHECK STRIP ======================= -->
+    <div class="termstrip" aria-label="What the free terminal checks before a trade">
+      <div class="tb"><i></i><i></i><i></i><span>autocat · free terminal · what it checks</span></div>
+      <div class="rows">
+        <div class="row"><span>wallet connection</span><b class="ok">not asked</b></div>
+        <div class="row"><span>account / sign-up</span><b class="ok">not asked</b></div>
+        <div class="row"><span>contract risk</span><b>RugCheck score + flags</b></div>
+        <div class="row"><span>bundle and sniper wallets</span><b>bundle X-ray + funding trace</b></div>
+        <div class="row"><span>pool depth at your size</span><b>depth ladder + slippage</b></div>
+        <div class="row"><span>execution inside AutoCat</span><b class="off">none — read only</b></div>
+      </div>
+    </div>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the guide, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+    <!-- ======================= FAQ ======================= -->
+    <section class="article">
+      <h2>Read a wrong aria-current: questions people ask</h2>
+      <div class="qa"><b>Does aria-current=&quot;page&quot; change how the link works?</b><p>No. It is a state, not a behaviour: the browser does not disable the link, does not remove it from the tab order and does not style it. Everything a sighted user notices comes from CSS selecting the attribute, and everything a screen reader says comes from the value you chose. A page whose chip is wrong looks perfect and reads wrong, which is why the defect survives design review.</p></div>
+      <div class="qa"><b>What is the difference between true and page?</b><p>true means &quot;this one, of this set&quot; and is announced as &quot;current&quot;; page claims the link is the page currently displayed and is announced as &quot;current page&quot;. A section index is the first, the leaf of a trail is the second. Using page for both is the one-word bug that produced 611 wrong announcements on a site of this size, and it is a template edit rather than 611 edits.</p></div>
+      <div class="qa"><b>Should a breadcrumb link on the current page be a link at all?</b><p>It can be, and keeping it as a link is friendlier than a dead span: the announcement already says the reader is there, and activating it simply reloads the page. Whatever you choose, the attribute goes on one element only, and that element's href must resolve to the document it sits in. A span cannot carry an href, so if you drop the link you also drop the thing the check compares.</p></div>
+      <div class="qa"><b>Why not just mark the whole breadcrumb aria-hidden?</b><p>Because a breadcrumb is navigation a screen reader user benefits from most: it is how a page announces where it sits without reading the whole layout. Hiding it removes the trail, and the wrong token only mis-names one link in it. Fix the value, keep the trail, and let the last crumb be the one that says page.</p></div>
+      <div class="cta-row">
+        <a class="btn primary" href="https://autocatsol.com/">Run the free check →</a>
+        <a class="btn" href="/guides/">All 47 guides →</a>
+      </div>
+    </section>
+
+    <!-- ======================= MORE GUIDES ======================= -->
+    <section class="related-cmp" aria-label="More AutoCat guides">
+      <h2>Read next</h2>
+      <ul class="cmp-links">
+          <li><a href="media-query-and-dark-mode-audit.html"><b>Audit media queries</b><span>25 breakpoints, zero prefers-color-scheme</span></a></li>
+          <li><a href="html-validator-findings.html"><b>Read a validator</b><span>962 named divs, one template, four rules</span></a></li>
+          <li><a href="wcag-contrast-and-alpha-blending.html"><b>Check WCAG contrast</b><span>Blend the alpha, then measure</span></a></li>
+          <li><a href="review-a-diff-before-you-commit.html"><b>Review a diff</b><span>The marks, and what they leave out</span></a></li>
+          <li><a href="/guides/"><b>All guides</b><span>Forty-seven long-tail reads on Solana risk, developer tools and data files</span></a></li>
+      </ul>
+      <p class="fine">The <a href="/guides/">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <h3 class="rel-h">Popular token scans</h3>
+      <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
+      <div class="toc">
+        <a href="/scan/sol.html">SOL</a>
+        <a href="/scan/bonk.html">BONK</a>
+        <a href="/scan/wif.html">WIF</a>
+        <a href="/scan/pengu.html">PENGU</a>
+        <a href="/scan/usdc.html">USDC</a>
+        <a href="/scan/trump.html">TRUMP</a>
+        <a href="/scan/popcat.html">POPCAT</a>
+      </div>
+    </section>
+
+    <p class="disclaimer-box"><b>Not financial advice.</b> This guide is educational and reads free public data. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements, future unlocks or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Figures used as examples are illustrative and were checked on 17 December 2026; check each pool and each mint yourself before you act.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  <!-- BEGIN AADS AD UNIT 2464504 -->
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  <!-- END AADS AD UNIT 2464504 -->
+</section>
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · Solana · free public data</span>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli.html">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/compare/">Compare</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/guides/">Research library</a>
+      <a href="/about.html">About</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/whitepaper.html">Whitepaper</a>
+      <a href="https://t.me/autocat_sol_news" target="_blank" rel="noopener noreferrer" title="AutoCat news channel on Telegram">📢 News</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

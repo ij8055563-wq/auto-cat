@@ -77,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1000 URLs", locs.length === 1000, locs.length);
+ok("sitemap has exactly 1005 URLs", locs.length === 1005, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -138,7 +138,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1000
+   None of them may ever be added to the sitemap, which now holds 1005
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -232,7 +232,7 @@ NEW_INTL.forEach(pair => {
 /* each cluster's total, so a later wave cannot quietly drop one */
 const count = prefix => locs.filter(l => l.indexOf(SITE + prefix) === 0).length;
 ok("the glossary cluster now holds 60 terms + hub", count("/glossary/") === 61, count("/glossary/"));
-ok("the guide cluster now holds 42 guides + hub", count("/guides/") === 43, count("/guides/"));
+ok("the guide cluster now holds 47 guides + hub", count("/guides/") === 48, count("/guides/"));
 ok("the comparison cluster now holds 31 pages + hub", count("/compare/") === 32, count("/compare/"));
 ok("the error cluster now holds 120 pages + hub", count("/errors/") === 121, count("/errors/"));
 ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count("/scan/"));
@@ -611,4 +611,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1000 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1005 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

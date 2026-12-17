@@ -387,11 +387,12 @@ three.forEach(f => {
 const readme = read("README.md");
 ok("README names this guard", /dev-sql-password-timestamp-edges/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-/* 103 since 2026-12-17: guides-308 (the /guides.html -> /guides/ rule),
+/* 104 since 2026-12-17: guides-batch9 (the five audit guides) joined the
+   103 that came with guides-308 (the /guides.html -> /guides/ rule),
    sitemap-lastmod (every row dated by its own file's last commit) and
    noindex-headers (the three repository files stay out of search results). */
-ok("the suite is 103 files", testFiles.length === 103, testFiles.length);
-  ok("the README counts agree with the tree", /all 103 files, 113 tests/.test(readme) && /\*\*103 test files, 113 tests\.\*\*/.test(readme));
+ok("the suite is 104 files", testFiles.length === 104, testFiles.length);
+  ok("the README counts agree with the tree", /all 104 files, 114 tests/.test(readme) && /\*\*104 test files, 114 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");
