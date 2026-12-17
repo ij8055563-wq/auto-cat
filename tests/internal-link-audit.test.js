@@ -8,9 +8,9 @@
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
    #fragments, 0 missing; 5,188 asset references, 0 broken; 1000 sitemap
    URLs, all served. (The sitemap is 1000 URLs since 2026-12-17, when the old
-   /guides row was dropped: guides.html is the research-library page kept for
-   its inbound links, and its canonical now names the /guides/ hub — see the
-   exceptions below.) That result is worth nothing tomorrow unless
+   /guides row was dropped: guides.html is the research-library page, kept as a
+   200 for its deep links, and its canonical now names the /guides/ hub — see
+   the exceptions below.) That result is worth nothing tomorrow unless
    something keeps re-checking it, because every page family here is
    written by a builder and every builder is one edit away from emitting
    a link that goes nowhere. This file is that something: the audit's
@@ -72,16 +72,22 @@
        it was listed with lastmod 2026-12-16 — and that is pinned here, so
        a later edit cannot quietly drop it again.
      - guides.html is the old research-library page at /guides (67,721 B),
-       kept in the tree for its 371 inbound links and the 13 test files that
-       read it. Two guide hubs existed (guides.html and guides/index.html,
-       both self-canonical and both in the sitemap) until 2026-12-17: now
-       guides.html's rel=canonical and og:url name https://autocatsol.com/guides/,
-       its sitemap row is gone, and only the /guides/ hub is listed. The
-       location is pinned below so a rebuild cannot quietly revert it.
-       The same day the address itself was settled: the deploy folder leaves
-       this file out, so /guides answers 308 to the hub like the other six,
-       and _redirects sends /guides.html there in one hop for the 368 links
-       that still name it (tests/guides-308.test.js pins both).
+       kept in the tree for the two glossary deep links that need its
+       #rug-checklist anchor and the 13 test files that read it. Two guide
+       hubs existed (guides.html and guides/index.html, both self-canonical
+       and both in the sitemap) until 2026-12-17: now guides.html's
+       rel=canonical and og:url name https://autocatsol.com/guides/, its
+       sitemap row is gone, and only the /guides/ hub is listed. The location
+       is pinned below so a rebuild cannot quietly revert it.
+       The same day the address itself was settled in two moves. First the
+       file left the deploy folder and _redirects sent /guides.html to the hub
+       in one hop — which never fired on this upload path, so 376 links across
+       326 pages went to a 404. Then, playbook "next ten" #2 and #3, the links
+       themselves were repointed: every "Guides" and "Research library" anchor
+       in the tree names /guides/ now, the file ships again so the old address
+       answers 200 behind its canonical, and _redirects keeps the one-hop rule
+       for whatever still arrives from a search result (tests/guides-308.test.js
+       pins the rule; this audit pins that no page links the old address).
 
    Anywhere else, a new canonical problem, a new sitemap mismatch or a
    new broken link fails this file rather than shipping.

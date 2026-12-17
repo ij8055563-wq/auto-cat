@@ -21,12 +21,21 @@
         sitemap: a 308 in front of a <loc> tells a crawler the page moved
         away from the URL the sitemap just submitted.
 
-   The rule earns its place because 368 links across 326 pages still name
-   guides.html. The deploy folder leaves guides.html out (that is what makes
-   /guides 308 to the hub, like the other six hubs), so without this rule
-   those links would 404. Cloudflare Pages follows a rule whether or not an
-   asset matches, so the file can stay in the tree for the test files that
-   read it without coming back to life at /guides.
+   The rule earns its place because links to guides.html still exist outside
+   this tree — search results, tweets, other sites' write-ups — and a permanent
+   move is what tells a crawler to follow them. It is not what the site relies
+   on any more: on 2026-12-17 the upload path was measured serving _redirects
+   as plain text and never firing the rule, so 376 links across 326 pages still
+   naming guides.html went to a 404 while the rule sat there unread. Playbook
+   "next ten" #2 repointed every one of those links to /guides/, and #3 put
+   guides.html back in the deploy so the old address answers 200 behind its
+   canonical instead of a 404. Section 4 below pins that: no page in the tree
+   links the old address, and the only links that still carry it are the two
+   glossary deep links that need its #rug-checklist anchor.
+
+   Cloudflare Pages follows a rule whether or not an asset matches, so if that
+   upload path ever does parse this file, the rule answers before the page does.
+   Either way the address lands on the hub.
 
    Run:  node tests/guides-308.test.js
    ===================================================================== */
@@ -98,12 +107,50 @@ ok("the redirect destination is the sitemap's one guides row",
   locs.indexOf("https://autocatsol.com/guides") === -1,
   locs.filter(function (l) { return /\/guides\/?$/.test(l); }));
 
-/* The old page stays in the tree on purpose: thirteen test files read it and
-   its canonical now names the hub. This line makes deleting it a decision
-   rather than an accident — if it ever goes, the rule above is what has to
-   keep the 368 inbound links alive, and this check should be retired with it. */
+/* The old page stays in the tree on purpose: thirteen test files read it, its
+   canonical names the hub, and two glossary deep links need its #rug-checklist
+   anchor. It also ships in the deploy (200, behind that canonical), so this
+   check is what would catch a deploy that dropped it again. */
 ok("guides.html is still in the tree, as its canonical-to-hub files expect",
   fs.existsSync(path.join(ROOT, "guides.html")));
+
+/* ------------------------------------------------------------------ */
+/* 4. no page names the old address                                    */
+/* ------------------------------------------------------------------ */
+/* Since #2 every "Guides" and "Research library" anchor in the tree names
+   /guides/. The only exception is the pair of glossary deep links into the
+   library's #rug-checklist anchor, which cannot move: that id exists on
+   guides.html and nowhere else. A page that goes back to naming the old
+   address is a page whose click depends on a redirect that this upload path
+   has been seen ignoring, so it fails here instead. */
+function walkHtml(dir, out) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
+    if (e.name.startsWith(".") || e.name === "node_modules") return;
+    var full = path.join(dir, e.name);
+    if (e.isDirectory()) walkHtml(full, out);
+    else if (e.name.endsWith(".html")) out.push(full);
+  });
+  return out;
+}
+var pages = walkHtml(ROOT, []);
+/* Either form counts: the absolute /guides.html the builder templates print, and
+   the relative guides.html the four hand-written root pages (about, contact,
+   privacy, terms) carried — served from the root, the two are the same address. */
+var OLD_LINK = /href="(?:\.{0,2}\/)*guides\.html"/;
+var OLD_ANCHOR = /href="(?:\.{0,2}\/)*guides\.html#/g;
+var linked = pages.filter(function (f) {
+  return OLD_LINK.test(fs.readFileSync(f, "utf8"));
+});
+ok("no page links guides.html, absolute or relative", linked.length === 0,
+  linked.map(function (f) { return path.relative(ROOT, f).split(path.sep).join("/"); }).slice(0, 5));
+var anchors = 0;
+pages.forEach(function (f) {
+  anchors += (fs.readFileSync(f, "utf8").match(OLD_ANCHOR) || []).length;
+});
+ok("the only links that still name guides.html are the two #rug-checklist deep links",
+  anchors === 2, anchors);
+ok("the anchor those deep links need is on the old page",
+  fs.readFileSync(path.join(ROOT, "guides.html"), "utf8").indexOf('id="rug-checklist"') !== -1);
 
 console.log("\n" + (failures ? failures + " FAILED" : "All /guides 308 checks passed."));
 process.exit(failures ? 1 : 0);

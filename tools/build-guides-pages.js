@@ -343,7 +343,7 @@ ${fastTradeFoot()}
       <a href="/compare/">Compare</a>
       <a href="/guides/">Guides</a>
       <a href="/glossary/">Glossary</a>
-      <a href="/guides.html">Research library</a>
+      <a href="/guides/">Research library</a>
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
@@ -514,7 +514,7 @@ ${faqHtml}
 ${seeAlso}
           <li><a href="/guides/"><b>All guides</b><span>Forty-two long-tail reads on Solana risk, developer tools and data files</span></a></li>
       </ul>
-      <p class="fine">The <a href="/guides.html">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
+      <p class="fine">The <a href="/guides/">research library</a> goes deeper on whale flow, the 12-point rug checklist, bundle and sniper detection and paper-trading risk management. The <a href="/glossary/">glossary</a> defines the terms these guides use — bundler, mint authority, LP burn, slippage — one page each. The <a href="/compare/">comparisons</a> put AutoCat beside the paid tools it replaces.</p>
       <h3 class="rel-h">Popular token scans</h3>
       <p class="fine">The checks above, applied to the tokens people look up most: each page prints price, tape, pool depth and the free risk summary for that mint.</p>
       <div class="toc">

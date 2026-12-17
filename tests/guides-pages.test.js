@@ -168,7 +168,8 @@ GUIDES.forEach(function (p) {
   ok(p.slug + " links the hub", html.indexOf('href="/guides/"') !== -1);
   ok(p.slug + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
   ok(p.slug + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
-  ok(p.slug + " links the research library", html.indexOf('href="/guides.html"') !== -1);
+  ok(p.slug + " links the research library", html.indexOf('href="/guides/"') !== -1);
+  ok(p.slug + " names no /guides.html link", html.indexOf('href="/guides.html"') === -1);
   /* The home footer row is written by this builder, so every one of the
      thirty-two guides has a chip on the home page. */
   ok(p.slug + " linked from the home page footer",

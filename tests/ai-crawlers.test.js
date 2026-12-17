@@ -8,8 +8,9 @@
      1. robots.txt — every AI crawler named in the growth playbook must be
         explicitly allowed, and the plain `User-agent: *` block must stay
         at the top so nothing regresses for the ordinary crawlers. That block
-        also carries eight Disallow lines (2026-12-17): not pages, only crawl
-        budget — three repository files and five routes the site never ships;
+        also carries sixteen Disallow lines (2026-12-17): not pages, only
+        crawl budget — eleven repository files and five routes the site never
+        ships;
 
      2. llms.txt — the one-page brief an answer engine quotes: what the
         site is, the 176-tool number, the hub links, the 60 direct links
@@ -47,27 +48,45 @@ ok("the sitemap is declared once",
    are not pages: /README.md, /LICENSE and /CNAME are the repository's own files,
    which GitHub Pages serves as text/markdown and text/plain, and /search,
    /dashboard, /admin, /thank-you and /offline are routes this site never
-   publishes. The guard is the allow-list below, checked from both ends: the
-   wildcard group may name these eight and nothing else, every one of them must
-   really be a non-page, and section 3 proves none is a sitemap URL. */
+   publishes. #3 the same day added eight more of the same kind: the README,
+   .gitignore and Action definition inside the three published packages
+   (action/, cli/, mcp/), and Cloudflare Pages' own /_redirects and /_headers,
+   which this upload path serves as plain text instead of reading them. The
+   guard is the allow-list below, checked from both ends: the wildcard group may
+   name these sixteen and nothing else, every one of them must really be a
+   non-page, and section 3 proves none is a sitemap URL. */
 var NON_PAGE = [
   "/README.md", "/LICENSE", "/CNAME",
-  "/search", "/dashboard", "/admin", "/thank-you", "/offline"
+  "/search", "/dashboard", "/admin", "/thank-you", "/offline",
+  "/action/README.md", "/action/action.yml",
+  "/cli/README.md", "/cli/.gitignore",
+  "/mcp/README.md", "/mcp/.gitignore",
+  "/_redirects", "/_headers"
 ];
+/* A repository file, not a page: paperwork the tree ships and GitHub serves as
+   text. The root three, the same kind of file inside the packages, and the two
+   host control files at the root. */
+var REPO_ROOT_FILES = /^\/(README\.md|LICENSE|CNAME|_redirects|_headers)$/;
+var REPO_PKG_FILES = /^\/(action|cli|mcp)\/(README\.md|LICENSE|\.gitignore|action\.yml)$/;
+function isRepoFile(p) { return REPO_ROOT_FILES.test(p) || REPO_PKG_FILES.test(p); }
+var NEVER_SERVED = ["/search", "/dashboard", "/admin", "/thank-you", "/offline"];
 var disallows = (robots.match(/^\s*Disallow:\s*(\S+)\s*$/gm) || [])
   .map(function (l) { return l.split(":")[1].trim(); });
-ok("robots.txt blocks exactly the eight documented non-page paths",
+ok("robots.txt blocks exactly the sixteen documented non-page paths",
   disallows.length === NON_PAGE.length && NON_PAGE.every(function (p) { return disallows.indexOf(p) !== -1; }),
   disallows);
 ok("no page is disallowed", disallows.every(function (p) { return NON_PAGE.indexOf(p) !== -1; }), disallows);
-ok("every disallowed path is a non-page: a root file the tree ships as text, or a path the tree does not serve",
-  NON_PAGE.every(function (p) {
-    var rel = p.replace(/^\//, "");
-    if (!fs.existsSync(path.join(ROOT, rel))) return true;          // never shipped
-    return /^\/(README\.md|LICENSE|CNAME)$/.test(p);                 // repo file, not a page
-  }), NON_PAGE.filter(function (p) {
-    var rel = p.replace(/^\//, "");
-    return fs.existsSync(path.join(ROOT, rel)) && !/^\/(README\.md|LICENSE|CNAME)$/.test(p);
+ok("every disallowed path is a non-page: a repository file the tree ships, or a route the tree does not serve",
+  NON_PAGE.every(function (p) { return isRepoFile(p) || NEVER_SERVED.indexOf(p) !== -1; }),
+  NON_PAGE.filter(function (p) { return !isRepoFile(p) && NEVER_SERVED.indexOf(p) === -1; }));
+/* A Disallow for a repository file the tree does not have would be a typo that
+   blocks nothing — counted here from the file system, not from the list. */
+ok("every repository file the wildcard group names is really in the tree",
+  NON_PAGE.filter(isRepoFile).every(function (p) {
+    return fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+  }),
+  NON_PAGE.filter(isRepoFile).filter(function (p) {
+    return !fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
   }));
 /* the Disallow lines belong to the wildcard group alone: a named AI block that
    carries one would violate "allowed the whole site" below, and a stray third

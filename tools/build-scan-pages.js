@@ -1423,13 +1423,18 @@ function syncHead(t) {
 ALL.forEach(syncHead);
 
 /* ---------------- nav sync: the "Guides" label lands on the guide hub ----------------
-   page() now writes <a href="/guides/">Guides</a>, but ten pages in this cluster
+   page() writes <a href="/guides/">Guides</a>, but ten pages in this cluster
    were written by hand, so their header and footer nav never came from page()
    and kept the old destination: the label said "Guides" and sent the reader to
    the research library (/guides.html). The 42 long-form guides live on the hub
-   /guides/, so that is where the label points. Only that one link moves — the
-   "Research library" links mean the library and stay as they are. A page
-   already in line is left untouched, so a second rebuild writes nothing. */
+   /guides/, so that is where the label points. A page already in line is left
+   untouched, so a second rebuild writes nothing.
+
+   2026-12-17: that address is gone from the site — every "Research library"
+   and "Guides" link in the tree now names /guides/, and the old page lives on
+   only as the hub's legacy alias. The pass stays because NAV_FROM still names
+   the old string on purpose: a page restored from an older copy is repaired on
+   the next build instead of shipping a link to a page nothing else links to. */
 const NAV_FROM = '<a href="/guides.html">Guides</a>';
 const NAV_TO = '<a href="/guides/">Guides</a>';
 ALL.forEach(t => {

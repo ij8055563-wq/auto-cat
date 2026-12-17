@@ -8,15 +8,42 @@ Disallow: /dashboard
 Disallow: /admin
 Disallow: /thank-you
 Disallow: /offline
+Disallow: /action/README.md
+Disallow: /action/action.yml
+Disallow: /cli/README.md
+Disallow: /cli/.gitignore
+Disallow: /mcp/README.md
+Disallow: /mcp/.gitignore
+Disallow: /_redirects
+Disallow: /_headers
 
-# Crawl budget, not a fence (added 2026-12-17, playbook "next ten" #5).
+# Crawl budget, not a fence (added 2026-12-17, playbook "next ten" #5, grown
+# to sixteen lines the same day for #3).
 # Nothing a visitor can read is blocked: every page stays allowed above, and the
-# AI blocks below still say Allow: / for the whole site. The eight lines above
-# are the paths that show up in a crawl without being pages — /README.md,
-# /LICENSE and /CNAME are the repository's own files, which GitHub Pages serves
-# as text/markdown and text/plain; /search, /dashboard, /admin, /thank-you and
-# /offline are routes this site never publishes, listed so a stray link or a
-# future route cannot spend Googlebot's budget on a 404.
+# AI blocks below still say Allow: / for the whole site. The sixteen lines above
+# are the paths that show up in a crawl without being pages, in three groups:
+#
+#   repository paperwork    /README.md, /LICENSE, /CNAME, and the same kind of
+#                           file inside the three published packages —
+#                           action/README.md, action/action.yml (the Action's
+#                           definition, not a download), cli/README.md,
+#                           cli/.gitignore, mcp/README.md, mcp/.gitignore.
+#                           GitHub serves each as text/markdown, text/plain or
+#                           application/octet-stream; a search result that lands
+#                           on one shows a visitor a file instead of the site.
+#   host control files      /_redirects and /_headers are Cloudflare Pages'
+#                           configuration, not content. This upload path serves
+#                           them as plain text instead of reading them —
+#                           measured 2026-12-17: /_redirects answered 200 while
+#                           its one rule did not fire — so its rules and the
+#                           operator's notes in it were publicly readable.
+#   routes never published  /search, /dashboard, /admin, /thank-you and /offline
+#                           are listed so a stray link or a future route cannot
+#                           spend Googlebot's budget on a 404.
+#
+# The deploy folder leaves all eleven of those files out (they are not in the
+# upload, see the staging step), so those addresses answer 404 at Cloudflare
+# Pages; these lines are the second lock, for the copy GitHub itself serves.
 
 # AI assistants and AI answer engines — every page is free to read, cite
 # and link. Nothing here is behind a login, a paywall or a wallet.

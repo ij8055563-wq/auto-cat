@@ -182,7 +182,7 @@ The whole page — navigation, panels and generated copy — ships in **English,
 - **Site:** https://autocatsol.com/
 - **Telegram bot:** https://t.me/autocat_sol_ai_bot
 - **Community:** https://t.me/autocat_sol · https://x.com/autocat_ai
-- **Guides:** [AI & On-Chain Research Guides](https://autocatsol.com/guides.html) — whale flow, a 12-point rug checklist, bundle/sniper detection, paper-trading risk
+- **Guides:** [AI & On-Chain Research Guides](https://autocatsol.com/guides/) — whale flow, a 12-point rug checklist, bundle/sniper detection, paper-trading risk
 - **1-second demo:** https://autocatsol.com/ai.html
 - **1-click bookmarklet:** https://autocatsol.com/bookmarklet.html
 - **Chrome extension v1.0.0 (AutoCat Quick Tools):** https://autocatsol.com/ext/privacy.html — `"permissions": []`, no network code, no storage, no data collected; the earlier v1.0 build is still on the [ext-v1.0 release](https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0)

@@ -390,7 +390,7 @@ var fsPages = require("fs"), pathPages = require("path");
   var wantCanon = f === "guides.html" ? "https://autocatsol.com/guides/" : "https://autocatsol.com/" + f.replace(/\.html$/, "");
   ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="' + wantCanon + '"') !== -1);
   ok(f + " links back to the home page", body.indexOf('class="lg-back" href="/"') !== -1);
-  ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides.html"') !== -1);
+  ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides/"') !== -1);
   ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));
 });
 var priv = fsPages.readFileSync(pathPages.join(__dirname, "..", "privacy.html"), "utf8");
@@ -408,8 +408,11 @@ var sm = fsPages.readFileSync(pathPages.join(__dirname, "..", "sitemap.xml"), "u
 ["privacy.html", "terms.html", "guides.html"].forEach(function (f) {
   ok("sitemap lists " + f, sm.indexOf(f.replace(/\.html$/, "")) !== -1);
 });
+/* The legal row names the guides hub since 2026-12-17: the three hand-written
+   root pages linked guides.html relatively, which is /guides.html once the
+   page is served — the address that answers 404 on this upload path. */
 ok("the footer links the three pages in their own row", html.indexOf('class="legal-links"') !== -1 &&
-  html.indexOf('href="guides.html"') !== -1 && html.indexOf('href="privacy.html"') !== -1 && html.indexOf('href="terms.html"') !== -1);
+  html.indexOf('href="guides/"') !== -1 && html.indexOf('href="privacy.html"') !== -1 && html.indexOf('href="terms.html"') !== -1);
 
 if (failures) {
   console.error("\n" + failures + " Live 11 check" + (failures === 1 ? "" : "s") + " failed.");

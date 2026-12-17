@@ -431,7 +431,12 @@ ${ui.nav.map((n, i) => `      <a href="${href[i]}"${i === 4 ? ' aria-current="tr
 }
 function footerNav(lang) {
   const ui = UI[lang];
-  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/guides.html", "/about.html", "/contact.html", "/privacy.html", "/terms.html", "/whitepaper.html"];
+  /* Index 5 is the footer's "research library" label. Until 2026-12-17 it
+     named /guides.html, the old library page; that address is now the /guides/
+     hub's legacy alias, so the label lands on the hub like index 3 does. The
+     label is left as the reader knows it — two links to one hub beat one link
+     to a page the site no longer links on purpose. */
+  const href = ["/", "/scan/", "/compare/", "/guides/", "/glossary/", "/guides/", "/about.html", "/contact.html", "/privacy.html", "/terms.html", "/whitepaper.html"];
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
