@@ -256,11 +256,12 @@ console.log("\n== the pages and the docs ==");
 const readme = read("README.md");
 ok("README names this guard", /dev-tool-edge-cases/.test(readme));
 const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.js$/.test(f));
-/* 104 since 2026-12-17: guides-batch9 (the five audit guides) joined the
-   103 that came with guides-308 (the /guides.html -> /guides/ rule),
-   sitemap-lastmod (every row dated by its own file's last commit) and
-   noindex-headers (the three repository files stay out of search results). */
-ok("the suite is 104 files", testFiles.length === 104, testFiles.length);
+/* 105 since 2026-12-17: llms-full (the four-part plain-text copy of the
+   site) joined the 104 that came with guides-batch9 (the five audit
+   guides), guides-308 (the /guides.html -> /guides/ rule), sitemap-lastmod
+   (every row dated by its own file's last commit) and noindex-headers (the
+   three repository files stay out of search results). */
+ok("the suite is 105 files", testFiles.length === 105, testFiles.length);
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");
