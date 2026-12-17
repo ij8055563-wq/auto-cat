@@ -66,9 +66,17 @@ var stale = rows.filter(function (r) { return r.lastmod !== lastmodForLoc(r.loc)
 ok("every row is dated by its own file's last commit",
   stale.length === 0,
   stale.slice(0, 6).map(function (r) { return [r.loc, r.lastmod, lastmodForLoc(r.loc)]; }));
+/* The ceiling is the day the rows are written in. `git log --format=%cs`
+   prints the committer's own day, and this repository commits in Asia/Seoul,
+   so a page committed at 02:12 KST on 12-18 is "2026-12-18" while UTC is
+   still 12-17. Comparing with the UTC day called every such row "in the
+   future" — the last commit of 2026-12-18 (8700505, 02:12 KST) moved
+   thirty-seven rows a day ahead of `toISOString()`. The +9h is the same
+   KST day shift tests/ai-cta-tracking.test.js already uses. */
+var todayKST = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 ok("no row is dated in the future",
-  rows.every(function (r) { return r.lastmod <= new Date().toISOString().slice(0, 10); }),
-  rows.filter(function (r) { return r.lastmod > new Date().toISOString().slice(0, 10); }).slice(0, 4));
+  rows.every(function (r) { return r.lastmod <= todayKST; }),
+  rows.filter(function (r) { return r.lastmod > todayKST; }).slice(0, 4));
 
 /* A day on which nothing was committed leaves the map empty, and then "every
    row is dated by its file" would compare undefined to undefined and pass for
