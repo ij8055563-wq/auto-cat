@@ -178,10 +178,14 @@ ok("changed line numbers ignore the marker",
   JSON.stringify(D.changedLineNumbers(D.diff("a\nb", "a\nc\n").rows)) === JSON.stringify({ a: [2], b: [2] }),
   D.changedLineNumbers(D.diff("a\nb", "a\nc\n").rows));
 
-/* the page's own UI, booted against a stub DOM */
+/* the page's own UI, booted against a stub DOM.
+   2026-12-18: the Meta pixel and the visit-count loader joined the page's
+   head, and both ask for `window` (the pixel queue and `window.localStorage`),
+   so the sandbox answer they need is a bare object that fails quietly the way
+   the GA4 loader already does. The tool's own code defines its window itself. */
 const diffPage = bootPage("dev/diff-checker.html");
-ok("the page boots (only the GA4 loader needs a real window)",
-  diffPage.failed.every(m => /window is not defined/.test(m)), diffPage.failed);
+ok("the page boots (only the measurement loaders need a real window)",
+  diffPage.failed.every(m => /window is not defined|location is not defined/.test(m)), diffPage.failed);
 const diffTool = diffPage.sandbox.initDiffChecker(diffPage.sandbox.document, diffPage.sandbox);
 diffPage.nodes.textA.value = "a\nb";
 diffPage.nodes.textB.value = "a\nb\n";

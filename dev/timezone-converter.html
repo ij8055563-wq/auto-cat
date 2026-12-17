@@ -449,6 +449,102 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+<!-- Meta Pixel + ad events (2026-12-11) -->
+<!-- The ID is the 15-16 digit pixel ID from Meta Events Manager. With anything
+     else in it the block returns on the first line and the page makes no
+     third-party request, so a page that never got an ID still ships clean.
+     Events: PageView, ViewContent (landing), Lead (a next-step button),
+     ScanRun (the panel door), BotOpen (the chat-app door), ToolRun (called by
+     the tool pages). Nothing you paste into a tool is sent. -->
+<script>
+(function () {
+  "use strict";
+  var PIXEL_ID = "3087162645009175";
+  if (!/^[0-9]{15,16}$/.test(PIXEL_ID)) return;
+  var path = location.pathname || "/";
+  var group = path.indexOf("/dev/") === 0 ? "dev"
+            : path.indexOf("/easy/") === 0 ? "easy"
+            : path.indexOf("/ai.html") === 0 ? "ai" : "other";
+  var slug = path.replace(/^\/|\/(index\.html)?$/g, "").replace(/\.html$/, "") || "home";
+  function eid(kind) {
+    return kind + "." + slug + "." + Date.now() + "." + Math.random().toString(36).slice(2, 8);
+  }
+  function send(name, params, kind, custom) {
+    if (!window.fbq) return;
+    try { fbq(custom ? "trackCustom" : "track", name, params || {}, { eventID: eid(kind) }); }
+    catch (e) { /* the pixel is optional */ }
+  }
+  !function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!f._fbq) f._fbq = n;
+    n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
+    t = b.createElement(e); t.async = !0; t.src = v;
+    s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+  }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+  fbq("init", PIXEL_ID);
+  fbq("track", "PageView");
+  send("ViewContent", { content_name: slug, content_category: group }, "vc");
+
+  /* One delegated listener: the buttons that are a real next step, the panel
+     door and the chat-app door. A new button with the same shape is caught
+     without another line. */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var lead = t.closest('a.btn-hub,[data-ac-event="lead"],#instantRun');
+    if (lead) send("Lead", { content_name: (lead.textContent || "").trim().slice(0, 60), content_category: group }, "lead");
+    if (t.closest('a[href^="/scan/"],a[href="/scan"]')) send("ScanRun", { content_name: "door", content_category: group }, "scan", true);
+    if (t.closest('a[href*="t.me/autocat_sol_ai_bot"]')) send("BotOpen", { content_name: "bot", content_category: group }, "bot", true);
+  }, true);
+
+  /* The tool pages call these one line after a result is drawn. */
+  window.acToolRun = function (tool) { send("ToolRun", { content_name: tool || slug, tool_group: group }, "tool", true); };
+  window.acScanRun = function () { send("ScanRun", { content_name: "scan", content_category: group }, "scan", true); };
+})();
+</script>
+<noscript><img height="1" width="1" alt="" style="display:none"
+ src="https://www.facebook.com/tr?id=3087162645009175&ev=PageView&noscript=1"/></noscript>
+<!-- /Meta Pixel -->
+<!-- Tool run reporter (2026-12-18) -->
+<!-- A tool page reports one ToolRun per visit: the visitor typed, picked or
+     pressed something inside the tool, and then the page went quiet for 700 ms.
+     Nothing fires on load — an opened page is not a use — and nothing fires for
+     a scroll or a link. Waiting for the last keystroke and then firing once per
+     page view is what stops a field that redraws on every key from counting
+     forty runs. The name is the page's own path, the string the pixel block
+     above already sends as ViewContent, so the event says which tool ran.
+     Without the pixel the call is a no-op and the tool keeps working. -->
+<script>
+(function () {
+  "use strict";
+  var QUIET_MS = 700;
+  var fired = false, timer = 0;
+  function toolName() {
+    var p = location.pathname || "/";
+    return p.replace(/^\/|\.html$/g, "").replace(/\/index$/, "") || "home";
+  }
+  function fire() {
+    timer = 0;
+    if (fired) return;
+    fired = true;
+    if (typeof window.acToolRun === "function") window.acToolRun(toolName());
+  }
+  function arm() {
+    if (fired) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(fire, QUIET_MS);
+  }
+  /* The work happens inside <main>: a field, a picker, or the button that runs it. */
+  function inTool(t) {
+    return !!t && !!t.closest && !!t.closest("main") &&
+      !!t.closest("input,textarea,select,button,[role=button],summary");
+  }
+  document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+  document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+  document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+</script>
 </head>
 <body>
 <header class="lg-head">
@@ -1673,5 +1769,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
 })();
 </script>
 <script src="/assets/js/pin-recent.js" defer></script>
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>

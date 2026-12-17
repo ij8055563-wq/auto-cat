@@ -61,8 +61,10 @@ ok("it declares its language", /<html lang="en">/.test(html));
 /* ---------- 1. one self-contained file, no network ---------- */
 const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 const externalScripts = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-ok("the only external <script src> is the AdSense site tag and the toolbox",
-  externalScripts.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js"), externalScripts);
+/* 2026-12-18: /assets/js/ac-visit.js joined every page — the one-a-day
+   anonymous visit count, same-origin, no address, no cookie. */
+ok("the only external <script src> is the AdSense site tag, the toolbox and the visit count",
+  externalScripts.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"), externalScripts);
 ok("no stylesheet link at all", !/<link[^>]+rel="?stylesheet/i.test(html));
 ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));
@@ -74,7 +76,7 @@ ok("the only frame is the A-ADS sponsor row above the footer",
   html.indexOf('<section class="acsp-row"') < html.indexOf('<footer class="lg-foot">'));
 
 const scriptBlocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
-ok("exactly three inline scripts", scriptBlocks.length === 3, scriptBlocks.length);
+ok("exactly four inline scripts (the tool-run reporter joined)", scriptBlocks.length === 4, scriptBlocks.length);
 ok("script tags balance", (html.match(/<script/g) || []).length === (html.match(/<\/script>/g) || []).length);
 ok("no script block is empty", scriptBlocks.every(b => b.trim().length > 100));
 

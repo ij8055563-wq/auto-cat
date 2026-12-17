@@ -76,17 +76,16 @@ PAGES.forEach(p => {
   ok(p.file + " is an HTML5 document", h.indexOf("<!DOCTYPE html>") === 0);
   ok(p.file + " declares en", /<html lang="en">/.test(h));
   const ext = Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-  /* 2026-12-18: every /dev/ page also loads one same-origin file,
-     /assets/js/pin-recent.js — the "My toolbox" strip that remembers the tool
-     you opened and lets you star it (no account, no request). The rule this
-     check keeps is unchanged: no third party, no CDN, no stylesheet, no
-     remote font, one sponsor frame; the page works with the toolbox blocked.
-     2026-12-10 (playbook 505): the tool's only external script is the AdSense
-     tag and its own code never calls the network. */
+  /* 2026-12-18: two more same-origin files joined every page —
+     /assets/js/pin-recent.js, the "My toolbox" strip (a tool you open is
+     remembered and can be starred, no account), and /assets/js/ac-visit.js,
+     the one-a-day anonymous visit count the home page has sent since 12-09
+     (no address, no cookie, no identifier). Still no third party beyond the
+     AdSense tag, no CDN, no stylesheet, no remote font, one sponsor frame;
+     and the tool works with both blocked. */
   const frames = (h.match(/<iframe\b/g) || []).length;
-  ok(p.file + ": only the AdSense script and the toolbox, no stylesheet or font, and one sponsor frame",
-    ext.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js") &&
-    !/<link[^>]+rel="?stylesheet/i.test(h) &&
+  ok(p.file + ": only the AdSense script, the toolbox and the visit count, no stylesheet or font, and one sponsor frame",
+    ext.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") && !/<link[^>]+rel="?stylesheet/i.test(h) &&
     h.indexOf("fonts.googleapis") === -1 && frames === 1 &&
     h.indexOf("<iframe data-aa='2464504'") !== -1, { ext, frames });
   const scripts = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");

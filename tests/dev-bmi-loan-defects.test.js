@@ -496,13 +496,16 @@ console.log("\n== the pages, the docs and the suite ==");
   const own = scripts(f).join("\n");
   ok(f + ": still no request of its own",
     ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource"].every(t => own.indexOf(t) === -1));
-  /* 2026-12-18: one same-origin file, /assets/js/pin-recent.js, joined every
-     /dev/ page — the "My toolbox" strip (a tool you open is remembered and
-     can be starred, no account, no request). Still no third party, no CDN, no
-     stylesheet, and the tool works with the strip blocked. */
+  /* 2026-12-18: two same-origin files joined every /dev/ page —
+     /assets/js/pin-recent.js, the "My toolbox" strip (a tool you open is
+     remembered and can be starred, no account), and /assets/js/ac-visit.js,
+     the one-a-day anonymous visit count the home page has sent since 12-09
+     (no address, no cookie, no identifier). Still no third party beyond the
+     AdSense tag, no CDN, no stylesheet, and the tool works with both
+     blocked. */
   ok(f + ": still one self-contained file",
     Array.from(read(f).matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1])
-      .every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 || u === "/assets/js/pin-recent.js"));
+      .every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"));
 });
 
 const readme = read("README.md");

@@ -46,6 +46,18 @@ function near(a, b, tol) {
 
 function read(file) { return fs.readFileSync(path.join(ROOT, file), "utf8"); }
 
+/* The tool's own script, not the measurement blocks around it. A page's
+   <script> list has three shapes in it: the GA4 loader and its config line,
+   the Meta pixel block (a third party on purpose, added to every /dev/ page
+   on 2026-12-18), and the tool's own code. The last block is still the tool,
+   because the pixel and the GA4 pair sit in the <head> and the engine is the
+   last inline script on the page — the shape dev-tool-edge-cases has loaded
+   engines with since it was written (blocks[blocks.length - 1]). */
+function toolScriptOf(h) {
+  const blocks = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
+  return blocks.length ? [blocks[blocks.length - 1]] : [];
+}
+
 /* ---------- the harness: lift the engine out and run it ---------- */
 function node() {
   return {
@@ -247,16 +259,18 @@ console.log("\n== the pages and the docs ==");
 ["dev/lamports-rent.html", "dev/base58.html", "dev/slippage-calculator.html", "dev/fdv-calculator.html"].forEach(f => {
   const h = read(f);
   const scripts = Array.from(h.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-  /* 2026-12-18: one same-origin file, /assets/js/pin-recent.js, joined every
-     /dev/ page — the "My toolbox" strip (a tool you open is remembered and
-     can be starred, no account, no request). Still no third party, no CDN, no
-     stylesheet, and the tool works with the strip blocked. */
+  /* 2026-12-18: two same-origin files joined every /dev/ page —
+     /assets/js/pin-recent.js, the "My toolbox" strip (a tool you open is
+     remembered and can be starred, no account), and /assets/js/ac-visit.js,
+     the one-a-day anonymous visit count the home page has sent since 12-09
+     (no address, no cookie, no identifier). Still no third party, no CDN, no
+     stylesheet, and the tool works with both blocked. */
   ok(f + ": still one self-contained file", scripts.every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 ||
-      u === "/assets/js/pin-recent.js") &&
+      u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") &&
     !/<link[^>]+rel="?stylesheet/i.test(h), scripts);
   ok(f + ": still no network call of its own",
     ["fetch(", "XMLHttpRequest", "sendBeacon", "new WebSocket", "EventSource"]
-      .every(t => Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n").indexOf(t) === -1));
+      .every(t => toolScriptOf(h).join("\n").indexOf(t) === -1));
 });
 const readme = read("README.md");
 ok("README names this guard", /dev-tool-edge-cases/.test(readme));

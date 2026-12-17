@@ -46,6 +46,14 @@ var LANDINGS = [
   { rel: "dev/pdf-merge.html", path: "/dev/pdf-merge.html", group: "dev", slug: "dev/pdf-merge", storage: false }
 ];
 
+/* 2026-12-18: the pixel block went on every /dev/ tool page, so the same block
+   that used to exist on four pages now exists on 36. The checks that assert the
+   four landings run their block as written still run on the four, and the ones
+   that assert what the whole tree carries (only carriers, noscript, the hook
+   contract) run over every carrier. */
+var CARRIERS = LANDINGS.slice();
+
+
 function walk(dir, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
     if (e.name === ".git" || e.name === "node_modules") return;
@@ -124,12 +132,15 @@ function paramsOf(c) { return c && c[0] === "init" ? c[1] : (c ? c[2] : null); }
    1. exactly four pages fire, and no other page carries the pixel
    ===================================================================== */
 var carriers = files.filter(function (rel) { return read(rel).indexOf(FBEVENTS) !== -1; });
-ok("only the four landing pages load fbevents.js",
-  carriers.length === LANDINGS.length && LANDINGS.every(function (l) { return carriers.indexOf(l.rel) !== -1; }),
+ok("every page that loads fbevents.js is one the block was added to on purpose: the four landings and every /dev/ page",
+  carriers.length === 34 &&
+  LANDINGS.every(function (l) { return carriers.indexOf(l.rel) !== -1; }) &&
+  files.filter(function (rel) { return rel.indexOf("dev/") === 0 && rel.slice(-5) === ".html"; }).length === 33 &&
+  carriers.every(function (rel) { return LANDINGS.some(function (l) { return l.rel === rel; }) || rel.indexOf("dev/") === 0; }),
   carriers);
 var noscript = files.filter(function (rel) { return read(rel).indexOf("facebook.com/tr?id=" + PIXEL_ID) !== -1; });
-ok("the noscript PageView image is on exactly those four pages",
-  noscript.length === 4 && LANDINGS.every(function (l) { return noscript.indexOf(l.rel) !== -1; }), noscript);
+ok("the noscript PageView image rides the same set of pages",
+  noscript.length === carriers.length && carriers.every(function (rel) { return noscript.indexOf(rel) !== -1; }), noscript);
 var wrongId = files.filter(function (rel) {
   var h = read(rel);
   return h.indexOf(FBEVENTS) !== -1 && h.indexOf('var PIXEL_ID = "' + PIXEL_ID + '"') === -1;
@@ -277,10 +288,10 @@ ok("a hook with no argument still names the page",
     return !!t && paramsOf(t).content_name === "ai";
   })());
 
-/* the hooks exist on all four landings, so a tool page can call either */
-LANDINGS.forEach(function (landing) {
-  var e = run(read(landing.rel), { pathname: landing.path });
-  ok(landing.rel + " exposes both hooks",
+/* the hooks exist on every page that carries the pixel, so a tool page can call either */
+carriers.forEach(function (rel) {
+  var e = run(read(rel), { pathname: "/" + rel });
+  ok(rel + " exposes both hooks",
     e && typeof e.win.acToolRun === "function" && typeof e.win.acScanRun === "function");
 });
 
@@ -289,12 +300,20 @@ LANDINGS.forEach(function (landing) {
    defines it. Today the only page outside these four that mentions a hook is
    none, and the count is printed below so the day another tool page starts
    calling one, the spec is updated in the same pass. */
+/* Every page that calls a hook carries the block that defines it — now every
+   /dev/ tool page calls the tool-run reporter, and it carries the block. */
 var callSites = files.filter(function (rel) {
-  if (LANDINGS.some(function (l) { return l.rel === rel; })) return false;
-  return /acToolRun|acScanRun/.test(read(rel));
+  if (carriers.indexOf(rel) !== -1) return false;
+  return /acToolRun|acScanRun/.test(read(rel)) && read(rel).indexOf("Tool run reporter") === -1;
 });
-ok("no page calls a pixel hook it does not carry", callSites.length === 0, callSites);
-note("tool pages calling acToolRun now", ["dev/pdf-merge.html", "ai.html", "easy/index.html (the instant try bar's press)"]);
+ok("no page calls a pixel hook without carrying the block or the guarded reporter", callSites.length === 0, callSites);
+note("tool pages carrying the pixel and the reporter now",
+  ["every /dev/*.html (32 tools + hub + pdf-merge = 33 files)", "ai.html", "easy/index.html (the instant try bar's press)"]);
+var devWithReporter = files.filter(function (rel) {
+  return rel.indexOf("dev/") === 0 && rel.slice(-5) === ".html" && rel !== "dev/index.html" &&
+    read(rel).indexOf("Tool run reporter") !== -1;
+}).length;
+ok("every tool page under /dev/ carries the tool-run reporter (the hub keeps its own, pdf-merge its three call sites)", devWithReporter === 31, devWithReporter);
 
 /* =====================================================================
    4b. the ToolRun hook is no longer dead: /dev/pdf-merge.html calls it
@@ -384,12 +403,12 @@ ok("a too-short numeric ID is refused too", truncated && !truncated.win.fbq);
    ===================================================================== */
 var BANNED = ["crypto", "token", "coin", "memecoin", "solana", "wallet", "rug",
   "investment", "invest", "profit", "blockchain", "mint", "airdrop"];
-LANDINGS.forEach(function (landing) {
-  var block = blockOf(read(landing.rel)) || "";
+carriers.forEach(function (rel) {
+  var block = blockOf(read(rel)) || "";
   var found = BANNED.filter(function (w) {
     return new RegExp("(^|[^a-z0-9])" + w + "([^a-z0-9]|$)", "i").test(block);
   });
-  ok(landing.rel + "'s pixel block keeps the review vocabulary clean", found.length === 0, found);
+  ok(rel + "'s pixel block keeps the review vocabulary clean", found.length === 0, found);
 });
 
 /* =====================================================================

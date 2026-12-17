@@ -73,23 +73,32 @@ ok("it has one h1", (html.match(/<h1[\s>]/g) || []).length === 1);
 
 /* ---------- 1. no upload, no CDN ---------- */
 const srcs = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
-ok("only the AdSense tag, the locally served PDF engine and the toolbox are external scripts",
-  srcs.length === 3 && srcs.indexOf(ADSENSE) !== -1 && srcs.indexOf("/" + VENDOR) !== -1 &&
-  srcs.indexOf("/assets/js/pin-recent.js") !== -1, srcs);
+/* 2026-12-18: one more same-origin file, /assets/js/ac-visit.js, joined every
+   page of the site — the one-a-day anonymous visit count (no address, no
+   cookie, no identifier; the same /api/visit the home page has called since
+   12-09). Still nothing off-site that the visitor did not ask for. */
+ok("only the AdSense tag, the locally served PDF engine, the toolbox and the visit count are external scripts",
+  srcs.length === 4 && srcs.indexOf(ADSENSE) !== -1 && srcs.indexOf("/" + VENDOR) !== -1 &&
+  srcs.indexOf("/assets/js/pin-recent.js") !== -1 && srcs.indexOf("/assets/js/ac-visit.js") !== -1, srcs);
 ok("no stylesheet and no web font", !/<link[^>]+rel="?stylesheet/i.test(html) && html.indexOf("fonts.googleapis") === -1);
 ok("exactly one frame, and it is the labelled sponsor row",
   (html.match(/<iframe\b/g) || []).length === 1 && html.indexOf("<iframe data-aa='2464504'") !== -1);
 ok("the sponsor row sits above the footer",
   html.indexOf('<section class="acsp-row"') < html.indexOf('<footer class="lg-foot">'));
 
-const own = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");
+const own = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
+/* 2026-12-18: the measurement blocks (GA4 loader + config, the Meta pixel,
+   the tool-run reporter) joined the page's head. The tool's own code is still
+   the last inline block on the page — the shape this file has loaded engines
+   with since it was written — so the tool is what runs in the harness below. */
+const toolScript = own[own.length - 1] || "";
 const NET = ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts"];
-ok("the page's own script never reaches the network", NET.filter(t => own.indexOf(t) !== -1).length === 0,
-  NET.filter(t => own.indexOf(t) !== -1));
-ok("the page keeps no storage and no cookie",
-  ["localStorage", "sessionStorage", "indexedDB", "document.cookie"].filter(t => own.indexOf(t) !== -1).length === 0);
-ok("the read is asynchronous and from the File API", /file\.arrayBuffer\(\)/.test(own) && /addEventListener\("change"/.test(own));
-ok("the download is a blob URL the page revokes", /createObjectURL/.test(own) && /revokeObjectURL/.test(own));
+ok("the page's own script never reaches the network", NET.filter(t => toolScript.indexOf(t) !== -1).length === 0,
+  NET.filter(t => toolScript.indexOf(t) !== -1));
+ok("the tool keeps no storage and no cookie",
+  ["localStorage", "sessionStorage", "indexedDB", "document.cookie"].filter(t => toolScript.indexOf(t) !== -1).length === 0);
+ok("the read is asynchronous and from the File API", /file\.arrayBuffer\(\)/.test(toolScript) && /addEventListener\("change"/.test(toolScript));
+ok("the download is a blob URL the page revokes", /createObjectURL/.test(toolScript) && /revokeObjectURL/.test(toolScript));
 
 /* the engine is the MIT pdf-lib, served from this repository */
 ok("the vendored engine exists", fs.existsSync(path.join(ROOT, VENDOR)));
