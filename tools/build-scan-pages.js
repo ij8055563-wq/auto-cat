@@ -43,6 +43,7 @@ const { ADDED3 } = require("./scan-tokens.batch3.js");
 const { ADDED4 } = require("./scan-tokens.batch4.js");
 const { ADDED5 } = require("./scan-tokens.batch5.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 const { ADDED6 } = require("./scan-tokens.waveA.js");
 const { WAVEA2 } = require("./scan-tokens.waveA2.js");
 /* the site's own token — the page /scan/autocat.html was linked before it
@@ -810,6 +811,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>
@@ -1022,6 +1024,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>

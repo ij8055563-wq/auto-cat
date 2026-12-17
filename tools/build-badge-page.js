@@ -48,6 +48,7 @@ const SCAN2 = require("./scan-tokens.batch2.js");
 const SCAN3 = require("./scan-tokens.batch3.js");
 const SCAN4 = require("./scan-tokens.batch4.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 const TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2, SCAN3.ADDED3, SCAN4.ADDED4);
 
 let problems = 0;
@@ -301,6 +302,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

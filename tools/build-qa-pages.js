@@ -34,6 +34,7 @@ const ADSENSE = "ca-pub-5516996710274122";
 
 const { TODAY, HUB, PAGES } = require("./qa-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -349,6 +350,7 @@ ${fastTradeFoot()}
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

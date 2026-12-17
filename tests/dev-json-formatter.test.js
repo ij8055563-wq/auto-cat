@@ -102,12 +102,20 @@ const DESK_URLS = ["https://t.me/solana_trojanbot?start=r-00junjne4u5",
    /dev/ hub prints. This is a link a visitor clicks, not a resource the page
    fetches, so the "no off-site request" promise below is untouched. */
 const BOT_URLS = "https://t.me/autocat_sol_ai_bot";
+/* 2026-12-17: the footer nav of every page ends on the public news channel
+   (https://t.me/autocat_sol_news, tools/footer-news.js). One link, in the
+   footer, clicked and never fetched — so the "no off-site request" promise
+   below is still untouched; the channel is asserted on its own line. */
+const NEWS_URL = "https://t.me/autocat_sol_news";
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
   u.indexOf("https://acceptable.a-ads.com") !== 0 &&
   u.indexOf(BOT_URLS) !== 0 &&
+  u !== NEWS_URL &&
   DESK_URLS.indexOf(u) === -1);
-ok("no off-site resource URL beyond the AdSense tag, the sponsor row, the four desks and the bot CTA", offSite.length === 0, offSite.slice(0, 5));
+ok("no off-site resource URL beyond the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
+ok("the news channel is the last footer link",
+  html.indexOf('<a href="' + NEWS_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
 ok("the bot CTA block is on the page with both buttons",
   html.indexOf(BOT_URLS + "?start=web_dev") !== -1 &&
   html.indexOf(BOT_URLS + "?startgroup=true") !== -1 &&

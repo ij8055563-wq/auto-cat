@@ -33,6 +33,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-10-guides-intl10";
@@ -438,6 +439,7 @@ ${ftMore(lang)}
 ${fastTradeFoot(lang)}
     <nav aria-label="Footer">
 ${ui.foot.map((n, i) => `      <a href="${href[i]}">${esc(n)}</a>`).join("\n")}
+${newsNav(lang)}
     </nav>
   </div>
 </footer>`;

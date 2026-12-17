@@ -41,6 +41,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { ERRORS, TODAY, MODIFIED, LAST_CHECKED } = require("./errors-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 /* The scan count in the "live token scans" cross-links is read from the scan
    cluster, so a new /scan/ batch never leaves a stale number here. The data
    file carries %SCANS% where the number goes. */
@@ -342,6 +343,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

@@ -28,6 +28,7 @@
 const fs = require("fs");
 const path = require("path");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
@@ -327,6 +328,7 @@ ${ftMore()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>

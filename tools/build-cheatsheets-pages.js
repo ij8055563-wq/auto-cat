@@ -36,6 +36,7 @@ const DEFAULT_RUNTIME = "tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, 
 
 const { TODAY, HUB, PAGES } = require("./cheatsheets-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -246,6 +247,7 @@ ${fastTradeFoot()}
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

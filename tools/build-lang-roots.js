@@ -41,6 +41,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { newsNav } = require("./footer-news.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -454,6 +455,7 @@ ${ft.chips}
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
+${newsNav(lang.code)}
     </nav>
   </div>
 </footer>

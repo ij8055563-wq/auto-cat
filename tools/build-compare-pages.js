@@ -34,6 +34,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { PAGES, SHORT, LAST_CHECKED, TODAY, MODIFIED } = require("./compare-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-08-compare25a";
@@ -289,6 +290,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

@@ -39,6 +39,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-12-alternatives115a";
@@ -460,6 +461,7 @@ ${fastTradeFoot()}
       <a href="/contact.html">Contact</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

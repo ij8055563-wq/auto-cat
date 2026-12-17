@@ -319,8 +319,18 @@ SLUGS.forEach(slug => {
     html.indexOf("Referral links \u00b7 AutoCat earns a commission if you sign up; your fee is unchanged.") !== -1);
   const external = Array.from(html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)).map(m => m[1])
     .filter(h => h.indexOf(SITE + "/") !== 0);
-  ok(slug + ": the only outbound links are the four desks",
-    external.every(h => DESKS.indexOf(h) !== -1), external);
+  /* 2026-12-17: every page in the tree now carries the public news channel
+     (https://t.me/autocat_sol_news) as the last item of its footer nav — see
+     tools/footer-news.js. It is one link, in the footer, and it is not a
+     referral: the four desks stay the only sponsored outbound links, which is
+     what the check below still pins. */
+  const NEWS_URL = "https://t.me/autocat_sol_news";
+  ok(slug + ": the news channel is the one extra footer link",
+    external.filter(h => h === NEWS_URL).length === 1, external.filter(h => h === NEWS_URL).length);
+  ok(slug + ": the only outbound links are the four desks (and the news channel)",
+    external.every(h => DESKS.indexOf(h) !== -1 || h === NEWS_URL), external);
+  ok(slug + ": the channel link is not sold as a desk",
+    (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*href="https:\/\/t\.me\/autocat_sol_news"/g) || []).length === 0);
 
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);

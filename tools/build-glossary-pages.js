@@ -34,6 +34,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { TERMS, TODAY, LAST_CHECKED, MODIFIED } = require("./glossary-pages.data.js");
 const { intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 /* The scan count printed in the "live token scans" cross-links comes from
    the scan cluster itself, so adding a batch of /scan/ pages never leaves
    a stale number in the glossary copy. The data files carry %SCANS%. */
@@ -335,6 +336,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;

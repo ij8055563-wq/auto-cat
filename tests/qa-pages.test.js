@@ -554,9 +554,18 @@ SLUGS.forEach(slug => {
     html.indexOf("Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.") !== -1);
   const external = Array.from(html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"/g)).map(m => m[1])
     .filter(h => h.indexOf(SITE + "/") !== 0);
+  /* 2026-12-17: the footer nav now ends on the public news channel
+     (https://t.me/autocat_sol_news, tools/footer-news.js). It is one
+     unsigned link with no tag of its own, so the "four desks, each twice"
+     count below still measures exactly what it measured before; the channel
+     is checked separately, once per page. */
+  const NEWS_URL = "https://t.me/autocat_sol_news";
+  const desks = external.filter(h => h !== NEWS_URL);
+  ok(slug + ": the news channel is the one extra footer link",
+    external.filter(h => h === NEWS_URL).length === 1);
   ok(slug + ": the only outbound links are the four desks, each twice",
-    external.length === 8 && external.every(h => DESK_HREFS.indexOf(h) !== -1),
-    external.filter(h => DESK_HREFS.indexOf(h) === -1));
+    desks.length === 8 && desks.every(h => DESK_HREFS.indexOf(h) !== -1),
+    desks.filter(h => DESK_HREFS.indexOf(h) === -1));
 
   /* ---------- 4c. the A-ADS sponsor row, on every page and in one shape ---------- */
   ok(slug + ": carries the A-ADS adaptive unit exactly once",

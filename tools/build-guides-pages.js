@@ -33,6 +33,7 @@ const { GUIDES, TODAY, PUBLISHED, LAST_CHECKED, MODIFIED } = require("./guides-p
 const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS, HUBS, intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
+const { newsNav } = require("./footer-news.js");
 
 /* the token pages people look up most (playbook #176-200): the guide and
    comparison clusters point back at them, so the /scan/ cluster is part of
@@ -348,6 +349,7 @@ ${fastTradeFoot()}
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="/whitepaper.html">Whitepaper</a>
+${newsNav()}
     </nav>
   </div>
 </footer>`;
