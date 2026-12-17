@@ -102,6 +102,9 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 function urlFor(lang, slug) { return SITE + "/" + lang + "/guides/" + slug + ".html"; }
+/* The URL a search engine should treat as this page (2026-12-17): hreflang and
+   the schema name the canonical, and a .html address is a 308 to it. */
+function canonUrlFor(lang, slug) { return urlFor(lang, slug).replace(/\.html$/, ""); }
 function pagePath(lang, slug) { return path.join(ROOT, lang, "guides", slug + ".html"); }
 /* A guide can carry its own publication date; without one it takes the
    cluster date. The Indonesian pages of 2026-12-10 should not print the
@@ -260,8 +263,8 @@ ${links(lang).map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" targe
 /* ---------------- structured data ---------------- */
 function ldFor(g) {
   const ui = UI[g.lang];
-  const url = urlFor(g.lang, g.slug);
-  const alternates = langsFor(g.slug).filter(l => l !== g.lang).map(l => ({ "@type": "WebPage", "@id": urlFor(l, g.slug) }));
+  const url = canonUrlFor(g.lang, g.slug);
+  const alternates = langsFor(g.slug).filter(l => l !== g.lang).map(l => ({ "@type": "WebPage", "@id": canonUrlFor(l, g.slug) }));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -353,14 +356,15 @@ function head(g) {
   const url = urlFor(g.lang, g.slug);
   const t = esc(g.title), d = esc(g.desc);
   const alts = langsFor(g.slug).map(l =>
-    `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${urlFor(l, g.slug)}">`).join("\n");
+    `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${canonUrlFor(l, g.slug)}">`).join("\n");
   /* The English twin of this topic, and the page x-default names. Where the
      English guide has a different slug it is TOPIC_EN's value; where no
      English page exists yet the topic emits neither, rather than declaring
      a hub that is not the same document. */
   const enPath = TOPIC_EN[g.slug] || null;
-  const enTags = enPath
-    ? `  <link rel="alternate" hreflang="en" href="${SITE}${enPath}">\n  <link rel="alternate" hreflang="x-default" href="${SITE}${enPath}">\n`
+  const enCanon = enPath ? enPath.replace(/\.html$/, "") : null;
+  const enTags = enCanon
+    ? `  <link rel="alternate" hreflang="en" href="${SITE}${enCanon}">\n  <link rel="alternate" hreflang="x-default" href="${SITE}${enCanon}">\n`
     : "";
   return `<!DOCTYPE html>
 <html lang="${ui.htmlLang}">

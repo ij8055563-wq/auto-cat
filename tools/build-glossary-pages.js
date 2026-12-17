@@ -240,10 +240,14 @@ function head(p) {
      cluster points at this term, the term points back with the same set, so
      the cluster is reciprocal. Everything else emits nothing. */
   const intlAlts = intlAltsFor("/glossary/" + p.slug + ".html");
+  /* hreflang names the canonical URL, not the .html file it is served from
+     (2026-12-17): a .html alternate is a 308 to the extensionless address, so
+     it names a redirect and leaves the page with no self-reference. */
+  const canonical = url.replace(/\.html$/, "");
   const altTags = intlAlts.length
-    ? `  <link rel="alternate" hreflang="en" href="${url}">\n`
+    ? `  <link rel="alternate" hreflang="en" href="${canonical}">\n`
       + intlAlts.map(a => `  <link rel="alternate" hreflang="${a.hreflang}" href="${a.href}">`).join("\n")
-      + `\n  <link rel="alternate" hreflang="x-default" href="${url}">`
+      + `\n  <link rel="alternate" hreflang="x-default" href="${canonical}">`
       + "\n"
     : "";
   return `<!DOCTYPE html>

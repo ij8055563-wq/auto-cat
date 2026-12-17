@@ -76,7 +76,7 @@ GUIDES_INTL.forEach(g => {
   const html = fs.readFileSync(file, "utf8");
   const head = html.slice(0, html.indexOf("</head>") + 7);
   const body = textOf(html);
-  const url = SITE + "/" + rel;
+  const url = (SITE + "/" + rel).replace(/\.html$/, "");
   const ui = UI[g.lang];
 
   /* ---------- language and head ---------- */
@@ -102,21 +102,22 @@ GUIDES_INTL.forEach(g => {
   const peers = langsFor(g.slug);
   peers.forEach(l => {
     ok(rel + " declares hreflang " + HREFLANG[l],
-      head.indexOf('<link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html">') !== -1);
+      head.indexOf('<link rel="alternate" hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '">') !== -1);
   });
   ok(rel + " does not declare an hreflang for a missing language",
     LANGS.filter(l => peers.indexOf(l) === -1).every(l =>
-      head.indexOf('hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') === -1));
+      head.indexOf('hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '"') === -1));
   /* The English member of the cluster is the same topic in English — a guide
      with the same slug, or the guide that covers it under another slug. Where
      no English page exists yet the page emits neither en nor x-default rather
      than naming a hub that is not its twin. */
   const enPath = TOPIC_EN[g.slug];
+  const enCanon = enPath ? enPath.replace(/\.html$/, "") : null;
   if (enPath) {
     ok(rel + " declares hreflang en to its English twin",
-      head.indexOf('<link rel="alternate" hreflang="en" href="' + SITE + enPath + '">') !== -1);
+      head.indexOf('<link rel="alternate" hreflang="en" href="' + SITE + enCanon + '">') !== -1);
     ok(rel + " names its English twin as x-default",
-      head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1);
+      head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enCanon + '">') !== -1);
     ok(rel + " switcher opens the English twin",
       html.indexOf('href="' + enPath + '" hreflang="en" lang="en">English</a>') !== -1);
   } else {
@@ -124,7 +125,7 @@ GUIDES_INTL.forEach(g => {
       head.indexOf('hreflang="en"') === -1 && head.indexOf('hreflang="x-default"') === -1);
   }
   ok(rel + " shows the language switcher for every language that has this topic", peers.every(l =>
-    html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '.html"') !== -1));
+    html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '"') !== -1));
 
   /* ---------- JSON-LD ---------- */
   const ld = attr(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -182,7 +183,7 @@ GUIDES_INTL.forEach(g => {
   ok(rel + " is linked from the English hub", fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8")
     .indexOf('href="/' + g.lang + "/guides/" + g.slug + '"') !== -1);
   ok(rel + " is linked from the home page footer", fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
-    .indexOf('href="' + g.lang + "/guides/" + g.slug + '.html"') !== -1 ||
+    .indexOf('href="' + g.lang + "/guides/" + g.slug + '"') !== -1 ||
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('aria-label="Guides in other languages"') !== -1);
 });
 

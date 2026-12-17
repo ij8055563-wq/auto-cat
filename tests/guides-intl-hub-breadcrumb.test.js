@@ -134,7 +134,8 @@ HUB_LANGS.forEach(lang => {
         items[1] && items[1].position === 2 && items[1].item === hub &&
         items[1].name === ui.crumbGuides, items[1]);
       ok(file + " crumb step 3 is the page itself",
-        items[2] && items[2].position === 3 && items[2].item === SITE + "/" + file, items[2]);
+        /* the crumb names the canonical address (2026-12-17), not the .html file */
+        items[2] && items[2].position === 3 && items[2].item === SITE + "/" + file.replace(/\.html$/, ""), items[2]);
     }
   });
 });

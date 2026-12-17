@@ -61,7 +61,7 @@ PAGES.forEach(f => {
   const html = fs.readFileSync(path.join(ROOT, rel), "utf8");
   const head = html.slice(0, html.indexOf("</head>") + 7);
   const text = textOf(html);
-  const url = SITE + "/" + rel;
+  const url = (SITE + "/" + rel).replace(/\.html$/, "");
   /* Each page prints its own publication date; the 2026-12-08 batch and the
      2026-12-10 batch differ, and both print dd/mm/yyyy in the text. */
   const entry = GUIDES_INTL.filter(g => g.lang === "pt" && g.slug === f.replace(/\.html$/, ""))[0];

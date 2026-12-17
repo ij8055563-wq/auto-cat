@@ -550,7 +550,9 @@ const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-
 function altTagsFor(enPath) {
   const alts = intlAltsFor(enPath);
   if (!alts.length) return "";
-  const url = SITE + enPath;
+  /* hreflang names the canonical address (2026-12-17): /guides/x, not the
+     /guides/x.html that 308s to it. */
+  const url = SITE + enPath.replace(/\.html$/, "");
   return `  <link rel="alternate" hreflang="en" href="${url}">\n`
     + alts.map(a => `  <link rel="alternate" hreflang="${a.hreflang}" href="${a.href}">`).join("\n")
     + `\n  <link rel="alternate" hreflang="x-default" href="${url}">`;

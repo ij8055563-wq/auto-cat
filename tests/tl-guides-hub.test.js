@@ -158,14 +158,14 @@ ok("the LP page targets 'lp burn vs lp lock'",
 GUIDES.forEach(slug => {
   const page = tlPageFor(slug);
   const h = page.slice(0, page.indexOf("</head>") + 7);
-  const url = SITE + "/tl/guides/" + slug + ".html";
+  const url = (SITE + "/tl/guides/" + slug + ".html").replace(/\.html$/, "");
   ok(slug + ": lang is tl", h.indexOf('<html lang="tl">') !== -1);
   ok(slug + ": self canonical", h.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(slug + ": og:locale tl_PH", h.indexOf('property="og:locale" content="tl_PH">') !== -1);
   ok(slug + ": og:url is itself", h.indexOf('property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   const enPath = data.TOPIC_EN[slug];
   ok(slug + ": x-default names its English twin, or nothing when there is none",
-    enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1
+    enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath.replace(/\.html$/, "") + '">') !== -1
       : h.indexOf('hreflang="x-default"') === -1);
   ok(slug + ": tl alternate to itself", h.indexOf('<link rel="alternate" hreflang="tl" href="' + url + '">') !== -1);
   ok(slug + ": GA4 exactly once", count(page, "gtag('config', '" + GA4 + "')") === 1);
@@ -181,7 +181,7 @@ const checker = tlPageFor("solana-token-check-before-buying");
 ok("the rug pull page declares the other eleven languages",
   ["ko-KR", "ja-JP", "zh-Hans", "fr", "es", "de", "pt-BR", "vi", "tr", "id", "hi"].every(l => rug.indexOf('hreflang="' + l + '"') !== -1));
 ok("the pre-buy page carries the Indonesian twin as an alternate",
-  checker.indexOf('hreflang="id" href="' + SITE + '/id/guides/solana-token-check-before-buying.html"') !== -1);
+  checker.indexOf('hreflang="id" href="' + SITE + '/id/guides/solana-token-check-before-buying"') !== -1);
 
 /* ---------- 5. the shared footer line, in Filipino ---------- */
 const { TARGETS, LABELS } = require("../tools/footer-more.js");

@@ -154,14 +154,14 @@ ok("the rug pull page already answers 'cara cek rugpull'",
 [["solana-token-check-before-buying", "2026-12-10"], ["what-is-mint-authority", "2026-12-10"]].forEach(([slug, date]) => {
   const page = idPageFor(slug);
   const h = page.slice(0, page.indexOf("</head>") + 7);
-  const url = SITE + "/id/guides/" + slug + ".html";
+  const url = (SITE + "/id/guides/" + slug + ".html").replace(/\.html$/, "");
   ok(slug + ": lang is id", h.indexOf('<html lang="id">') !== -1);
   ok(slug + ": self canonical", h.indexOf('<link rel="canonical" href="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(slug + ": og:locale id_ID", h.indexOf('property="og:locale" content="id_ID">') !== -1);
   ok(slug + ": og:url is itself", h.indexOf('property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   const enPath = data.TOPIC_EN[slug];
   ok(slug + ": x-default names its English twin, or nothing when there is none",
-    enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath + '">') !== -1
+    enPath ? h.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enPath.replace(/\.html$/, "") + '">') !== -1
       : h.indexOf('hreflang="x-default"') === -1);
   ok(slug + ": id alternate to itself", h.indexOf('<link rel="alternate" hreflang="id" href="' + url + '">') !== -1);
   ok(slug + ": GA4 exactly once", count(page, "gtag('config', '" + GA4 + "')") === 1);

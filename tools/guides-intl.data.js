@@ -3283,7 +3283,7 @@ function intlAltsFor(enPath) {
   const out = [];
   LANG_ORDER.forEach(lang => {
     const g = GUIDES_ALL.find(x => x.lang === lang && TOPIC_EN[x.slug] === enPath);
-    if (g) out.push({ lang, hreflang: HREFLANG[lang], href: SITE + "/" + lang + "/guides/" + g.slug + ".html" });
+    if (g) out.push({ lang, hreflang: HREFLANG[lang], href: SITE + "/" + lang + "/guides/" + g.slug });
   });
   return out;
 }
