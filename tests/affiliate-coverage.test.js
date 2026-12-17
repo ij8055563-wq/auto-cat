@@ -61,7 +61,11 @@ const EXCEPTIONS = {
   "ai.html": "the Meta ad landing: no referral link may sit beside the ad copy (referral-bar.test.js)",
   "embed.html": "the widget other sites embed: our links stay out of someone else's page",
   "whitepaper.html": "the token document: its own footer shell and a no-expectation-of-return disclaimer",
-  "ext/privacy.html": "the Chrome Web Store privacy policy for the extension: a policy a reviewer opens must not carry a commercial link"
+  "ext/privacy.html": "the Chrome Web Store privacy policy for the extension: a policy a reviewer opens must not carry a commercial link",
+  /* 2026-12-18 (playbook #034): /search/ is a door, not a page — it answers
+     with a meta refresh and leaves for /easy/ in the same second, so the four
+     desks belong on the page that stays. */
+  "search/index.html": "the /search/ door: it leaves for /easy/ in the same second and prints no card of its own"
 };
 
 function walk(dir, out) {
@@ -125,7 +129,7 @@ pages.forEach((rel) => {
 });
 
 const unexplained = missing.filter((p) => !EXCEPTIONS[p]);
-ok("every served page carries the four desks, except the three named pages",
+ok("every served page carries the four desks, except the named pages",
   unexplained.length === 0, unexplained.slice(0, 10));
 ok("the exceptions exist and carry none of the four",
   Object.keys(EXCEPTIONS).every((p) => fs.existsSync(path.join(ROOT, p)) && missing.indexOf(p) !== -1),
@@ -139,7 +143,7 @@ ok("the block is styled wherever it prints (legal.css, the cluster CSS or inline
 
 /* ---------- 2. the numbers this round moved ---------- */
 console.log("\n== the coverage numbers ==");
-ok("the tree still serves 1020 pages", pages.length === 1020, pages.length);
+ok("the tree still serves 1021 pages", pages.length === 1021, pages.length);
 ok("1016 of them carry the four desks", pages.length - missing.length === 1016, pages.length - missing.length);
 ok("the four exceptions are exactly the missing ones",
   JSON.stringify(missing.slice().sort()) === JSON.stringify(Object.keys(EXCEPTIONS).sort()), missing);

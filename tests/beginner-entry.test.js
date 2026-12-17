@@ -269,8 +269,10 @@ check("the hand-off appears four times (hero, instant result, middle, closing CT
 var quick = (hero.match(/<nav class="quick"[\s\S]*?<\/nav>/) || [""])[0] || "";
 var doors = (quick.match(/<a href="([^"]+)"/g) || []).map(function (d) { return d.slice(9, -1); });
 check("three doors under the hand-off", doors.length, 3);
+/* 2026-12-18: the bot door names itself (?start=web_scan); a bare link was
+   counted as `direct` at the bot, the bucket the funnel compares against. */
 check("the doors open the dev shelf, the risk read and the bot",
-  doors.join(","), "/dev/,/scan/,https://t.me/autocat_sol_ai_bot");
+  doors.join(","), "/dev/,/scan/,https://t.me/autocat_sol_ai_bot?start=web_scan");
 ok("the dev shelf door exists on disk", fs.existsSync(path.join(ROOT, "dev", "index.html")));
 ok("the risk-read door exists on disk", fs.existsSync(path.join(ROOT, "scan", "index.html")));
 ok("the Hindi hub sits on its own line under the doors",

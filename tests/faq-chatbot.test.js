@@ -69,10 +69,12 @@ ok("the FAQ explains unknown", faq.indexOf("unknown") !== -1);
 ok("the FAQ warns about DMs", /will ever DM you first/.test(faq));
 ok("the FAQ links the 289 /scan pages", faq.indexOf("289 static pages") !== -1);
 ok("the FAQ has a copy-CA button", faq.indexOf("data-fc-copy") !== -1);
+/* 2026-12-18: the FAQ's bot link names itself (?start=web_scan). It used to
+   be bare, so every reader who came through it landed at the bot as `direct`. */
 ok("the footer sends the reader to the Telegram bot",
-  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot"[^>]*data-i18n-key="faq\.ask"/.test(faq));
+  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot\?start=web_scan"[^>]*data-i18n-key="faq\.ask"/.test(faq));
 ok("the bot link opens in a new tab without handing over the opener",
-  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer"/.test(faq));
+  /<a class="fc-ask" href="https:\/\/t\.me\/autocat_sol_ai_bot\?start=web_scan" target="_blank" rel="noopener noreferrer"/.test(faq));
 ok("nothing in the FAQ opens the old helper any more", faq.indexOf("data-fc-ask") === -1);
 ok("the footer links the FAQ", html.indexOf('<a href="#faqSection" data-i18n-key="foot.faq">FAQ</a>') !== -1);
 

@@ -235,7 +235,11 @@ ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") ===
   locs.indexOf(SITE + "/holders/") === -1);
 
 /* ---------- ai.html untouched ---------- */
-const AI_HASH = "3d8e9864178e070cf1563c3cc9279425f10d1e148445443ac98ce557df627e6e";
+/* re-pinned 2026-12-18: ai.html's three bot doors now carry ?start=web_scan,
+   so a site door no longer arrives at the bot as a bare /start (the `direct`
+   bucket the funnel compares every campaign against). Text of the page and
+   every other link are unchanged; an intentional edit, not drift. */
+const AI_HASH = "0a423b7ad11ff3860a2c1540fdeb10c9c122b29f0b708e28bae1c25961c54c03";
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 

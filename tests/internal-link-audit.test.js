@@ -119,7 +119,11 @@ const SITEMAP_CANONICAL_DIFFERS = new Set(["embed.html"]);
 /* guides.html canonicalizes to the /guides/ hub since 2026-12-17 (the two
    guide hubs no longer compete), and its sitemap row was removed; it is not
    noindex, so it is exempt from "every indexable page is listed". */
-const CANONICAL_NAMES = new Map([["guides.html", SITE + "/guides/"]]);
+const CANONICAL_NAMES = new Map([["guides.html", SITE + "/guides/"],
+  /* 2026-12-18 (playbook #034): /search/ is a door to the search box, which
+     lives on /easy/. Its canonical and og:url both name /easy/ so the two
+     never compete, the way guides.html defers to the /guides/ hub above. */
+  ["search/index.html", SITE + "/easy/"]]);
 const SITEMAP_MAY_OMIT = new Set(["guides.html"]);
 
 /* ---------- the tree ---------- */

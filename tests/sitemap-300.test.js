@@ -158,7 +158,12 @@ except the number.
    URLs — the number twenty test files and the 4408 note both assume. */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
-const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html"].concat(LANG_ROOTS));
+/* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
+   promised a search box. The address is now a door — meta refresh, an
+   immediate location.replace and a real button, all to /easy/, which is where
+   the search bar lives. It is noindex,follow and canonicalises to /easy/, so
+   it must stay out of the sitemap exactly like the language roots above. */
+const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html", "search/index.html"].concat(LANG_ROOTS));
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 /* the twelve language doors exist, are noindex,follow, and stay out of the
@@ -588,7 +593,11 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
   .indexOf("Sitemap: https://autocatsol.com/sitemap.xml") !== -1);
 
 /* ---------- ai.html is untouched ---------- */
-const AI_HASH = "3d8e9864178e070cf1563c3cc9279425f10d1e148445443ac98ce557df627e6e";
+/* re-pinned 2026-12-18: ai.html's three bot doors now carry ?start=web_scan,
+   so a site door no longer arrives at the bot as a bare /start (the `direct`
+   bucket the funnel compares every campaign against). Text of the page and
+   every other link are unchanged; an intentional edit, not drift. */
+const AI_HASH = "0a423b7ad11ff3860a2c1540fdeb10c9c122b29f0b708e28bae1c25961c54c03";
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",

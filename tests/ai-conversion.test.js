@@ -189,8 +189,12 @@ var doors = (quick.match(/<a href="([^"]+)"/g) || []).map(function (a) {
   return a.slice(9, -1);
 });
 ok("three doors sit under the hand-off", doors.length === 3, doors);
+/* 2026-12-18: the bot door now carries ?start=web_scan. A bare
+   t.me/autocat_sol_ai_bot link arrives at the bot as a bare /start, which the
+   funnel books as `direct` — the number it compares every campaign against —
+   so the site's own doors name themselves. Same door, same destination. */
 ok("the doors are the dev shelf, the risk read and the AI bot",
-  JSON.stringify(doors.slice().sort()) === JSON.stringify(["/dev/", "/scan/", "https://t.me/autocat_sol_ai_bot"].sort()), doors);
+  JSON.stringify(doors.slice().sort()) === JSON.stringify(["/dev/", "/scan/", "https://t.me/autocat_sol_ai_bot?start=web_scan"].sort()), doors);
 ok("every door is a plain link, not a hand-off button",
   !/<a href="[^"]+" class="btn/.test(quick), quick.slice(0, 120));
 ok("the primary hand-off is one of them",

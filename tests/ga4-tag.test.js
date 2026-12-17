@@ -35,7 +35,11 @@ var CLEAN = [
   "mcp.html",
   "reports/2026-w50.html",
   "reports/index.html",
-  "reports/methodology.html"
+  "reports/methodology.html",
+  /* 2026-12-18 (playbook #034): /search/ is a door that leaves for /easy/ in
+     the same second. A tag on it would be unloaded before gtag loads, so the
+     visit is measured once, on the page the reader actually lands on. */
+  "search/index.html"
 ];
 
 var failures = 0;

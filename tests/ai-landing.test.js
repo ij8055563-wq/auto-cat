@@ -268,17 +268,22 @@ check("no remote images in the body", count(html, '<img src="http'), 0);
 ok("no update-banner leftovers", !/updateBar|update-bar|New build/i.test(html));
 /* every absolute link leaves for the site itself, except the one chat-app
    door the 2026-12-10 conversion pass added: the AI bot on Telegram. Kept as
-   an explicit allow-list, so a new outside host still fails this check. */
+   an explicit allow-list, so a new outside host still fails this check.
+   2026-12-18: matched as a prefix, because the door now carries
+   ?start=web_scan so the bot can tell this page's traffic from a bare /start. */
 var ALLOWED_OUTSIDE = ["t.me/autocat_sol_ai_bot"];
+var allowedOutside = function (u) {
+  return ALLOWED_OUTSIDE.some(function (p) { return u.indexOf(p) === 0; });
+};
 ok("the only outbound links are the workspace, the bot, privacy, terms and social",
   (function () {
     var ext = all(html, /href="https?:\/\/([^"]+)"/g).map(function (m) { return m[1]; });
     return ext.every(function (u) {
-      return u.indexOf("autocatsol.com") === 0 || ALLOWED_OUTSIDE.indexOf(u) !== -1;
+      return u.indexOf("autocatsol.com") === 0 || allowedOutside(u);
     });
   })(),
   all(html, /href="https?:\/\/([^"]+)"/g).map(function (m) { return m[1]; })
-    .filter(function (u) { return u.indexOf("autocatsol.com") !== 0 && ALLOWED_OUTSIDE.indexOf(u) === -1; }));
+    .filter(function (u) { return u.indexOf("autocatsol.com") !== 0 && !allowedOutside(u); }));
 
 /* the workspace hand-off the brief asks for */
 var ctaLinks = all(html, /<a class="btn btn-primary[^"]*" href="(https?:\/\/[^"]+)">([^<]*)/g)
