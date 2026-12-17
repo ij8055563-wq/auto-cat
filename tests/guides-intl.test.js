@@ -12,6 +12,12 @@
    What must not regress: ai.html stays byte-identical to the committed
    file, and the English cluster keeps working (its own test covers that).
 
+   2026-12-18 adds one section: the twelve language roots and the ten
+   /xx/guides/ hubs — 22 doors into these clusters — now print the Telegram
+   bot block from tools/bot-cta.js, in the page's own language, above the
+   referral desks. Before that the whole cluster described a one-tap check
+   with nothing to tap.
+
    Run:  node tests/guides-intl.test.js
    ===================================================================== */
 "use strict";
@@ -388,6 +394,45 @@ try { aiHead = cp.execSync("git show HEAD:ai.html", { cwd: ROOT, encoding: "utf8
 catch (e) { aiHead = null; }
 ok("ai.html is byte-identical to the committed file", aiHead !== null && aiHead === aiNow,
   aiHead === null ? "git show failed" : aiHead.length + " vs " + aiNow.length);
+
+/* ---------- the twelve roots and the ten hubs open the bot (2026-12-18) ----------
+   22 pages tell a reader how to check a token and, until today, none of them
+   offered the one-tap version of that check: /ko/ … /tl/ and the ten
+   /xx/guides/ hubs had no link to @autocat_sol_ai_bot. The block lives in
+   tools/bot-cta.js (one block per language) and is printed by
+   build-lang-roots.js and by the ten hand-written hubs, so this section
+   reads the same expectation off all 22 doors. */
+const { BOT_CTA, botCta, BOT_URL, GROUP_URL } = require("../tools/bot-cta.js");
+const ROOT_LANGS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
+const HUB_LANGS = ["ko", "ja", "es", "pt", "fr", "de", "hi", "id", "vi", "tl"];
+ok("the bot CTA keeps the ?start=easy payload", BOT_URL === "https://t.me/autocat_sol_ai_bot?start=easy", BOT_URL);
+ok("the bot CTA has copy for all twelve languages", ROOT_LANGS.every(l => !!BOT_CTA[l]), Object.keys(BOT_CTA).length);
+ROOT_LANGS.forEach(lang => {
+  const c = BOT_CTA[lang];
+  ok(lang + " bot copy is localized, not the English sentence",
+    !!c && c.title.indexOf("The check these guides describe") === -1 && c.body.indexOf("30") !== -1, c && c.body);
+});
+const DOORS = ROOT_LANGS.map(l => l + "/index.html").concat(HUB_LANGS.map(l => l + "/guides/index.html"));
+ok("twenty-two language doors carry the bot block", DOORS.length === 22, DOORS.length);
+DOORS.forEach(rel => {
+  const page = fs.readFileSync(path.join(ROOT, rel), "utf8");
+  const lang = rel.split("/")[0];
+  ok(rel + " opens the bot once", count(page, 'href="' + BOT_URL + '"') === 1, count(page, 'href="' + BOT_URL + '"'));
+  ok(rel + " offers the group once", count(page, 'href="' + GROUP_URL + '"') === 1, count(page, 'href="' + GROUP_URL + '"'));
+  ok(rel + " opens the bot safely",
+    page.indexOf('href="' + BOT_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
+  ok(rel + " prints the shared block verbatim, in its own language", page.indexOf(botCta(lang)) !== -1);
+  ok(rel + " prints it once", count(page, 'class="tgb"') === 1, count(page, 'class="tgb"'));
+  ok(rel + " carries no bare bot link", page.indexOf('href="https://t.me/autocat_sol_ai_bot"') === -1);
+  ok(rel + " keeps the block inside <main>, before the footer",
+    page.indexOf('class="tgb"') !== -1 && page.indexOf('class="tgb"') < page.indexOf("</main>") &&
+    page.indexOf('class="tgb"') > page.indexOf("<main"));
+});
+HUB_LANGS.forEach(lang => {
+  const page = fs.readFileSync(path.join(ROOT, lang, "guides", "index.html"), "utf8");
+  ok(lang + "/guides/ puts the block above its disclaimer box",
+    page.indexOf('class="tgb"') < page.indexOf('class="disclaimer-box"'));
+});
 
 if (failures) {
   console.error("\n" + failures + " localized-guide check" + (failures === 1 ? "" : "s") + " failed.");

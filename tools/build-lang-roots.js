@@ -34,6 +34,12 @@
    description. Adding a guide to a folder and re-running this script is the
    whole maintenance story.
 
+   2026-12-18: every root now ends with the Telegram bot CTA the English hub
+   already carried — the block from tools/bot-cta.js, in the page's own
+   language, above the four referral desks. Twelve doors that led a reader to
+   one tap of work (paste an address, read the panel) and then left them with
+   nothing to tap were the last dead ends in the language clusters.
+
    Run:  node tools/build-lang-roots.js           # write the twelve pages
          node tools/build-lang-roots.js --check   # fail if disk differs
    ===================================================================== */
@@ -42,6 +48,7 @@
 const fs = require("fs");
 const path = require("path");
 const { newsNav } = require("./footer-news.js");
+const { botCta } = require("./bot-cta.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -440,6 +447,8 @@ ${tools}
     <h2 id="langs">${esc(lang.langsH)}</h2>
     <p class="langs">${switcher}</p>
   </section>
+
+${botCta(lang.code)}
 
 ${ft.card}
 </main>
