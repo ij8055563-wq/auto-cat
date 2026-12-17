@@ -180,7 +180,8 @@ var hubPath = path.join(G, "index.html");
 ok("guides/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /guides/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/guides/">') !== -1);
-ok("hub lists all five guides", GUIDES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+/* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
+ok("hub lists all five guides", GUIDES.every(function (p) { return hub.indexOf('href="' + p.slug + '"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD has an ItemList of all of them", hub.indexOf('"numberOfItems": ' + GUIDES.length) !== -1);
 ok("hub has the 176-tool button", hub.indexOf('href="https://autocatsol.com/"') !== -1);

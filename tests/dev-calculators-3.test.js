@@ -247,8 +247,9 @@ console.log("\n== the cluster ==");
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 const cards = Array.from(hub.matchAll(/<a class="card" href="(\/dev\/[^"]+)"/g)).map(m => m[1]);
 ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
+/* cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 ok("each new calculator has a card",
-  ["/dev/slippage-calculator.html", "/dev/fdv-calculator.html", "/dev/lamports-rent.html"]
+  ["/dev/slippage-calculator", "/dev/fdv-calculator", "/dev/lamports-rent"]
     .every(h => cards.indexOf(h) !== -1));
 const calcSection = (hub.match(/<section class="cat" id="calculators"[\s\S]*?<\/section>/) || [""])[0];
 ok("the calculators group holds thirteen cards",

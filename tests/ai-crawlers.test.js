@@ -7,7 +7,9 @@
 
      1. robots.txt — every AI crawler named in the growth playbook must be
         explicitly allowed, and the plain `User-agent: *` block must stay
-        at the top so nothing regresses for the ordinary crawlers;
+        at the top so nothing regresses for the ordinary crawlers. That block
+        also carries eight Disallow lines (2026-12-17): not pages, only crawl
+        budget — three repository files and five routes the site never ships;
 
      2. llms.txt — the one-page brief an answer engine quotes: what the
         site is, the 176-tool number, the hub links, the 60 direct links
@@ -39,7 +41,40 @@ var robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
 ok("the open block is first", /^User-agent: \*\s*\nAllow: \/\s*\n/.test(robots), robots.slice(0, 40));
 ok("the sitemap is declared once",
   (robots.match(/^Sitemap: https:\/\/autocatsol\.com\/sitemap\.xml$/gm) || []).length === 1);
-ok("robots.txt never disallows anything", !/^\s*Disallow:\s*\S/m.test(robots), robots.match(/Disallow:.*/));
+/* The site's promise is that no page is fenced off, and a robots.txt edit is
+   the cheapest way to break that promise silently. Playbook "next ten" #5
+   (2026-12-17) added eight Disallow lines to the wildcard group for paths that
+   are not pages: /README.md, /LICENSE and /CNAME are the repository's own files,
+   which GitHub Pages serves as text/markdown and text/plain, and /search,
+   /dashboard, /admin, /thank-you and /offline are routes this site never
+   publishes. The guard is the allow-list below, checked from both ends: the
+   wildcard group may name these eight and nothing else, every one of them must
+   really be a non-page, and section 3 proves none is a sitemap URL. */
+var NON_PAGE = [
+  "/README.md", "/LICENSE", "/CNAME",
+  "/search", "/dashboard", "/admin", "/thank-you", "/offline"
+];
+var disallows = (robots.match(/^\s*Disallow:\s*(\S+)\s*$/gm) || [])
+  .map(function (l) { return l.split(":")[1].trim(); });
+ok("robots.txt blocks exactly the eight documented non-page paths",
+  disallows.length === NON_PAGE.length && NON_PAGE.every(function (p) { return disallows.indexOf(p) !== -1; }),
+  disallows);
+ok("no page is disallowed", disallows.every(function (p) { return NON_PAGE.indexOf(p) !== -1; }), disallows);
+ok("every disallowed path is a non-page: a root file the tree ships as text, or a path the tree does not serve",
+  NON_PAGE.every(function (p) {
+    var rel = p.replace(/^\//, "");
+    if (!fs.existsSync(path.join(ROOT, rel))) return true;          // never shipped
+    return /^\/(README\.md|LICENSE|CNAME)$/.test(p);                 // repo file, not a page
+  }), NON_PAGE.filter(function (p) {
+    var rel = p.replace(/^\//, "");
+    return fs.existsSync(path.join(ROOT, rel)) && !/^\/(README\.md|LICENSE|CNAME)$/.test(p);
+  }));
+/* the Disallow lines belong to the wildcard group alone: a named AI block that
+   carries one would violate "allowed the whole site" below, and a stray third
+   group would escape that loop entirely. */
+ok("every Disallow line sits in the wildcard group",
+  (robots.split(/\n\s*\n/)[0].match(/^\s*Disallow:/gm) || []).length === disallows.length,
+  robots.split(/\n\s*\n/)[0]);
 
 var AI_AGENTS = [
   "GPTBot", "OAI-SearchBot", "ChatGPT-User",
@@ -136,6 +171,9 @@ ok("the direct links reach individual pages, not just hubs",
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap still holds 1000 URLs", (sm.match(/<loc>/g) || []).length === 1000, (sm.match(/<loc>/g) || []).length);
+ok("no disallowed path is a sitemap URL",
+  NON_PAGE.every(function (p) { return sm.indexOf("https://autocatsol.com" + p) === -1; }),
+  NON_PAGE.filter(function (p) { return sm.indexOf("https://autocatsol.com" + p) !== -1; }));
 ok("llms.txt is not a sitemap URL", sm.indexOf("llms.txt") === -1);
 
 /* ------------------------------------------------------------------ */

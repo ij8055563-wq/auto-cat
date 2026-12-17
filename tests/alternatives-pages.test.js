@@ -149,7 +149,8 @@ ok("the hub is self-canonical", hub.indexOf('<link rel="canonical" href="' + SIT
 ok("the hub allows indexing", /<meta name="robots" content="index,follow,max-image-preview:large">/.test(hub));
 ok("the hub has one <h1>", (hub.match(/<h1>/g) || []).length === 1);
 const cards = Array.from(hub.matchAll(/<a class="hub-card" href="([^"]+)"/g)).map(m => m[1]).sort();
-ok("the hub holds one card per page", JSON.stringify(cards) === JSON.stringify(PAGES.map(p => p.slug + ".html").sort()), cards);
+/* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
+ok("the hub holds one card per page", JSON.stringify(cards) === JSON.stringify(PAGES.map(p => p.slug).sort()), cards);
 const hubGraph = JSON.parse(hub.split('<script type="application/ld+json">')
   .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);
 const iList = (hubGraph["@graph"] || [hubGraph]).find(n => n["@type"] === "ItemList");

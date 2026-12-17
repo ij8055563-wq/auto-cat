@@ -848,6 +848,20 @@ function updateIndexFooter() {
   if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html glossary footer row"); }
 }
 
+/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
+   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
+   form spends a round trip on every click and splits the link graph over two
+   URLs for one page. The page files keep their own names; only the href
+   attributes a visitor clicks are rewritten here, and external hosts are left
+   alone. The guard in tests/internal-link-audit.test.js still proves the result
+   resolves. */
+function canonicalHrefs(html) {
+  return html.replace(
+    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
+    'href="$1$2"'
+  );
+}
+
 /* ---------------- run ---------------- */
 if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
 console.log("data ok: " + TERMS.length + " terms");
@@ -859,7 +873,7 @@ if (!CHECK_ONLY) {
     fs.writeFileSync(file, fillScans(page(p)));
     console.log("  + glossary/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), fillScans(hub()));
+  fs.writeFileSync(path.join(OUT, "index.html"), canonicalHrefs(fillScans(hub())));
   console.log("  + glossary/index.html");
   fs.writeFileSync(path.join(OUT, "glossary.css"), css());
   console.log("  + glossary/glossary.css");

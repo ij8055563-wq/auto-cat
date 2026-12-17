@@ -177,8 +177,10 @@ GUIDES_INTL.forEach(g => {
   ok(rel + " reaches the English hub", html.indexOf('href="/guides/"') !== -1);
   ok(rel + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
   ok(rel + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
+  /* the English hub cards the canonical URL (2026-12-17, playbook "next ten"
+     #6): /ko/guides/x, not /ko/guides/x.html, which GitHub Pages 308s. */
   ok(rel + " is linked from the English hub", fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8")
-    .indexOf('href="/' + g.lang + "/guides/" + g.slug + '.html"') !== -1);
+    .indexOf('href="/' + g.lang + "/guides/" + g.slug + '"') !== -1);
   ok(rel + " is linked from the home page footer", fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
     .indexOf('href="' + g.lang + "/guides/" + g.slug + '.html"') !== -1 ||
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('aria-label="Guides in other languages"') !== -1);

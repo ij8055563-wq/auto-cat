@@ -221,9 +221,10 @@ if (pdf) {
   const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
   const cards = Array.from(hub.matchAll(/<a class="card" href="(\/dev\/[^"]+)"/g)).map(m => m[1]);
   ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
-  ok("the PDF page has a card on the hub", cards.indexOf("/dev/pdf-merge.html") !== -1);
+  /* the card links the canonical URL (2026-12-17, playbook "next ten" #6) */
+  ok("the PDF page has a card on the hub", cards.indexOf("/dev/pdf-merge") !== -1);
   const creator = (hub.match(/<section class="cat" id="creator-utilities"[\s\S]*?<\/section>/) || [""])[0];
-  ok("the card sits in the creator group", (creator.match(/<a class="card" href="\/dev\/pdf-merge\.html"/g) || []).length === 1);
+  ok("the card sits in the creator group", (creator.match(/<a class="card" href="\/dev\/pdf-merge"/g) || []).length === 1);
   ok("the creator group says seven", /<span class="cnum">7 tools<\/span>/.test(creator));
   ok("the All chip and the count line say thirty-two",
     /data-cat="all"[^>]*>All<span>32<\/span>/.test(hub) && /Showing all <b>32<\/b> tools/.test(hub));

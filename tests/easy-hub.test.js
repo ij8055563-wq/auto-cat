@@ -93,15 +93,19 @@ check("exactly one <h1>", (easy.match(/<h1[\s>]/g) || []).length, 1);
 var cards = Array.from(easy.matchAll(/<a class="card" href="([^"]+)"/g)).map(function (m) { return m[1]; });
 check("twelve cards", cards.length, 12);
 check("no card is printed twice", new Set(cards).size, cards.length);
-ok("every card is a /dev/ tool page", cards.every(function (h) { return /^\/dev\/[a-z0-9-]+\.html$/.test(h); }), cards);
-var deadCards = cards.filter(function (h) { return !fs.existsSync(path.join(ROOT, h.replace(/^\//, ""))); });
+/* The cards link the canonical URL (2026-12-17, playbook "next ten" #6):
+   /dev/image-compressor, not /dev/image-compressor.html — GitHub Pages answers
+   the .html form with a 308, so the extensionless form is the no-hop click.
+   The file behind each card is still <slug>.html, which the next check opens. */
+ok("every card is a /dev/ tool page", cards.every(function (h) { return /^\/dev\/[a-z0-9-]+$/.test(h); }), cards);
+var deadCards = cards.filter(function (h) { return !fs.existsSync(path.join(ROOT, h.replace(/^\//, "") + ".html")); });
 ok("every card target exists on disk", deadCards.length === 0, deadCards);
 var unique = Array.from(new Set(cards));
 /* the playbook's six named jobs, plus the six that follow them */
 ["image-compressor", "qr-generator", "password-generator", "word-counter", "pomodoro-timer", "unit-converter",
   "date-calculator", "percentage-calculator", "tip-split-calculator", "bmi-calorie-calculator",
   "timezone-converter", "loan-calculator"].forEach(function (slug) {
-  ok("the twelve include " + slug, unique.indexOf("/dev/" + slug + ".html") !== -1);
+  ok("the twelve include " + slug, unique.indexOf("/dev/" + slug) !== -1);
 });
 check("the twelve are exactly those pages", unique.length, 12);
 
@@ -184,8 +188,10 @@ ok("a CollectionPage counts twelve and lists the twelve cards",
   coll && coll.mainEntity && coll.mainEntity.numberOfItems);
 if (coll) {
   var listed = coll.mainEntity.itemListElement.map(function (x) { return x.url.replace(SITE, ""); });
+  /* the ItemList names file URLs, the cards link canonical ones: same pages */
   check("the structured data names the same twelve URLs as the cards",
-    JSON.stringify(listed.slice().sort()), JSON.stringify(cards.slice().sort()));
+    JSON.stringify(listed.map(u => u.replace(/\.html$/, "")).sort()),
+    JSON.stringify(cards.map(u => u.replace(/\.html$/, "")).sort()));
 }
 ok("a FAQPage answers the account, the upload and the fake-coin questions",
   parsed.some(function (o) { return o && o["@type"] === "FAQPage" && o.mainEntity.length >= 4; }));

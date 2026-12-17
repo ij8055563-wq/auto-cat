@@ -668,6 +668,20 @@ ${footer()}
 `;
 }
 
+/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
+   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
+   form spends a round trip on every click and splits the link graph over two
+   URLs for one page. The page files keep their own names; only the href
+   attributes a visitor clicks are rewritten here, and external hosts are left
+   alone. The guard in tests/internal-link-audit.test.js still proves the result
+   resolves. */
+function canonicalHrefs(html) {
+  return html.replace(
+    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
+    'href="$1$2"'
+  );
+}
+
 /* ---------------- write ---------------- */
 function writeIfChanged(file, content) {
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
@@ -679,6 +693,6 @@ function writeIfChanged(file, content) {
 
 if (!fs.existsSync(QA)) fs.mkdirSync(QA);
 PAGES.forEach(p => writeIfChanged(path.join(QA, p.slug + ".html"), page(p)));
-writeIfChanged(path.join(QA, "index.html"), hub());
+writeIfChanged(path.join(QA, "index.html"), canonicalHrefs(hub()));
 
 console.log("\ndone: " + PAGES.length + " answer pages + hub (" + (CHECK_ONLY ? "check only" : "written") + ")");

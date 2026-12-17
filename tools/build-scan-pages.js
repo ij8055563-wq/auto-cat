@@ -1258,6 +1258,20 @@ function guidesToc() {
   return ALL.map(t => `        <a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n") + "\n";
 }
 
+/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
+   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
+   form spends a round trip on every click and splits the link graph over two
+   URLs for one page. The page files keep their own names; only the href
+   attributes a visitor clicks are rewritten here, and external hosts are left
+   alone. The guard in tests/internal-link-audit.test.js still proves the result
+   resolves. */
+function canonicalHrefs(html) {
+  return html.replace(
+    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
+    'href="$1$2"'
+  );
+}
+
 /* ---------------- write ---------------- */
 function writeIfChanged(file, content) {
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
@@ -1427,7 +1441,7 @@ ALL.forEach(t => {
   if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ read-next: " + t.slug + ".html"); }
 });
 
-writeIfChanged(path.join(SCAN, "index.html"), hub());
+writeIfChanged(path.join(SCAN, "index.html"), canonicalHrefs(hub()));
 writeIfChanged(path.join(ROOT, "sitemap.xml"), sitemap());
 
 /* the Telegram bot CTA (playbook #07) on every page of the cluster, the ten

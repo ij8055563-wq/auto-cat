@@ -174,8 +174,9 @@ ALL.forEach(rel => {
 
 /* ---------- 6. the doors that lead here ---------- */
 const enHub = read("guides/index.html");
-NEW.forEach(s => ok("the English hub links /ko/guides/" + s + ".html",
-  enHub.indexOf('href="/ko/guides/' + s + '.html"') !== -1));
+/* the English hub cards the canonical URL (2026-12-17, playbook "next ten" #6) */
+NEW.forEach(s => ok("the English hub links /ko/guides/" + s,
+  enHub.indexOf('href="/ko/guides/' + s + '"') !== -1));
 const llms = read("llms.txt");
 ok("llms.txt names /ko/guides/", llms.indexOf(URL_SELF) !== -1);
 ok("llms.txt drops the old 84-guide count", llms.indexOf("84 full guides") === -1 && llms.indexOf("Eighty-four localized") === -1);

@@ -108,7 +108,9 @@ var missingPrivacy = [];
 htmlFiles.forEach(function (f) {
   var h = fs.readFileSync(path.join(ROOT, f), "utf8");
   if (!/class="lg-foot"|class="site-footer"|<footer/.test(h)) return; /* no footer to amend */
-  if (!/href="\/?privacy\.html"/.test(h)) missingPrivacy.push(f);
+  /* either form names the one page: the hubs link the canonical /privacy since
+     2026-12-17 (playbook "next ten" #6), every other page still /privacy.html */
+  if (!/href="\/?privacy(\.html)?"/.test(h)) missingPrivacy.push(f);
 });
 ok("every page with a footer links the privacy page", missingPrivacy.length === 0, missingPrivacy.slice(0, 8));
 

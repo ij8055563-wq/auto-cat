@@ -215,13 +215,15 @@ const matrixLinks = HUB.matrix.map(r => r[2]);
 ok("every matrix row links a file that exists", matrixLinks.every(exists), matrixLinks.filter(l => !exists(l)));
 ok("no two rows name the same job", dupes(HUB.matrix.map(r => r[0])).length === 0, dupes(HUB.matrix.map(r => r[0])));
 const hub = read("alternatives/index.html");
-ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
-  matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
+/* The hub prints the canonical URL (2026-12-17, playbook "next ten" #6):
+   /dev/x, not /dev/x.html, which GitHub Pages answers with a 308. */
+ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l.replace(/\.html$/, "") + '"') !== -1),
+  matrixLinks.filter(l => hub.indexOf('href="' + l.replace(/\.html$/, "") + '"') === -1));
 ok("the hub names the count the cluster has", hub.indexOf("115 comparisons") !== -1);
 ok("the hub calls the cluster one hundred and fifteen in its heading", hub.indexOf("One hundred and fifteen jobs finished") !== -1);
 ok("the hub cards a section of one hundred and fifteen jobs", hub.indexOf("One hundred and fifteen jobs, one hundred and fifteen pages") !== -1);
 ok("every new page has a hub card",
-  BATCH11.every(s => hub.indexOf('<a class="hub-card" href="' + s + '.html"') !== -1));
+  BATCH11.every(s => hub.indexOf('<a class="hub-card" href="' + s + '"') !== -1));
 ok("the ItemList counts one hundred and fifteen", (() => {
   const g = JSON.parse(hub.split('<script type="application/ld+json">')
     .map(b => b.split("</script>")[0]).filter(b => b.indexOf('"ItemList"') !== -1)[0]);

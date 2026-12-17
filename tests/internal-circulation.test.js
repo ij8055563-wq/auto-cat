@@ -112,7 +112,13 @@ pages.forEach(p => {
   const line = moreLine(html);
   if (!line) { missingLine.push(p.file); return; }
   if (foot.indexOf(line) === -1) outsideFooter.push(p.file);
-  TARGETS.forEach(t => { if (line.indexOf('href="' + t[0] + '"') === -1) missingLink.push(p.file + " " + t[0]); });
+  /* a door is the page it opens: the hubs dropped the .html extension on
+     2026-12-17 (playbook "next ten" #6) while the shared footer row still
+     prints /cli.html, and both land on the same page. */
+  TARGETS.forEach(t => {
+    if (line.indexOf('href="' + t[0] + '"') === -1 && line.indexOf('href="' + t[0].replace(/\.html$/, "") + '"') === -1)
+      missingLink.push(p.file + " " + t[0]);
+  });
   if (p.label !== "en" && line.indexOf(LABELS[p.label].lead) === -1) englishOnIntl.push(p.file);
 });
 ok("every page in the families has the ft-more line", missingLine.length === 0, missingLine.slice(0, 6));

@@ -293,9 +293,10 @@ ok("the row wraps instead of scrolling on a phone", /\.topscans\{[^}]*flex-wrap:
 var hub = read("scan/index.html");
 ok("the hub carries the same block",
   hub.indexOf('class="topscans" aria-label="Popular scans today"') !== -1);
+/* the hub row links the canonical URL (2026-12-17, playbook "next ten" #6) */
 POPULAR.forEach(function (p) {
-  ok("hub links " + p[0] + ".html from the top-5 row",
-    hub.indexOf('<a href="' + p[0] + '.html">' + p[1] + " ") !== -1);
+  ok("hub links " + p[0] + " from the top-5 row",
+    hub.indexOf('<a href="' + p[0] + '">' + p[1] + " ") !== -1);
 });
 ok("the hub row sits above the first card group",
   hub.indexOf('class="topscans"') < hub.indexOf('class="hub-group"'));

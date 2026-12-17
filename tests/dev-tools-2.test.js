@@ -272,8 +272,9 @@ console.log("\n== the cluster ==");
 const hub = fs.readFileSync(path.join(ROOT, "dev", "index.html"), "utf8");
 const cards = Array.from(hub.matchAll(/<a class="card" href="(\/dev\/[^"]+)"/g)).map(m => m[1]);
 ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
+/* cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 ok("each new tool has a card",
-  ["/dev/base58.html", "/dev/priority-fee.html"].every(h => cards.indexOf(h) !== -1));
+  ["/dev/base58", "/dev/priority-fee"].every(h => cards.indexOf(h) !== -1));
 const devSection = (hub.match(/<section class="cat" id="developer-tools"[\s\S]*?<\/section>/) || [""])[0];
 const calcSection = (hub.match(/<section class="cat" id="calculators"[\s\S]*?<\/section>/) || [""])[0];
 ok("the developer group holds twelve cards",

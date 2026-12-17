@@ -610,7 +610,8 @@ const hubHead = headOf(hub);
 ok("the hub is self-canonical", hubHead.indexOf('<link rel="canonical" href="' + SITE + "/qa/\">") !== -1);
 ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,follow') !== -1);
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
-const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
+/* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
+const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
 ok("the hub carries one card per answer", hubCards.length === 130, hubCards);
 ok("the hub's cards are the one hundred and thirty answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);

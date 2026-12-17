@@ -181,7 +181,8 @@ var hubPath = path.join(G, "index.html");
 ok("glossary/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /glossary/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/glossary/">') !== -1);
-ok("hub lists all 60 terms", TERMS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+/* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
+ok("hub lists all 60 terms", TERMS.every(function (p) { return hub.indexOf('href="' + p.slug + '"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD has a DefinedTermSet", hub.indexOf('"DefinedTermSet"') !== -1);
 ok("hub JSON-LD has an ItemList of 60", hub.indexOf('"numberOfItems": 60') !== -1);
@@ -223,7 +224,7 @@ ok("guides.html links six glossary terms", count(lib, 'href="glossary/') >= 6, c
 var guidesHub = fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8");
 ok("the guides hub links the glossary hub", guidesHub.indexOf('href="/glossary/"') !== -1);
 ok("the guides hub links all 60 terms",
-  TERMS.every(function (p) { return guidesHub.indexOf('href="/glossary/' + p.slug + '.html"') !== -1; }));
+  TERMS.every(function (p) { return guidesHub.indexOf('href="/glossary/' + p.slug + '"') !== -1; }));
 ok("the guides pages carry a Glossary nav link",
   fs.readFileSync(path.join(ROOT, "guides", "how-to-spot-solana-bundler.html"), "utf8")
     .indexOf('<a href="/glossary/">Glossary</a>') !== -1);

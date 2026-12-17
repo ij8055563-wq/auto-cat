@@ -288,8 +288,11 @@ var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /scan/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/scan/">') !== -1);
 ok("hub carries the AdSense code", hub.indexOf("ca-pub-5516996710274122") !== -1);
 ok("hub carries the Google tag", hub.indexOf("AW-1861737372") !== -1);
+/* Playbook "next ten" #6 (2026-12-17): a hub card links the canonical URL,
+   /scan/bonk, not /scan/bonk.html — GitHub Pages answers the .html form with a
+   308, so the extensionless form is the one click that lands without a hop. */
 TOKENS.forEach(function (r) {
-  ok("hub links " + r[1], hub.indexOf('href="' + r[0] + '.html"') !== -1);
+  ok("hub links " + r[1], hub.indexOf('href="' + r[0] + '"') !== -1);
 });
 ok("hub declares the live-price cards", hub.indexOf("data-hub-mint") !== -1);
 var hubLd = attr(hub, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);

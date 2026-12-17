@@ -74,8 +74,13 @@ pages.forEach(f => {
   const hits = COIN.filter(w => head.toLowerCase().indexOf(w) !== -1);
   if (hits.length) headerProblems.push(f + ":" + hits.join(","));
   const links = Array.from(head.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)).map(x => x[1]);
-  const want = ["/", "/ai.html", "/guides/", "/glossary/", "/about.html", "/dev/"];
-  const missing = want.filter(h => links.indexOf(h) === -1);
+  /* The six doors, compared on the page each link opens: the /dev/ hub dropped
+     the .html extension on 2026-12-17 (playbook "next ten" #6, GitHub Pages
+     308s the .html form) while the tool pages still print it, and both name
+     the same page. */
+  const doorOf = h => h.replace(/\.html$/, "");
+  const want = ["/", "/ai", "/guides/", "/glossary/", "/about", "/dev/"];
+  const missing = want.filter(h => links.map(doorOf).indexOf(h) === -1);
   if (missing.length) linkProblems.push(f + ":" + missing.join(","));
   if ((head.match(/aria-current="page"/g) || []).length !== 1) currentProblems.push(f);
 });

@@ -75,7 +75,8 @@ NEW.forEach(([slug, tool]) => {
     count(html, 'href="' + tool + '"') >= 1);
   ok(slug + " is in the sitemap",
     sm.indexOf("<loc>" + SITE + "/guides/" + slug + "</loc>") !== -1);
-  ok(slug + " is carded on the hub", hub.indexOf('href="' + slug + '.html"') !== -1);
+  /* the hub cards the canonical URL (2026-12-17, playbook "next ten" #6) */
+  ok(slug + " is carded on the hub", hub.indexOf('href="' + slug + '"') !== -1);
   ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '.html"') !== -1);
   ok(slug + " is in the home footer row", home.indexOf('href="guides/' + slug + '.html"') !== -1);
   ok(slug + " says what its tool cannot do", /cannot|not a |does not|no diff can|not prove/i.test(html));

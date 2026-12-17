@@ -60,15 +60,18 @@ const cards = Array.from(html.matchAll(/<a class="card" href="([^"]+)"([^>]*)>/g
 ok("the hub carries thirty-two cards", cards.length === 32, cards.length);
 
 const slugs = cards.map(c => c.href.replace(/^\/dev\//, "").replace(/\.html$/, ""));
-ok("every card is a /dev/ tool page", cards.every(c => /^\/dev\/[a-z0-9-]+\.html$/.test(c.href)),
-  cards.filter(c => !/^\/dev\/[a-z0-9-]+\.html$/.test(c.href)).map(c => c.href));
+/* Cards link the canonical URL (2026-12-17, playbook "next ten" #6): /dev/x,
+   not /dev/x.html, which GitHub Pages answers with a 308. The file behind each
+   card is still x.html — "every card target exists" below opens that. */
+ok("every card is a /dev/ tool page", cards.every(c => /^\/dev\/[a-z0-9-]+$/.test(c.href)),
+  cards.filter(c => !/^\/dev\/[a-z0-9-]+$/.test(c.href)).map(c => c.href));
 ok("no card is printed twice", new Set(slugs).size === slugs.length, slugs.length - new Set(slugs).size);
 
 const onDisk = fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html") && f !== "index.html")
   .map(f => f.replace(/\.html$/, "")).sort();
 ok("the cards are exactly the tool pages in the folder", JSON.stringify(slugs.slice().sort()) === JSON.stringify(onDisk),
   { missingFromHub: onDisk.filter(s => slugs.indexOf(s) === -1), notOnDisk: slugs.filter(s => onDisk.indexOf(s) === -1) });
-ok("every card target exists", cards.every(c => fs.existsSync(path.join(ROOT, c.href.replace(/^\//, "")))));
+ok("every card target exists", cards.every(c => fs.existsSync(path.join(ROOT, c.href.replace(/^\//, "") + ".html"))));
 
 /* no card lost its description, tags, keywords or open line in the rewrite */
 const cardBodies = Array.from(html.matchAll(/<a class="card"[\s\S]*?<\/a>/g)).map(m => m[0]);
@@ -167,9 +170,11 @@ ok("every JSON-LD block still parses", broken.length === 0, broken);
 const collection = parsed.find(o => o["@type"] === "CollectionPage");
 ok("the ItemList still counts thirty-two", !!collection && collection.mainEntity.numberOfItems === 32,
   collection && collection.mainEntity.numberOfItems);
+/* The ItemList still names file URLs while the cards link canonical ones, so the
+   comparison drops the extension from both sides: same thirty-two pages. */
 ok("the ItemList still lists the same thirty-two URLs as the cards",
-  !!collection && JSON.stringify(collection.mainEntity.itemListElement.map(x => x.url.replace("https://autocatsol.com", "")).sort()) ===
-    JSON.stringify(cards.map(c => c.href).sort()));
+  !!collection && JSON.stringify(collection.mainEntity.itemListElement.map(x => x.url.replace("https://autocatsol.com", "").replace(/\.html$/, "")).sort()) ===
+    JSON.stringify(cards.map(c => c.href.replace(/\.html$/, "")).sort()));
 
 if (failures) {
   console.error("\n" + failures + " dev hub group check" + (failures === 1 ? "" : "s") + " failed.");

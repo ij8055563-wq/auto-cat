@@ -220,10 +220,12 @@ ok("no pill reuses the card class", count(block, 'class="card"') === 0);
 console.log("\n== the pills ==");
 var pills = Array.from(block.matchAll(/<a href="([^"]+)" data-ac-event="lead">/g)).map(function (m) { return m[1]; });
 ok("three pills open a tool page", pills.length === 3, pills);
+/* the pills link the canonical URL (2026-12-17, playbook "next ten" #6), so
+   the file behind one is <path>.html */
 ok("every pill points at a page that exists on disk",
-  pills.every(function (h) { return fs.existsSync(path.join(ROOT, h.replace(/^\//, ""))); }), pills);
+  pills.every(function (h) { return fs.existsSync(path.join(ROOT, h.replace(/^\//, "") + ".html")); }), pills);
 ok("the three are photo, QR and word count",
-  ["/dev/image-compressor.html", "/dev/qr-generator.html", "/dev/word-counter.html"]
+  ["/dev/image-compressor", "/dev/qr-generator", "/dev/word-counter"]
     .every(function (h) { return pills.indexOf(h) !== -1; }), pills);
 ok("a pill tap is a Lead for the pixel, i.e. a next step and not a use",
   count(block, 'data-ac-event="lead"') === 3);

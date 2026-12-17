@@ -365,7 +365,8 @@ ok("the hub names the subjects it covers in its head",
     "jq", "OpenSSH", "Compose", "journalctl", "OpenSSL", "tar", "psql", "chmod", "sed", "find",
     "awk", "grep", "sort", "rebase", "tunnelling", "ffmpeg", "pip", "subnets", "npm", "redis-cli"]
     .every(w => hubHead.indexOf(w) !== -1));
-const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/cheatsheets\/([a-z0-9-]+)\.html"/g)).map(m => m[1]);
+/* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
+const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/cheatsheets\/([a-z0-9-]+)"/g)).map(m => m[1]);
 ok("the hub carries one card per sheet", hubCards.length === 51, hubCards);
 ok("the hub's h1 names the fifty-one subjects", ["typescript","python","curl","linux","git","docker","sql","bash","cron","regex","JWT","Base64","time","HTTP","SemVer","CSV","shell","jq","OpenSSH","Compose","journalctl","OpenSSL","tar","psql","chmod","sed","find","awk","grep","sort","rebase","tunnelling","ffmpeg","pip","subnets","npm","redis-cli","ss","checksums","diff","encodings","tr and paste","df and du","nice","exit codes","/proc","dd","node"].every(w => hub.indexOf(w) !== -1));
 ok("the hub's cards are the fifty-one sheets",

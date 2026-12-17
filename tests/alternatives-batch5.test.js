@@ -181,8 +181,10 @@ ok("no tool carries more than four jobs",
   Object.values(matrixLinks.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {})).every(n => n <= 4),
   dupes(matrixLinks));
 const hub = read("alternatives/index.html");
-ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l + '"') !== -1),
-  matrixLinks.filter(l => hub.indexOf('href="' + l + '"') === -1));
+/* The hub prints the canonical URL (2026-12-17, playbook "next ten" #6):
+   /dev/x, not /dev/x.html, which GitHub Pages answers with a 308. */
+ok("the hub prints every matrix link", matrixLinks.every(l => hub.indexOf('href="' + l.replace(/\.html$/, "") + '"') !== -1),
+  matrixLinks.filter(l => hub.indexOf('href="' + l.replace(/\.html$/, "") + '"') === -1));
 ok("the hub names the count the cluster has", hub.indexOf("115 comparisons") !== -1);
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-five checks passed") +

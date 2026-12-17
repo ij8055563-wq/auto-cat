@@ -209,8 +209,9 @@ ok("the scan builder writes the hub row from the data", scanBuild.indexOf("INTL_
 
 /* ---------- the English side reaches the cluster ---------- */
 const enHub = fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8");
+/* the English hub cards the canonical URL (2026-12-17, playbook "next ten" #6) */
 GUIDES.forEach(s => ok("the English hub cards " + s,
-  enHub.indexOf('href="/tl/guides/' + s + '.html"') !== -1));
+  enHub.indexOf('href="/tl/guides/' + s + '"') !== -1));
 ok("the English hub links the Filipino door", enHub.indexOf('href="/tl/guides/"') !== -1);
 ok("the English hub names the twelve languages", /twelve other languages/.test(enHub));
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");

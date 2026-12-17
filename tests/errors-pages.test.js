@@ -383,7 +383,8 @@ var hubPath = path.join(E, "index.html");
 ok("errors/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /errors/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/errors/">') !== -1);
-ok("hub lists every error", ERRORS.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+/* the hub cards the canonical URL (2026-12-17, playbook "next ten" #6) */
+ok("hub lists every error", ERRORS.every(function (p) { return hub.indexOf('href="' + p.slug + '"') !== -1; }));
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
 ok("hub JSON-LD has an ItemList of " + ERRORS.length, hub.indexOf('"numberOfItems": ' + ERRORS.length) !== -1);
 ok("hub JSON-LD is one parseable graph", (function () {
