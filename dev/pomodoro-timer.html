@@ -619,9 +619,23 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
   function eid(kind) {
     return kind + "." + slug + "." + Date.now() + "." + Math.random().toString(36).slice(2, 8);
   }
+  /* 2026-12-18 (playbook #117): the same send() now also reaches GA4, so a
+     tool run and a bot-door tap are counted in the analytics property the ad
+     reports read, not only in the pixel. Names stay snake_case; the pixel's
+     own event names (ToolRun, BotOpen) are unchanged. GA4 fires before the
+     fbq guard so a blocked pixel does not silence the analytics event. */
+  var GA_NAME = { ToolRun: "tool_run", BotOpen: "bot_cta_click" };
   function send(name, params, kind, custom) {
+    var p = params || {};
+    if (GA_NAME[name] && typeof window.gtag === "function") {
+      try {
+        window.gtag("event", GA_NAME[name], name === "ToolRun"
+          ? { page: slug, tool: p.content_name || slug, lang: document.documentElement.lang || "en" }
+          : { page: slug, placement: p.placement || "other", lang: document.documentElement.lang || "en" });
+      } catch (e) { /* analytics is optional */ }
+    }
     if (!window.fbq) return;
-    try { fbq(custom ? "trackCustom" : "track", name, params || {}, { eventID: eid(kind) }); }
+    try { fbq(custom ? "trackCustom" : "track", name, p, { eventID: eid(kind) }); }
     catch (e) { /* the pixel is optional */ }
   }
   !function (f, b, e, v, n, t, s) {
@@ -645,7 +659,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:p
     var lead = t.closest('a.btn-hub,[data-ac-event="lead"],#instantRun');
     if (lead) send("Lead", { content_name: (lead.textContent || "").trim().slice(0, 60), content_category: group }, "lead");
     if (t.closest('a[href^="/scan/"],a[href="/scan"]')) send("ScanRun", { content_name: "door", content_category: group }, "scan", true);
-    if (t.closest('a[href*="t.me/autocat_sol_ai_bot"]')) send("BotOpen", { content_name: "bot", content_category: group }, "bot", true);
+    if (t.closest('a[href*="t.me/autocat_sol_ai_bot"]')) send("BotOpen", { content_name: "bot", content_category: group, placement: t.closest("[data-tgbot]") ? "top" : "other" }, "bot", true);
   }, true);
 
   /* The tool pages call these one line after a result is drawn. */
