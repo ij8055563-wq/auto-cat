@@ -34,7 +34,7 @@ const GUIDES_INTL_TL4 = [
     slug: "read-solana-token-holder-distribution",
     date: "2026-12-10",
     title: "Holder distribution ng Solana token: paano basahin",
-    desc: "Hindi health score ang listahan ng holder. Paano alisin ang pool at exchange vault, makita ang bundle sa likod ng maraming wallet, at gawing exit estimate ang distribusyon — libre at walang wallet.",
+    desc: "Hindi health score ang listahan ng holder. Paano alisin ang pool, makita ang bundle sa likod ng maraming wallet, at gawing exit estimate ang distribusyon.",
     keywords: "holder distribution solana, top holders solana, token holder analysis, holder concentration, sino ang may hawak ng supply, bundle wallets, exit estimate solana",
     eyebrow: "Gabay 08 · Forensics ng supply",
     h1: "Paano basahin ang holder distribution ng isang Solana token",

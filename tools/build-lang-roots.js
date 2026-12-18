@@ -22,8 +22,14 @@
    got theirs the same day), and the root is the language landing page: the
    title and description from 4406, the twelve-language switcher from 4407,
    canonical to itself, index,follow,max-image-preview:large, and one plain
-   link to every guide below it. It carries no hreflang row of its own — the
-   hreflang cluster stays on /xx/guides/, where each hub declares the others.
+   link to every guide below it.
+
+   2026-12-18 (later the same day): the root now carries its own 14-line
+   hreflang cluster — en and x-default to the English home, each of the
+   twelve roots to its own address — and its top and bottom nav labels are
+   in the page's language instead of English. Both were findings of the
+   same-day 12-language audit: the roots had become indexable without any
+   declaration tying the twelve together, and only their body was local.
 
    What the page carries is read from the repository, not typed twice: the
    guides listed are the .html files in <lang>/guides/ (minus its hub), in
@@ -66,6 +72,15 @@ function writeCanonical(file, content) {
 
 const SITE = "https://autocatsol.com";
 
+/* 2026-12-18: the twelve roots now declare their own hreflang cluster — the
+   English home is the `en` member and the x-default, the other twelve roots
+   are the language members. Until today the root carried no alternate row
+   (only the hub did), so the twelve pages newly made index,follow had no
+   declaration tying them to one cluster. `tl` is the hreflang code the hubs
+   use even though the html lang of the Filipino pages is `fil`. */
+const HREFLANG_CODE = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", es: "es", fr: "fr", de: "de",
+  pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+
 /* The copy lives here, one block per language, written in that language.
    The tool section keeps the site's own English section names (Q&A,
    Glossary, Token scans …) because those are the words printed on every
@@ -73,6 +88,8 @@ const SITE = "https://autocatsol.com";
 const LANGS = [
   {
     code: "ko", hreflang: "ko-KR", name: "한국어", english: "Korean",
+    navLabel: ["홈","쉬운 도구","가이드","개발자 도구","토큰 스캔"],
+    footLabel: ["홈","가이드","소개","문의","개인정보","이용약관"],
     title: "무료 솔라나 도구 176종 · 한국어 가이드 | AutoCat",
     desc: "한국어 솔라나 가이드와 무료 도구 176종으로 가는 입구입니다. 계정도 지갑도 필요 없고, 입력한 내용은 전송되지 않습니다.",
     h1: "한국어로 읽는 솔라나 가이드",
@@ -86,6 +103,8 @@ const LANGS = [
   },
   {
     code: "ja", hreflang: "ja-JP", name: "日本語", english: "Japanese",
+    navLabel: ["ホーム","かんたんツール","ガイド","開発ツール","トークンスキャン"],
+    footLabel: ["ホーム","ガイド","概要","お問い合わせ","プライバシー","利用規約"],
     title: "無料ソラナツール176種・日本語ガイド | AutoCat",
     desc: "日本語のソラナガイドと無料ツール176種への入り口です。アカウントもウォレットも不要で、貼り付けた内容は送信されません。",
     h1: "日本語で読むソラナガイド",
@@ -99,6 +118,8 @@ const LANGS = [
   },
   {
     code: "zh", hreflang: "zh-Hans", name: "中文", english: "Chinese",
+    navLabel: ["首页","简单工具","指南","开发者工具","代币扫描"],
+    footLabel: ["首页","指南","关于","联系","隐私","条款"],
     title: "176 款免费 Solana 工具 · 中文指南 | AutoCat",
     desc: "中文 Solana 指南与 176 款免费工具的入口。无需账户、无需钱包，粘贴的内容不会上传。",
     h1: "用中文读 Solana 指南",
@@ -112,7 +133,9 @@ const LANGS = [
   },
   {
     code: "es", hreflang: "es", name: "Español", english: "Spanish",
-    title: "176 herramientas gratis de Solana · guías en español | AutoCat",
+    navLabel: ["Inicio","Herramientas fáciles","Guías","Herramientas para devs","Escaneos"],
+    footLabel: ["Inicio","Guías","Acerca de","Contacto","Privacidad","Términos"],
+    title: "176 herramientas Solana gratis · guías en español | AutoCat",
     desc: "La entrada a las guías de Solana en español y a 176 herramientas gratis. Sin cuenta, sin monedero y sin subir nada.",
     h1: "Guías de Solana en español",
     lead: "Esta dirección es la entrada al material en español. Cada guía explica cómo comprobar un dato con fuentes públicas y gratuitas, y las 176 herramientas se abren en el navegador sin instalar nada.",
@@ -125,6 +148,8 @@ const LANGS = [
   },
   {
     code: "fr", hreflang: "fr", name: "Français", english: "French",
+    navLabel: ["Accueil","Outils simples","Guides","Outils dev","Scans"],
+    footLabel: ["Accueil","Guides","À propos","Contact","Confidentialité","Conditions"],
     title: "176 outils Solana gratuits · guides en français | AutoCat",
     desc: "L'entrée vers les guides Solana en français et 176 outils gratuits. Sans compte, sans portefeuille, rien n'est téléversé.",
     h1: "Les guides Solana en français",
@@ -138,7 +163,9 @@ const LANGS = [
   },
   {
     code: "de", hreflang: "de", name: "Deutsch", english: "German",
-    title: "176 kostenlose Solana-Tools · Anleitungen auf Deutsch | AutoCat",
+    navLabel: ["Start","Einfache Tools","Guides","Dev-Tools","Token-Scans"],
+    footLabel: ["Start","Guides","Über uns","Kontakt","Datenschutz","AGB"],
+    title: "176 gratis Solana-Tools · Anleitungen auf Deutsch | AutoCat",
     desc: "Der Einstieg zu den Solana-Anleitungen auf Deutsch und zu 176 kostenlosen Tools. Ohne Konto, ohne Wallet, nichts wird hochgeladen.",
     h1: "Solana-Anleitungen auf Deutsch",
     lead: "Diese Adresse ist der Einstieg in die deutschsprachigen Seiten. Jede Anleitung zeigt, wie sich ein Wert mit kostenlosen öffentlichen Quellen prüfen lässt; die 176 Tools öffnen sich im Browser, ohne Installation.",
@@ -151,6 +178,8 @@ const LANGS = [
   },
   {
     code: "pt", hreflang: "pt-BR", name: "Português", english: "Portuguese",
+    navLabel: ["Início","Ferramentas fáceis","Guias","Ferramentas de dev","Scans"],
+    footLabel: ["Início","Guias","Sobre","Contato","Privacidade","Termos"],
     title: "176 ferramentas Solana grátis · guias em português | AutoCat",
     desc: "A entrada para os guias de Solana em português e para 176 ferramentas grátis. Sem conta, sem carteira e sem enviar nada.",
     h1: "Guias de Solana em português",
@@ -164,6 +193,8 @@ const LANGS = [
   },
   {
     code: "vi", hreflang: "vi", name: "Tiếng Việt", english: "Vietnamese",
+    navLabel: ["Trang chủ","Công cụ dễ dùng","Hướng dẫn","Công cụ nhà phát triển","Quét token"],
+    footLabel: ["Trang chủ","Hướng dẫn","Giới thiệu","Liên hệ","Quyền riêng tư","Điều khoản"],
     title: "176 công cụ Solana miễn phí · hướng dẫn tiếng Việt | AutoCat",
     desc: "Cửa vào các hướng dẫn Solana tiếng Việt và 176 công cụ miễn phí. Không cần tài khoản, không cần ví, không tải lên gì.",
     h1: "Hướng dẫn Solana bằng tiếng Việt",
@@ -177,6 +208,8 @@ const LANGS = [
   },
   {
     code: "id", hreflang: "id", name: "Bahasa Indonesia", english: "Indonesian",
+    navLabel: ["Beranda","Alat mudah","Panduan","Alat pengembang","Pemindaian token"],
+    footLabel: ["Beranda","Panduan","Tentang","Kontak","Privasi","Ketentuan"],
     title: "176 alat Solana gratis · panduan bahasa Indonesia | AutoCat",
     desc: "Pintu masuk ke panduan Solana bahasa Indonesia dan 176 alat gratis. Tanpa akun, tanpa wallet, tidak ada yang diunggah.",
     h1: "Panduan Solana dalam bahasa Indonesia",
@@ -190,6 +223,8 @@ const LANGS = [
   },
   {
     code: "tr", hreflang: "tr", name: "Türkçe", english: "Turkish",
+    navLabel: ["Ana sayfa","Kolay araçlar","Rehberler","Geliştirici araçları","Token tarama"],
+    footLabel: ["Ana sayfa","Rehberler","Hakkında","İletişim","Gizlilik","Koşullar"],
     title: "176 ücretsiz Solana aracı · Türkçe rehberler | AutoCat",
     desc: "Türkçe Solana rehberlerine ve 176 ücretsiz araca açılan kapı. Hesap yok, cüzdan yok, hiçbir şey yüklenmiyor.",
     h1: "Türkçe Solana rehberleri",
@@ -203,6 +238,8 @@ const LANGS = [
   },
   {
     code: "hi", hreflang: "hi", name: "हिन्दी", english: "Hindi",
+    navLabel: ["होम","आसान टूल","गाइड","डेवलपर टूल","टोकन स्कैन"],
+    footLabel: ["होम","गाइड","परिचय","संपर्क","प्राइवेसी","शर्तें"],
     title: "176 मुफ़्त Solana टूल · हिंदी गाइड | AutoCat",
     desc: "हिंदी Solana गाइड और 176 मुफ़्त टूल का प्रवेश द्वार। खाता नहीं, वॉलेट नहीं, कुछ भी अपलोड नहीं होता।",
     h1: "हिंदी में Solana गाइड",
@@ -216,6 +253,8 @@ const LANGS = [
   },
   {
     code: "tl", hreflang: "fil", name: "Filipino", english: "Filipino",
+    navLabel: ["Home","Madaling tool","Mga gabay","Mga tool para sa dev","Token scan"],
+    footLabel: ["Home","Mga gabay","Tungkol","Kontak","Privacy","Terms"],
     title: "176 libreng Solana tool · gabay sa Filipino | AutoCat",
     desc: "Ang pasukan sa mga gabay na Filipino at sa 176 libreng tool. Walang account, walang wallet, walang ina-upload.",
     h1: "Mga gabay sa Solana sa Filipino",
@@ -331,7 +370,7 @@ function page(lang) {
      for the cluster it belongs to. */
   const hasHub = fs.existsSync(path.join(dir, "index.html"));
   const doorNote = hasHub
-    ? `<!-- The language landing page, index,follow and listed in sitemap.xml\n     since 2026-12-18. Its guide hub is /${lang.code}/guides/, which carries\n     the hreflang row for this cluster; the root links every guide below it\n     and the hub as well. It closed the 404 of 2026-12-11 (playbook 4401-4405). -->`
+    ? `<!-- The language landing page, index,follow and listed in sitemap.xml\n     since 2026-12-18. Its guide hub is /${lang.code}/guides/, which declares\n     the hub hreflang cluster; the root links every guide below it, the hub\n     as well, and carries the 14-line root hreflang cluster in its own head.\n     It closed the 404 of 2026-12-11 (playbook 4401-4405). -->`
     : `<!-- The language landing page, index,follow and listed in sitemap.xml\n     since 2026-12-18. This cluster has no /${lang.code}/guides/ hub, so the\n     page links its guides directly. It closed the 404 of 2026-12-11\n     (playbook 4401-4405). -->`;
 
   const cards = ordered.map((f, i) => {
@@ -350,6 +389,12 @@ function page(lang) {
 
   const tools = TOOLS.map(t => `        <li><a href="${t[0]}">${esc(t[1])}</a></li>`).join("\n");
 
+  const hreflang = [
+    `  <link rel="alternate" hreflang="en" href="${SITE}/">`,
+    ...LANGS.map(l => `  <link rel="alternate" hreflang="${HREFLANG_CODE[l.code]}" href="${SITE}/${l.code}/">`),
+    `  <link rel="alternate" hreflang="x-default" href="${SITE}/">`
+  ].join("\n");
+
   return `<!DOCTYPE html>
 <html lang="${lang.hreflang}">
 <head>
@@ -360,6 +405,7 @@ function page(lang) {
 ${doorNote}
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}/${lang.code}/">
+${hreflang}
 <meta name="theme-color" content="#06040F">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
@@ -427,11 +473,11 @@ ${doorNote}
   <div class="wrap">
     <a class="lg-brand" href="/">AutoCat<span>$AUTOCAT</span></a>
     <nav aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/easy/">Easy tools</a>
-      <a href="/guides/">Guides</a>
-      <a href="/dev/">Dev tools</a>
-      <a href="/scan/">Token scans</a>
+      <a href="/">${esc(lang.navLabel[0])}</a>
+      <a href="/easy/">${esc(lang.navLabel[1])}</a>
+      <a href="/guides/">${esc(lang.navLabel[2])}</a>
+      <a href="/dev/">${esc(lang.navLabel[3])}</a>
+      <a href="/scan/">${esc(lang.navLabel[4])}</a>
     </nav>
   </div>
 </header>
@@ -471,12 +517,12 @@ ${ft.card}
     <span>© 2026 AutoCat · Solana · free public data</span>
 ${ft.chips}
     <nav aria-label="Footer">
-      <a href="/">Home</a>
-      <a href="/guides/">Guides</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/terms.html">Terms</a>
+      <a href="/">${esc(lang.footLabel[0])}</a>
+      <a href="/guides/">${esc(lang.footLabel[1])}</a>
+      <a href="/about.html">${esc(lang.footLabel[2])}</a>
+      <a href="/contact.html">${esc(lang.footLabel[3])}</a>
+      <a href="/privacy.html">${esc(lang.footLabel[4])}</a>
+      <a href="/terms.html">${esc(lang.footLabel[5])}</a>
 ${newsNav(lang.code)}
     </nav>
   </div>

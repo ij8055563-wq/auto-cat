@@ -31,7 +31,7 @@
         each new page's job is a row of its own on the hub.
      7. The hub's matrix carries one row per page under an ItemList of one
         hundred and five.
-     8. sitemap.xml moves to 1019 URLs, the home roadmap and the six
+     8. sitemap.xml moves to 1022 URLs, the home roadmap and the six
         language packs follow it, and llms.txt carries the hub URL plus a
         single comma-separated line of every slug inside both budgets —
         the compression this batch made, with the measured headroom
@@ -251,7 +251,7 @@ ok("the ItemList counts one hundred and fifteen", (() => {
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 1019 URLs", (sitemap.match(/<loc>/g) || []).length === 1019,
+ok("sitemap.xml holds 1022 URLs", (sitemap.match(/<loc>/g) || []).length === 1022,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH13.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "</loc>", "g")) || []).length === 1));
@@ -279,11 +279,11 @@ ok("llms.txt counts the cluster as one hundred and fifteen",
   llms.indexOf("115 no-upload alternatives") !== -1 && llms.indexOf("115 jobs") !== -1);
 ok("the home footer carries the hub with the new count",
   read("index.html").indexOf('<a href="alternatives/">115 no-upload alternatives</a>') !== -1);
-ok("the home roadmap counts the sitemap at 1019",
-  read("index.html").indexOf("<b>1019 pages</b> in the sitemap") !== -1);
+ok("the home roadmap counts the sitemap at 1022",
+  read("index.html").indexOf("<b>1022 pages</b> in the sitemap") !== -1);
 ok("the six language packs follow the new page count",
-  ["es", "id", "ja", "ko", "vi", "zh"].every(l => read("i18n/" + l + ".json").indexOf("1019") !== -1),
-  ["es", "id", "ja", "ko", "vi", "zh"].filter(l => read("i18n/" + l + ".json").indexOf("1019") === -1));
+  ["es", "id", "ja", "ko", "vi", "zh"].every(l => read("i18n/" + l + ".json").indexOf("1022") !== -1),
+  ["es", "id", "ja", "ko", "vi", "zh"].filter(l => read("i18n/" + l + ".json").indexOf("1022") === -1));
 
 console.log("\nllms.txt: " + raw + " raw / " + (24576 - raw) + " bytes under the cap; " +
   gz + " gzipped / " + (8192 - gz) + " bytes under the cap");

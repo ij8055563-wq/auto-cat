@@ -200,7 +200,9 @@ GUIDES_INTL.forEach(g => {
 
 /* ---------- coverage: every declared page exists, and the switcher agrees ---------- */
 const slugs = Array.from(new Set(GUIDES_INTL.map(g => g.slug)));
-ok("ninety localized pages in total", GUIDES_INTL.length === 90, GUIDES_INTL.length);
+/* 93 since 2026-12-18: the three Turkish guides (pre-buy order, mint
+   authority, LP burned-or-locked) took /tr/ from four to seven. */
+ok("ninety-three localized pages in total", GUIDES_INTL.length === 93, GUIDES_INTL.length);
 ok("seventeen topics across twelve languages", slugs.length === 17 && LANGS.length === 12, slugs.length + "/" + LANGS.length);
 ok("Indonesian carries both base topics", ["solana-rugpull-check", "solana-bundle-wallet-check"].every(slug =>
   GUIDES_INTL.some(g => g.lang === "id" && g.slug === slug)));
@@ -252,7 +254,10 @@ const BATCH5_SLUGS = ["solana-token-check-before-buying", "what-is-mint-authorit
    signatures) and two Filipino ones. They carry a utm tag as well, so the
    batch-4 selection has to name them out too. */
 const BATCH11_SLUGS = ["solana-honeypot-check", "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
-const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1 && BATCH5_SLUGS.indexOf(g.slug) === -1 && !(g.lang === "id" && BATCH11_SLUGS.indexOf(g.slug) !== -1));
+/* batch 16 adds three Turkish pages (2026-12-18): pre-buy, mint authority and
+   LP burned-or-locked. Two share a slug with BATCH5_SLUGS and the third is the
+   Turkish copy of a BATCH11 slug, so it is named out the same way. */
+const BATCH4 = GUIDES_INTL.filter(g => !!g.utm && BATCH4_LANGS.indexOf(g.lang) !== -1 && BATCH5_SLUGS.indexOf(g.slug) === -1 && !(g.lang === "id" && BATCH11_SLUGS.indexOf(g.slug) !== -1) && !(g.lang === "tr" && BATCH11_SLUGS.indexOf(g.slug) !== -1));
 ok("five tagged batch-4 pages", BATCH4.length === 5, BATCH4.length);
 ok("one batch-4 page per remaining market", BATCH4_LANGS.every(l => BATCH4.filter(g => g.lang === l).length === 1),
   BATCH4.map(g => g.lang));
@@ -467,6 +472,65 @@ ok("every one of the twelve languages carries the block on its guides",
     fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8").indexOf(botCta(l)) !== -1)),
   LANGS.filter(l => GUIDES_INTL.filter(g => g.lang === l).some(g =>
     fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8").indexOf(botCta(l)) === -1)));
+
+/* ---------- the twelve language roots declare their own hreflang cluster (2026-12-18) ----------
+   Until 2026-12-18 a root carried no alternate row: only the /xx/guides/
+   hub did. The audit that found the 12 roots newly indexable without a
+   declaration tied them together asked for the 14-line cluster (en,
+   twelve roots, x-default) and for the top and bottom nav labels to be in
+   the page's own language instead of the English defaults. */
+const ROOT_HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de",
+  pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+ROOT_LANGS.forEach(code => {
+  const page = fs.readFileSync(path.join(ROOT, code, "index.html"), "utf8");
+  const head = page.slice(0, page.indexOf("</head>") + 7);
+  ok(code + " root declares en and x-default to the English home",
+    head.indexOf('<link rel="alternate" hreflang="en" href="' + SITE + '/">') !== -1 &&
+    head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + '/">') !== -1);
+  ok(code + " root declares all twelve language roots, itself included",
+    Object.keys(ROOT_HREFLANG).every(l => head.indexOf('<link rel="alternate" hreflang="' + ROOT_HREFLANG[l] + '" href="' + SITE + "/" + l + '/">') !== -1));
+  ok(code + " root has fourteen hreflang rows",
+    (head.match(/rel="alternate" hreflang=/g) || []).length === 14, (head.match(/rel="alternate" hreflang=/g) || []).length);
+  ok(code + " root nav is local, not the English default",
+    page.indexOf('<a href="/easy/">Easy tools</a>') === -1 && page.indexOf('<a href="/about.html">About</a>') === -1);
+});
+
+/* the English home is the `en` and x-default member of that cluster, so it
+   answers with the same fourteen rows; an annotation only one side prints is
+   ignored by a search engine. */
+const homeHead = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const homeHreflang = homeHead.slice(0, homeHead.indexOf("</head>") + 7);
+ok("the English home answers the root cluster with the same fourteen rows",
+  (homeHreflang.match(/rel="alternate" hreflang=/g) || []).length === 14 &&
+  Object.keys(ROOT_HREFLANG).every(l => homeHreflang.indexOf('<link rel="alternate" hreflang="' + ROOT_HREFLANG[l] + '" href="' + SITE + "/" + l + '/">') !== -1));
+
+/* ---------- the tr hub no longer advertises a sniper article that does not exist ---------- */
+const trHub = fs.readFileSync(path.join(ROOT, "tr", "guides", "index.html"), "utf8");
+ok("tr hub advertises slippage and MEV, not a sniper article",
+  trHub.indexOf("slippage ve MEV") !== -1 && trHub.indexOf("sniper botları") === -1 && trHub.indexOf("sniper bot solana") === -1);
+ok("tr hub lists all seven Turkish guides and its ItemList says seven",
+  /"numberOfItems": 7/.test(trHub) && GUIDES_INTL.filter(g => g.lang === "tr").length === 7);
+
+/* ---------- meta length budget: every localized page and hub fits the SERP line ----------
+   2026-12-18 audit: 57 localized descriptions passed 160 characters and 42
+   titles passed 60. Every localized guide page and the twelve hubs now stay
+   inside 160 / 60, so a new page that overflows fails here first. */
+GUIDES_INTL.forEach(g => {
+  const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+  const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+  ok(g.lang + "/" + g.slug + " description is 160 characters or fewer", desc.length <= 160, desc.length);
+  ok(g.lang + "/" + g.slug + " title is 60 characters or fewer", title.length <= 60, title.length);
+});
+ROOT_LANGS.forEach(code => {
+  ["guides/index.html", "index.html"].forEach(rel => {
+    const html = fs.readFileSync(path.join(ROOT, code, rel), "utf8");
+    const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+    const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
+    ok(code + "/" + rel + " description is 160 characters or fewer", desc.length <= 160, desc.length);
+    ok(code + "/" + rel + " title is 60 characters or fewer", title.length <= 60, title.length);
+  });
+});
 
 if (failures) {
   console.error("\n" + failures + " localized-guide check" + (failures === 1 ? "" : "s") + " failed.");

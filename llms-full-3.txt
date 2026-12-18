@@ -1,9 +1,693 @@
 # AutoCat — full text, part 3 of 4
 
-> Pages 629–891 of 1019 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
+> Pages 630–892 of 1022 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
 
 ---
 
+## AnchorError 2002 ConstraintSigner — a signature the message does not carry
+
+URL: https://autocatsol.com/errors/anchor-constraint-signer-2002
+Description: How to fix AnchorError 2002 ConstraintSigner on Solana — why a valid account fails the signer check, what a PDA needs instead, and how CPI signer privileges work.
+
+Error 24 · Anchor programs
+
+AnchorError 2002 ConstraintSigner — a signature the message does not carry
+
+Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up
+
+A signer constraint is the strongest claim an instruction can make about an account: not just that this account exists, but that its key holder agreed to this exact transaction. Code 2002 says the message did not carry that agreement. The account can be the right one, owned by the right program and passed in the right position; what is missing is a signature, and where that signature has to come from is the whole question this page answers.
+
+2002
+Fix in 4 steps
+176 tools · $0
+No wallet
+
+In plain words
+
+AnchorError 2002 ConstraintSigner means an Anchor #[account(signer)] constraint failed: the account appears in the transaction message without the signer flag, so no signature from that key was required or verified for this transaction.
+
+Signature verification failed
+AnchorError 2000 ConstraintMut
+WalletSignTransactionError
+All 120 errors
+Glossary
+Guides
+Token scans
+
+The short answer
+
+The account is right, the signature is missing — and a PDA cannot sign by itself
+
+What you see: AnchorError caused by account: authority. Error Code: ConstraintSigner. Error Number: 2002. Error Message: A signer constraint was violated.
+
+Two audiences: a wallet user whose transaction was built without that account as a signer, and a program author whose CPI needs a PDA signature that only invoke_signed can provide.
+
+A PDA never signs with a private key. The program signs for it with the seeds, and the callee sees it as a signer only if the caller passed the seeds in invoke_signed .
+
+Nothing changed: the check runs at instruction start, so the transaction failed before any state was written.
+
+What a signature proves, and what the flag proves
+
+Solana verifies signatures against the message, not against an instruction. The message header lists how many of the first keys must be signers, and the runtime checks that each one has a valid signature over the serialized message. An instruction's account list then marks which of those keys it expects to be a signer; Anchor's signer constraint reads that mark.
+
+So 2002 can be true in two different ways: the account never had a signer flag in the message, or it had one and the runtime never saw a valid signature. Anchor reports the same code for both because, from inside the program, both look like 'this account is not a signer'.
+
+Flag first. A client that passes a real key as a non-signer produces a message the program rejects, without any signature being asked for.
+
+Signature second. A client that sets the flag but cannot sign — a key it does not hold — gets a runtime signature-verification failure before the program runs at all.
+
+PDAs are the third case. They have no key to sign with, so only a program can make them signers, and only inside a cross-program invocation.
+
+The three causes, in order of frequency
+
+The client forgot the signer flag or the signature. Building an instruction by hand defaults every account to non-signer; adding the flag without adding the keypair to the signers list produces a message that claims a signature it does not carry.
+
+The signer is a different account than the one passed. A session key, a delegate, or a wallet that switched accounts after the transaction was built. The key in the message is not the key that signed, so the check names an account that looks correct in the app's own UI.
+
+The program is calling another program. A CPI passes accounts to a callee; a PDA must be made a signer with invoke_signed and the exact seeds, and a wallet key must already be a signer in the outer message, because a program cannot add a signature it was not given.
+
+Where you see it
+What is missing
+Fix
+
+A dApp's own instruction
+isSigner: true, or the keypair in the signers array
+Build the meta and the signer list from the same source
+
+After switching wallet accounts
+The message was built for the old public key
+Rebuild the transaction after connect returns
+
+Inside a CPI
+invoke_signed with the PDA seeds and bump
+Pass the seeds; the callee then sees a signer
+
+A multisig or Squads vault
+The vault signs through an inner instruction
+Let the multisig execute; do not pass the vault as a direct signer
+
+A test that passes alone
+The test wallet is the payer and signs by default
+Add the signer explicitly; do not rely on the payer flag
+
+Making a PDA a signer
+
+A program-derived address has no private key, so it can never produce a signature. What it can have is a program that derives it and signs on its behalf: invoke_signed takes the same instruction as invoke plus a list of seed arrays and bumps, and the runtime treats each derived address as a signer for the duration of that call.
+
+Derive the account with find_program_address in the caller, keeping the seeds in the exact order and encoding the callee will use.
+
+Pass the bump that derivation returned; a different bump derives a different address, which is not a signer for this account.
+
+Call invoke_signed with the seeds and the account list that marks the PDA as a signer.
+
+Confirm the callee's own constraint is signer and not mut alone — a constraint that expects a signature needs the signed invocation, not just a writable account.
+
+The seeds must be the caller's seeds for the callee's program id. Using the caller's own program id derives an address that is not the one the callee checks, and the failure is 2002 with an account name that looks correct.
+
+Why a proxy or a session key breaks it
+
+Wallets and apps that let one key act for another — session keys, delegate approvals, relayer patterns — all run into the same wall: a signature proves the key that signed, and the program checks the key it was given. If the program requires the owner's signature, a session key cannot stand in for it, however the app's UI frames it.
+
+Delegates work where the program checks a delegate, not where it checks the owner. A token approval is a delegate pattern because the token program was written for it.
+
+A relayer can pay the fee while the user signs; the fee payer is a separate account and does not change who signed the instruction.
+
+A multisig owns accounts through a vault PDA, and the vault signs by CPI — not by any single member's signature in the outer message.
+
+Proving which key was expected
+
+The error names the declaration, and the declaration's constraints name the account. Compare that with the compiled message's signer list: the number of required signatures is in the header, and the keys that must sign are the first entries. If the account the program asked for is not in that range, the client never asked for its signature.
+
+For a CPI failure, the outer transaction can be perfectly signed and the inner call can still fail, because a signature in the outer message does not automatically mark every inner account as a signer. Read the callee's constraint and the caller's account list for that instruction side by side; the mismatch is always visible there.
+
+Simulation reproduces it without a wallet: simulateTransaction with sigVerify: false still runs the program, so an inner 2002 appears with its logs and the account name.
+
+What this error does not tell you
+
+It says nothing about the trade, the amount or the pool. It is a permission error, and a program that returns it is refusing to act on an unsigned account — which is the behaviour a signer constraint exists to produce.
+
+A page that offers to 'add the missing signature' for you is a page asking for your key. Signatures come from the wallet, one transaction at a time; no legitimate fix needs a seed phrase, a private key export or a signature over an unrelated message.
+
+Fix AnchorError 2002 in four steps
+
+Find out whether the message lacked the flag, the signature or the signed invocation, and supply exactly that.
+
+Read the account name and its constraint. The error names the declaration; open its #[account(...)] line and confirm the program requires a signature rather than mere mutability. That tells you which of the three causes you are looking at.
+
+Check the message's signer list. Decode the compiled message: the header states how many keys must sign, and they are the first keys. If the failing account is not among them, the client never requested its signature.
+
+Build the flag and the signature together. Set isSigner: true on the meta and include that keypair in the signers passed to the send. A flag without a signature fails verification, and a signature without the flag fails this constraint.
+
+Use invoke_signed for a PDA. In a cross-program call, derive the address with the callee's seeds in order, pass the canonical bump and call invoke_signed so the runtime treats the PDA as a signer for that call.
+
+Check it free in AutoCat
+
+Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.
+
+Glossary Signer, message header, PDA and invocation defined, with what each one proves about a transaction.
+
+Pre-trade 8-point gate The checks that belong before an approval, so a signature request is judged by what it will authorise.
+
+Wallet X-ray Read what a wallet has signed, which settles whether a missing signature ever existed.
+
+Guides Worked methods for reading transactions and instructions without trusting a UI.
+
+Open the free 176-tool terminal ($0) →
+Live token scans →
+30 commands in Telegram ↗
+
+autocat · free terminal · what it checks
+
+wallet connection not asked
+
+account / sign-up not asked
+
+contract risk RugCheck score + flags
+
+bundle and sniper wallets bundle X-ray + funding trace
+
+pool depth at your size depth ladder + slippage
+
+execution inside AutoCat none — read only
+
+⚡ Fast Trade & Snipe
+
+The error is fixed. The next move is on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+2002: questions people ask
+
+What is AnchorError 2002 ConstraintSigner? It is a failed #[account(signer)] constraint: the account was passed to the instruction without being a signer in the transaction message, so the runtime did not require or verify a signature from that key. Anchor's generated check reports it before the handler runs, so no state was changed.
+
+How does a PDA sign a transaction it has no key for? It does not sign; the program that derives it signs on its behalf. invoke_signed takes the instruction plus the seed arrays and bump, the runtime re-derives the address, and for that call only the derived account is treated as a signer. Outside that call the same address is an ordinary account with no signature.
+
+Why does the same transaction work in my test but fail in the app? Tests often sign with the payer keypair, which is a signer in every message, so an account that should have carried its own signature passes by accident. In the app that key is a non-signer, and the constraint fails. Add the signer explicitly and the two environments behave the same.
+
+Can a program add a signature to an account it received? No. A program can only make a PDA it derives a signer, and only inside invoke_signed. For any other key the signature has to be present in the outer message before the program runs, which is why an inner call cannot promote an unsigned wallet account to a signer.
+
+Run the free check →
+All 120 errors →
+
+Read next
+
+SVF · Signature verification failed What signature verification failed means on Solana, the five ways a signed message stops matching its signature, and how to tell it apart from a missing signature.
+
+2000 · AnchorError 2000 ConstraintMut How to fix AnchorError 2000 ConstraintMut on Solana — where the writable flag is set, why a client's account meta is usually the cause, and the three checks that prove it.
+
+WS · WalletSignTransactionError What WalletSignTransactionError means in Phantom, Solflare and Backpack — the 4001 rejection behind it, the wallet failures that look identical, and the fix for each.
+
+All 120 errors One page per message, with the fix and what it cannot tell you
+
+The glossary defines the terms these errors use, the guides go deeper on the methods, and the token scans apply the checks to 289 live tokens.
+
+All 120 errors, A–Z
+
+0x1 Custom program error 0x1
+6001 Slippage tolerance exceeded
+Blockhash Blockhash not found / expired
+3012 AccountNotInitialized (3012)
+Owner AccountOwnedByWrongProgram
+CU Compute budget exceeded
+Rent Insufficient lamports for rent
+1232 B Transaction too large
+17 Account is frozen
+429 429 Too Many Requests
+SIM Transaction simulation failed
+TANF TokenAccountNotFoundError
+IAD InvalidAccountData
+PFC Program failed to complete
+NRC No record of a prior credit
+NCF Transaction not confirmed
+SVF Signature verification failed
+ALT Address lookup table not found
+IPI IncorrectProgramId
+2006 AnchorError 2006 ConstraintSeeds
+WS WalletSignTransactionError
+STE SendTransactionError
+2000 AnchorError 2000 ConstraintMut
+2002 AnchorError 2002 ConstraintSigner
+3002 AnchorError 3002 DiscriminatorMismatch
+JITO Jito bundle not landed
+FEE Insufficient funds for fee
+0x0 Account already in use
+WNC WalletNotConnectedError
+504 RPC 504 Gateway Timeout
+IID InvalidInstructionData
+MRS MissingRequiredSignature
+NEAK NotEnoughAccountKeys
+UNB UnbalancedInstruction
+ABF AccountBorrowFailed
+ISD InvalidSeeds
+T22N NonTransferable
+T22F TransferFee
+T22H TransferHook
+MINT MintMismatch
+PUMP pump.fun failed
+JUP No route
+NET Network request failed
+BEHIND Node is behind
+403 403 Forbidden
+NONCE Nonce used
+WNR WalletNotReadyError
+2019 ConstraintSpace
+CPI Call depth
+PRIV PrivilegeEscalation
+0x1770 Custom program error 6000
+3003 AccountDidNotDeserialize (3003)
+0x4 Token OwnerMismatch (0x4)
+PRG ProgramAccountNotFound
+SIGN unknown signer
+Processed Already processed
+101 InstructionFallbackNotFound
+Arith Arithmetic overflow
+Reentry Reentrancy not allowed
+NotExec Account not executable
+-32601 Method not found
+-32602 Invalid params
+-32004 Block not available
+-32015 Unsupported transaction version
+-32011 Transaction history not available
+Sanitize Transaction failed to sanitize
+MLA Loaded accounts data cap exceeded
+2003 AnchorError 2003 ConstraintRaw
+-32603 Internal error (-32603)
+EADM ExternalAccountDataModified
+btoa btoa: characters outside Latin1
+JSON Unexpected token '<' in JSON
+JWT jwt malformed / invalid signature
+base58 Non-base58 character
+%PDF PDF header not found
+cron Invalid cron field / bad minute
+fetch TypeError: Failed to fetch
+module Module not found: Can't resolve
+hydrate Hydration failed: UI does not match
+EADDRINUSE EADDRINUSE: address already in use
+JSON.parse Unexpected end of JSON input
+Conn refused net::ERR_CONNECTION_REFUSED
+CORS No Access-Control-Allow-Origin
+RangeError Maximum call stack size exceeded
+TypeError Cannot read properties of undefined
+ENOENT ENOENT: no such file or directory
+Invalid Date RangeError: Invalid time value
+OpenSSL 3 error:0308010C:digital envelope routines
+Heap OOM JavaScript heap out of memory
+ChunkLoad ChunkLoadError: Loading chunk failed
+ERR_MODULE_NOT_FOUND Cannot find module (ESM)
+ECONNRESET read ECONNRESET / socket hang up
+ETIMEDOUT connect ETIMEDOUT
+413 413 Payload / Content Too Large
+405 405 Method Not Allowed
+window ReferenceError: window is not defined
+const Assignment to constant variable
+AbortError DOMException: The operation was aborted
+Unexpected string Unexpected string in JSON at position
+ERR_CERT_DATE_INVALID net::ERR_CERT_DATE_INVALID
+ENOEXEC Exec format error
+ENOTDIR Not a directory
+EROFS Read-only file system
+EXDEV Invalid cross-device link
+EADDRNOTAVAIL Cannot assign requested address
+ENETUNREACH Network is unreachable
+SQLITE_BUSY database is locked
+ENOSPC No space left on device
+EPIPE Broken pipe
+EMFILE Too many open files
+EEXIST File exists
+EACCES Permission denied
+ESRCH No such process
+EFBIG File too large
+ESPIPE Illegal seek
+ENAMETOOLONG File name too long
+UnicodeDecodeError codec can't decode byte
+KeyError KeyError: the key is not there
+UNIQUE UNIQUE constraint failed
+431 Request Header Fields Too Large
+
+Not financial advice. This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See Terms and Privacy .
+
+---
+## AnchorError 3002 AccountDiscriminatorMismatch — this account is another type
+
+URL: https://autocatsol.com/errors/anchor-account-discriminator-mismatch-3002
+Description: How to fix AnchorError 3002 AccountDiscriminatorMismatch on Solana — what the first eight bytes of an account prove, and the four ways the wrong account arrives.
+
+Error 25 · Anchor accounts
+
+AnchorError 3002 AccountDiscriminatorMismatch — this account is another type
+
+Checked 12 December 2026 · AutoCat research desk · free public data · no wallet, no sign-up
+
+Anchor tags every account its programs own with an eight-byte prefix derived from the account's type name. Before deserializing, it compares that prefix with the type the instruction declared, and code 3002 is the comparison failing. The account exists, is owned by the right program and has data; it is simply a different kind of thing than the instruction asked for, which is why the fastest fix is to look at the first eight bytes rather than at the whole account.
+
+3002
+Fix in 4 steps
+176 tools · $0
+No wallet
+
+In plain words
+
+AnchorError 3002 AccountDiscriminatorMismatch means the first eight bytes of an account do not match the discriminator of the account type the instruction expects, so Anchor refuses to deserialize it — usually because a different account type, an uninitialised account or a hand-written account was passed.
+
+InvalidAccountData
+AccountNotInitialized (3012)
+AccountOwnedByWrongProgram
+All 120 errors
+Glossary
+Guides
+Token scans
+
+The short answer
+
+Eight bytes at the front of the account say what it is — and they say it is something else
+
+What you see: AnchorError caused by account: position. Error Code: AccountDiscriminatorMismatch. Error Number: 3002. The account name is Anchor's declaration, not a hint about which account was actually passed.
+
+The prefix is derived, not stored by hand: the first eight bytes are the beginning of sha256('account:' + TypeName) , written when the account was initialised.
+
+Four usual causes: the wrong account type passed, an account that was never initialised (all zeros), an account created outside Anchor, or a program upgrade that renamed or replaced the type.
+
+Nothing was read or written: the check runs before deserialization, so no state changed and the fee is the only cost.
+
+What the discriminator is
+
+Anchor's account types are Rust structs, and two structs can have identical layouts: same field count, same sizes, same order. Layout alone therefore cannot tell a Position from a Vault. Anchor solves that by writing a tag: the first eight bytes of sha256("account:Position") , stored as the first eight bytes of the account data when the account is created.
+
+Every generated instruction reads those eight bytes and compares them with the expected tag before it deserializes. A mismatch is a hard stop: the program does not attempt to interpret the rest of the data, which is what keeps a Vault from being read as a Position with plausible values.
+
+It is not the owner check. Ownership says which program may write the account; the discriminator says which type inside that program it is.
+
+It is not a checksum. It proves the type, not that the data is sane; a corrupted Position still has a valid tag.
+
+It is stable for a given name. Renaming the struct changes the tag, which is why a rename is a data migration and not a refactor.
+
+The four ways the wrong account arrives
+
+The client passed a different account type. A vault where a position was expected, or a config account where the per-user account was expected. This is common with clients that derive addresses from a seed list and get one seed wrong: the address is real, its type is not.
+
+The account was never initialised. Its data is zeroed, so the first eight bytes are zeros and match nothing. Anchor reports this as 3001 AccountDiscriminatorNotFound in some paths and 3002 in others, depending on whether the account is empty or merely wrong.
+
+The account was created outside Anchor. A hand-built account with the right size and fields but no tag fails at the first comparison. Layout compatibility without the prefix is not compatibility.
+
+The type changed under an existing deployment. A struct renamed, split or replaced leaves old accounts carrying the old tag; the new code expects a tag those accounts never had.
+
+What the account data starts with
+Reading
+Fix
+
+Eight bytes of a different known type
+Wrong account passed
+Compare the derived address with the one the program expects
+
+All zeros, length 0 or 8
+Account exists but was never initialised
+Initialise it, or create it in the same transaction
+
+Eight bytes of an old type name
+Account predates a rename
+Migrate the account, or keep the old type for old data
+
+A tag that is not eight bytes of hash
+Written by something other than Anchor
+Recreate the account through the program's init path
+
+Right tag, wrong length
+Type matches, data truncated
+Check the account size against the struct's space
+
+Reading the first eight bytes yourself
+
+An explorer shows account data as base64 or as a byte array, and the first eight bytes are the tag. Take them and compare with the type you expect: the value is the leading eight bytes of the SHA-256 of account: followed by the struct name, which you can compute for any candidate type in a few lines.
+
+Open the account in an explorer and read the first eight bytes of the data field.
+
+Compute the tag for each candidate type name: sha256("account:Position").slice(0, 8) .
+
+Match the bytes you read with the type they belong to; the name that matches is what the instruction actually received.
+
+Compare the account's address with the address the program derives for the name it wanted, and the difference is the bug.
+
+A raw struct without the #[account] macro has no discriminator, so a program that mixes both styles has accounts of two kinds with the same owner. That mixture is legitimate but makes 3002 far more likely during development.
+
+Fixing it without a migration
+
+Most 3002s are a client bug and need nothing on chain. The account the instruction wanted is derivable, and the account it got is derivable too, so the fix is to compare the two derivations and correct the seeds.
+
+Check the seed order in the client against the program's declaration; a swapped pair of seeds derives a real account of another type.
+
+Check the program id used for the derivation; the same seeds under a different deploy give a different account.
+
+Check the instruction's account order in a hand-built message; one misplaced account shifts every later one, and the error names the declaration that received the wrong thing.
+
+Initialise before reading: a read that runs before the create instruction in the same transaction sees an account that does not exist yet.
+
+When the type really did change
+
+A rename is a data change. If the program renames Position to UserPosition, every existing account keeps the old tag and the new code rejects them all. Anchor offers a way out — a discriminator override, or an explicit version field in the account — but each one means the program now reads data written by an older version of itself, which is a compatibility promise someone has to keep.
+
+For a program that is still in development, the cheapest migration is to close and recreate the accounts, because nothing valuable depends on them. For a deployed program holding user state, the migration is a separate instruction with its own tests, and the old tag has to be accepted until every account has moved.
+
+Never patch a live account's discriminator by hand. The tag is what makes deserialization safe; rewriting it tells the program to read one type's bytes as another's, and the resulting state can be worse than a failed transaction.
+
+What this error does not tell you
+
+It says nothing about the token, the pool or the amount. A program returning 3002 is protecting itself from reading the wrong data, and the protection working is a good outcome — the transaction failed closed, with no partial write.
+
+Fix AnchorError 3002 in four steps
+
+Read the account's tag, name the type it actually is, and compare the address you passed with the one the instruction derives.
+
+Read the first eight bytes. Open the account the error names in an explorer and take the first eight bytes of its data. Those bytes identify the account's type; all zeros mean it was never initialised.
+
+Compute the tag for the expected type. Hash 'account:' plus the struct name and keep the leading eight bytes. If the bytes differ, the instruction received a different type than it declared.
+
+Compare the two derivations. Derive the address the program wanted with the declared seeds, in order, under the deployed program id, and compare it with the account that was passed. A seed order or program id difference explains most cases.
+
+Initialise or migrate deliberately. If the account exists but is empty, create it through the program's init path first. If the type name changed in a deployed program, write a migration rather than rewriting the tag by hand.
+
+Check it free in AutoCat
+
+Every figure these tools print comes from free public data, with the source named and the limits stated. No wallet, no sign-up, nothing to install.
+
+Glossary Account layout, discriminator and PDA defined, with what each one guarantees about account data.
+
+Pre-trade 8-point gate The account-level checks worth running before a program reads state on your behalf.
+
+RugCheck panel Owner, authority and decimals, so an account-type failure is not mistaken for a token being unsafe.
+
+Guides Longer methods for reading accounts and instructions directly from public data.
+
+Open the free 176-tool terminal ($0) →
+Live token scans →
+30 commands in Telegram ↗
+
+autocat · free terminal · what it checks
+
+wallet connection not asked
+
+account / sign-up not asked
+
+contract risk RugCheck score + flags
+
+bundle and sniper wallets bundle X-ray + funding trace
+
+pool depth at your size depth ladder + slippage
+
+execution inside AutoCat none — read only
+
+⚡ Fast Trade & Snipe
+
+The error is fixed. The next move is on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+3002: questions people ask
+
+What is a discriminator in an Anchor account? An eight-byte tag at the start of an account's data, derived from the account type's name, that tells the program which struct the bytes represent. Anchor writes it when the account is initialised and checks it before deserializing, so two structs with identical layouts can never be confused for one another.
+
+Why does AnchorError 3002 appear for an account that exists? Because existing is not the same as being the right type. The account is owned by the program and holds data, but its first eight bytes belong to a different type — often because the client derived an address with the wrong seed order, and the address it derived is a real account of another kind.
+
+What is the difference between 3002 and 3012? 3002 is AccountDiscriminatorMismatch: the account exists with the wrong type tag. 3012 is AccountNotInitialized: the account does not exist, or its data carries no tag yet. The first is a wrong account, the second is a missing one, and the fix differs accordingly.
+
+Does a program upgrade keep old accounts readable? Not automatically. A renamed or replaced account type has a new tag, and accounts written under the old name keep the old one, so the new code rejects them. Programs that upgrade in place usually keep an explicit version field or accept the old discriminator until every account has been migrated.
+
+Run the free check →
+All 120 errors →
+
+Read next
+
+IAD · InvalidAccountData What InvalidAccountData and "failed to deserialize account" mean on Solana, how to read the owner, the length and the discriminator, and the mismatch that fixes it.
+
+3012 · AccountNotInitialized (3012) InstructionError AccountNotInitialized explained: the token account or state account the instruction needs was never created, or the wrong account was passed.
+
+Owner · AccountOwnedByWrongProgram Why Solana returns AccountOwnedByWrongProgram when a Token account meets a Token-2022 instruction (or the reverse), how to read a mint's owner, and what to do.
+
+All 120 errors One page per message, with the fix and what it cannot tell you
+
+The glossary defines the terms these errors use, the guides go deeper on the methods, and the token scans apply the checks to 289 live tokens.
+
+All 120 errors, A–Z
+
+0x1 Custom program error 0x1
+6001 Slippage tolerance exceeded
+Blockhash Blockhash not found / expired
+3012 AccountNotInitialized (3012)
+Owner AccountOwnedByWrongProgram
+CU Compute budget exceeded
+Rent Insufficient lamports for rent
+1232 B Transaction too large
+17 Account is frozen
+429 429 Too Many Requests
+SIM Transaction simulation failed
+TANF TokenAccountNotFoundError
+IAD InvalidAccountData
+PFC Program failed to complete
+NRC No record of a prior credit
+NCF Transaction not confirmed
+SVF Signature verification failed
+ALT Address lookup table not found
+IPI IncorrectProgramId
+2006 AnchorError 2006 ConstraintSeeds
+WS WalletSignTransactionError
+STE SendTransactionError
+2000 AnchorError 2000 ConstraintMut
+2002 AnchorError 2002 ConstraintSigner
+3002 AnchorError 3002 DiscriminatorMismatch
+JITO Jito bundle not landed
+FEE Insufficient funds for fee
+0x0 Account already in use
+WNC WalletNotConnectedError
+504 RPC 504 Gateway Timeout
+IID InvalidInstructionData
+MRS MissingRequiredSignature
+NEAK NotEnoughAccountKeys
+UNB UnbalancedInstruction
+ABF AccountBorrowFailed
+ISD InvalidSeeds
+T22N NonTransferable
+T22F TransferFee
+T22H TransferHook
+MINT MintMismatch
+PUMP pump.fun failed
+JUP No route
+NET Network request failed
+BEHIND Node is behind
+403 403 Forbidden
+NONCE Nonce used
+WNR WalletNotReadyError
+2019 ConstraintSpace
+CPI Call depth
+PRIV PrivilegeEscalation
+0x1770 Custom program error 6000
+3003 AccountDidNotDeserialize (3003)
+0x4 Token OwnerMismatch (0x4)
+PRG ProgramAccountNotFound
+SIGN unknown signer
+Processed Already processed
+101 InstructionFallbackNotFound
+Arith Arithmetic overflow
+Reentry Reentrancy not allowed
+NotExec Account not executable
+-32601 Method not found
+-32602 Invalid params
+-32004 Block not available
+-32015 Unsupported transaction version
+-32011 Transaction history not available
+Sanitize Transaction failed to sanitize
+MLA Loaded accounts data cap exceeded
+2003 AnchorError 2003 ConstraintRaw
+-32603 Internal error (-32603)
+EADM ExternalAccountDataModified
+btoa btoa: characters outside Latin1
+JSON Unexpected token '<' in JSON
+JWT jwt malformed / invalid signature
+base58 Non-base58 character
+%PDF PDF header not found
+cron Invalid cron field / bad minute
+fetch TypeError: Failed to fetch
+module Module not found: Can't resolve
+hydrate Hydration failed: UI does not match
+EADDRINUSE EADDRINUSE: address already in use
+JSON.parse Unexpected end of JSON input
+Conn refused net::ERR_CONNECTION_REFUSED
+CORS No Access-Control-Allow-Origin
+RangeError Maximum call stack size exceeded
+TypeError Cannot read properties of undefined
+ENOENT ENOENT: no such file or directory
+Invalid Date RangeError: Invalid time value
+OpenSSL 3 error:0308010C:digital envelope routines
+Heap OOM JavaScript heap out of memory
+ChunkLoad ChunkLoadError: Loading chunk failed
+ERR_MODULE_NOT_FOUND Cannot find module (ESM)
+ECONNRESET read ECONNRESET / socket hang up
+ETIMEDOUT connect ETIMEDOUT
+413 413 Payload / Content Too Large
+405 405 Method Not Allowed
+window ReferenceError: window is not defined
+const Assignment to constant variable
+AbortError DOMException: The operation was aborted
+Unexpected string Unexpected string in JSON at position
+ERR_CERT_DATE_INVALID net::ERR_CERT_DATE_INVALID
+ENOEXEC Exec format error
+ENOTDIR Not a directory
+EROFS Read-only file system
+EXDEV Invalid cross-device link
+EADDRNOTAVAIL Cannot assign requested address
+ENETUNREACH Network is unreachable
+SQLITE_BUSY database is locked
+ENOSPC No space left on device
+EPIPE Broken pipe
+EMFILE Too many open files
+EEXIST File exists
+EACCES Permission denied
+ESRCH No such process
+EFBIG File too large
+ESPIPE Illegal seek
+ENAMETOOLONG File name too long
+UnicodeDecodeError codec can't decode byte
+KeyError KeyError: the key is not there
+UNIQUE UNIQUE constraint failed
+431 Request Header Fields Too Large
+
+Not financial advice. This page explains an error message and reads free public data. It is not a recommendation to buy, sell or hold anything, and no explanation here can see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Error text and fee figures were checked on 12 December 2026; confirm the program id and the amounts in your own transaction. See Terms and Privacy .
+
+---
 ## A Jito bundle that never landed — expired, underpaid or rejected
 
 URL: https://autocatsol.com/errors/jito-bundle-not-landed
@@ -99002,847 +99686,6 @@ Why token amounts drift in JavaScript JavaScript · Numbers
 Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
 
 How a Solana priority fee is calculated Solana · Fees
-
-Reading Retry-After: seconds or a date HTTP · Rate limits
-
-502 vs 504: which side failed HTTP · Gateways
-
-Why Excel garbles a UTF-8 CSV CSV · Encoding
-
-Why ^ and ~ split only at 0.0.z npm · SemVer
-
-Batching Solana reads without a 429 Solana · JSON-RPC
-
-Cron: */5 vs 5 in the minute field cron · scheduling
-
-401 vs 403 in an API HTTP · Auth
-
-JSON.stringify: undefined vs null vs NaN JavaScript · JSON
-
-curl -d makes the request a POST curl · HTTP
-
-Greedy .* vs lazy .*? Regex · quantifiers
-
-Who receives the Solana priority fee Solana · Fees
-
-Why Solana addresses have no checksum Solana · Base58
-
-Why token account rent is now 754,475 lamports Solana · Rent
-
-How a SetAuthority signature drains a wallet Solana · Wallet safety
-
-Run a Solana MCP server with one Deno URL Solana · MCP
-
-Why a v0 transaction needs an address lookup table Solana · transactions
-
-Why a blockhash expires after about a minute Solana · transactions
-
-Processed, confirmed and finalized, compared Solana · RPC
-
-How an associated token account is derived Solana · accounts
-
-Why a Token-2022 balance shows but the swap fails Solana · Token-2022
-
-Jito tip and priority fee, compared Solana · fees
-
-Why a simulation disagrees with the chain Solana · simulation
-
-Why getProgramAccounts is so large, and the fix Solana · RPC
-
-Why alg:none passes a naive verifier Security · JWT
-
-Why a six-field cron expression misfires Scheduling · cron
-
-Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
-
-Why a comma or quote breaks a CSV import Data · CSV
-
-Why btoa() throws, and how to encode UTF-8 Browser · encoding
-
-Why random UUID primary keys slow inserts Data · identifiers
-
-Why a 304 carries no body HTTP · caching
-
-Why getTransaction returns null for a confirmed signature Solana · RPC
-
-How to read the number in an InstructionError Solana · errors
-
-Why one call misses a wallet's Token-2022 accounts Solana · tokens
-
-Why the nonce advance has to be instruction zero Solana · nonce
-
-Why a batch of accounts stops at 100 Solana · RPC
-
-Why a mint's balance is not its supply Solana · accounts
-
-Why token amounts are integers with decimals Solana · tokens
-
-Why a date-only string parses as UTC JavaScript · dates
-
-Why COUNT(column) skips rows SQL · NULL
-
-Why unquoted variables split and expand globs Shell · quoting
-
-Why rebase rewrites hashes and merge does not Git · history
-
-Why sort() orders numbers as strings JavaScript · arrays
-
-Why await in forEach does not wait JavaScript · async
-
-Why toFixed rounds 1.005 down JavaScript · numbers
-
-Why a /g regex remembers lastIndex JavaScript · regex
-
-Where supply and decimals live in an 82-byte mint Solana · account layout
-
-Paging getSignaturesForAddress with before and until Solana · RPC
-
-base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
-
-Mapping an account index through address table lookups Solana · transactions
-
-The 12 bytes of a System transfer Solana · instructions
-
-How many Korean characters fit in a memo Solana · instructions
-
-Why getSlot runs ahead of getBlockHeight Solana · slots
-
-Why getBlockTime answers null or -32007 Solana · blocks
-
-Why a Token-2022 account is not 165 bytes Solana · Token-2022
-
-Reading epoch progress from getEpochInfo Solana · epochs
-
-Why Object.keys puts integers first JavaScript · objects
-
-What Promise.all does when one promise fails JavaScript · promises
-
-structuredClone against a JSON round trip JavaScript · copying
-
-When a dict read inserts a key Python · dictionaries
-
-Where NULLs sort, and why engines differ SQL · sorting
-
-Why LIMIT without ORDER BY picks a new row SQL · queries
-
-Why a 301 or 302 turns a POST into a GET HTTP · redirects
-
-Why a streamed response has no Content-Length HTTP · responses
-
-Where a commit on a detached HEAD goes Git · history
-
-Why set -e does not stop the script Shell · scripts
-
-Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
-
-The 5,000 lamports nobody sets and everybody pays Solana · Fees
-
-The three header bytes and the order they impose Solana · transactions
-
-The 165 bytes of a token account, field by field Solana · account layout
-
-Transfer takes three accounts, TransferChecked four Solana · tokens
-
-The eight bytes that name an Anchor instruction Solana · Anchor
-
-Why the leader schedule is 432,000 entries long Solana · epochs
-
-Why the fee sample is mostly zero, and what to do with it Solana · Fees
-
-Version 1: the fee moved into the message Solana · transactions
-
-238 of 523 failed: a block's failure census Solana · failures
-
-readFile takes the whole file, a stream does not Node · files
-
-fetch has no timeout until you give it one Node · HTTP
-
-A default is evaluated once, at def time Python · functions
-
-[ is a command; [[ is syntax Shell · tests
-
--s hides, -S shows, -f fails curl · HTTP
-
-revert adds a commit; reset moves the branch Git · history
-
-One order, three items, three times the total SQL · joins
-
-Microtasks run before the timer, all of them Node · event loop
-
-Nested quantifiers backtrack exponentially Regex · performance
-
-UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
-
-readFile on a directory: EISDIR, and no path in the error Node · file system
-
-kill -QUIT on a background job: delivered, then discarded bash · signals
-
-timeout returns 124, but 137 when the signal was KILL Linux · exit codes
-
-206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
-
-E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
-
-at(-1) reads the last item; [-1] reads a property JavaScript · arrays
-
-cherry-pick copies the change into a new commit Git · history
-
-NOT IN over a NULL returns nothing, not everything SQL · NULL
-
-round(2.5) is 2: Python rounds half to even Python · numbers
-
-A directory needs the x bit to walk through it Linux · permissions
-
-A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
-
-alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
-
-join appends every segment; resolve restarts at the last absolute one Node · paths
-
-The loop on the right of a pipe runs in its own subshell bash · pipelines
-
-HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
-
-An open read transaction blocks the checkpoint, not the writer SQLite · WAL
-
-The size is checked on every step; deleting changes it Python · dicts
-
-ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
-
-From the directory the link is in, never the one you typed it in Linux · file system
-
-WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
-
-freeze() locks one object, and the objects inside it stay open JavaScript · objects
-
-require() reads a file once and hands out the same exports forever Node.js · modules
-
-a[:], list(a) and copy.copy all share the inner lists Python · lists
-
-An empty array is not an error, but one element of it is Bash · arrays
-
-A plain stash saves tracked changes only, unless you pass -u Git · stash
-
-NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
-
-The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
-
-The hard link is another name for the file; the symlink is only a path Linux · files
-
-false means the buffer is full, not that the write failed Node.js · streams
-
-CPython caches -5 to 256, and folds literals inside one code object Python · integers
-
-All one hundred thirty, on the Q&A hub One page per question
-
-⚡ Fast Trade & Snipe
-
-Read the answer, then trade it on the desk you already use.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
-
----
-## Why does Excel garble a UTF-8 CSV that has no BOM?
-
-URL: https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv
-Description: Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.
-
-Q&A · CSV · Encoding
-
-Why does Excel garble a UTF-8 CSV that has no BOM?
-
-Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
-
-The file is valid UTF-8 and Excel still shows a wall of hanja. Nothing is broken in the text: the mark that tells Excel which decoder to use is missing, and Excel falls back to the code page of the operating system — CP949 on Korean Windows. Adding the three bytes fixes the double-click. It also puts an invisible character into the first cell of every file, which is why the same file that reads perfectly in Excel makes a script fail on a header called name .
-
-The short answer
-
-Why Excel garbles a UTF-8 CSV
-
-Excel needs the mark, not the encoding. A CSV that is valid UTF-8 opens as mojibake in Excel because Excel falls back to the system ANSI code page unless the file begins with the three bytes EF BB BF ; Microsoft's own support page says a UTF-8 CSV opens normally when it was saved with the BOM.
-
-The mark becomes part of the first cell. Measured in the same file, the first header is "\uFEFFname" and not "name" — charCodeAt(0) is 65279 — so a parser that compares headers without stripping it rejects a file Excel reads correctly.
-
-One file cannot suit both readers. Write the BOM for a human who will double-click the file in Excel, strip it on the way back in, and never add it to JSON, where RFC 8259 forbids an implementation to emit one.
-
-What the bytes actually are
-
-A BOM is not a character in the cell; it is a signature at the start of the stream. The measurement that matters is the hex, because the failure is always a byte-level disagreement:
-
-'한글' as UTF-8 ED 95 9C EA B8 80 (6 bytes)
-the BOM itself EF BB BF (3 bytes)
-BOM + 'name' EF BB BF 6E 61 6D 65 (7 bytes)
-'name' without it 6E 61 6D 65 (4 bytes)
-
-Buffer.from('\uFEFFname').toString('utf8').charCodeAt(0) // 65279 = 0xFEFF
-Buffer.byteLength('name,qty\n사과,3\n') // 18
-Buffer.byteLength('\uFEFFname,qty\n사과,3\n') // 21
-
-The character U+FEFF is ZERO WIDTH NO-BREAK SPACE, and since Unicode 3.2 it is deprecated as a character precisely because the only legitimate use left is this signature. ED 95 9C is 한, EA B8 80 is 글: six bytes for two characters, which is the fact that makes the whole problem visible.
-
-The same six bytes read three ways
-
-UTF-8 is not self-describing. The decoder has to be told, and whoever decodes with the wrong table produces valid output that means something else:
-
-Bytes
-Decoder
-Result
-
-ED 95 9C EA B8 80
-UTF-8
-한글
-
-ED 95 9C EA B8 80
-euc-kr / CP949
-\uFFFD\u0095\u009C湲\u0080
-
-C7 D1 B1 DB (한글 in CP949)
-UTF-8
-\uFFFD\uD1B1\uFFFD
-
-C7 D1 B1 DB
-euc-kr / CP949
-한글
-
-EF BB BF + ED 95 9C EA B8 80
-UTF-8 with BOM handling
-한글
-
-EF BB BF + ED 95 9C EA B8 80
-UTF-8, BOM kept
-\uFEFF한글
-
-The third row is what a Korean user sees in Excel: the CP949 bytes of 한글 handed to a UTF-8 reader become replacement characters, and the two bytes that do happen to form a valid sequence become a random CJK character. The second row is the reverse — UTF-8 bytes read as CP949 — and it is the one that produces the family of hanja that people describe as "Chinese text" in their spreadsheet.
-
-Why Excel picks the code page
-
-Excel's CSV import is not a charset-aware parser. When a file does not declare itself, it decodes the bytes with the ANSI code page of the Windows installation — CP949 in Korean, CP932 in Japanese, CP936 in Simplified Chinese, CP950 in Traditional Chinese, CP1252 on most Western installs — and it does not guess from the content. A BOM is the one declaration it honours on a double-click.
-
-Microsoft's support page puts it plainly: a CSV encoded with UTF-8 opens normally if it was saved with the BOM; otherwise open it through Data → From Text/CSV or Power Query and pick 65001: Unicode (UTF-8) as the origin. The other route is Excel's own Save As list, which offers CSV and CSV UTF-8 — the first writes the code page, the second writes the mark.
-
-The header that quietly changes
-
-Now the part that costs an afternoon. With the BOM in place Excel is happy, and a naive parser is not:
-
-const csv = "\uFEFFname,qty\n사과,3\n";
-const header = csv.split("\n")[0].split(",");
-header // [ '\uFEFFname', 'qty' ]
-header[0] === "name" // false
-header[0].charCodeAt(0) // 65279
-
-csv.replace(/^\uFEFF/, "") // strip it once, at the front only
-
-new TextDecoder("utf-8").decode(buf) // BOM stripped by default
-new TextDecoder("utf-8", { ignoreBOM: true }).decode(buf) // BOM kept
-
-Two decoders in the same runtime disagree about what to do with the mark: TextDecoder removes it unless you ask it not to, while string indexing, split and every === comparison keep it. A file can therefore be "fine" in one code path and broken in another, which is exactly the report you get from a user: "it works on my machine".
-
-Writing it, and stripping it
-
-// node: write the BOM once, at the very start
-fs.writeFileSync("out.csv", Buffer.concat([
-Buffer.from([0xEF, 0xBB, 0xBF]),
-Buffer.from(csvBody, "utf8")
-]));
-
-// python
-open("out.csv", "w", encoding="utf-8-sig", newline="").write(body)
-pd.read_csv("out.csv", encoding="utf-8-sig")
-
-// php: echo the mark before anything else, and nothing before it
-echo "\xEF\xBB\xBF";
-
-// reading: strip once, then parse
-const text = raw.replace(/^\uFEFF/, "");
-
-The mark has to be the first byte of the file. A blank line, a sep=, hint line or a byte-order mark written after the header all defeat the detection — and in PHP a BOM emitted before <?php produces "headers already sent" on every response in the file.
-
-Where a BOM must not go
-
-JSON. RFC 8259 says implementations MUST NOT add a BOM to a JSON text; a parser may ignore one at the start, but generators should never write it and many parsers refuse it.
-
-An HTTP body that already declares its charset. Content-Type: text/csv; charset=utf-8 is the declaration; a BOM on top is redundant bytes that some clients will keep as part of the first field.
-
-Concatenated files. The mark goes at the start of the file, so an implementation that concatenates two BOM-prefixed CSVs produces a stray U+FEFF in the middle of the data.
-
-Anything parsed by a strict header comparison. Which is most CSVs a script reads: strip the mark in one place, at the boundary, and not in five places downstream.
-
-What the fix does not fix
-
-Excel will now decode Korean correctly and can still get the rest wrong: a locale that expects a comma decimal separator, dates it re-interprets in the local format, long digit strings it turns into 1.23E+17 , and a field that begins with = and becomes a formula. The BOM answers exactly one question — which decoder — and the answers to the others live in the file's shape and in how the user opens it.
-
-The free tool that does this
-
-Read the CSV in the browser Paste a CSV and see the rows as JSON without the file leaving the tab — useful for checking whether the first header is what you think it is.
-Quotes, commas and newlines in CSV The escaping rules the BOM discussion never reaches: when a field needs quotes, how a quote inside one is written, and what a header row may contain.
-The other invisible character Percent-encoding and the plus sign cause the same class of bug one layer up: a value that is valid in two notations and a receiver that expects one.
-
-Questions that follow this one
-
-Does a BOM break pandas, Google Sheets or LibreOffice?
-Not if they are told to expect it: pandas takes encoding="utf-8-sig" and strips it, Google Sheets detects it on import, LibreOffice asks for the charset and then handles the mark. What breaks is code that assumes the first cell begins with the first header character.
-
-Why does the first column look empty or shifted?
-Because the BOM is in front of the first header name, so a lookup for "name" misses and whatever code indexes columns by name falls back to a default — often an empty field. The column is not empty; its name is a different string than the one being searched for.
-
-Is EF BB BF part of the text?
-It is not a character you can see, and since Unicode 3.2 U+FEFF is deprecated for any use other than a signature at the start of a stream. A decoder is entitled to remove it, and a string comparison is not — which is why the two disagree.
-
-Should I always add a BOM to CSV downloads?
-Only when the file is meant to be opened by a person in Excel, or when the audience is known to be on Windows in a CJK locale. For an API response or a file another program consumes, the charset belongs in the Content-Type and the bytes should be plain UTF-8 so that no consumer has to know about the mark.
-
-Does the BOM fix the file for Excel on a Mac?
-Modern Excel for Mac reads a BOM-prefixed UTF-8 CSV correctly, and older versions did not read it reliably in either form. The mark is the best available answer, not a guarantee across every version that has shipped.
-
-What about UTF-16 CSV?
-UTF-16 needs its BOM to be readable at all, and Excel does open it — but the plain comma-separated form arrives as one column in some versions, and every other tool that reads the file has to know the encoding. UTF-8 with a mark is the interoperable choice.
-
-The other answers
-
-Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
-
-JWT: why decoding is not verifying Auth · JWT
-
-Cron: why day-of-month OR day-of-week cron · scheduling
-
-Check a Solana mint authority with no wallet Solana · authorities
-
-40 bundled wallets vs real buyers Solana · launch forensics
-
-Why a JWT is Base64URL, never Base64 Encoding · JWT
-
-Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
-
-Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
-
-A live freeze authority, and what it can do Solana · authorities
-
-The Token-2022 transfer fee, priced Solana · Token-2022
-
-Why a JWT expires the moment it is issued JWT · NumericDate
-
-Why token amounts drift in JavaScript JavaScript · Numbers
-
-Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
-
-How a Solana priority fee is calculated Solana · Fees
-
-Why %20 and + break a signed URL URL · Encoding
-
-Reading Retry-After: seconds or a date HTTP · Rate limits
-
-502 vs 504: which side failed HTTP · Gateways
-
-Why ^ and ~ split only at 0.0.z npm · SemVer
-
-Batching Solana reads without a 429 Solana · JSON-RPC
-
-Cron: */5 vs 5 in the minute field cron · scheduling
-
-401 vs 403 in an API HTTP · Auth
-
-JSON.stringify: undefined vs null vs NaN JavaScript · JSON
-
-curl -d makes the request a POST curl · HTTP
-
-Greedy .* vs lazy .*? Regex · quantifiers
-
-Who receives the Solana priority fee Solana · Fees
-
-Why Solana addresses have no checksum Solana · Base58
-
-Why token account rent is now 754,475 lamports Solana · Rent
-
-How a SetAuthority signature drains a wallet Solana · Wallet safety
-
-Run a Solana MCP server with one Deno URL Solana · MCP
-
-Why a v0 transaction needs an address lookup table Solana · transactions
-
-Why a blockhash expires after about a minute Solana · transactions
-
-Processed, confirmed and finalized, compared Solana · RPC
-
-How an associated token account is derived Solana · accounts
-
-Why a Token-2022 balance shows but the swap fails Solana · Token-2022
-
-Jito tip and priority fee, compared Solana · fees
-
-Why a simulation disagrees with the chain Solana · simulation
-
-Why getProgramAccounts is so large, and the fix Solana · RPC
-
-Why alg:none passes a naive verifier Security · JWT
-
-Why a six-field cron expression misfires Scheduling · cron
-
-Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
-
-Why a comma or quote breaks a CSV import Data · CSV
-
-Why btoa() throws, and how to encode UTF-8 Browser · encoding
-
-Why random UUID primary keys slow inserts Data · identifiers
-
-Why a 304 carries no body HTTP · caching
-
-Why getTransaction returns null for a confirmed signature Solana · RPC
-
-How to read the number in an InstructionError Solana · errors
-
-Why one call misses a wallet's Token-2022 accounts Solana · tokens
-
-Why the nonce advance has to be instruction zero Solana · nonce
-
-Why a batch of accounts stops at 100 Solana · RPC
-
-Why a mint's balance is not its supply Solana · accounts
-
-Why token amounts are integers with decimals Solana · tokens
-
-Why a date-only string parses as UTC JavaScript · dates
-
-Why COUNT(column) skips rows SQL · NULL
-
-Why unquoted variables split and expand globs Shell · quoting
-
-Why rebase rewrites hashes and merge does not Git · history
-
-Why sort() orders numbers as strings JavaScript · arrays
-
-Why await in forEach does not wait JavaScript · async
-
-Why toFixed rounds 1.005 down JavaScript · numbers
-
-Why a /g regex remembers lastIndex JavaScript · regex
-
-Where supply and decimals live in an 82-byte mint Solana · account layout
-
-Paging getSignaturesForAddress with before and until Solana · RPC
-
-base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
-
-Mapping an account index through address table lookups Solana · transactions
-
-The 12 bytes of a System transfer Solana · instructions
-
-How many Korean characters fit in a memo Solana · instructions
-
-Why getSlot runs ahead of getBlockHeight Solana · slots
-
-Why getBlockTime answers null or -32007 Solana · blocks
-
-Why a Token-2022 account is not 165 bytes Solana · Token-2022
-
-Reading epoch progress from getEpochInfo Solana · epochs
-
-Why Object.keys puts integers first JavaScript · objects
-
-What Promise.all does when one promise fails JavaScript · promises
-
-structuredClone against a JSON round trip JavaScript · copying
-
-When a dict read inserts a key Python · dictionaries
-
-Where NULLs sort, and why engines differ SQL · sorting
-
-Why LIMIT without ORDER BY picks a new row SQL · queries
-
-Why a 301 or 302 turns a POST into a GET HTTP · redirects
-
-Why a streamed response has no Content-Length HTTP · responses
-
-Where a commit on a detached HEAD goes Git · history
-
-Why set -e does not stop the script Shell · scripts
-
-Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
-
-The 5,000 lamports nobody sets and everybody pays Solana · Fees
-
-The three header bytes and the order they impose Solana · transactions
-
-The 165 bytes of a token account, field by field Solana · account layout
-
-Transfer takes three accounts, TransferChecked four Solana · tokens
-
-The eight bytes that name an Anchor instruction Solana · Anchor
-
-Why the leader schedule is 432,000 entries long Solana · epochs
-
-Why the fee sample is mostly zero, and what to do with it Solana · Fees
-
-Version 1: the fee moved into the message Solana · transactions
-
-238 of 523 failed: a block's failure census Solana · failures
-
-readFile takes the whole file, a stream does not Node · files
-
-fetch has no timeout until you give it one Node · HTTP
-
-A default is evaluated once, at def time Python · functions
-
-[ is a command; [[ is syntax Shell · tests
-
--s hides, -S shows, -f fails curl · HTTP
-
-revert adds a commit; reset moves the branch Git · history
-
-One order, three items, three times the total SQL · joins
-
-Microtasks run before the timer, all of them Node · event loop
-
-Nested quantifiers backtrack exponentially Regex · performance
-
-UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
-
-readFile on a directory: EISDIR, and no path in the error Node · file system
-
-kill -QUIT on a background job: delivered, then discarded bash · signals
-
-timeout returns 124, but 137 when the signal was KILL Linux · exit codes
-
-206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
-
-E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
-
-at(-1) reads the last item; [-1] reads a property JavaScript · arrays
-
-cherry-pick copies the change into a new commit Git · history
-
-NOT IN over a NULL returns nothing, not everything SQL · NULL
-
-round(2.5) is 2: Python rounds half to even Python · numbers
-
-A directory needs the x bit to walk through it Linux · permissions
-
-A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
-
-alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
-
-join appends every segment; resolve restarts at the last absolute one Node · paths
-
-The loop on the right of a pipe runs in its own subshell bash · pipelines
-
-HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
-
-An open read transaction blocks the checkpoint, not the writer SQLite · WAL
-
-The size is checked on every step; deleting changes it Python · dicts
-
-ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
-
-From the directory the link is in, never the one you typed it in Linux · file system
-
-WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
-
-freeze() locks one object, and the objects inside it stay open JavaScript · objects
-
-require() reads a file once and hands out the same exports forever Node.js · modules
-
-a[:], list(a) and copy.copy all share the inner lists Python · lists
-
-An empty array is not an error, but one element of it is Bash · arrays
-
-A plain stash saves tracked changes only, unless you pass -u Git · stash
-
-NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
-
-The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
-
-The hard link is another name for the file; the symlink is only a path Linux · files
-
-false means the buffer is full, not that the write failed Node.js · streams
-
-CPython caches -5 to 256, and folds literals inside one code object Python · integers
-
-All one hundred thirty, on the Q&A hub One page per question
-
-⚡ Fast Trade & Snipe
-
-Read the answer, then trade it on the desk you already use.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
-
----
-## Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?
-
-URL: https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid
-Description: A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.
-
-Q&A · Randomness · UUID
-
-Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?
-
-Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
-
-A version 4 UUID is 122 random bits in a fixed costume, and every question about it is really a question about where those bits came from. Math.random() gives you a fast generator whose state can be worked out from its output; crypto.randomUUID() asks the operating system for bytes. The strings look identical, which is the whole difficulty.
-
-The short answer
-
-Math.random() UUIDs vs crypto.randomUUID()
-
-A v4 UUID is 122 random bits. 128 bits with six fixed: four for the version, two for the variant. The other 122 are supposed to come from a cryptographic random source.
-
-Math.random() is not one. It is a fast PRNG — V8 uses xorshift128+ — whose state can be recovered from a handful of outputs, so the UUIDs it makes are predictable, not merely unlikely to collide.
-
-crypto.randomUUID() is the one right call. It fills 16 bytes from the operating system, sets the version and variant bits, and returns the string. In a browser it exists only in a secure context.
-
-Which bits are actually random
-
-The shape is xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx . A string with a 4 in the thirteenth digit and one of 8 – b in the seventeenth is at least shaped like a v4; a generator that puts anything else there is not producing one, and no amount of length-checking will notice.
-
-Position
-Value
-What it is
-
-13th hex digit
-4
-the version — 4 bits fixed
-
-17th hex digit
-8 , 9 , a or b
-the variant, 10xx — 2 bits fixed
-
-the other 120 hex bits
-anything
-122 bits of randomness, in 30 hex digits
-
-The collision arithmetic, which is the easy part
-
-For any table a person will fill, the answer is no. A billion rows in a 122-bit space is a one-in-ten-quintillion event; the number becomes worth a glance past a trillion, where the birthday bound brings it to one in ten trillion. The comparison that matters is with the alternative: a 64-bit random id has 1.8 × 10^19 values and meets the same bound at a few billion rows, which is why 64-bit ids need a uniqueness check and 122-bit ones do not.
-
-2^122 // 5.3169e36 possible values
-P(collision) ~ n^2 / (2 * 2^122)
-
-n = 10^6 ids -> 1 in 10^25
-n = 10^9 ids -> 1 in 10^19
-n = 10^12 ids -> 1 in 10^13
-n = 10^15 ids -> 1 in 10^7
-
-What Math.random() actually gives you
-
-That function returns a string that passes every format check: version digit in place, variant correct, 36 characters. Nothing outside it can tell that the 122 bits behind those digits came from a generator with a 128-bit state and a predictable future.
-
-const hex = n => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-const naiveId = () => [hex(8), hex(4), '4' + hex(3),
-'89ab'[Math.floor(Math.random() * 4)] + hex(3), hex(12)].join('-');
-
-What crypto.randomUUID() does instead
-
-It asks the platform for 16 random bytes — getrandom(2) on Linux, BCryptGenRandom on Windows, SecRandomCopyBytes on Apple platforms — then sets the version nibble to 4 , the two variant bits to 10 , and formats the result. In a page it is crypto.randomUUID() , defined only in a secure context: on plain http:// it is undefined , as is crypto.subtle . It has shipped since Chrome 92, Firefox 95 and Safari 15.4, and in Node since 14.17.
-
-Because it cannot be seeded, it also cannot be made reproducible. A test that asserts a fixed UUID is testing the wrong thing; inject the id, or stub the function.
-
-const { randomUUID } = require('node:crypto');
-
-randomUUID()
-// '06f0145c-aaa7-439a-9dc5-c83b1d2ecec2' 13th digit 4, 17th digit 9
-
-Where randomUUID() is missing
-
-Older Node, or a page on http: build the bytes yourself with crypto.randomBytes(16) or crypto.getRandomValues(new Uint8Array(16)) — the second works in a non-secure context, which is why the polyfill still runs there — then set b[6] = (b[6] & 0x0f) | 0x40 and b[8] = (b[8] & 0x3f) | 0x80 and format the hex.
-
-A library: the uuid package's v4() uses the same CSPRNG and is the usual polyfill. Read what it falls back to: a version that quietly uses Math.random() in an old browser hands you the weak id without a warning.
-
-Never: a Math.random() fallback for anything a person can use to reach another person's data. A predictable session id or reset token is an account takeover, not a duplicate row.
-
-Not a UUID, but worth knowing: v7 and ULID put a millisecond timestamp in the leading bits, so they sort by creation time and index better — at the cost of publishing when each row was made.
-
-Checking the id you were handed
-
-Version and variant are two characters, and both are checks. If the thirteenth hex digit is not 4 , the string is not a v4; if the seventeenth is not one of 8 9 a b , it did not come from a compliant generator. Either is worth a look before the value goes into a UNIQUE column or a session table. The UUID & hash tool parses the string, names the version and variant and prints the bytes, and it will hash text or a file if you want to compare two ids by digest instead of by eye.
-
-The free tool that does this
-
-UUID & Hash Tool Generates UUIDs, reads the version and variant of one you paste, and hashes text or a file with SHA-1, SHA-256 or SHA-512.
-Base64 & URL Encoder / Decoder For the other half of an id problem: the bytes behind a token or a hash, both alphabets, without padding surprises.
-Why JSON.parse() corrupts 18-digit IDs The other way an identifier changes on the way through a JavaScript client, and why the fix belongs at the parse.
-
-Questions that follow this one
-
-How likely is a UUID v4 collision?
-For a trillion ids, about one in ten trillion; for a billion, about one in ten quintillion. The birthday bound is n²/(2·2^122), and it applies per shared space — two services that generate ids independently and merge their tables are drawing from the same 122 bits.
-
-Is Math.random() good enough for a temporary id?
-For a value nobody gains anything from guessing — a cache key, a DOM id, a scratch filename — it is fine and fast. For anything that grants access, can be guessed from a neighbouring value, or becomes a primary key you rely on, use the CSPRNG. The distinction is what the value protects, not how long it lives.
-
-Why is crypto.randomUUID undefined on my page?
-Secure context. It is exposed only on https and on localhost; on plain http the property is missing rather than failing when called. crypto.getRandomValues is available in both contexts, which is why a polyfill built on it still works where randomUUID does not.
-
-Are UUIDs sortable?
-Not v4: the bits are random by design, so inserts scatter across the index and each new id sorts somewhere random. v7 and ULID put a timestamp in the front, so they sort by creation time; the trade is that anyone holding one can read when the row was created.
-
-The other answers
-
-Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
-
-JWT: why decoding is not verifying Auth · JWT
-
-Cron: why day-of-month OR day-of-week cron · scheduling
-
-Check a Solana mint authority with no wallet Solana · authorities
-
-40 bundled wallets vs real buyers Solana · launch forensics
-
-Why a JWT is Base64URL, never Base64 Encoding · JWT
-
-Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
-
-A live freeze authority, and what it can do Solana · authorities
-
-The Token-2022 transfer fee, priced Solana · Token-2022
-
-Why a JWT expires the moment it is issued JWT · NumericDate
-
-Why token amounts drift in JavaScript JavaScript · Numbers
-
-Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
-
-How a Solana priority fee is calculated Solana · Fees
-
-Why %20 and + break a signed URL URL · Encoding
 
 Reading Retry-After: seconds or a date HTTP · Rate limits
 

@@ -7,7 +7,7 @@
    that writes it. The index is the sitemap: every <loc> in sitemap.xml,
    opened on disk (the same loc→file rule the sitemap tests use), with the
    page's own <title> as its label. That is the honest count of what the
-   box can find: 1,019 pages today, which is what the placeholder's
+   box can find: 1,022 pages today, which is what the placeholder's
    "1,000+" says.
 
    Why the sitemap and not a hand-written list: the site already decides

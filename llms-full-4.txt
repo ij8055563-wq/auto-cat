@@ -1,9 +1,850 @@
 # AutoCat — full text, part 4 of 4
 
-> Pages 892–1019 of 1019 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
+> Pages 893–1022 of 1022 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
 
 ---
 
+## Why does Excel garble a UTF-8 CSV that has no BOM?
+
+URL: https://autocatsol.com/qa/utf8-bom-excel-garbled-korean-csv
+Description: Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.
+
+Q&A · CSV · Encoding
+
+Why does Excel garble a UTF-8 CSV that has no BOM?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+The file is valid UTF-8 and Excel still shows a wall of hanja. Nothing is broken in the text: the mark that tells Excel which decoder to use is missing, and Excel falls back to the code page of the operating system — CP949 on Korean Windows. Adding the three bytes fixes the double-click. It also puts an invisible character into the first cell of every file, which is why the same file that reads perfectly in Excel makes a script fail on a header called name .
+
+The short answer
+
+Why Excel garbles a UTF-8 CSV
+
+Excel needs the mark, not the encoding. A CSV that is valid UTF-8 opens as mojibake in Excel because Excel falls back to the system ANSI code page unless the file begins with the three bytes EF BB BF ; Microsoft's own support page says a UTF-8 CSV opens normally when it was saved with the BOM.
+
+The mark becomes part of the first cell. Measured in the same file, the first header is "\uFEFFname" and not "name" — charCodeAt(0) is 65279 — so a parser that compares headers without stripping it rejects a file Excel reads correctly.
+
+One file cannot suit both readers. Write the BOM for a human who will double-click the file in Excel, strip it on the way back in, and never add it to JSON, where RFC 8259 forbids an implementation to emit one.
+
+What the bytes actually are
+
+A BOM is not a character in the cell; it is a signature at the start of the stream. The measurement that matters is the hex, because the failure is always a byte-level disagreement:
+
+'한글' as UTF-8 ED 95 9C EA B8 80 (6 bytes)
+the BOM itself EF BB BF (3 bytes)
+BOM + 'name' EF BB BF 6E 61 6D 65 (7 bytes)
+'name' without it 6E 61 6D 65 (4 bytes)
+
+Buffer.from('\uFEFFname').toString('utf8').charCodeAt(0) // 65279 = 0xFEFF
+Buffer.byteLength('name,qty\n사과,3\n') // 18
+Buffer.byteLength('\uFEFFname,qty\n사과,3\n') // 21
+
+The character U+FEFF is ZERO WIDTH NO-BREAK SPACE, and since Unicode 3.2 it is deprecated as a character precisely because the only legitimate use left is this signature. ED 95 9C is 한, EA B8 80 is 글: six bytes for two characters, which is the fact that makes the whole problem visible.
+
+The same six bytes read three ways
+
+UTF-8 is not self-describing. The decoder has to be told, and whoever decodes with the wrong table produces valid output that means something else:
+
+Bytes
+Decoder
+Result
+
+ED 95 9C EA B8 80
+UTF-8
+한글
+
+ED 95 9C EA B8 80
+euc-kr / CP949
+\uFFFD\u0095\u009C湲\u0080
+
+C7 D1 B1 DB (한글 in CP949)
+UTF-8
+\uFFFD\uD1B1\uFFFD
+
+C7 D1 B1 DB
+euc-kr / CP949
+한글
+
+EF BB BF + ED 95 9C EA B8 80
+UTF-8 with BOM handling
+한글
+
+EF BB BF + ED 95 9C EA B8 80
+UTF-8, BOM kept
+\uFEFF한글
+
+The third row is what a Korean user sees in Excel: the CP949 bytes of 한글 handed to a UTF-8 reader become replacement characters, and the two bytes that do happen to form a valid sequence become a random CJK character. The second row is the reverse — UTF-8 bytes read as CP949 — and it is the one that produces the family of hanja that people describe as "Chinese text" in their spreadsheet.
+
+Why Excel picks the code page
+
+Excel's CSV import is not a charset-aware parser. When a file does not declare itself, it decodes the bytes with the ANSI code page of the Windows installation — CP949 in Korean, CP932 in Japanese, CP936 in Simplified Chinese, CP950 in Traditional Chinese, CP1252 on most Western installs — and it does not guess from the content. A BOM is the one declaration it honours on a double-click.
+
+Microsoft's support page puts it plainly: a CSV encoded with UTF-8 opens normally if it was saved with the BOM; otherwise open it through Data → From Text/CSV or Power Query and pick 65001: Unicode (UTF-8) as the origin. The other route is Excel's own Save As list, which offers CSV and CSV UTF-8 — the first writes the code page, the second writes the mark.
+
+The header that quietly changes
+
+Now the part that costs an afternoon. With the BOM in place Excel is happy, and a naive parser is not:
+
+const csv = "\uFEFFname,qty\n사과,3\n";
+const header = csv.split("\n")[0].split(",");
+header // [ '\uFEFFname', 'qty' ]
+header[0] === "name" // false
+header[0].charCodeAt(0) // 65279
+
+csv.replace(/^\uFEFF/, "") // strip it once, at the front only
+
+new TextDecoder("utf-8").decode(buf) // BOM stripped by default
+new TextDecoder("utf-8", { ignoreBOM: true }).decode(buf) // BOM kept
+
+Two decoders in the same runtime disagree about what to do with the mark: TextDecoder removes it unless you ask it not to, while string indexing, split and every === comparison keep it. A file can therefore be "fine" in one code path and broken in another, which is exactly the report you get from a user: "it works on my machine".
+
+Writing it, and stripping it
+
+// node: write the BOM once, at the very start
+fs.writeFileSync("out.csv", Buffer.concat([
+Buffer.from([0xEF, 0xBB, 0xBF]),
+Buffer.from(csvBody, "utf8")
+]));
+
+// python
+open("out.csv", "w", encoding="utf-8-sig", newline="").write(body)
+pd.read_csv("out.csv", encoding="utf-8-sig")
+
+// php: echo the mark before anything else, and nothing before it
+echo "\xEF\xBB\xBF";
+
+// reading: strip once, then parse
+const text = raw.replace(/^\uFEFF/, "");
+
+The mark has to be the first byte of the file. A blank line, a sep=, hint line or a byte-order mark written after the header all defeat the detection — and in PHP a BOM emitted before <?php produces "headers already sent" on every response in the file.
+
+Where a BOM must not go
+
+JSON. RFC 8259 says implementations MUST NOT add a BOM to a JSON text; a parser may ignore one at the start, but generators should never write it and many parsers refuse it.
+
+An HTTP body that already declares its charset. Content-Type: text/csv; charset=utf-8 is the declaration; a BOM on top is redundant bytes that some clients will keep as part of the first field.
+
+Concatenated files. The mark goes at the start of the file, so an implementation that concatenates two BOM-prefixed CSVs produces a stray U+FEFF in the middle of the data.
+
+Anything parsed by a strict header comparison. Which is most CSVs a script reads: strip the mark in one place, at the boundary, and not in five places downstream.
+
+What the fix does not fix
+
+Excel will now decode Korean correctly and can still get the rest wrong: a locale that expects a comma decimal separator, dates it re-interprets in the local format, long digit strings it turns into 1.23E+17 , and a field that begins with = and becomes a formula. The BOM answers exactly one question — which decoder — and the answers to the others live in the file's shape and in how the user opens it.
+
+The free tool that does this
+
+Read the CSV in the browser Paste a CSV and see the rows as JSON without the file leaving the tab — useful for checking whether the first header is what you think it is.
+Quotes, commas and newlines in CSV The escaping rules the BOM discussion never reaches: when a field needs quotes, how a quote inside one is written, and what a header row may contain.
+The other invisible character Percent-encoding and the plus sign cause the same class of bug one layer up: a value that is valid in two notations and a receiver that expects one.
+
+Questions that follow this one
+
+Does a BOM break pandas, Google Sheets or LibreOffice?
+Not if they are told to expect it: pandas takes encoding="utf-8-sig" and strips it, Google Sheets detects it on import, LibreOffice asks for the charset and then handles the mark. What breaks is code that assumes the first cell begins with the first header character.
+
+Why does the first column look empty or shifted?
+Because the BOM is in front of the first header name, so a lookup for "name" misses and whatever code indexes columns by name falls back to a default — often an empty field. The column is not empty; its name is a different string than the one being searched for.
+
+Is EF BB BF part of the text?
+It is not a character you can see, and since Unicode 3.2 U+FEFF is deprecated for any use other than a signature at the start of a stream. A decoder is entitled to remove it, and a string comparison is not — which is why the two disagree.
+
+Should I always add a BOM to CSV downloads?
+Only when the file is meant to be opened by a person in Excel, or when the audience is known to be on Windows in a CJK locale. For an API response or a file another program consumes, the charset belongs in the Content-Type and the bytes should be plain UTF-8 so that no consumer has to know about the mark.
+
+Does the BOM fix the file for Excel on a Mac?
+Modern Excel for Mac reads a BOM-prefixed UTF-8 CSV correctly, and older versions did not read it reliably in either form. The mark is the best available answer, not a guarantee across every version that has shipped.
+
+What about UTF-16 CSV?
+UTF-16 needs its BOM to be readable at all, and Excel does open it — but the plain comma-separated form arrives as one column in some versions, and every other tool that reads the file has to know the encoding. UTF-8 with a mark is the interoperable choice.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?
+
+URL: https://autocatsol.com/qa/uuid-v4-collision-and-crypto-randomuuid
+Description: A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.
+
+Q&A · Randomness · UUID
+
+Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+A version 4 UUID is 122 random bits in a fixed costume, and every question about it is really a question about where those bits came from. Math.random() gives you a fast generator whose state can be worked out from its output; crypto.randomUUID() asks the operating system for bytes. The strings look identical, which is the whole difficulty.
+
+The short answer
+
+Math.random() UUIDs vs crypto.randomUUID()
+
+A v4 UUID is 122 random bits. 128 bits with six fixed: four for the version, two for the variant. The other 122 are supposed to come from a cryptographic random source.
+
+Math.random() is not one. It is a fast PRNG — V8 uses xorshift128+ — whose state can be recovered from a handful of outputs, so the UUIDs it makes are predictable, not merely unlikely to collide.
+
+crypto.randomUUID() is the one right call. It fills 16 bytes from the operating system, sets the version and variant bits, and returns the string. In a browser it exists only in a secure context.
+
+Which bits are actually random
+
+The shape is xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx . A string with a 4 in the thirteenth digit and one of 8 – b in the seventeenth is at least shaped like a v4; a generator that puts anything else there is not producing one, and no amount of length-checking will notice.
+
+Position
+Value
+What it is
+
+13th hex digit
+4
+the version — 4 bits fixed
+
+17th hex digit
+8 , 9 , a or b
+the variant, 10xx — 2 bits fixed
+
+the other 120 hex bits
+anything
+122 bits of randomness, in 30 hex digits
+
+The collision arithmetic, which is the easy part
+
+For any table a person will fill, the answer is no. A billion rows in a 122-bit space is a one-in-ten-quintillion event; the number becomes worth a glance past a trillion, where the birthday bound brings it to one in ten trillion. The comparison that matters is with the alternative: a 64-bit random id has 1.8 × 10^19 values and meets the same bound at a few billion rows, which is why 64-bit ids need a uniqueness check and 122-bit ones do not.
+
+2^122 // 5.3169e36 possible values
+P(collision) ~ n^2 / (2 * 2^122)
+
+n = 10^6 ids -> 1 in 10^25
+n = 10^9 ids -> 1 in 10^19
+n = 10^12 ids -> 1 in 10^13
+n = 10^15 ids -> 1 in 10^7
+
+What Math.random() actually gives you
+
+That function returns a string that passes every format check: version digit in place, variant correct, 36 characters. Nothing outside it can tell that the 122 bits behind those digits came from a generator with a 128-bit state and a predictable future.
+
+const hex = n => Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+const naiveId = () => [hex(8), hex(4), '4' + hex(3),
+'89ab'[Math.floor(Math.random() * 4)] + hex(3), hex(12)].join('-');
+
+What crypto.randomUUID() does instead
+
+It asks the platform for 16 random bytes — getrandom(2) on Linux, BCryptGenRandom on Windows, SecRandomCopyBytes on Apple platforms — then sets the version nibble to 4 , the two variant bits to 10 , and formats the result. In a page it is crypto.randomUUID() , defined only in a secure context: on plain http:// it is undefined , as is crypto.subtle . It has shipped since Chrome 92, Firefox 95 and Safari 15.4, and in Node since 14.17.
+
+Because it cannot be seeded, it also cannot be made reproducible. A test that asserts a fixed UUID is testing the wrong thing; inject the id, or stub the function.
+
+const { randomUUID } = require('node:crypto');
+
+randomUUID()
+// '06f0145c-aaa7-439a-9dc5-c83b1d2ecec2' 13th digit 4, 17th digit 9
+
+Where randomUUID() is missing
+
+Older Node, or a page on http: build the bytes yourself with crypto.randomBytes(16) or crypto.getRandomValues(new Uint8Array(16)) — the second works in a non-secure context, which is why the polyfill still runs there — then set b[6] = (b[6] & 0x0f) | 0x40 and b[8] = (b[8] & 0x3f) | 0x80 and format the hex.
+
+A library: the uuid package's v4() uses the same CSPRNG and is the usual polyfill. Read what it falls back to: a version that quietly uses Math.random() in an old browser hands you the weak id without a warning.
+
+Never: a Math.random() fallback for anything a person can use to reach another person's data. A predictable session id or reset token is an account takeover, not a duplicate row.
+
+Not a UUID, but worth knowing: v7 and ULID put a millisecond timestamp in the leading bits, so they sort by creation time and index better — at the cost of publishing when each row was made.
+
+Checking the id you were handed
+
+Version and variant are two characters, and both are checks. If the thirteenth hex digit is not 4 , the string is not a v4; if the seventeenth is not one of 8 9 a b , it did not come from a compliant generator. Either is worth a look before the value goes into a UNIQUE column or a session table. The UUID & hash tool parses the string, names the version and variant and prints the bytes, and it will hash text or a file if you want to compare two ids by digest instead of by eye.
+
+The free tool that does this
+
+UUID & Hash Tool Generates UUIDs, reads the version and variant of one you paste, and hashes text or a file with SHA-1, SHA-256 or SHA-512.
+Base64 & URL Encoder / Decoder For the other half of an id problem: the bytes behind a token or a hash, both alphabets, without padding surprises.
+Why JSON.parse() corrupts 18-digit IDs The other way an identifier changes on the way through a JavaScript client, and why the fix belongs at the parse.
+
+Questions that follow this one
+
+How likely is a UUID v4 collision?
+For a trillion ids, about one in ten trillion; for a billion, about one in ten quintillion. The birthday bound is n²/(2·2^122), and it applies per shared space — two services that generate ids independently and merge their tables are drawing from the same 122 bits.
+
+Is Math.random() good enough for a temporary id?
+For a value nobody gains anything from guessing — a cache key, a DOM id, a scratch filename — it is fine and fast. For anything that grants access, can be guessed from a neighbouring value, or becomes a primary key you rely on, use the CSPRNG. The distinction is what the value protects, not how long it lives.
+
+Why is crypto.randomUUID undefined on my page?
+Secure context. It is exposed only on https and on localhost; on plain http the property is missing rather than failing when called. crypto.getRandomValues is available in both contexts, which is why a polyfill built on it still works where randomUUID does not.
+
+Are UUIDs sortable?
+Not v4: the bits are random by design, so inserts scatter across the index and each new id sorts somewhere random. v7 and ULID put a timestamp in the front, so they sort by creation time; the trade is that anyone holding one can read when the row was created.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
 ## Why do random UUID primary keys slow down inserts?
 
 URL: https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality

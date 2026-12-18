@@ -33,8 +33,8 @@ const GUIDES_INTL4 = [
   {
     lang: "pt",
     slug: "token-2022-freeze-authority-risks",
-    title: "Token-2022: autoridade de congelamento e extensões de risco",
-    desc: "A autoridade de congelamento pode travar sua carteira e impedir a venda. As extensões do Token-2022 que cortam a saída, como ler o mint e o que elas não mostram.",
+    title: "Token-2022: autoridade de congelamento e riscos",
+    desc: "A autoridade de congelamento pode travar sua carteira e impedir a venda. As extensões do Token-2022 que cortam a saída, como ler o mint e o que não mostram.",
     keywords: "token-2022 autoridade de congelamento, extensões token-2022, transfer hook solana, taxa de transferência token, delegado permanente, conta congelada solana",
     eyebrow: "Guia 04 · Padrão de token",
     h1: "Token-2022: a autoridade de congelamento e as extensões que trancam a saída",
@@ -168,7 +168,7 @@ const GUIDES_INTL4 = [
   {
     lang: "vi",
     slug: "solana-lp-burn-vs-lock-check",
-    title: "Đốt hay khóa LP: kiểm tra thanh khoản Solana thế nào",
+    title: "Đốt hay khóa LP: kiểm tra thanh khoản Solana",
     desc: "Đốt LP là vĩnh viễn, khóa LP chỉ là lời hứa có ngày hết hạn. Cách đọc nguồn cung LP, quyền mint của LP và ngày mở khóa bằng dữ liệu công khai miễn phí.",
     keywords: "đốt lp solana, khóa lp, kiểm tra thanh khoản solana, lp burn, lp lock, quyền mint lp, rug pull thanh khoản",
     eyebrow: "Hướng dẫn 03 · Kiểm tra thanh khoản",
@@ -291,7 +291,7 @@ const GUIDES_INTL4 = [
   {
     lang: "tr",
     slug: "solana-slippage-mev-protection",
-    title: "Slippage ve MEV: işlem imzalamadan önceki gerçek maliyet",
+    title: "Slippage ve MEV: imzalamadan önceki gerçek maliyet",
     desc: "Fiyat etkisi formülü, havuz derinliğine göre gerçek bir örnek ve sandviç botlarının aldığı pay. Ücretsiz açık veriyle, imzalamadan önce hesaplama.",
     keywords: "solana slippage, fiyat etkisi hesaplama, mev solana, sandviç saldırısı, jito ipucu, öncelik ücreti, amm fiyat etkisi",
     eyebrow: "Rehber 04 · İşlem matematiği",
@@ -421,7 +421,7 @@ const GUIDES_INTL4 = [
   {
     lang: "id",
     slug: "read-solana-token-holder-distribution",
-    title: "Membaca distribusi holder token Solana dengan benar",
+    title: "Membaca distribusi holder token Solana",
     desc: "Jumlah holder bisa menipu ke dua arah. Empat langkah membaca daftar holder: akun yang bukan penjual, konsentrasi top-10, asal dana, dan skenario exit.",
     keywords: "distribusi holder solana, jumlah holder, konsentrasi token, top holder solana, wallet bundle, skenario exit token",
     eyebrow: "Panduan 03 · Analisis kepemilikan",

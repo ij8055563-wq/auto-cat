@@ -1195,7 +1195,7 @@ const GUIDES_INTL = [
     lang: "fr",
     slug: "solana-rugpull-check",
     title: "Rug pull sur Solana : la checklist avant d'acheter",
-    desc: "Avant d'acheter un memecoin Solana : autorités de mint et de freeze, LP brûlé ou verrouillé, concentration des détenteurs, et la seule question qui compte, peut-on vendre ?",
+    desc: "Avant d'acheter un memecoin Solana : autorités de mint et de freeze, LP brûlé ou verrouillé, concentration des détenteurs, et la question clé : peut-on vendre ?",
     keywords: "rug pull solana, verifier rug pull solana, memecoin arnaque, autorite mint solana, verifier lp burn, token solana invendable",
     eyebrow: "Guide 01 · Contrôle avant achat",
     h1: "Ce token Solana est-il un rug pull ? Les 4 vérifications",
@@ -1326,8 +1326,8 @@ const GUIDES_INTL = [
   {
     lang: "fr",
     slug: "solana-bundle-wallet-check",
-    title: "Portefeuilles bundlés : même slot, même financement",
-    desc: "Achats au premier slot, source de financement commune, tailles identiques, part encore détenue : quatre signaux pour repérer un bundle Solana sur des données publiques gratuites.",
+    title: "Portefeuilles bundlés : même slot, même source",
+    desc: "Achats au premier slot, source de financement commune, tailles identiques, part encore détenue : quatre signaux pour repérer un bundle Solana gratuitement.",
     keywords: "portefeuille bundle solana, detecter bundle solana, sniper wallet solana, premier slot solana, tracer financement solana, memecoin bundle",
     eyebrow: "Guide 02 · Analyse de lancement",
     h1: "Repérer un bundle de portefeuilles sur Solana",
@@ -1448,8 +1448,8 @@ const GUIDES_INTL = [
   {
     lang: "es",
     slug: "solana-rugpull-check",
-    title: "Cómo detectar un rug pull en Solana: 4 comprobaciones",
-    desc: "Las siete comprobaciones que separan una memecoin de Solana de un rug pull: autoridades de mint y freeze, LP quemada o bloqueada, reparto de carteras y si se puede vender.",
+    title: "Detectar un rug pull en Solana: 4 comprobaciones",
+    desc: "Siete comprobaciones que separan una memecoin de Solana de un rug pull: autoridades de mint y freeze, LP quemada o bloqueada, reparto y si se puede vender.",
     keywords: "detectar rug pull solana, cómo saber si una memecoin es estafa, autoridad de mint solana, LP quemada, comprobar token solana gratis, memecoins solana",
     eyebrow: "Guía 01 · Revisión antes de comprar",
     h1: "Cómo saber si una memecoin de Solana es un rug pull",
@@ -1580,7 +1580,7 @@ const GUIDES_INTL = [
     lang: "es",
     slug: "solana-bundle-wallet-check",
     title: "Carteras bundle en Solana: cómo detectarlas gratis",
-    desc: "Cómo encontrar las carteras bundle de un lanzamiento en Solana con datos públicos: el mismo slot, el mismo pagador de comisiones, cantidades parecidas y la parte sin vender.",
+    desc: "Cómo encontrar las carteras bundle de un lanzamiento en Solana: el mismo slot, el mismo pagador de comisiones, cantidades parecidas y la parte sin vender.",
     keywords: "carteras bundle solana, detectar bundle, sniper solana, primer slot de un lanzamiento, rastrear fondos solana, memecoin bundle",
     eyebrow: "Guía 02 · Análisis de lanzamiento",
     h1: "Carteras bundle: cómo se detectan en un lanzamiento",
@@ -1688,7 +1688,7 @@ const GUIDES_INTL = [
     lang: "de",
     slug: "solana-rugpull-check",
     title: "Solana Rug Pull erkennen: 4 Prüfungen vor dem Kauf",
-    desc: "Die sieben Prüfungen, die eine Solana-Memecoin von einem Rug Pull trennen: Mint- und Freeze-Authority, verbrannte oder gesperrte LP, Wallet-Verteilung und ob der Verkauf geht.",
+    desc: "Die sieben Prüfungen vor einem Rug Pull bei Solana: Mint- und Freeze-Authority, verbrannte oder gesperrte LP, Wallet-Verteilung und ob der Verkauf geht.",
     keywords: "solana rug pull erkennen, memecoin betrug erkennen, mint authority prüfen, lp verbrannt, solana token prüfen kostenlos, honeypot erkennen",
     eyebrow: "Guide 01 · Prüfung vor dem Kauf",
     h1: "Ist diese Solana-Memecoin ein Rug Pull?",
@@ -1818,8 +1818,8 @@ const GUIDES_INTL = [
   {
     lang: "de",
     slug: "solana-bundle-wallet-check",
-    title: "Bundle-Wallets auf Solana erkennen: gleicher Slot, gleiche Quelle",
-    desc: "Wie du Bundle-Wallets eines Solana-Launches mit öffentlichen Daten findest: gleicher Slot, gleicher Gebührenzahler, gleiche Beträge und der Anteil, der noch nicht verkauft ist.",
+    title: "Bundle-Wallets: gleicher Slot, gleiche Quelle",
+    desc: "Wie du Bundle-Wallets eines Solana-Launches findest: gleicher Slot, gleicher Gebührenzahler, gleiche Beträge und der Anteil, der noch nicht verkauft ist.",
     keywords: "bundle wallets solana, bundle erkennen, sniper solana, erster slot launch, funding trace solana, memecoin bundle prüfen",
     eyebrow: "Guide 02 · Launch-Analyse",
     h1: "Bundle-Wallets in einem Solana-Launch erkennen",
@@ -2061,7 +2061,7 @@ const GUIDES_INTL = [
   {
     lang: "pt",
     slug: "solana-bundle-wallet-check",
-    title: "Carteiras bundle na Solana: como identificar no lançamento",
+    title: "Carteiras bundle na Solana: achar no lançamento",
     desc: "Primeiro slot, mesma origem de fundos, valores iguais, saldo ainda na mão: quatro sinais para achar carteiras bundle na Solana com dados públicos gratuitos.",
     keywords: "carteiras bundle solana, bundle check, carteira sniper solana, lançamento memecoin, rastro de fundos solana, como detectar bundle",
     eyebrow: "Guia 02 · Análise de lançamento",
@@ -2397,7 +2397,7 @@ const GUIDES_INTL = [
   {
     lang: "tr",
     slug: "solana-rugpull-check",
-    title: "Solana rug pull kontrolü: satın almadan önce 4 adım",
+    title: "Solana rug pull kontrolü: almadan önce 4 adım",
     desc: "Bir Solana memecoin'ini rug pull'dan ayıran yedi kontrol: mint ve dondurma yetkisi, LP yakımı veya kilidi, sahiplik dağılımı ve satışın çalışıp çalışmadığı.",
     keywords: "solana rug pull kontrolü, rug pull nasıl anlaşılır, memecoin solana, mint yetkisi, dondurma yetkisi, lp yakıldı mı, token kontrol",
     eyebrow: "Rehber 01 · Almadan önce kontrol",
@@ -2529,7 +2529,7 @@ const GUIDES_INTL = [
   {
     lang: "tr",
     slug: "solana-bundle-wallet-check",
-    title: "Solana'da bundle cüzdanlar: lansmanda nasıl bulunur",
+    title: "Solana'da bundle cüzdanlar: nasıl bulunur",
     desc: "İlk slot alımları, ortak fon kaynağı, aynı tutarlar ve elde kalan pay: Solana'da bundle cüzdanları ücretsiz açık veriyle bulmanın dört sinyali.",
     keywords: "bundle cüzdan solana, bundle nasıl anlaşılır, sniper cüzdan solana, memecoin lansman, fon izi solana, bundle kontrolü",
     eyebrow: "Rehber 02 · Lansman analizi",
@@ -2717,6 +2717,12 @@ const { GUIDES_INTL_ESFR } = require("./guides-intl.esfrbatch.js");
    first, have no English twin, and give /ko/ its own door. */
 const { GUIDES_INTL_KO_DEV } = require("./guides-intl.kodevbatch.js");
 
+/* Batch 16 — the three guides that take /tr/ from four to seven (2026-12-18):
+   the pre-buy order, what the mint authority is, and LP burned-or-locked.
+   Each is the Turkish member of an existing hreflang cluster and is written
+   in Turkish; the hub's sniper remnant is corrected in the same pass. */
+const { GUIDES_INTL_TR } = require("./guides-intl.trbatch.js");
+
 /* ---------- HI (Hindi) ---------- */
 const GUIDES_INTL_HI = [
 
@@ -2727,7 +2733,7 @@ const GUIDES_INTL_HI = [
     lang: "hi",
     slug: "solana-rugpull-check",
     title: "Solana रग पुल जाँच: खरीदने से पहले 4 कदम",
-    desc: "Solana मीमकॉइन खरीदने से पहले मिंट और फ़्रीज़ अथॉरिटी, LP बर्न या लॉक, होल्डर की सघनता और बिक्री का रास्ता — मुफ़्त सार्वजनिक डेटा से जाँचने का क्रम और उसकी सीमाएँ।",
+    desc: "Solana मीमकॉइन खरीदने से पहले मिंट और फ़्रीज़ अथॉरिटी, LP बर्न या लॉक, होल्डर की सघनता और बिक्री का रास्ता — मुफ़्त सार्वजनिक डेटा से जाँचने का क्रम।",
     keywords: "solana rug pull जाँच, solana रग पुल, मीमकॉइन स्कैम, mint authority, freeze authority, LP burn, टोकन सुरक्षित है या नहीं",
     eyebrow: "गाइड 01 · खरीदने से पहले जाँच",
     h1: "Solana मीमकॉइन रग पुल है या नहीं, कैसे पता करें",
@@ -3000,7 +3006,7 @@ const GUIDES_INTL_HI = [
     lang: "hi",
     slug: "solana-honeypot-check",
     title: "Solana हनीपॉट जाँच: खरीद होती है, बिक्री नहीं?",
-    desc: "हनीपॉट वह टोकन है जिसमें खरीद पास होती है और बिक्री अटक जाती है। Solana के चार रोकने वाले तंत्र, मुफ़्त जाँच का क्रम, और वह एक बिक्री टेस्ट जिसकी जगह कोई फ़ील्ड नहीं ले सकता।",
+    desc: "हनीपॉट वह टोकन है जिसमें खरीद पास होती है और बिक्री अटक जाती है। चार रोकने वाले तंत्र, मुफ़्त जाँच का क्रम, और एक बिक्री टेस्ट जिसकी जगह कोई फ़ील्ड नहीं लेता।",
     keywords: "solana honeypot, हनीपॉट टोकन, टोकन बिक नहीं रहा, freeze authority, transfer hook, ट्रांसफ़र फ़ीस, solana बिक्री फेल",
     eyebrow: "गाइड 03 · निकास का जोखिम",
     h1: "Solana टोकन हनीपॉट है या नहीं, कैसे पता करें",
@@ -3112,7 +3118,7 @@ const GUIDES_INTL_HI = [
     lang: "hi",
     slug: "solana-sniper-bot-detection",
     title: "Solana स्नाइपर बॉट कैसे पहचानें: लॉन्च के 4 संकेत",
-    desc: "स्नाइपर बॉट लिक्विडिटी बनते ही पहले कुछ ब्लॉक में खरीदते हैं। मुफ़्त सार्वजनिक डेटा पर चार संकेत: खरीद का स्लॉट, बढ़ी हुई प्रायोरिटी फ़ीस, वॉलेट की उम्र और फंड स्रोत, और बचा हुआ हिस्सा।",
+    desc: "स्नाइपर बॉट लिक्विडिटी बनते ही पहले कुछ ब्लॉक में खरीदते हैं। मुफ़्त सार्वजनिक डेटा पर चार संकेत: खरीद का स्लॉट, प्रायोरिटी फ़ीस, वॉलेट की उम्र और फंड स्रोत।",
     keywords: "solana sniper bot, स्नाइपर बॉट कैसे पहचानें, लॉन्च स्नाइप, प्रायोरिटी फ़ीस, jito टिप, नया टोकन, वॉलेट फंड ट्रेस",
     eyebrow: "गाइड 04 · लॉन्च विश्लेषण",
     h1: "Solana स्नाइपर बॉट कैसे पहचानें: लॉन्च के चार संकेत",
@@ -3281,7 +3287,7 @@ const TOPIC_EN = {
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
   GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA,
-  GUIDES_INTL_ESFR, GUIDES_INTL_KO_DEV);
+  GUIDES_INTL_ESFR, GUIDES_INTL_KO_DEV, GUIDES_INTL_TR);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];
