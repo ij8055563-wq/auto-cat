@@ -2,7 +2,7 @@
 /* =====================================================================
    Every link this site writes, in one form: the canonical URL.
 
-   The sitemap has never carried a .html address (1,022 <loc> entries,
+   The sitemap has never carried a .html address (1,025 <loc> entries,
    0 of them ending in .html), while the pages linked each other 154,595
    times in the .html form (2026-12-18 audit, drafts/internal-308-audit-1218.md).
    Cloudflare Pages answers /x.html with a 308 to /x, so every one of those

@@ -470,7 +470,7 @@ module.exports = [
     tag: "Linux · file system",
     question: "Is the target of ln -s ../a b/c resolved from my shell's directory or from b?",
     shortQ: "From the directory the link is in, never the one you typed it in",
-    title: "ln -s ../a: The Target Is Read From the Link's Own Directory",
+    title: "Which directory is a relative ln -s target resolved from?",
     desc: "A relative symlink target is stored as text and resolved against the link's own directory, so the same ../a means two files. Measured, with ELOOP and -sr.",
     keywords: "ln -s relative path, symlink relative target, ln -s resolves from where, symlink wrong directory, ln -sr, readlink -f, dangling symlink, symbolic link too many levels",
     lede: "<code>ln -s</code> does not store a resolved path. It stores the target string exactly as typed, and the file system resolves that string when something walks through the link — against the directory the link lives in, not against the directory the command ran in. That is why the same <code>../a</code> points at two different files in two different directories, and why a link that looked right when it was created can be dangling a moment later.",

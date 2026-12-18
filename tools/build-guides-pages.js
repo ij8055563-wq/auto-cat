@@ -564,7 +564,7 @@ ${footerNav()}
 /* ---------------- localized guide cards (hub) ---------------- */
 const INTL_LABEL = { ko: "한국어", ja: "日本語", zh: "中文", fr: "Français", es: "Español", de: "Deutsch", pt: "Português", vi: "Tiếng Việt", tr: "Türkçe", id: "Bahasa Indonesia", hi: "हिन्दी", tl: "Filipino" };
 const INTL_HREF = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de", pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
-const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots", "solana-token-check-before-buying": "token check", "what-is-mint-authority": "mint authority", "solana-wallet-drainer-signatures": "wallet drainer" };
+const INTL_TOPIC = { "solana-rugpull-check": "rug check", "solana-bundle-wallet-check": "bundle check", "solana-honeypot-check": "honeypot check", "token-2022-freeze-authority-risks": "Token-2022 authority", "solana-lp-burn-vs-lock-check": "LP burn vs lock", "solana-slippage-mev-protection": "slippage & MEV", "read-solana-token-holder-distribution": "holder distribution", "solana-sniper-bot-detection": "sniper bots", "solana-token-check-before-buying": "token check", "what-is-mint-authority": "mint authority", "solana-wallet-drainer-signatures": "wallet drainer", "bmi-kaise-nikale": "BMI & calories", "percentage-kaise-nikale": "percentage", "unit-convert-kaise-kare": "unit conversion" };
 /* The English page's alternate set: itself as en, every localized page whose
    topic maps to this URL, and x-default to this same page (English is the
    default). A guide no localized cluster points at emits nothing, because a
@@ -781,7 +781,7 @@ ${TERMS.map(t => `        <a href="/glossary/${t.slug}.html">${esc(t.short)}</a>
       <ul class="hub-grid">
 ${intlCards()}
       </ul>
-      <p class="fine">The English guides are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button. Five clusters also have their own doors — <a href="/hi/guides/">/hi/guides/</a> (eight guides), <a href="/vi/guides/">/vi/guides/</a> (three), <a href="/id/guides/">/id/guides/</a> (five), <a href="/tl/guides/">/tl/guides/</a> (five, in Filipino) and <a href="/pt/guides/">/pt/guides/</a> (four, in Brazilian Portuguese).</p>
+      <p class="fine">The English guides are the source; the localized pages are complete guides rather than summaries. Every page carries the four-desk ⚡ Fast Trade &amp; Snipe bar and the 176-tool terminal button. Five clusters also have their own doors — <a href="/hi/guides/">/hi/guides/</a> (eleven guides: eight Solana checks and three beginner guides), <a href="/vi/guides/">/vi/guides/</a> (three), <a href="/id/guides/">/id/guides/</a> (five), <a href="/tl/guides/">/tl/guides/</a> (five, in Filipino) and <a href="/pt/guides/">/pt/guides/</a> (four, in Brazilian Portuguese).</p>
     </section>
 
 ${fastTrade()}

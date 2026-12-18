@@ -32,7 +32,7 @@ const SKIP_DIRS = new Set([".git", "node_modules", "tests", "tools"]);
 const MODE = process.argv.indexOf("--write") !== -1 ? "write"
   : process.argv.indexOf("--check") !== -1 ? "check" : "report";
 
-/* rss.xml is the only feed; sitemap.xml is already canonical (0 of 1,022
+/* rss.xml is the only feed; sitemap.xml is already canonical (0 of 1,025
    <loc> end in .html) and robots.txt carries no page address at all. */
 const FEEDS = new Set(["rss.xml"]);
 const TEXT_FILES = /^llms(?:-full(?:-\d)?)?\.txt$/;

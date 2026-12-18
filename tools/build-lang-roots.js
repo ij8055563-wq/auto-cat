@@ -262,6 +262,14 @@ const LANGS = [
         ["/dev/bmi-calorie-calculator", "BMI और कैलोरी कैलकुलेटर", "ऊँचाई और वज़न से BMI, और वही वज़न बनाए रखने की रोज़ की कैलोरी।"],
         ["/dev/percentage-calculator", "प्रतिशत कैलकुलेटर", "किसी संख्या का प्रतिशत, बढ़त या छूट — टाइप करते ही जवाब।"],
         ["/dev/unit-converter", "यूनिट कन्वर्टर", "लंबाई, वज़न, तापमान और क्षेत्रफल — सेमी, किग्रा, किमी में।"]
+      ],
+      /* 2026-12-19 (1218y, beginner 136 #100): the three Hindi beginner guides
+         behind those tools, linked straight from the door so the reader who
+         lands on /hi/ sees the guide before the tool. */
+      guides: [
+        ["/hi/guides/bmi-kaise-nikale", "BMI कैसे निकालें?"],
+        ["/hi/guides/percentage-kaise-nikale", "प्रतिशत कैसे निकालें?"],
+        ["/hi/guides/unit-convert-kaise-kare", "यूनिट कन्वर्ट कैसे करें?"]
       ]
     }
   },
@@ -415,7 +423,7 @@ ${lang.beginner.items.map((it, i) => `        <li>
           </a>
         </li>`).join("\n")}
     </ul>
-  </section>
+${lang.beginner.guides ? `    <p class="fine">हर टूल की पूरी हिन्दी गाइड: ${lang.beginner.guides.map(it => `<a href="${it[0]}">${esc(it[1])}</a>`).join(" · ")}</p>\n` : ""}  </section>
 
 ` : "";
 

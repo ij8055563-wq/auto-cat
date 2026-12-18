@@ -167,7 +167,7 @@ ok("the hub FAQ has the schema to match", (hub.match(/<div class="qa">/g) || [])
 console.log("\n== the cluster is in the sitemap, llms.txt and the home footer");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1022 URLs", locs.length === 1022, locs.length);
+ok("sitemap.xml holds 1025 URLs", locs.length === 1025, locs.length);
 ok("the hub is listed once as /alternatives/", locs.filter(l => l === SITE + "/alternatives/").length === 1);
 PAGES.forEach(p => ok("sitemap lists /alternatives/" + p.slug + ".html once",
   locs.filter(l => l === SITE + "/alternatives/" + p.slug).length === 1));

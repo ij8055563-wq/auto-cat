@@ -1,9 +1,2551 @@
 # AutoCat — full text, part 4 of 4
 
-> Pages 891–1022 of 1022 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
+> Pages 888–1025 of 1025 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
 
 ---
 
+## Why does a LEFT JOIN drop rows as soon as I filter in WHERE?
+
+URL: https://autocatsol.com/qa/sql-left-join-filter-where-becomes-inner
+Description: WHERE runs after the join and a NULL on the right side fails the comparison, so the unmatched left rows go. The same condition in ON keeps them.
+
+Q&A · SQL · joins
+
+Why does a LEFT JOIN drop rows as soon as I filter in WHERE?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+A LEFT JOIN exists to keep the rows on the left when the right side has nothing to match. A filter on the right side in the WHERE clause throws exactly those rows away, because for them the right side is NULL and NULL fails the comparison — so the join is still written as a LEFT JOIN and behaves like an INNER JOIN.
+
+The short answer
+
+Why a WHERE filter turns a LEFT JOIN into an inner join
+
+The WHERE runs after the join. Every left row is joined first, with NULLs for a missing match, and then the filter is applied to the result — NULL fails a comparison, so the unmatched rows go.
+
+`= NULL` never matches. NULL is not a value, it is the absence of one, and every comparison against it is unknown rather than true. `IS NULL` is the only test that answers.
+
+Put the condition in ON to keep the rows. A condition in ON is part of the match, so a left row with no match still survives with NULLs, which is what a LEFT JOIN was asked for.
+
+Three orders, three customers, one NULL
+
+Two tables, run in SQLite 3.46.1 on 10 December 2026. The third customer has no country, which is the row every version below is about:
+
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, total INTEGER);
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, country TEXT);
+
+INSERT INTO orders VALUES (1,10,500),(2,11,700),(3,12,900);
+INSERT INTO customers VALUES (10,'Kim','KR'),(11,'Lee','KR'),(12,'Park',NULL);
+
+The NULL is the point. A real dataset has more of them than anyone expects: an optional foreign key, a country never filled in, a soft-deleted row whose fields were blanked.
+
+The same join, three answers
+
+The second query is the one people write when they mean "all orders, with the customer's name if we know the country". It is answered by three-valued logic: for order 3 the joined country is NULL, NULL <> 'US' is unknown, and a WHERE clause only keeps rows whose condition is true.
+
+SELECT o.id, c.name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id;
+// (1,'Kim') (2,'Lee') (3,'Park')
+
+… WHERE c.country <> 'US';
+// (1,'Kim') (2,'Lee') <- 3 rows became 2
+
+… ON c.id = o.customer_id AND c.country <> 'US';
+// (1,'Kim') (2,'Lee') (3,None) <- the left row kept, as intended
+
+Query
+Rows
+What happened
+
+LEFT JOIN, no WHERE
+3
+Kim, Lee, Park
+
+LEFT JOIN … WHERE c.country <> 'US'
+2
+Park is gone: NULL <> 'US' is unknown
+
+LEFT JOIN … ON … AND c.country <> 'US'
+3
+Park survives with a NULL name
+
+JOIN … WHERE c.country <> 'US'
+2
+identical to the second row, as it should be
+
+Why = NULL is silently wrong
+
+The third line is the one that explains the first two: the comparison did not return false, it returned NULL, and a NULL in a result set is indistinguishable from a missing value until somebody counts rows. Every equality against NULL is unknown, including NULL = NULL, which is why a self-join on a nullable column finds nothing.
+
+SELECT id FROM customers WHERE country = NULL; // 0 rows
+SELECT id FROM customers WHERE country IS NULL; // (12)
+SELECT id, country <> 'US' FROM customers WHERE id = 12; // (12, NULL)
+
+The fix that keeps the intent
+
+Put the filter for the right table in ON when the left rows must survive. The condition then decides which right row matches, not which result rows are allowed.
+
+Filter the left table in WHERE freely — that is what it is for, and the left side is never NULL for a kept row.
+
+If the goal really is "only orders with a known country", use an INNER JOIN and say so: the query that returns two rows is not wrong, it is a different question.
+
+When a right-side filter is unavoidable in WHERE, add OR c.id IS NULL — and know that you have written a conditional join with a special case.
+
+Careful. The dangerous version of this is a report. A LEFT JOIN written to show every customer becomes a list of only the customers who have orders, and the count looks plausible. Nothing errors: a WHERE clause that removes rows is valid SQL.
+
+Reading the count as a test
+
+The cheapest check is the row count before and after a filter is added. If adding a condition to a LEFT JOIN reduces the result to the count the inner join returns, the outer part was erased:
+
+-- 3 orders, 3 customers, every order has a customer
+SELECT COUNT(*) FROM orders o LEFT JOIN customers c ON c.id = o.customer_id; -- 3
+
+-- the filter that erased the outer join
+SELECT COUNT(*) FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
+WHERE c.country <> 'US'; -- 2
+
+On a table with real missing keys the gap is bigger than one row: every order without a customer also disappears the moment the filter touches the right side, because its country is NULL too.
+
+The free tool that does this
+
+Format the query before you debug it Indent the join and its conditions so an ON clause and a WHERE clause stop looking alike — the visual version of this bug.
+SQL on one page Join types, NULL handling and the clauses in the order the engine evaluates them.
+When a retry is a different question The same lesson in another language: the fix changes what you are asking, not just how hard you ask.
+
+Questions that follow this one
+
+Why does my LEFT JOIN return the same rows as an INNER JOIN?
+Because a WHERE condition on the right table removed the rows where it had no match. For those rows every right-hand column is NULL, and a comparison with NULL is unknown, so the filter drops them exactly as an inner join would.
+
+Is putting the condition in ON always right?
+Only when the left rows must survive. A condition in ON is a matching rule: order 3 is kept with a NULL name. If you actually want to exclude those orders, an INNER JOIN says that directly and is easier to read a year later.
+
+Why does WHERE country = NULL return nothing?
+Because NULL is not a value to compare with; it is the absence of one, so the comparison is unknown for every row. Use IS NULL, and check whether the column is genuinely NULL or an empty string — those are two different problems.
+
+Does COALESCE fix it?
+It fixes the output, not the filter. `WHERE COALESCE(c.country,'') <> 'US'` keeps the unmatched rows because the NULL became an empty string, which is a working trick and a sign that the condition belongs in ON. It also makes an index on the column harder to use.
+
+Is this the same in PostgreSQL and MySQL?
+Yes. Three-valued logic is SQL standard, and every mainstream engine treats a comparison with NULL as unknown in a WHERE clause. The row counts on this page are SQLite's, and the same query returns the same counts in the other two.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Why does LIMIT 1 return a different row after a delete?
+
+URL: https://autocatsol.com/qa/sql-limit-without-order-by
+Description: LIMIT without ORDER BY returns whichever rows the plan reaches first, and that plan changes with a delete, an index or a version. Measured in SQLite 3.46.1.
+
+Q&A · SQL · queries
+
+Why does LIMIT 1 return a different row after a delete?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+The query has no ORDER BY, so the database has no reason to return rows in any particular order — and it will not, as soon as the table changes shape. The row that comes first today is the row the plan reaches first today.
+
+The short answer
+
+Why LIMIT without ORDER BY picks a new row
+
+The order belongs to the plan, not the table. SQLite 3.46.1 scanned the table in rowid order and returned x ; after that row was deleted, the same query returned y , and re-inserting x did not bring it back.
+
+An index can change the answer. Once a query can be answered from an index, the rows arrive in index order instead of table order, so adding an index is enough to reorder a LIMIT with no ORDER BY.
+
+ORDER BY plus a unique tiebreaker fixes it. ORDER BY created_at DESC, id DESC LIMIT 10 is stable because the pair is unique; ordering by a column with duplicates is not.
+
+Three queries, one table
+
+Four rows in a table with an integer primary key, then a delete, then a re-insert of the same value. Each line is the actual result in SQLite 3.46.1.
+
+CREATE TABLE u (id INTEGER PRIMARY KEY, v TEXT);
+INSERT INTO u(v) VALUES ('x'),('y'),('z'),('w');
+
+SELECT v FROM u LIMIT 1 -- x
+DELETE FROM u WHERE v = 'x';
+SELECT v FROM u LIMIT 1 -- y
+INSERT INTO u(v) VALUES ('x');
+SELECT v FROM u LIMIT 1 -- y (not x: its rowid is now the largest)
+SELECT v FROM u LIMIT 2 OFFSET 1 -- z, w
+
+The delete freed a rowid slot that the next insert did not reuse, so the re-inserted row sorts last. Nothing about the data says which row should be first; the plan does.
+
+What the plan says
+
+EXPLAIN QUERY PLAN for the same statement returned SCAN u : a full table scan in rowid order. With a covering index available the planner may choose it instead, and then the order is the index's — which is how a query that looked stable for a year starts returning a different first row after an unrelated index is added.
+
+EXPLAIN QUERY PLAN SELECT v FROM u LIMIT 1
+(3, 0, 0, 'SCAN u')
+
+CREATE INDEX u_v ON u(v);
+EXPLAIN QUERY PLAN SELECT v FROM u LIMIT 1
+(3, 0, 0, 'SCAN u') -- still a scan here; a different engine may not agree
+
+The two habits
+
+First, always give LIMIT an ORDER BY, and make the last key unique. Second, never page with OFFSET on a table that changes: the offset counts rows in an order nobody fixed, so a row inserted between two pages shifts every later page by one.
+
+-- unstable: ties on created_at can swap between requests
+SELECT * FROM posts ORDER BY created_at DESC LIMIT 10;
+
+-- stable
+SELECT * FROM posts ORDER BY created_at DESC, id DESC LIMIT 10;
+
+-- keyset paging, no OFFSET
+SELECT * FROM posts
+WHERE (created_at, id) < (:last_created_at, :last_id)
+ORDER BY created_at DESC, id DESC LIMIT 10;
+
+Where the quiet version bites
+
+A SELECT ... LIMIT 1 inside an application that assumes "the oldest row" or "the newest row" is the one place this is expensive: it works on a small table, passes review, and returns a different row once the table is large enough for the planner to prefer an index. The cost is not the query, it is the month of data written by it.
+
+Careful. Aggregates do not help: SELECT max(id), v FROM u returns a value for v from an unspecified row unless the database is in a mode that rejects it. Use a subquery that selects the value for the max id.
+
+The free tool that does this
+
+The order NULL takes The other way a sort surprises you: NULLs first in SQLite, last in PostgreSQL, unless you say.
+Format the query and check it A long subquery with LIMIT is easier to audit once the clauses line up.
+Query order in one page Where ORDER BY, LIMIT and OFFSET sit in the order of evaluation.
+Counting rows you did not mean COUNT(*) that includes NULLs and NOT IN that returns nothing, from the same family of surprises.
+
+Questions that follow this one
+
+Is LIMIT without ORDER BY random?
+No, it is unspecified: it returns whatever the plan produces, which is often stable for a given table and version. Unspecified means you may not rely on it, not that it is unpredictable today.
+
+Does ORDER BY on a non-unique column fix it?
+Only partly. Rows with equal sort values can swap between requests, which is enough to duplicate or drop a row when paging. Add a unique column as the last key.
+
+Why does adding an index change my results?
+Because the index gives the planner a cheaper path that returns rows in a different order, and without ORDER BY the order was the plan's to choose. The rows are the same; the first one is not.
+
+Is keyset paging always better than OFFSET?
+For deep pages on changing tables, yes: OFFSET reads and discards every skipped row and shifts when rows are inserted. Keyset needs a stable, unique sort key and cannot jump to an arbitrary page number.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Why does NOT IN with a subquery return no rows?
+
+URL: https://autocatsol.com/qa/sql-not-in-null-subquery
+Description: If the subquery behind NOT IN returns a single NULL, the comparison is unknown for every row, so the query returns nothing. Measured in SQLite 3.46.1.
+
+Q&A · SQL · NULL
+
+Why does NOT IN with a subquery return no rows?
+
+Answered 12 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+x NOT IN (1, 2, NULL) is not x is not 1, 2 or NULL . It expands to three comparisons joined with AND, one of which is x <> NULL , and that comparison is neither true nor false — it is unknown . AND with unknown is unknown, the WHERE clause keeps only rows where the condition is true, and the result is an empty set. The row that looks most obviously excluded is the one that disappears along with all the others.
+
+The short answer
+
+NOT IN over a NULL returns nothing, not everything
+
+One NULL in the list empties the answer. id NOT IN (1,2) returned one row; id NOT IN (1,2,NULL) returned none, on SQLite 3.46.1.
+
+The reason is three-valued logic. 1 = NULL is unknown , and the expansion of NOT IN ANDs that unknown with the real comparisons, so no row can be true.
+
+NOT EXISTS has no such edge. The same anti-join written as NOT EXISTS returned both expected rows, because it tests for the absence of a matching row rather than comparing values.
+
+The measurement
+
+Two of those answers are the bug report: the subquery has no row equal to 2 or 3, so a reader expects 2 and 3, and gets nothing. Adding WHERE id IS NOT NULL inside the subquery restores the expected rows — the NULL was the only difference.
+
+sqlite> SELECT id FROM t WHERE id NOT IN (1,2);
+3
+sqlite> SELECT id FROM t WHERE id NOT IN (1,2,NULL);
+(no rows)
+sqlite> SELECT id FROM t WHERE id NOT IN (SELECT id FROM bad);
+(no rows)
+sqlite> SELECT id FROM t WHERE NOT EXISTS (SELECT 1 FROM bad WHERE bad.id = t.id);
+2
+3
+
+Why: the expansion, written out
+
+The first row's condition is unknown , and WHERE keeps a row only when the condition is true, so it is dropped. The second row's condition is false and is dropped for the ordinary reason. Both are absent, and the output gives no clue that they left for different reasons.
+
+Nothing here is SQLite-specific: this is SQL's three-valued logic, and it is why NULL = NULL is unknown rather than true. A NULL means a value that is not known , so any comparison against it has an unknown answer, and a filter has to decide what to do with unknown rather than treat it as false.
+
+id <> 1 AND id <> 2 AND id <> NULL
+
+-- for id = 3:
+true AND true AND unknown -- = unknown
+
+-- for id = 1:
+false AND true AND unknown -- = false
+
+Expression
+Result
+Note
+
+1 = NULL
+unknown
+not false
+
+1 <> NULL
+unknown
+the comparison NOT IN needs
+
+1 NOT IN (NULL)
+unknown
+so a WHERE drops everything
+
+NULL = NULL
+unknown
+which is why IS NULL exists
+
+What PostgreSQL says, word for word
+
+The PostgreSQL manual documents the same rule as a warning rather than a footnote. §9.25.3 of the current manual, on NOT IN:
+
+The result of NOT IN is “true” if only unequal subquery rows are found (including the case where the subquery returns no rows). The result is “false” if any equal row is found. Note that if the left-hand expression yields null, or if there are no equal right-hand values and at least one right-hand row yields null, the result of the NOT IN construct will be null, not true. This is in accordance with SQL's normal rules for Boolean combinations of null values.
+
+The sentence to keep is will be null, not true . The same paragraph appears in the IN section with null, not false , which is the mirror image: a NULL in the list makes IN unable to say yes, and NOT IN unable to say no.
+
+Three fixes, and when each is right
+
+The two forms are not always interchangeable in performance either. A NOT IN with a long list is planned as an anti-join in modern engines, and a NOT EXISTS with a correlated equality uses the same index; the difference in readability is bigger than the difference in cost, so the version that cannot return nothing by accident is the one to write.
+
+-- the plan for the broken query, SQLite 3.46.1
+EXPLAIN QUERY PLAN SELECT id FROM t WHERE id NOT IN (SELECT id FROM bad);
+SCAN t
+LIST SUBQUERY 1
+SCAN bad
+
+-- the subquery is materialised as a list, and the NULL rides along into it
+
+Rewrite
+Behaviour
+When
+
+NOT EXISTS (SELECT 1 FROM bad WHERE bad.id = t.id)
+true when no row matches, NULL rows simply never match
+the default; the plan is usually the same anti-join
+
+NOT IN (SELECT id FROM bad WHERE id IS NOT NULL)
+NULLs removed before the comparison
+when a NULL in the column cannot mean the same as this row
+
+NOT IN plus COALESCE(id, sentinel)
+NULL becomes a value that is definitely not a match
+when you need an index-friendly list and cannot change the shape
+
+Where the same trap hides
+
+Any comparison with a NULL-valued column has the same shape, and the ones that bite most are the ones written to be defensive:
+
+A nullable foreign key. One child row with parent_id IS NULL turns the parent's NOT IN (SELECT parent_id FROM child) into an empty result, which reads as every parent has a child .
+
+A NOT IN with a literal list built in application code — a parameter that arrived as NULL is enough, and the query silently returns nothing for every input.
+
+An aggregate subquery. NOT IN (SELECT MAX(x) FROM …) returns NULL when the table is empty, so a query that guards against duplicates removes every row when the table has none.
+
+Row constructors. (a,b) NOT IN (SELECT a,b FROM …) is unknown when either column is NULL, and the pair-wise comparison makes it harder to see which one did it.
+
+What this cannot tell you
+
+An empty result cannot tell you that the NULL was the cause; it looks exactly like a table where every row matched. The two ways to find out are to run the subquery alone and count the NULLs, and to replace NOT IN with NOT EXISTS and see whether the rows come back — the difference between the two answers is the number of rows the NULL was hiding.
+
+It also cannot tell you whether the NULL is legitimate: a nullable column with no value is a real state, and not in the set of known values and not equal to an unknown value are different questions. Deciding which one the query is asking is the part the database cannot do.
+
+The free tool that does this
+
+The SQL cheat sheet NULL semantics, joins, aggregates and the query plans that show which one the engine chose.
+The SQL formatter Paste the query, get it laid out with the subqueries visible — which is where a NULL usually is.
+
+Questions that follow this one
+
+Is this true in every database?
+Yes, for the standard meaning of NOT IN and NULL. SQL Server, Oracle, PostgreSQL, MySQL and SQLite all implement SQL's three-valued logic, and all return no rows for a NOT IN whose list contains NULL. The one thing that varies is how the engine plans the anti-join, not the answer.
+
+Why is NULL = NULL not true?
+Because NULL stands for unknown , and two unknowns are not known to be equal. That is why IS NULL is a separate predicate rather than an equality test, and why COUNT(column) skips NULLs while COUNT(*) does not.
+
+Does NOT EXISTS have the same problem?
+No. NOT EXISTS asks whether a row matching the correlation exists, and a NULL in the subquery's column never equals anything, so it never produces a match. The result is true when there is no match, which is the answer the NOT IN was meant to give.
+
+What if the left-hand side is NULL?
+Then every comparison in the expansion is unknown, so the row is dropped as well. A NULL never satisfies NOT IN, and it never satisfies IN either: both predicates are unknown when the value being tested is NULL, whatever the list holds.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Where do NULLs sort, and why does it differ between databases?
+
+URL: https://autocatsol.com/qa/sql-order-by-nulls-first-last
+Description: SQLite, MySQL and Oracle put NULLs first on an ascending sort; PostgreSQL puts them last. Measured in SQLite 3.46.1, with NULLS FIRST/LAST and GROUP BY.
+
+Q&A · SQL · sorting
+
+Where do NULLs sort, and why does it differ between databases?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+NULL is not a value, so where it sorts is a decision each engine makes for itself. The same ORDER BY returns two different row orders on two databases, and a report that looks sorted in development can be wrong in production for exactly this reason.
+
+The short answer
+
+Where NULLs sort, and why engines differ
+
+SQLite puts NULL first ascending, last descending. Five rows with two NULLs sorted as null, null, a, b, c ascending and c, b, a, null, null descending — the reverse of each other, which is the default.
+
+PostgreSQL does the opposite ascending. Its default is NULLS LAST for ASC and NULLS FIRST for DESC, so the same query on the same data returns a different first row.
+
+NULLS FIRST / LAST removes the doubt. The syntax is standard, SQLite 3.30 and later accepts it, and it is the only way a query says what it means.
+
+The five rows
+
+One table, one column, two NULLs and three values. Every output below is from SQLite 3.46.1 on 10 December 2026.
+
+CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT);
+INSERT INTO t(name) VALUES ('b'), (NULL), ('a'), (NULL), ('c');
+
+ORDER BY name -> NULL, NULL, a, b, c
+ORDER BY name DESC -> c, b, a, NULL, NULL
+ORDER BY name NULLS LAST -> a, b, c, NULL, NULL
+ORDER BY name DESC NULLS FIRST -> NULL, NULL, c, b, a
+
+The default is a dialect, not a standard
+
+SQL:2003 leaves the placement of NULLs implementation-defined. What the engines did, as documented:
+
+Engine
+ASC default
+DESC default
+Explicit syntax
+
+SQLite
+NULLs first
+NULLs last
+NULLS FIRST/LAST since 3.30
+
+PostgreSQL
+NULLs last
+NULLs first
+NULLS FIRST/LAST
+
+MySQL
+NULLs first
+NULLs last
+no NULLS clause; sort a computed flag
+
+Oracle
+NULLs last
+NULLs first
+NULLS FIRST/LAST
+
+SQL Server
+NULLs first
+NULLs last
+no NULLS clause; use a CASE
+
+Only the SQLite row was measured here. The other rows are each engine's documented default, and they are the reason a query has to say which it wants.
+
+The version that works everywhere
+
+Where the syntax is missing, a computed sort key does the same job without a dialect:
+
+SELECT name FROM t
+ORDER BY CASE WHEN name IS NULL THEN 1 ELSE 0 END, -- NULLs last
+name;
+
+SELECT name FROM t
+ORDER BY (name IS NULL) DESC, name; -- NULLs first, boolean sort
+
+GROUP BY treats them as one group
+
+NULLs compare equal to each other inside GROUP BY: two NULL rows became one group of two, while COUNT(DISTINCT name) returned 3 because it does not count NULL at all. The same distinction that makes COUNT(column) skip NULLs decides the grouping.
+
+SELECT name, count(*) FROM t GROUP BY name
+(NULL, 2) (a, 1) (b, 1) (c, 1)
+
+SELECT count(DISTINCT name) FROM t -- 3
+SELECT NULL = NULL -- NULL
+SELECT NULL IS NULL -- 1
+
+Careful. A sort key that can be NULL and an index on it will not help when the query orders by col NULLS LAST without a matching index expression. Check the plan, not the intention.
+
+The free tool that does this
+
+The one-page SQL reference Join order, NULL rules and the clauses that are not portable, on one page.
+Counting around NULL COUNT(*) against COUNT(column) on the same rows, and the NOT IN that returns nothing.
+A sort you did not ask for Why LIMIT without ORDER BY returns a row order nobody chose, NULLs included.
+Read the query as written Format a long ORDER BY and spot the missing NULLS clause.
+
+Questions that follow this one
+
+Why did my ORDER BY put empty values at the top?
+Because they are NULLs rather than empty strings, and the engine sorts them at the low end of an ascending order. SQLite, MySQL and SQL Server all do that by default; PostgreSQL sorts them last.
+
+Is NULL the same as an empty string here?
+No. An empty string is a value and sorts among the strings; NULL is the absence of a value and is ordered by the engine's rule. Mixing the two in one column is how a report ends up with rows in an order nobody can explain.
+
+Does NULLS LAST work in MySQL?
+No. MySQL has no NULLS clause, so the portable form is a CASE expression or the trick of ordering by IS NULL before the column. The same expression works in every engine listed.
+
+How do NULLs behave in a window function's ORDER BY?
+With the same rule as the statement's ORDER BY, which means ROW_NUMBER over a nullable column can number NULL rows first or last depending on the engine. Add the explicit clause inside the window too.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Why does a UNIQUE column accept more than one NULL in SQLite?
+
+URL: https://autocatsol.com/qa/sqlite-unique-null-multiple-rows
+Description: A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is seen. The COALESCE fix.
+
+Q&A · SQLite · constraints
+
+Why does a UNIQUE column accept more than one NULL in SQLite?
+
+Answered 12 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+Three rows with no e-mail address went into a column declared UNIQUE , and the fourth attempt with a real address then refused a repeat of the same address. The constraint is not broken: a UNIQUE index is checked with = , and no comparison with NULL is ever true — so NULL matches nothing, including another NULL. Every row with a NULL in the key column is therefore unique as far as the index is concerned, and the rule applies to PRIMARY KEY too, where a TEXT key accepts NULLs as readily as a plain unique column.
+
+The short answer
+
+NULL never equals NULL, so the index never sees a duplicate
+
+Three NULLs went into a UNIQUE column. SQLite 3.46.1 accepted three INSERT ... VALUES (NULL) rows on email TEXT UNIQUE ; a repeat of 'a@b' after the first raised UNIQUE constraint failed: u.email .
+
+= NULL matches nothing. WHERE email IS NULL returned 3 rows and WHERE email = NULL returned 0, which is the same rule that lets the NULLs coexist.
+
+A COALESCE index closes it. CREATE UNIQUE INDEX ... ON u(COALESCE(email,'')) rejected the second NULL with UNIQUE constraint failed: index 'idx_coalesce' .
+
+What the constraint accepts, measured
+
+The last row is the one that costs a day of debugging: INSERT OR IGNORE is a common way to write an idempotent import, and on a nullable key it never ignores anything, because there is no conflict to ignore.
+
+CREATE TABLE u(email TEXT UNIQUE, k TEXT);
+INSERT INTO u(email) VALUES (NULL); -- ok
+INSERT INTO u(email) VALUES (NULL); -- ok
+INSERT INTO u(email) VALUES (NULL); -- ok
+SELECT COUNT(*) FROM u; -- 3
+INSERT INTO u(email) VALUES ('a@b'); -- ok
+INSERT INTO u(email) VALUES ('a@b'); -- UNIQUE constraint failed: u.email
+
+Statement
+Result
+
+INSERT NULL ×3
+all three accepted
+
+INSERT 'a@b' twice
+first accepted, second refused
+
+WHERE email IS NULL
+3 rows
+
+WHERE email = NULL
+0 rows
+
+WHERE email IS NOT NULL
+1 row
+
+INSERT OR IGNORE ... NULL
+inserted; count 3 → 4, nothing deduplicated
+
+Why the index cannot see a duplicate
+
+The index stores the NULLs — three of them — but stores no value that any other row can be equal to. A unique check is a lookup for an equal key, and NULL = NULL evaluates to unknown rather than true, so the lookup finds nothing to conflict with.
+
+The same rule explains the WHERE line above: email = NULL is unknown for every row, including the rows whose value is NULL. IS NULL is a different operator with a defined answer, which is why the query plan can use the index for it:
+
+EXPLAIN QUERY PLAN SELECT * FROM u WHERE email IS NULL;
+-- SEARCH u USING COVERING INDEX sqlite_autoindex_u_1 (email=?)
+EXPLAIN QUERY PLAN SELECT * FROM u WHERE email = 'a@b';
+-- SEARCH u USING COVERING INDEX sqlite_autoindex_u_1 (email=?)
+
+The same hole in a PRIMARY KEY and in a composite key
+
+A composite key behaves the same way when one column is NULL — UNIQUE(a, b) accepted ('x', NULL) twice — because the comparison of the pair is unknown the moment one side is unknown. And a UNIQUE column cannot be added to an existing table at all, which is another way the constraint arrives late:
+
+ALTER TABLE u ADD COLUMN e2 TEXT UNIQUE;
+-- OperationalError: Cannot add a UNIQUE column
+
+In SQLite, INTEGER PRIMARY KEY is the rowid and cannot be NULL; the exception is WITHOUT ROWID tables and any non-integer primary key, where NULL is accepted unless the column is declared NOT NULL .
+
+Three ways to make the hole go away
+
+Pick by what the NULL is supposed to mean:
+
+Declare the column NOT NULL . If the value is required, this is the honest constraint: email TEXT NOT NULL UNIQUE refuses the missing value at the door, with NOT NULL constraint failed rather than a silent third NULL.
+
+A unique index on a normalised value. CREATE UNIQUE INDEX idx ON u(COALESCE(email, '')) maps every NULL to one value, so the second NULL conflicts. Measured: UNIQUE constraint failed: index 'idx_coalesce' . The caveat is that an empty string and a NULL then collide, which is usually what a nullable unique column means.
+
+A partial unique index. CREATE UNIQUE INDEX idx ON u(email) WHERE email IS NOT NULL enforces uniqueness only where a value exists — the same acceptance of NULLs, but with the intent written down, and a smaller index.
+
+CREATE UNIQUE INDEX u_email_nn ON u(email) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX u_email_c ON u(COALESCE(email, ''));
+-- choose one: the second also refuses a second NULL
+
+What this does not fix
+
+None of these constraints make an existing duplicate set valid: creating the COALESCE index on a table that already holds three NULLs fails until they are cleaned up, which is a useful audit in itself.
+
+And a unique constraint is not a validity check. It says two rows may not share a value; it says nothing about whether the value is an address, a phone number or a well-formed string. The CHECK constraint and the application both have jobs the index cannot do — and COUNT(*) against COUNT(email) on the same table is the quickest way to see how many rows are relying on the NULL rule: 3 against 1 in this run.
+
+The free tool that does this
+
+The SQL cheat sheet Constraints, NULL semantics and the index forms on one page.
+SQLITE_CONSTRAINT_UNIQUE The error code behind the refusal, with the extended codes for a primary key against a unique index.
+
+Questions that follow this one
+
+Why does UNIQUE allow multiple NULLs in SQLite?
+Because the uniqueness check compares with = , and NULL = NULL is unknown rather than true. The index never finds an equal value, so any number of NULL rows pass. Three NULLs went in and the second 'a@b' was refused in the same table.
+
+How do I enforce one NULL at most?
+Create the unique index over a normalised expression: CREATE UNIQUE INDEX ... ON u(COALESCE(email, '')) rejected the second NULL with UNIQUE constraint failed: index 'idx_coalesce' . A NOT NULL column is the alternative when the value is genuinely required.
+
+Does a TEXT PRIMARY KEY allow NULL?
+Yes, in a rowid table it is a unique index and took two NULLs in this run. Only INTEGER PRIMARY KEY maps to the rowid and cannot be NULL; a non-integer key needs NOT NULL written out.
+
+Why did INSERT OR IGNORE insert a second NULL?
+Because there was no conflict to ignore. A nullable unique key never conflicts with another NULL, so OR IGNORE behaved like a plain insert and the count went from 3 to 4.
+
+Why does WHERE email = NULL return nothing?
+The comparison is unknown for every row, including rows whose value is NULL, so no row qualifies. IS NULL is the operator with a defined answer — it returned 3 rows — and SQLite's planner uses the unique index for it too.
+
+Can I add a UNIQUE column to an existing table?
+Not with ALTER TABLE ... ADD COLUMN ... UNIQUE : SQLite answered Cannot add a UNIQUE column . Create a separate CREATE UNIQUE INDEX instead, which is the operation SQLite supports and the one you want to be able to run after cleaning the data.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Why does PRAGMA wal_checkpoint(TRUNCATE) return busy=1 and leave the WAL huge?
+
+URL: https://autocatsol.com/qa/sqlite-wal-checkpoint-concurrent-reader
+Description: A reader holding a read transaction pins the WAL's oldest frame, so a FULL, RESTART or TRUNCATE checkpoint returns busy=1 and copies nothing. 8.3 MB stayed.
+
+Q&A · SQLite · WAL
+
+Why does PRAGMA wal_checkpoint(TRUNCATE) return busy=1 and leave the WAL huge?
+
+Answered 12 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+The WAL grows because readers keep it alive, and the checkpoint that would shrink it cannot run while one is open. PRAGMA wal_checkpoint(TRUNCATE) answers with three numbers — busy , log and checkpointed — and in a database with a reader inside a transaction, the first number is 1 : the checkpoint gave up, the file kept every frame, and nothing in the return value says which connection was in the way.
+
+The short answer
+
+An open read transaction blocks the checkpoint, not the writer
+
+busy=1 means the checkpoint did not finish. PRAGMA wal_checkpoint(TRUNCATE) returned (1, 2012, 3) with a reader open: 2,012 frames in the log, 3 copied, nothing truncated.
+
+The writer is not blocked; the checkpoint is. 2,000 rows were inserted while the reader's transaction was open, and the WAL grew to 8,289,472 bytes.
+
+It clears the moment the reader commits. After COMMIT on the reader, TRUNCATE returned (0, 0, 0) and the -wal file was 0 bytes.
+
+The measurement, start to finish
+
+The last two columns are the number of frames in the log and how many were checkpointed . With the reader open, every blocking mode copied the same 3 frames and reported busy — and the file did not move by a byte. After the commit, PASSIVE copied all 2,012 frames but still reported the same 8.3 MB, because PASSIVE writes the frames into the database and then leaves the WAL file at its high-water mark. Only TRUNCATE reset it to zero.
+
+import sqlite3, os
+con = sqlite3.connect('wal.db', isolation_level=None)
+con.execute('PRAGMA journal_mode=WAL') # 'wal'
+con.execute('PRAGMA wal_autocheckpoint=0')
+con.execute('CREATE TABLE t(x INTEGER)')
+con.execute('INSERT INTO t VALUES (0)') # baseline, 12,392 bytes of WAL
+
+r = sqlite3.connect('wal.db', isolation_level=None)
+r.execute('BEGIN')
+r.execute('SELECT count(*) FROM t').fetchone() # (1,)
+
+for i in range(1, 2001):
+con.execute('INSERT INTO t VALUES (?)', (i,))
+# rows (2001,) wal 8,289,472 bytes
+
+Checkpoint mode
+Returned
+Returned after
+WAL after
+
+PASSIVE
+(0, 2012, 3)
+0.2 ms
+8,289,472
+
+FULL
+(1, 2012, 3)
+5,008 ms
+8,289,472
+
+RESTART
+(1, 2012, 3)
+5,008 ms
+8,289,472
+
+TRUNCATE
+(1, 2012, 3)
+5,007 ms
+8,289,472
+
+PASSIVE after the reader commits
+(0, 2012, 2012)
+10 ms
+8,289,472
+
+TRUNCATE after the reader commits
+(0, 0, 0)
+2 ms
+0
+
+Why a reader pins the log
+
+In WAL mode a reader does not block a writer, and a writer does not block a reader: that is the point of the format. The reader records, in the -shm file, the highest frame it may need; a checkpoint may only copy frames up to the oldest such mark into the main database, and may only reset the log when no reader needs any of it. A reader inside a transaction holds that mark for the life of the transaction — so a long one starves the checkpointer while the writers carry on filling the log.
+
+What makes this hard to see is that the connection being open is not the condition. A read on an auto-commit connection held nothing:
+
+r2 = sqlite3.connect('wal2.db', isolation_level=None)
+r2.execute('SELECT count(*) FROM t').fetchone() # no BEGIN
+con.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone() # (0, 0, 0) wal 0
+
+r2.execute('BEGIN'); r2.execute('SELECT count(*) FROM t').fetchone()
+con.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone() # (1, 2009, 0)
+r2.in_transaction # True
+
+A driver that opens a transaction implicitly — Python's default isolation_level='' , an ORM session, a BEGIN around a report — is exactly the shape that pins the WAL, and the connection can look idle for minutes while it does.
+
+What a checkpoint may copy, and what it may not
+
+The three frame counts are consistent with one rule: a checkpoint copies the frames that no reader needs, and it can only finish — and, for RESTART or TRUNCATE, reset the log — when every reader has passed the end of the log. With a reader at the start, that is 3 frames out of 2,012 in the first run and 0 out of 2,009 in the second; the difference between 3 and 0 is which frames the reader's mark still covered.
+
+The modes differ only in how hard they insist:
+
+Mode
+Copies
+Waits for readers
+Resets the file
+
+PASSIVE
+what it can, then returns
+no
+no
+
+FULL
+everything it can
+yes, for writers
+no
+
+RESTART
+everything
+yes, for readers too
+leaves it for the next writer
+
+TRUNCATE
+everything
+yes
+yes, to 0 bytes
+
+Every blocking mode sat on the busy handler in this run: with the default busy_timeout of 5,000 ms, FULL, RESTART and TRUNCATE each waited about 5,008 ms before returning busy=1, and the same three returned in under a millisecond once busy_timeout was set to 0. The handler is what turns a blocked checkpoint into a five-second call, but it is not why the answer was busy: the reader inside a transaction is, and no timeout is long enough to outlast one.
+
+The settings that decide how often you see it
+
+The auto-checkpoint runs a PASSIVE checkpoint whenever the log passes 1,000 pages, which is why a database under short transactions never grows: each commit adds frames, the next one past the threshold copies them and the file is reused. Set wal_autocheckpoint=0 — as this measurement did, to see the mechanism — and the log only grows until something asks for a checkpoint. In a program that holds a read transaction open across a batch of writes, exactly this happens with the default in place as well, only more slowly.
+
+sqlite3.connect(':memory:').execute('PRAGMA wal_autocheckpoint').fetchone() # (1000,)
+con.execute('PRAGMA busy_timeout').fetchone() # (5000,)
+
+Four fixes, in the order to try them
+
+The checkpoint is not the thing to change first; the reader is:
+
+End the read transaction. A SELECT on an auto-commit connection, a fetchall() that finishes the cursor, or an explicit COMMIT after the report releases the mark. In the measurement the WAL truncated the moment the reader committed.
+
+Checkpoint from the writer's side, and check the answer. PRAGMA wal_checkpoint(TRUNCATE) returns (busy, log, checkpointed) ; a log that keeps a nonzero busy across calls is a reader that never ends, not a tuning problem.
+
+Use journal_size_limit for the file, not for the frames. PRAGMA journal_size_limit=67108864 lets SQLite truncate the WAL to at most that many bytes at the next reset — a cap on disk use, not a way to make a blocked checkpoint succeed.
+
+Move the long read out of the way. A backup or an analytics scan on a separate connection with PRAGMA read_uncommitted is not the answer — an immutable snapshot is: open the file read-only, or copy it, when the report needs minutes.
+
+-- a checkpoint loop that tells you which state you are in
+PRAGMA wal_checkpoint(TRUNCATE);
+-- 0|2012|2012 done, log empty
+-- 1|2012|3 a reader is holding the log; find that transaction
+
+What this cannot tell you
+
+The three numbers cannot tell you which connection blocked the checkpoint, or what it is running. PRAGMA wal_checkpoint reports the state of the log, not its readers; the process that holds the transaction has to be found from the outside — the application's own connection pool, or a BEGIN left open in a script.
+
+And a small WAL does not mean the checkpoint worked. PASSIVE copied 2,012 frames and left the file at 8,289,472 bytes; the frames were safely in the database and the file was simply not reset. Reading the file size as uncheckpointed frames is the mistake that sends people looking for a bigger timeout.
+
+The free tool that does this
+
+The SQL cheat sheet The pragmas, transactions and query plans this page uses, on one page to keep beside a terminal.
+SQLITE_BUSY: the write-lock side The same engine's other lock message, measured with busy timeouts and a second writer.
+
+Questions that follow this one
+
+Why is my -wal file gigabytes when the database is small?
+Because frames are appended faster than a checkpoint can copy them, usually while a read transaction is open. The file is reused only after a checkpoint resets it, and PASSIVE — the mode the auto-checkpoint uses — never truncates. Run PRAGMA wal_checkpoint(TRUNCATE) from a moment when no reader is in a transaction, and check that the first number it returns is 0.
+
+Does a reader block writes in WAL mode?
+No. In the measurement 2,000 rows were inserted while a reader held a transaction open, and the writer never blocked. What the reader blocks is the checkpoint that would let the log be reused, which is why the symptom is disk growth rather than a timeout.
+
+What does wal_checkpoint return, exactly?
+Three integers: busy (1 when the checkpoint could not complete), the number of frames in the log at the time of the call, and how many frames were checkpointed. In this run a blocked TRUNCATE returned (1, 2012, 3) and a successful one after the reader committed returned (0, 0, 0).
+
+Should I turn off wal_autocheckpoint?
+Only for measurement or a controlled maintenance window. The default of 1,000 pages keeps the log bounded under normal traffic; with it off, the log grows until something explicitly checkpoints, and a program that forgets to is the other way to end up with a large file.
+
+Will journal_size_limit fix it?
+It caps how large the WAL is allowed to remain after a reset, which limits disk use. It does not make a blocked checkpoint succeed: a reader inside a transaction still returns busy=1 and still pins the log, whatever the limit says.
+
+Is a long read transaction in a backup acceptable?
+It is a trade. A backup reading a snapshot guarantees consistency and, with the same file, holds the mark for its whole duration — which is why SQLite's own backup API and VACUUM INTO exist: they copy the database from the connection doing the copy and do not need the reader to stay open across the writes.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why random UUID primary keys slow inserts Data · identifiers
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+One tap: paste any Solana address into the bot. Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 12 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
 ## Why does Date.now() break an API that expects a 10-digit Unix timestamp?
 
 URL: https://autocatsol.com/qa/unix-timestamp-seconds-vs-milliseconds-bug

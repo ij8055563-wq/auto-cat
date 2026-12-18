@@ -16,7 +16,7 @@ module.exports = [
     tag: "SQLite · constraints",
     question: "Why does a UNIQUE column accept more than one NULL in SQLite?",
     shortQ: "NULL never equals NULL, so the index never sees a duplicate",
-    title: "SQLite UNIQUE Allows Many NULL Rows — and How to Stop It",
+    title: "Why does a UNIQUE column accept more than one NULL in SQLite?",
     desc: "A UNIQUE column in SQLite took three NULL rows and then refused the second 'a@b': NULL comparisons are unknown, so no duplicate is seen. The COALESCE fix.",
     keywords: "sqlite unique null multiple rows, sqlite unique constraint allows null, sqlite null distinct, unique index coalesce null, sqlite primary key null, sqlite constraint unique, sqlite insert or ignore null, sqlite is null index",
     lede: "Three rows with no e-mail address went into a column declared <code>UNIQUE</code>, and the fourth attempt with a real address then refused a repeat of the same address. The constraint is not broken: a UNIQUE index is checked with <code>=</code>, and no comparison with NULL is ever true — so NULL matches nothing, including another NULL. Every row with a NULL in the key column is therefore unique as far as the index is concerned, and the rule applies to <code>PRIMARY KEY</code> too, where a <code>TEXT</code> key accepts NULLs as readily as a plain unique column.",

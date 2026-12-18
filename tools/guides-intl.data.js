@@ -2666,6 +2666,12 @@ const { GUIDES_INTL_TL2 } = require("./guides-intl.tlbatch2.js");
    wallet-drainer signatures. Playbook 141 names the expansion. */
 const { GUIDES_INTL_HI2 } = require("./guides-intl.hibatch2.js");
 
+/* Beginner batch — the three Hindi beginner guides that complete beginner
+   playbook 136 #100: BMI and calories, percentage, unit conversion. They
+   are Hindi-only (no English twin yet), so each names itself x-default and
+   the slug lives in TOPIC_LANGS with hi alone. */
+const { GUIDES_INTL_HI3 } = require("./guides-intl.hibeginner.js");
+
 /* Batch 9 — the four pages that take /pt/ from four to eight: the pre-buy
    order, the mint authority, LP burn versus lock, and the wallet-drainer
    signatures. Every topic already lives in another market, so each page is
@@ -3287,7 +3293,7 @@ const TOPIC_EN = {
 const GUIDES_ALL = GUIDES_INTL.concat(GUIDES_INTL2, GUIDES_INTL3, GUIDES_INTL4, GUIDES_INTL_ID,
   GUIDES_INTL_HI, GUIDES_INTL_TL, GUIDES_INTL_HI2, GUIDES_INTL_TL2, GUIDES_INTL_PT, GUIDES_INTL_VI,
   GUIDES_INTL_ID2, GUIDES_INTL_TL3, GUIDES_INTL_VI2, GUIDES_INTL_TL4, GUIDES_INTL_DE, GUIDES_INTL_JA,
-  GUIDES_INTL_ESFR, GUIDES_INTL_KO_DEV, GUIDES_INTL_TR);
+  GUIDES_INTL_ESFR, GUIDES_INTL_KO_DEV, GUIDES_INTL_TR, GUIDES_INTL_HI3);
 /* Every localized page whose English counterpart is enPath, in LANGS order. */
 function intlAltsFor(enPath) {
   const out = [];

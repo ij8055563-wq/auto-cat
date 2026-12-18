@@ -434,7 +434,7 @@ module.exports = [
     tag: "Bash · arrays",
     question: "Why does an empty array under set -u print one blank line and still fail on ${arr[0]}?",
     shortQ: "An empty array is not an error, but one element of it is",
-    title: "Empty Bash Array Under set -u: ${arr[@]} and ${arr[0]}",
+    title: "Why does an empty bash array under set -u fail on ${arr[0]}?",
     desc: "bash 5.2.37 with set -u and arr=() expands \"${arr[@]}\" cleanly, prints one blank line and then exits 1 on ${arr[0]}. The measured output and the safe forms.",
     keywords: "bash empty array set -u, unbound variable array, ${arr[@]} empty, set -u bash 5, printf one blank line empty array, bash array default value, shell set -u arrays, dash array syntax",
     lede: "Four separate behaviours hide behind one empty array, and only one of them is an error. Under <code>set -u</code>, bash 5.2.37 expands <code>\"${arr[@]}\"</code> on an empty array without complaint, reports its length as 0, and lets a <code>for</code> loop over it run zero times — and then exits the script with status 1 the moment the code asks for <code>${arr[0]}</code>, because there is no element zero. <code>printf</code> adds a fifth: it formats its format string once even when the argument list is empty, so the loop that printed nothing still printed a line.",

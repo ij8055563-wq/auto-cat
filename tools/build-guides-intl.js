@@ -171,7 +171,13 @@ const TOPIC_LANGS = {
   "solana-base58-hex-address-conversion": ["ko"],
   "solana-token-2022-extension-authority-check": ["ko"],
   "deno-one-line-mcp-autocat": ["ko"],
-  "browser-devtools-31-tools-guide": ["ko"]
+  "browser-devtools-31-tools-guide": ["ko"],
+  /* beginner 136 #100 (2026-12-19): three Hindi-only beginner guides —
+     BMI and calories, percentage, unit conversion. No English twin yet,
+     so each names itself as x-default and declares hreflang hi only. */
+  "bmi-kaise-nikale": ["hi"],
+  "percentage-kaise-nikale": ["hi"],
+  "unit-convert-kaise-kare": ["hi"]
 };
 function langsFor(slug) {
   return LANGS.filter(l => (TOPIC_LANGS[slug] || []).indexOf(l) !== -1);

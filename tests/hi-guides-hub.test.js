@@ -86,9 +86,11 @@ ok("it has one ft card and one footer row",
 
 /* ---------- 2. the eight cards ---------- */
 const GUIDES = ["solana-rugpull-check", "solana-bundle-wallet-check", "solana-honeypot-check", "solana-sniper-bot-detection",
-  "solana-token-check-before-buying", "what-is-mint-authority", "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures"];
+  "solana-token-check-before-buying", "what-is-mint-authority", "solana-lp-burn-vs-lock-check", "solana-wallet-drainer-signatures",
+  /* 2026-12-19 (1218y, beginner 136 #100): the three Hindi beginner guides. */
+  "bmi-kaise-nikale", "percentage-kaise-nikale", "unit-convert-kaise-kare"];
 const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\S]*?)<\/a>/g));
-ok("the hub carries eight cards", cards.length === 8, cards.length);
+ok("the hub carries eleven cards", cards.length === 11, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at a Hindi guide",
   cardHrefs.every(h => GUIDES.some(s => h === "/hi/guides/" + s)), cardHrefs);
@@ -115,7 +117,7 @@ if (graph) {
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
   ok("CollectionPage declares inLanguage hi", page && page.inLanguage === "hi", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
-  ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
+  ok("the ItemList lists the eleven guides", list && list.numberOfItems === 11 && list.itemListElement.length === 11,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
     list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s).sort().join(","),
@@ -166,4 +168,4 @@ if (failures) {
   console.error("\n" + failures + " Hindi-hub check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll Hindi-hub checks passed (eight cards, one sitemap row, the shared footer line).");
+console.log("\nAll Hindi-hub checks passed (eleven cards, one sitemap row, the shared footer line).");

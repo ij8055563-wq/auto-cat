@@ -112,7 +112,7 @@ const PAGES = [
     tag: "Data · identifiers",
     question: "Why do random UUID primary keys slow down inserts?",
     shortQ: "Why random UUID primary keys slow inserts",
-    title: "UUID v4 vs v7: Why Random Keys Slow Down Inserts | AutoCat",
+    title: "Why do random UUID primary keys slow down inserts?",
     desc: "500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp.",
     keywords: "uuid v4 vs v7, uuid primary key performance, uuidv7 timestamp, random uuid index fragmentation, uuid v7 layout, time ordered uuid",
     lede: "A v4 UUID is random in every bit, so every new row lands in a random page of a B-tree index. A v7 UUID starts with a 48-bit millisecond timestamp, so new rows arrive at the right edge of the index — and the difference is measurable on a laptop-sized table.",
