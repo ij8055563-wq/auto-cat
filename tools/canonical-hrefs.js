@@ -112,7 +112,9 @@ function canonicalHrefAttrs(html) {
 
 /* 2. the address a search engine reads out of structured data */
 function canonicalJsonUrls(html) {
-  return html.replace(/("(?:url|item|scanPage)"\s*:\s*")([^"]*)(")/g,
+  /* "@id" too: it is the node's own name in the graph, and a page whose url
+     says /qa/x while its @id says /qa/x.html#webpage names itself twice. */
+  return html.replace(/("(?:url|item|scanPage|@id)"\s*:\s*")([^"]*)(")/g,
     function (whole, lead, value, tail) {
       const next = canonicalUrl(value);
       return next === null ? whole : lead + next + tail;
