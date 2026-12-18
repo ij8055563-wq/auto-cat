@@ -130,12 +130,12 @@ const GUIDES5 = [
       description: "From the mint address to the sell simulation, all on free public data and without connecting a wallet.",
       totalTime: "PT5M",
       steps: [
-        { name: "Take the mint address from the pool", text: "Open the pool on DexScreener or GeckoTerminal and copy the mint address from there. Do not take an address from a comment or a name search." },
-        { name: "Read both authorities on the mint", text: "Confirm that mint authority and freeze authority are empty. If either is live, the remaining risk is large and the rest of the check matters less." },
-        { name: "Read the Token-2022 extensions", text: "If the mint is Token-2022, open its extension list: a transfer hook, a transfer fee, a permanent delegate and the default account state can each block a sell." },
-        { name: "Find the deepest pool and the LP state", text: "Use the pool with the most liquidity. Compare the LP mint supply with the balance at the burn address, or read the unlock date if the LP sits in a lock program." },
-        { name: "Read concentration and funding", text: "Look at the largest wallets once the pool is removed, then the supply held by the launch-slot buyers. Group those wallets by their first fee payer." },
-        { name: "Simulate your own sell", text: "Run a sell of your position size against that pool and read the average price and the cost. If the execution is a fraction of the quote, the exit is economically gone." }
+        { name: "Take the mint address from the pool", text: "Open the pool on DexScreener or GeckoTerminal and copy the mint address from there, not from a chat message." },
+        { name: "Read both authorities on the mint", text: "Confirm that mint authority and freeze authority are empty; if either is live, the risk is on the table." },
+        { name: "Read the Token-2022 extensions", text: "For a Token-2022 mint, open its extension list: transfer hook, transfer fee, permanent delegate and default account state can change what you get." },
+        { name: "Find the deepest pool and the LP state", text: "Use the pool with the most liquidity and compare the LP mint supply with the burned or locked balance." },
+        { name: "Read concentration and funding", text: "Look at the largest wallets once the pool is removed, then the supply held by the launch wallets and shared funders." },
+        { name: "Simulate your own sell", text: "Run a sell of your position size against that pool and read the average price and the cost; then do a small round trip." },
       ]
     },
     toolsHead: "Four free screens for this order",

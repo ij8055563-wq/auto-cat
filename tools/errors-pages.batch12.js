@@ -691,7 +691,7 @@ const ERRORS12 = [
     short: "Network is unreachable",
     eyebrow: "Error 106 · Routing",
     title: "ENETUNREACH: Network Is Unreachable — No Route From Here",
-    desc: "ENETUNREACH is errno 101: the kernel found no route to that network and no packet left. Measured on this container's /30, with the route table that explains it.",
+    desc: "ENETUNREACH is errno 101: the kernel found no route to that network. Measured on a container /30 with the route table that explains it.",
     keywords: "enetunreach, network is unreachable, connect enetunreach, errno 101, node enetunreach, no route to host vs network unreachable, ipv6 network unreachable",
     h1: "ENETUNREACH — no route to that network from this host",
     lede: "The line is Error: connect ENETUNREACH 10.100.0.3:80 - Local (0.0.0.0:0), and the parenthesised part is the most useful half: no local socket ever got an address, because the failure happened at route lookup, before a packet existed. The address in this measurement is the broadcast address of the container's own /30 subnet, which no route can deliver to. This page shows how to read the route table that produced the refusal, which neighbouring errnos mean something else, and what a container loses when its network changes underneath it.",

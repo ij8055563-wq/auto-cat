@@ -1101,7 +1101,7 @@ const ERRORS3 = [
     code: "504",
     short: "RPC 504 Gateway Timeout",
     title: "Solana RPC 504 Gateway Timeout: Did My Transaction Land?",
-    desc: "What a 504 Gateway Timeout from a Solana RPC means, why it is the provider's edge and not the chain, and how to find out whether your transaction landed anyway.",
+    desc: "A Solana RPC 504 Gateway Timeout comes from the provider's edge, not the chain. How to check whether your transaction landed anyway.",
     keywords: "solana rpc 504, 504 gateway timeout solana, helius 504, quicknode solana timeout, solana rpc timeout error, getprogramaccounts timeout, solana transaction unknown status",
     eyebrow: "Error 30 · RPC and transport",
     h1: "504 Gateway Timeout — the RPC's edge gave up waiting on its own node",

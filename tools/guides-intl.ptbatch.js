@@ -316,7 +316,7 @@ const GUIDES_INTL_PT = [
     slug: "solana-lp-burn-vs-lock-check",
     date: "2026-12-10",
     title: "LP queimada ou travada? Checar liquidez na Solana",
-    desc: "Queimada é oferta enviada ao incinerador; travada é uma promessa com data. Como ler a oferta do LP, quem a segura, a autoridade do mint do LP e o prazo do lock.",
+    desc: "Queimada é oferta enviada ao incinerador; travada é uma promessa com data. Como ler a oferta do LP, quem a segura e o prazo do lock.",
     keywords: "lp queimada ou travada, checar liquidez solana, lp burn vs lock, incinerador solana, lock de lp, autoridade do mint lp, pool solana",
     eyebrow: "Guia 07 · Liquidez",
     h1: "LP queimada ou travada: como checar a liquidez de um pool",

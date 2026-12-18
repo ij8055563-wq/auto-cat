@@ -849,7 +849,7 @@ const ERRORS8 = [
     short: "TypeError: Failed to fetch",
     eyebrow: "Error 77 · Browser network",
     title: "TypeError: Failed to fetch: What fetch Will Not Tell You",
-    desc: "Failed to fetch is a rejection with no status, no body and no CORS detail: the seven causes behind it and how to tell them apart in the Network tab in one pass.",
+    desc: "Failed to fetch carries no status, body or CORS detail. The seven causes and how to tell them apart in the Network tab in one pass.",
     keywords: "typeerror failed to fetch, fetch failed to fetch, networkerror when attempting to find resource, cors failed to fetch, fetch api error handling, failed to fetch meaning",
     h1: "TypeError: Failed to fetch — the browser is not saying why",
     lede: "The message is deliberately empty. fetch resolves for every HTTP status, including 404 and 500; it rejects with a TypeError only when the request never became a usable response, and the browser withholds the detail for security reasons. That is why Failed to fetch can mean the server is down, the CORS headers are missing, the page is https and the API is http, an extension blocked the call, or the user navigated away mid-request. The Network tab names which one; the message never will. This page lists the seven causes, the exact error text the browser shows for each, and the fix that applies.",

@@ -1195,7 +1195,7 @@ const GUIDES_INTL = [
     lang: "fr",
     slug: "solana-rugpull-check",
     title: "Rug pull sur Solana : la checklist avant d'acheter",
-    desc: "Avant d'acheter un memecoin Solana : autorités de mint et de freeze, LP brûlé ou verrouillé, concentration des détenteurs, et la question clé : peut-on vendre ?",
+    desc: "Avant d'acheter un memecoin Solana : autorités de mint et de freeze, LP brûlé ou verrouillé, concentration des détenteurs, peut-on vendre ?",
     keywords: "rug pull solana, verifier rug pull solana, memecoin arnaque, autorite mint solana, verifier lp burn, token solana invendable",
     eyebrow: "Guide 01 · Contrôle avant achat",
     h1: "Ce token Solana est-il un rug pull ? Les 4 vérifications",
