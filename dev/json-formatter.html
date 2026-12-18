@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JSON Formatter and Validator: Format, Minify, Sort | AutoCat</title>
-<meta name="description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, no tracking, works offline.">
+<meta name="description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, works offline.">
 <!-- AdSense review note: this page is kept out of the index while the AdSense
      review is open (2026-12-09). /dev/ holds one tool so far; when the hub ships,
      change the line below back to content="index,follow", add the page to
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="JSON Formatter and Validator: Format, Minify, Sort">
-<meta property="og:description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, no tracking, works offline.">
+<meta property="og:description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, works offline.">
 <meta property="og:url" content="https://autocatsol.com/dev/json-formatter">
 <meta property="og:image" content="https://autocatsol.com/og/dev-json-og.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="JSON Formatter and Validator: Format, Minify, Sort">
-<meta name="twitter:description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, no tracking, works offline.">
+<meta name="twitter:description" content="Format, minify, sort and validate JSON in your browser. Precise line and column for every error. Nothing is uploaded, no signup, works offline.">
 <meta name="twitter:image" content="https://autocatsol.com/og/dev-json-og.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -35,7 +35,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Is my JSON uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline."}},
+{"@type":"Question","name":"Is my JSON uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline."}},
 {"@type":"Question","name":"Does Format change my data?","acceptedAnswer":{"@type":"Answer","text":"No. Formatting only inserts whitespace. Every number and every string is re-emitted exactly as you wrote it, so a 20-digit ID or a literal 1.50 stays unchanged. The tool does not round numbers through JavaScript floats."}},
 {"@type":"Question","name":"Does Sort keys reorder arrays?","acceptedAnswer":{"@type":"Answer","text":"No. Only the properties of objects are sorted, at every level. Array items keep their original order, because their position is part of the data. Duplicate keys stay adjacent and keep their relative order."}},
 {"@type":"Question","name":"How large a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"One megabyte formats in well under a second on a normal laptop, and files up to 8 MB can be opened. Syntax colouring stops above 200 KB so typing stays smooth, and nesting is capped at 1,000 levels. Beyond that, the limit is your browser’s memory, not this page."}},
@@ -218,6 +218,32 @@ footer.lg-foot a{color:var(--muted)}
   .preset{min-height:44px}
 }
 </style>
+<!-- Google tag (gtag.js) — Google Analytics 4. The file is fetched after the
+     first paint (or the first tap), so measuring a visit never holds the page up. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
 <!-- Tool run reporter (2026-12-18) -->
@@ -408,7 +434,7 @@ footer.lg-foot a{color:var(--muted)}
   </table>
 
   <h2 id="local">Why nothing is uploaded</h2>
-  <p>The whole formatter is one static HTML file and there is no account: the formatting runs in the same JavaScript that draws the page, so there is no upload endpoint and nothing in the tool sends your text anywhere. Two requests on the page belong to the ads rather than the tool — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and those scripts see that the page was opened and set their own cookies; neither is passed your text. Your text disappears when you close the tab, and the page keeps working from a saved copy with the network switched off.</p>
+  <p>The whole formatter is one static HTML file and there is no account: the formatting runs in the same JavaScript that draws the page, so there is no upload endpoint and nothing in the tool sends your text anywhere. Three requests on the page belong to measurement and the ads rather than the tool — the Google Analytics tag, the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and those scripts see that the page was opened and set their own cookies; none is passed your text. Your text disappears when you close the tab, and the page keeps working from a saved copy with the network switched off.</p>
   <p>That is not a marketing line — it is the reason this tool exists. The JSON people paste into a formatter is usually the most sensitive text they have open that day: customer records, an access token in a header, internal hostnames, a half-finished config. A formatter that uploads it is a data leak with a nice interface.</p>
 
   <h2 id="tips">Debugging an API response: a five-step routine</h2>
@@ -437,7 +463,7 @@ footer.lg-foot a{color:var(--muted)}
   <h2 id="faq">Frequently asked questions</h2>
   <details open>
     <summary>Is my JSON uploaded to a server?</summary>
-    <p>No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline.</p>
+    <p>No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline.</p>
   </details>
   <details>
     <summary>Does Format change my data?</summary>

@@ -511,7 +511,7 @@ const TERMS2 = [
       ["176-tool terminal", "Top holders grouped by funding, authorities, LP state", "https://autocatsol.com/"],
       ["Rug pull", "The mechanics a takeover is supposed to end", "/glossary/rug-pull.html"],
       ["LP burn", "What burned liquidity does and does not fix", "/glossary/lp-burn.html"],
-      ["12-point rug checklist", "The longer checklist to run on a revived token", "/guides.html#rug-checklist"],
+      ["Solana rug pull check", "The longer checklist to run on a revived token: authorities, LP, holders and exit", "/guides/solana-rugpull-check.html"],
     ],
     related: ["pumpfun-king-of-the-hill", "dev-sell", "fresh-wallet"],
     faq: [

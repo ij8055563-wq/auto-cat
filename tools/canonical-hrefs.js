@@ -34,13 +34,12 @@
      - a fragment-only or non-navigational value (#id, mailto:, tel:,
        javascript:, data:), and any other host (calculator.net, cdc.gov,
        man7.org, rfc-editor.org …).
-     - /guides.html with a fragment. guides.html is the 67 KB research
-       library that the /guides/ hub replaced; it stays served (200, canonical
-       /guides/) because this upload path has been measured to ignore
-       _redirects, so deleting it 404s the links that still arrive from search
-       results. Two glossary pages link its #rug-checklist anchor, an id that
-       exists nowhere else, so those two links keep naming the one address
-       that carries it (tests/guides-308.test.js pins both).
+     - /guides.html with a fragment. Kept as a safety rule only: until
+       2026-12-18 (1218v) two glossary pages linked guides.html#rug-checklist
+       because that id exists nowhere else, but /guides.html answers with the
+       host's .html 308 to /guides/ (no such id) so the anchor was lost. Those
+       two links now name /guides/solana-rugpull-check; no page links
+       guides.html with a fragment any more.
 
    Everything else that names guides.html becomes /guides/: the hub is the
    canonical address, and it is where the reader wanted to go.
@@ -88,9 +87,9 @@ function canonicalUrl(value) {
   }
   if (canon === "") canon = "/";
 
-  /* guides.html is the old library; the hub holds the address. A link that
-     needs the library's own #rug-checklist anchor keeps the old address,
-     because that id is only there. */
+  /* guides.html is the old library; the hub holds the address. The old
+     #rug-checklist fragment exception stays for a stray link, though since
+     1218v no page in the tree uses it (tests/canonical-links.test.js). */
   const stem = canon.replace(/\/+$/, "");
   if (stem === "guides" || stem === "/guides") {
     if (suffix.indexOf("#") !== -1) return null;

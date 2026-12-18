@@ -12,9 +12,9 @@
    That audit was read-only and left the tree alone. This file is what keeps
    the fix from drifting back:
 
-     1. No page prints a same-site .html href. The two exceptions are stated
-        below and re-checked — the glossary's #rug-checklist deep links need
-        the one address that carries that id.
+     1. No page prints a same-site .html href — no exception since
+        2026-12-18 (1218v), when the glossary's #rug-checklist deep links
+        moved to the live guide /guides/solana-rugpull-check.
      2. No page's JSON-LD "url" or "item" names a .html address: that is the
         address a search engine reads as the page's own.
      3. Every internal link still resolves — the same-page gain must not cost
@@ -91,14 +91,12 @@ function resolveSitePath(urlPath) {
 
 /* ---------- 1. no same-site .html href ---------- */
 
-/* The one exception, twice: two glossary pages send the reader to
-   guides.html#rug-checklist, and that id lives on guides.html alone. The old
-   library stays served as a 200 alias (canonical /guides/) because this
-   upload path has been measured ignoring _redirects, so deleting the file
-   would 404 the links that still arrive from search results; the two deep
-   links keep the address that carries the anchor. tests/guides-308.test.js
-   pins the pair. */
-const ANCHOR_LINK = "guides.html#rug-checklist";
+/* 2026-12-18 (1218v): the last two exceptions are gone. The glossary's
+   #rug-checklist deep links named guides.html because that id lived only
+   there, but /guides.html answers with a 308 to /guides/ (the host's .html
+   rule) and the hub has no such id, so the anchor was lost on arrival. Both
+   links now point at the live guide /guides/solana-rugpull-check, and this
+   gate has no exception left. tests/guides-308.test.js pins the pair. */
 const HREF = /\bhref\s*=\s*"([^"]*)"/gi;
 
 let internalHtml = 0;
@@ -111,17 +109,15 @@ pages.forEach(function (full) {
   while ((m = HREF.exec(html))) {
     const href = m[1].trim();
     if (!/\.html(\?|#|$)/i.test(href)) continue;
-    if (href.indexOf(ANCHOR_LINK) !== -1) { anchors.push(rel(full)); continue; }
     if (/^https?:\/\//i.test(href) && href.indexOf("autocatsol.com") === -1) continue;  /* another host */
     if (href.startsWith("//")) continue;
+    if (/\.html#/i.test(href)) anchors.push(rel(full) + "  " + href);
     internalHtml++;
     if (strays.length < 8) strays.push(rel(full) + "  " + href);
   }
 });
 ok("no page prints a same-site .html href (" + pages.length + " pages read)", internalHtml === 0, strays);
-ok("the two #rug-checklist deep links are the only .html addresses left", anchors.length === 2, anchors);
-ok("the anchor those deep links need is still on guides.html",
-  fs.readFileSync(path.join(ROOT, "guides.html"), "utf8").indexOf('id="rug-checklist"') !== -1);
+ok("no page points at a .html fragment any more (the old #rug-checklist pair is fixed)", anchors.length === 0, anchors.slice(0, 4));
 
 /* ---------- 2. structured data names the canonical address ---------- */
 

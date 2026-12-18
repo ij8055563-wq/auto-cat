@@ -29,9 +29,11 @@
    naming guides.html went to a 404 while the rule sat there unread. Playbook
    "next ten" #2 repointed every one of those links to /guides/, and #3 put
    guides.html back in the deploy so the old address answers 200 behind its
-   canonical instead of a 404. Section 4 below pins that: no page in the tree
-   links the old address, and the only links that still carry it are the two
-   glossary deep links that need its #rug-checklist anchor.
+   canonical instead of a 404. Since 2026-12-18 (1218v) even the last two
+   glossary #rug-checklist deep links name the live guide
+   /guides/solana-rugpull-check, because the host's .html 308 sends
+   /guides.html to /guides/ and the hub has no such id. Section 4 below pins
+   that no page in the tree links the old address at all.
 
    Cloudflare Pages follows a rule whether or not an asset matches, so if that
    upload path ever does parse this file, the rule answers before the page does.
@@ -107,10 +109,9 @@ ok("the redirect destination is the sitemap's one guides row",
   locs.indexOf("https://autocatsol.com/guides") === -1,
   locs.filter(function (l) { return /\/guides\/?$/.test(l); }));
 
-/* The old page stays in the tree on purpose: thirteen test files read it, its
-   canonical names the hub, and two glossary deep links need its #rug-checklist
-   anchor. It also ships in the deploy (200, behind that canonical), so this
-   check is what would catch a deploy that dropped it again. */
+/* The old page stays in the tree on purpose: thirteen test files read it and
+   its canonical names the hub. It still ships in the deploy, so this check is
+   what would catch a deploy that dropped it again. */
 ok("guides.html is still in the tree, as its canonical-to-hub files expect",
   fs.existsSync(path.join(ROOT, "guides.html")));
 
@@ -118,11 +119,11 @@ ok("guides.html is still in the tree, as its canonical-to-hub files expect",
 /* 4. no page names the old address                                    */
 /* ------------------------------------------------------------------ */
 /* Since #2 every "Guides" and "Research library" anchor in the tree names
-   /guides/. The only exception is the pair of glossary deep links into the
-   library's #rug-checklist anchor, which cannot move: that id exists on
-   guides.html and nowhere else. A page that goes back to naming the old
-   address is a page whose click depends on a redirect that this upload path
-   has been seen ignoring, so it fails here instead. */
+   /guides/. 2026-12-18 (1218v): the last two exceptions — the glossary deep
+   links into guides.html#rug-checklist — were repointed too. /guides.html
+   answers with the host's .html 308 to /guides/ and the hub has no
+   #rug-checklist id, so the anchor was lost; the links now name the live
+   guide /guides/solana-rugpull-check. No page names guides.html at all. */
 function walkHtml(dir, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach(function (e) {
     if (e.name.startsWith(".") || e.name === "node_modules") return;
@@ -147,10 +148,14 @@ var anchors = 0;
 pages.forEach(function (f) {
   anchors += (fs.readFileSync(f, "utf8").match(OLD_ANCHOR) || []).length;
 });
-ok("the only links that still name guides.html are the two #rug-checklist deep links",
-  anchors === 2, anchors);
-ok("the anchor those deep links need is on the old page",
-  fs.readFileSync(path.join(ROOT, "guides.html"), "utf8").indexOf('id="rug-checklist"') !== -1);
+ok("no link names a guides.html anchor any more",
+  anchors === 0, anchors);
+ok("the two glossary deep links now point at the live guide",
+  ["glossary/rug-pull.html", "glossary/cto-community-takeover.html"].every(function (rel) {
+    return fs.readFileSync(path.join(ROOT, rel), "utf8").indexOf('href="/guides/solana-rugpull-check"') !== -1;
+  }));
+ok("the guide they point at carries its step ids",
+  fs.readFileSync(path.join(ROOT, "guides/solana-rugpull-check.html"), "utf8").indexOf('id="step-6"') !== -1);
 
 console.log("\n" + (failures ? failures + " FAILED" : "All /guides 308 checks passed."));
 process.exit(failures ? 1 : 0);

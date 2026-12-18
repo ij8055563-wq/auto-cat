@@ -20,6 +20,11 @@ var ROOT = path.join(__dirname, "..");
 var GA4 = "G-HHENTPNWC8";
 var AW = "AW-1861737372";
 
+/* 2026-12-18 (1218v): dev/json-formatter.html carried no tag at all — the one
+   tool page the 2026-12-18 audit found without GA4 — and now loads the same
+   deferred loader as every other /dev/ tool page, so it came off this list.
+   its own gate (tests/dev-json-formatter.test.js) pins the tag and the copy. */
+
 /* these pages a test keeps script-free or tracker-free, so the GA4 tag
    must not appear on them either. ai.html came off this list on 2026-12-10:
    it is the landing page the Meta campaign points at, and its sessions have
@@ -28,7 +33,6 @@ var AW = "AW-1861737372";
 var CLEAN = [
   "404.html", /* the error page: an address that does not exist is not a visit, and AdSense has no business on a 404 */
   "bot.html",
-  "dev/json-formatter.html",
   "embed.html",
   "ext/privacy.html", /* the Chrome extension policy: a page about zero collection must not carry an analytics tag */
   "holders/index.html",

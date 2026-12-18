@@ -123,7 +123,7 @@ const TERMS = [
     tools: [
       ["176-tool terminal", "Paste any mint and read its authorities, LP and bundle in one screen", "https://autocatsol.com/"],
       ["Live token scans", "%SCANS% tokens with the same risk table already filled in", "/scan/"],
-      ["12-point rug checklist", "The longer version of this page in the research library", "/guides.html#rug-checklist"],
+      ["Solana rug pull check", "The longer version of this page: four checks before you buy", "/guides/solana-rugpull-check.html"],
       ["RugCheck vs AutoCat", "What each free checker sees, and what it misses", "/compare/rugcheck-vs-autocat.html"],
     ],
     related: ["mint-authority", "lp-burn", "honeypot"],

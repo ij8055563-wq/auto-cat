@@ -77,7 +77,9 @@ ok("the only frame is the A-ADS sponsor row above the footer",
   html.indexOf('<section class="acsp-row"') < html.indexOf('<footer class="lg-foot">'));
 
 const scriptBlocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
-ok("exactly four inline scripts (the tool-run reporter joined)", scriptBlocks.length === 4, scriptBlocks.length);
+/* 2026-12-18 (1218v): the deferred GA4 loader and its config line are the
+   two extra inline scripts, the same pair every other /dev/ tool page has. */
+ok("exactly six inline scripts (GA4 loader, GA4 config, the tool-run reporter and three tool blocks)", scriptBlocks.length === 6, scriptBlocks.length);
 ok("script tags balance", (html.match(/<script/g) || []).length === (html.match(/<\/script>/g) || []).length);
 ok("no script block is empty", scriptBlocks.every(b => b.trim().length > 100));
 
@@ -116,12 +118,13 @@ const NEWS_URL = "https://t.me/autocat_sol_news";
 const ORG_SAMEAS = ["https://x.com/autocat_ai", "https://t.me/autocat_sol"];
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
+  u.indexOf("https://www.googletagmanager.com/gtag/js?id=") !== 0 &&
   u.indexOf("https://acceptable.a-ads.com") !== 0 &&
   u.indexOf(BOT_URLS) !== 0 &&
   ORG_SAMEAS.indexOf(u) === -1 &&
   u !== NEWS_URL &&
   DESK_URLS.indexOf(u) === -1);
-ok("no off-site resource URL beyond the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
+ok("no off-site resource URL beyond the GA4 tag, the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
 ok("the news channel is the last footer link",
   html.indexOf('<a href="' + NEWS_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
 ok("the bot CTA block is on the page with both buttons",
@@ -132,12 +135,21 @@ ok("the four desks are on the page", DESK_URLS.every(u => html.indexOf(u) !== -1
 ok("the one off-site request the page makes is the sponsor frame",
   html.indexOf("//acceptable.a-ads.com/2464504/") !== -1);
 
-/* ---------- 2. no ad units, no analytics beyond the site AdSense tag ---------- */
-const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem", "gtag(",
-  "googletagmanager", "google-analytics", "clarity.ms", "facebook.net", "hotjar", "plausible.io",
-  "umami", "matomo"];
+/* ---------- 2. no ad units, no analytics beyond GA4 and the site AdSense tag ---------- */
+/* 2026-12-18 (1218v): the page was the one tool page with no GA4 tag. It now
+   carries the same deferred loader + config pair as the other /dev/ pages,
+   and nothing else: no pixel, no other tag manager. */
+const GA4_ID = "G-HHENTPNWC8";
+ok("the GA4 tag is the deferred loader plus the config line, once each",
+  (html.split(GA4_ID).length - 1) === 2 &&
+  html.indexOf("googletagmanager.com/gtag/js?id=" + GA4_ID) !== -1 &&
+  html.indexOf("setTimeout(loadTag, 1200)") !== -1 &&
+  html.indexOf("gtag('config', '" + GA4_ID + "')") !== -1);
+const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem",
+  "google-analytics", "clarity.ms", "facebook.net", "connect.facebook.net", "fbq(",
+  "hotjar", "plausible.io", "umami", "matomo"];
 const adHits = AD_MARKERS.filter(t => html.toLowerCase().indexOf(t.toLowerCase()) !== -1);
-ok("zero ad-network, tag-manager or analytics markers beyond the AdSense tag and the one sponsor frame",
+ok("zero ad-network, pixel or other analytics markers beyond GA4, the AdSense tag and the one sponsor frame",
   adHits.length === 0 && (html.split("a-ads.com/2464504").length - 1) === 1, adHits);
 ok("the AdSense site code appears once, as the site tag only",
   (html.split("ca-pub-5516996710274122").length - 1) === 1 &&

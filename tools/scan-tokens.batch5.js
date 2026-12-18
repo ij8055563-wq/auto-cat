@@ -548,6 +548,10 @@ const ADDED5 = [
   },
   {
     slug: "lmao", sym: "LMAO!", name: "LMAO!", mint: "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump", cat: "meme",
+    /* 2026-12-18 (1218v): the meta description drops the ticker's exclamation
+       mark — audit #2037 counts "!" in descriptions as hype punctuation. The
+       title, h1 and body still print the token's real name, LMAO!. */
+    descOverride: "LMAO rug check on a Solana memecoin: RugCheck risk score and flags, the mint and freeze authority, top holders, pool depth and the live price.",
     blurb: "LMAO! is a ticker joke with a punctuation mark: the smallest cap in this batch and a holder count that dwarfs it.",
     lede: "LMAO! is a memecoin whose entire content is the laugh at the end of its name. This page reads its market data and RugCheck report for the exact mint, punctuation included.",
     about: [
