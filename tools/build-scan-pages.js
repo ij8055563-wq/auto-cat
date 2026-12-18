@@ -1209,6 +1209,78 @@ function withGitLastmod(xml) {
   return out;
 }
 
+/* ---------------- sitemap hreflang alternates (2026-12-18, 1218r) ----------
+   132 pages declare an hreflang cluster in their <head> (the 13 language
+   roots, the 13 guide hubs, the 104 guide pages with a cluster, and the two
+   Hindi developer pages); sitemap.xml had none. The map is built from the
+   same guides-intl.data.js the pages use, keyed by the <loc> the sitemap
+   prints (no .html), and the pass adds one <xhtml:link> row per cluster
+   member after <lastmod> — withGitLastmod's regex only touches loc/lastmod,
+   so the two passes do not interfere. */
+const INTL_HREFLANG = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", fr: "fr", es: "es", de: "de",
+  pt: "pt-BR", vi: "vi", tr: "tr", id: "id", hi: "hi", tl: "tl" };
+function sitemapAlternates() {
+  const S = "https://autocatsol.com";
+  const map = new Map();
+  const add = (urls, alts) => urls.forEach(u => map.set(u, alts));
+  /* 1. the roots: / and /xx/ */
+  const rootAlts = [
+    { hreflang: "en", href: S + "/" },
+    ...INTL_DATA.LANGS.map(l => ({ hreflang: INTL_HREFLANG[l], href: S + "/" + l + "/" })),
+    { hreflang: "x-default", href: S + "/" }
+  ];
+  add([S + "/", ...INTL_DATA.LANGS.map(l => S + "/" + l + "/")], rootAlts);
+  /* 2. the guide hubs: /guides/ and /xx/guides/ */
+  const hubLangs = (INTL_DATA.HUBS || []).map(h => h.lang);
+  const hubAlts = [
+    { hreflang: "en", href: S + "/guides/" },
+    ...hubLangs.map(l => ({ hreflang: INTL_HREFLANG[l], href: S + "/" + l + "/guides/" })),
+    { hreflang: "x-default", href: S + "/guides/" }
+  ];
+  add([S + "/guides/", ...hubLangs.map(l => S + "/" + l + "/guides/")], hubAlts);
+  /* 3. the guide topics: one cluster per slug, with TOPIC_EN's English twin;
+     the six Korean-only guides name themselves as x-default (1218r). */
+  const bySlug = new Map();
+  INTL_DATA.GUIDES_INTL.forEach(g => {
+    if (!bySlug.has(g.slug)) bySlug.set(g.slug, []);
+    bySlug.get(g.slug).push(g);
+  });
+  for (const [slug, group] of bySlug) {
+    const enPath = INTL_DATA.TOPIC_EN[slug];
+    const enUrl = enPath ? S + enPath.replace(/\.html$/, "") : null;
+    const localAlts = group.map(g => ({ hreflang: INTL_HREFLANG[g.lang], href: S + "/" + g.lang + "/guides/" + slug }));
+    const alts = enUrl
+      ? [{ hreflang: "en", href: enUrl }, ...localAlts, { hreflang: "x-default", href: enUrl }]
+      : [...localAlts, { hreflang: "x-default", href: localAlts[0].href }];
+    const urls = localAlts.map(a => a.href);
+    if (enUrl) urls.push(enUrl);
+    add(urls, alts);
+  }
+  /* 4. /dev/ and /hi/dev/ */
+  add([S + "/dev/", S + "/hi/dev/"], [
+    { hreflang: "en", href: S + "/dev/" },
+    { hreflang: "hi", href: S + "/hi/dev/" },
+    { hreflang: "x-default", href: S + "/dev/" }
+  ]);
+  return map;
+}
+function withSitemapAlternates(xml) {
+  const map = sitemapAlternates();
+  let n = 0;
+  /* The xhtml:link rows go at the end of <url>, after <priority>, so the
+     loc-lastmod-changefreq-priority block the hub tests read stays intact. */
+  const out = xml.replace(/  <url>\n    <loc>([^<]+)<\/loc>[\s\S]*?  <\/url>/g,
+    function (block, loc) {
+      const alts = map.get(loc);
+      if (!alts) return block;
+      n++;
+      const links = alts.map(a => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>`).join("\n");
+      return block.replace("  </url>", links + "\n  </url>");
+    });
+  console.log("  sitemap hreflang: " + n + " urls carry xhtml:link alternates");
+  return out;
+}
+
 function sitemap() {
   const rows = [];
   rows.push(["https://autocatsol.com/", TODAY, "daily", "1.0"]);
@@ -1305,8 +1377,8 @@ function sitemap() {
      store listing. It runs no analytics and no ads, which is why it is also
      on the ga4-tag CLEAN list and the affiliate-coverage exceptions. */
   rows.push(["https://autocatsol.com/ext/privacy.html", "2026-12-12", "yearly", "0.4"]);
-  return withGitLastmod(`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  return withGitLastmod(withSitemapAlternates(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${rows.map(r => `  <url>
     <loc>${r[0].replace(/\.html$/, "")}</loc>
     <lastmod>${r[1]}</lastmod>
@@ -1314,7 +1386,7 @@ ${rows.map(r => `  <url>
     <priority>${r[3]}</priority>
   </url>`).join("\n")}${cheatsheetsBlock()}${qaBlock()}${devBlock()}${alternativesBlock()}${devToolsBlock()}
 </urlset>
-`);
+`));
 }
 
 /* ---------------- index.html footer rows ----------------
