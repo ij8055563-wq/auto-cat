@@ -23,7 +23,9 @@
      3. The collection data agrees with the cards: CollectionPage + ItemList
         of 26 + BreadcrumbList + Organization.
      4. /hi/guides/ links here and this page links back to /hi/guides/ and
-        /dev/, so neither the page nor the older hub stands as an orphan.
+        /dev/, so neither the page nor the older hub stands as an orphan, and
+        the page ends with the Telegram bot CTA block its twelve sibling
+        language doors already carried (2026-12-18).
      5. sitemap.xml lists /hi/dev/ once, with the page's own last commit date
         as lastmod since 2026-12-17, and the
         row survives a scan rebuild (the row is written by
@@ -161,6 +163,25 @@ if (graph) {
 ok("the page links the Hindi guide hub", html.indexOf('href="/hi/guides/"') !== -1);
 ok("the page links the English /dev/ hub", html.indexOf('href="/dev/"') !== -1);
 ok("the page links the developer-only view", html.indexOf('href="/dev-tools/"') !== -1);
+
+/* 2026-12-18: the last dead end in the language clusters. The twelve language
+   roots and the ten localized guide hubs ended in the `.tgb` bot block; this
+   hub, index,follow and listed in the sitemap, did not — a Hindi developer who
+   read a card and wanted the same read in a chat had nothing to tap. The block
+   is the one legal.css already styles, printed once, after the referral grid
+   and inside <main>, with the two payloads the bot answers to: `easy` (the
+   door the language roots print) and `startgroup=true`. */
+const tgbAt = html.indexOf('class="tgb"');
+ok("the Telegram bot CTA block is on the page, once", count(html, 'class="tgb"') === 1, count(html, 'class="tgb"'));
+ok("it sits inside <main>, after the referral grid and before the footer",
+  tgbAt > html.indexOf('<main>') && tgbAt < html.indexOf('</main>') &&
+  tgbAt > html.indexOf('class="fasttrade"') && tgbAt < html.indexOf('<footer'), tgbAt);
+ok("both buttons carry a payload the bot counts",
+  html.indexOf('href="https://t.me/autocat_sol_ai_bot?start=easy"') !== -1 &&
+  html.indexOf('href="https://t.me/autocat_sol_ai_bot?startgroup=true"') !== -1 &&
+  (html.match(/data-tgbot/g) || []).length === 2);
+ok("the block is written in Hindi, in the page's own words",
+  /<section class="tgb"[\s\S]*?यह शेल्फ़[\s\S]*?बॉट खोलें ↗[\s\S]*?ग्रुप में जोड़ें ↗[\s\S]*?<\/section>/.test(html));
 const hiHub = fs.readFileSync(path.join(ROOT, "hi", "guides", "index.html"), "utf8");
 ok("/hi/guides/ links /hi/dev/ at least once", hiHub.indexOf('href="/hi/dev/"') !== -1);
 ok("/hi/guides/ links it from the footer as well as the body",

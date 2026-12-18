@@ -34,7 +34,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
    already holds an older copy fetches this one; the file it points at is the
    same one path, and a page that already loads it with any query counts */
 const SEARCH_SRC = '/assets/js/tool-search.js';
-const SEARCH_TAG = '<script src="' + SEARCH_SRC + '?v=1218a" defer></script>';
+const SEARCH_TAG = '<script src="' + SEARCH_SRC + '?v=1218j" defer></script>';
 const TOOLBOX_TAG = '<script src="/assets/js/pin-recent.js" defer></script>';
 
 const HUBS = ["index.html", "dev/index.html", "easy/index.html"];

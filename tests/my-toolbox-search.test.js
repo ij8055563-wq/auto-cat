@@ -227,7 +227,7 @@ const SEARCH = "assets/js/tool-search.js";
 const TOOLBOX = "assets/js/pin-recent.js";
 /* the search file is loaded with the deploy's cache-busting query, so the tag
    is matched on the file path; the toolbox is not versioned */
-const SEARCH_TAG = '<script src="/assets/js/tool-search.js?v=1218a" defer></script>';
+const SEARCH_TAG = '<script src="/assets/js/tool-search.js?v=1218j" defer></script>';
 const SEARCH_SRC = 'src="/assets/js/tool-search.js';
 const TOOLBOX_TAG = '<script src="/assets/js/pin-recent.js" defer></script>';
 
@@ -360,7 +360,8 @@ ok("it does not autocomplete or autocapitalise",
 
 const bot = home.document.querySelectorAll("a").filter(a => a.className === "acs-bot")[0];
 ok("the 🤖 Ask Bot button is beside the bar", !!bot);
-ok("it opens the bot in a new tab", bot && bot.getAttribute("href") === "https://t.me/autocat_sol_ai_bot" &&
+ok("it opens the bot in a new tab, with the search bar's own payload",
+  bot && bot.getAttribute("href") === "https://t.me/autocat_sol_ai_bot?start=web_srch" &&
   bot.getAttribute("target") === "_blank" && bot.getAttribute("rel") === "noopener noreferrer",
   bot && bot.getAttribute("href"));
 ok("it says Ask Bot", bot && bot.textContent === "🤖 Ask Bot", bot && bot.textContent);

@@ -89,12 +89,27 @@ ok("all twelve languages carry a seven-item nav (label list and href list agree)
    ===================================================================== */
 console.log("\n== the four referral desks keep rel=sponsored in every generator ==");
 ["build-scan-pages.js", "build-glossary-pages.js", "build-errors-pages.js", "build-compare-pages.js",
-  "build-guides-pages.js", "build-badge-page.js", "build-guides-intl.js"].forEach(b => {
+  "build-guides-pages.js", "build-badge-page.js", "build-guides-intl.js", "build-bookmarklet-page.js"].forEach(b => {
   const src = read("tools/" + b);
   const links = src.match(/class="ft-(?:btn|chip)[^`"]*"[^`]*?target="_blank" rel="([^"]*)"/g) || [];
   const bare = (src.match(/target="_blank" rel="noopener noreferrer" title=/g) || []).length;
   ok(b + " marks its desk links sponsored", bare === 0, bare);
 });
+
+/* 2026-12-18 (site audit 1218j §4-2): the bookmarklet builder prints the
+   four-chip ⚡ Fast Trade row itself now. Until today the built page carried
+   it and the template did not — a later footer pass had added it — so one
+   rerun of the builder would have stripped four referral links, silently.
+   These three checks are the line the rebuild must not undo. */
+const bmBuilder = read("tools/build-bookmarklet-page.js");
+ok("build-bookmarklet-page.js emits the footer chip row",
+  bmBuilder.indexOf("${fastTradeFoot()}") !== -1 && bmBuilder.indexOf('<div class="ft-foot"') !== -1);
+ok("the bookmarklet builder prints the four desks the page serves",
+  ["t.me/solana_trojanbot?start=r-00junjne4u5", "gmgn.ai/?ref=jE7Ondch",
+    "web3.okx.com/join/AUTOCAT", "bybit.com/invite?ref=1ZV7NQ"].every(u => bmBuilder.indexOf(u) !== -1));
+ok("bookmarklet.html serves four chips",
+  (read("bookmarklet.html").match(/class="ft-chip /g) || []).length === 4,
+  (read("bookmarklet.html").match(/class="ft-chip /g) || []).length);
 
 /* =====================================================================
    4. the dates and counts today's pass settled

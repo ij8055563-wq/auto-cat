@@ -16,14 +16,20 @@
      index.html                a footer row that links to the page (idempotent)
      guides.html               a card that links to the page (marker-delimited)
 
-   Not produced here, on purpose — read before rerunning:
-     the bookmarklet page also carries the four-chip ⚡ Fast Trade & Snipe row
-     (<div class="ft-foot">) and the ⚡ Fast Trade & Snipe grid, both added to
-     the built page by a later sitewide footer pass. This template emits
-     neither, so rerunning this builder strips them from bookmarklet.html. The
-     markup lives in fastTrade()/fastTradeFoot() of build-badge-page.js and its
-     nine siblings. Left alone on 2026-12-18: partner chips are not part of the
-     bot-link and sitemap work.
+   Not produced here: the sitemap row is added, the index.html footer row and
+   the guides.html card are updated in place — none of them is rewritten.
+
+   2026-12-18 (site audit 1218j §4-2): this template now emits the four-chip
+   ⚡ Fast Trade & Snipe footer row (<div class="ft-foot">) as well. Until
+   today the page on disk carried it because a later sitewide footer pass
+   added it to the built file, and this builder did not — so one rerun would
+   have stripped four referral links from the page, silently and for good,
+   which is the same failure the missing ?start=web_bkm payload had. The
+   chips are the same four, in the same order and with the same titles, as
+   FT_LINKS/fastTradeFoot() in tools/build-badge-page.js; that file runs its
+   build on require, so its list cannot be imported here and the four lines
+   live twice. A new desk belongs in both. The .fasttrade grid (the big card)
+   is still not emitted: this page never carried it.
 
    The bookmarklet is one line of plain JavaScript in the link's href: it
    reads the visitor's text selection, then the URL's query values, then
@@ -69,6 +75,33 @@ const BM = "javascript:(function(){var OK=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,F=/[1-
 /* the href carries the same code, with & escaped for the attribute */
 const BM_ATTR = BM.replace(/&/g, "&amp;");
 const BM_TEXT = BM.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* the four referral chips the footer row prints — the same four links, in the
+   same order and with the same titles, as FT_LINKS in build-badge-page.js.
+   That builder runs its own build on require, so the list is copied rather
+   than imported; tests/affiliate-coverage.test.js checks every page that
+   prints the row is styled, and tests/bookmarklet-page.test.js checks this
+   page keeps its four chips. */
+const FT_CHIPS = [
+  { cls: "ft-trojan", ico: "🛡️", name: "Trojan Bot", tag: "10% Fee Off",
+    href: "https://t.me/solana_trojanbot?start=r-00junjne4u5",
+    title: "Trojan Bot on Telegram — 10% fee off" },
+  { cls: "ft-gmgn", ico: "🧠", name: "GMGN.AI", tag: "Smart Money &amp; Chart",
+    href: "https://gmgn.ai/?ref=jE7Ondch",
+    title: "GMGN.AI — smart money tracking and charts" },
+  { cls: "ft-okx", ico: "🪙", name: "OKX Web3", tag: "5% Fee Off",
+    href: "https://web3.okx.com/join/AUTOCAT",
+    title: "OKX Web3 wallet — 5% fee off" },
+  { cls: "ft-bybit", ico: "🏦", name: "Bybit", tag: "$100 Welcome Gift",
+    href: "https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link",
+    title: "Bybit — $100 welcome gift for new users" }
+];
+function fastTradeFoot() {
+  return `    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+${FT_CHIPS.map(l => `      <a class="ft-chip ${l.cls}" href="${l.href}" target="_blank" rel="sponsored noopener noreferrer" title="${l.title}">${l.ico} ${l.name} <em>${l.tag}</em></a>`).join("\n")}
+    </div>`;
+}
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -324,6 +357,7 @@ ${faqHtml}
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
 ${ftMore()}
+${fastTradeFoot()}
     <nav aria-label="Footer">
       <a href="/">Terminal</a>
       <a href="/scan/">Token scans</a>

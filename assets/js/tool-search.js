@@ -18,8 +18,15 @@
 (function () {
   "use strict";
 
-  /* the bot door, in one place so the test can name it */
+  /* the bot door, in one place so the test can name it. The button itself
+     carries ?start=web_srch: the bar is built by this file on /, /easy/, /dev/
+     and /search/, so without a payload every tap on it landed in `direct` next
+     to typed handles — and on /search/ this button is the only bot door there
+     is. The tag is named in the bot's own START_TAG_SOURCES (autocat-tg-bot,
+     worker.js) before it is printed here; an unnamed payload counts in KV and
+     never in the numbers. What a visitor types is still recorded nowhere. */
   var BOT = "https://t.me/autocat_sol_ai_bot";
+  var BOT_SRCH = BOT + "?start=web_srch";
   var MAX_RESULTS = 8;
 
   /* ===== SEARCH INDEX — written by tools/build-search-index.js, do not edit ===== */
@@ -208,7 +215,7 @@ var INDEX=[["/","Solana Token Scanner and Rug Check — 176 AI Tools"],["/ai","A
 
     var bot = document.createElement("a");
     bot.className = "acs-bot";
-    bot.href = BOT;
+    bot.href = BOT_SRCH;
     bot.target = "_blank";
     bot.rel = "noopener noreferrer";
     bot.setAttribute("aria-label", "Ask the free AutoCat bot on Telegram");
@@ -377,7 +384,7 @@ var INDEX=[["/","Solana Token Scanner and Rug Check — 176 AI Tools"],["/ai","A
 
   /* the finder, for the tests: the page itself only uses the box */
   window.AutoCatSearch = {
-    BOT: BOT, INDEX: INDEX, find: find, rows: rows,
+    BOT: BOT, BOT_SRCH: BOT_SRCH, INDEX: INDEX, find: find, rows: rows,
     size: function () { return INDEX.length; }
   };
 
