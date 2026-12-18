@@ -590,6 +590,27 @@ test("every hreflang link points at a page served here", async () => {
   nothing(a.hreflangProblems, "hreflang links do not resolve");
 });
 
+/* A bot link with no query is a reader the bot cannot name. The bot counts a
+   bare /start as `direct` — the same pile as someone who typed the handle by
+   hand — so every link the site prints has to carry one of three forms:
+   ?start=<campaign tag>, ?startgroup=true (add to a group) or ?text=<command>
+   (a command already typed out). This was found on 2026-12-18: the shipped
+   bookmarklet page carried ?start=web_bkm, but the builder that prints it
+   still emitted the bare URL, so one rerun would have folded that page's
+   traffic into `direct` without any page changing by hand. */
+test("every Telegram bot link on every page hands out a payload", async () => {
+  const a = await audit();
+  const bare = [];
+  for (const p of a.byFile.values()) {
+    for (const href of p.anchors) {
+      if (href.indexOf("t.me/autocat_sol_ai_bot") === -1) continue;
+      const query = href.split("?")[1] || "";
+      if (!/(^|&)(start|startgroup|text)=/.test(query)) bare.push({ page: p.file, href });
+    }
+  }
+  nothing(bare, "bot links carry no ?start= / ?startgroup= / ?text= payload");
+});
+
 test("every asset a visitor fetches resolves", async () => {
   const a = await audit();
   nothing(a.assetProblems, "asset references point at no file");

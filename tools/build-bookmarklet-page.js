@@ -11,9 +11,19 @@
      bookmarklet.html          the landing page, the draggable button and
                                the whole bookmarklet in a copyable block
      bookmarklet.css           only the styles this page adds
-     sitemap.xml               ensures <loc>https://autocatsol.com/bookmarklet.html</loc>
+     sitemap.xml               ensures <loc>https://autocatsol.com/bookmarklet</loc>
+                               (extensionless: /x.html answers 308 since 2026-12-17)
      index.html                a footer row that links to the page (idempotent)
      guides.html               a card that links to the page (marker-delimited)
+
+   Not produced here, on purpose — read before rerunning:
+     the bookmarklet page also carries the four-chip ⚡ Fast Trade & Snipe row
+     (<div class="ft-foot">) and the ⚡ Fast Trade & Snipe grid, both added to
+     the built page by a later sitewide footer pass. This template emits
+     neither, so rerunning this builder strips them from bookmarklet.html. The
+     markup lives in fastTrade()/fastTradeFoot() of build-badge-page.js and its
+     nine siblings. Left alone on 2026-12-18: partner chips are not part of the
+     bot-link and sitemap work.
 
    The bookmarklet is one line of plain JavaScript in the link's href: it
    reads the visitor's text selection, then the URL's query values, then
@@ -250,7 +260,7 @@ ${faqLd}
       <p>Grab <b>🔎 AutoCat 1-Click Check</b> above and drop it on the bar. It becomes a bookmark whose address is the JavaScript on this page — that is all a bookmarklet is. Firefox may warn that the address is not a normal URL: that warning is correct, and the code it will run is printed in full below.</p>
       <h3>3 · Use it on a token page</h3>
       <p>Open any Solana token on DexScreener, Pump.fun, Birdeye or Solscan, select the contract address on the page if the chart shows one, and click the bookmark. A new tab opens on the terminal with the mint already in the scanner.</p>
-      <div class="note"><p>On a phone, bookmarklets are fragile: iOS Safari strips <code>javascript:</code> from a hand-edited bookmark and Android Chrome hides the bar. Use the <a href="https://t.me/autocat_sol_ai_bot" target="_blank" rel="noopener noreferrer">Telegram bot</a> there instead — paste the mint and it answers with the same checks.</p></div>
+      <div class="note"><p>On a phone, bookmarklets are fragile: iOS Safari strips <code>javascript:</code> from a hand-edited bookmark and Android Chrome hides the bar. Use the <a href="https://t.me/autocat_sol_ai_bot?start=web_bkm" target="_blank" rel="noopener noreferrer">Telegram bot</a> there instead — paste the mint and it answers with the same checks.</p></div>
     </section>
 
     <!-- ======================= WHAT IT READS ======================= -->
@@ -428,8 +438,15 @@ function css() {
 function updateSitemap() {
   const file = path.join(ROOT, "sitemap.xml");
   let xml = fs.readFileSync(file, "utf8");
-  const loc = URL_SELF;
-  if (xml.indexOf("<loc>" + loc + "</loc>") !== -1) { console.log("  = sitemap already lists /bookmarklet.html"); return; }
+  /* The row is extensionless since 2026-12-17 (Cloudflare Pages answers
+     /x.html with a 308 to /x, and every sitemap entry must say what the
+     canonical says), so the form is derived here instead of reusing
+     URL_SELF: the JSON-LD above still names the .html file, the sitemap
+     must not. Comparing the .html form was the bug — it never matched the
+     row that was already there, so a rerun added a second, redirecting
+     row and broke the 1005-row count. */
+  const loc = URL_SELF.replace(/\.html$/, "");
+  if (xml.indexOf("<loc>" + loc + "</loc>") !== -1) { console.log("  = sitemap already lists /bookmarklet"); return; }
   if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
   const block = `  <url>
     <loc>${loc}</loc>
