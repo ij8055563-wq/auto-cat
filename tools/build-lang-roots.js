@@ -87,7 +87,7 @@ const HREFLANG_CODE = { ko: "ko-KR", ja: "ja-JP", zh: "zh-Hans", es: "es", fr: "
    page they open; the line under it says so in the reader's language. */
 const LANGS = [
   {
-    code: "ko", hreflang: "ko-KR", name: "한국어", english: "Korean",
+    code: "ko", hreflang: "ko-KR", locale: "ko_KR", name: "한국어", english: "Korean",
     navLabel: ["홈","쉬운 도구","가이드","개발자 도구","토큰 스캔"],
     footLabel: ["홈","가이드","소개","문의","개인정보","이용약관"],
     title: "무료 솔라나 도구 176종 · 한국어 가이드 | AutoCat",
@@ -102,7 +102,7 @@ const LANGS = [
     langsH: "다른 언어"
   },
   {
-    code: "ja", hreflang: "ja-JP", name: "日本語", english: "Japanese",
+    code: "ja", hreflang: "ja-JP", locale: "ja_JP", name: "日本語", english: "Japanese",
     navLabel: ["ホーム","かんたんツール","ガイド","開発ツール","トークンスキャン"],
     footLabel: ["ホーム","ガイド","概要","お問い合わせ","プライバシー","利用規約"],
     title: "無料ソラナツール176種・日本語ガイド | AutoCat",
@@ -117,7 +117,7 @@ const LANGS = [
     langsH: "他の言語"
   },
   {
-    code: "zh", hreflang: "zh-Hans", name: "中文", english: "Chinese",
+    code: "zh", hreflang: "zh-Hans", locale: "zh_CN", name: "中文", english: "Chinese",
     navLabel: ["首页","简单工具","指南","开发者工具","代币扫描"],
     footLabel: ["首页","指南","关于","联系","隐私","条款"],
     title: "176 款免费 Solana 工具 · 中文指南 | AutoCat",
@@ -132,7 +132,7 @@ const LANGS = [
     langsH: "其他语言"
   },
   {
-    code: "es", hreflang: "es", name: "Español", english: "Spanish",
+    code: "es", hreflang: "es", locale: "es_ES", name: "Español", english: "Spanish",
     navLabel: ["Inicio","Herramientas fáciles","Guías","Herramientas para devs","Escaneos"],
     footLabel: ["Inicio","Guías","Acerca de","Contacto","Privacidad","Términos"],
     title: "176 herramientas Solana gratis · guías en español | AutoCat",
@@ -147,7 +147,7 @@ const LANGS = [
     langsH: "Otros idiomas"
   },
   {
-    code: "fr", hreflang: "fr", name: "Français", english: "French",
+    code: "fr", hreflang: "fr", locale: "fr_FR", name: "Français", english: "French",
     navLabel: ["Accueil","Outils simples","Guides","Outils dev","Scans"],
     footLabel: ["Accueil","Guides","À propos","Contact","Confidentialité","Conditions"],
     title: "176 outils Solana gratuits · guides en français | AutoCat",
@@ -162,7 +162,7 @@ const LANGS = [
     langsH: "Autres langues"
   },
   {
-    code: "de", hreflang: "de", name: "Deutsch", english: "German",
+    code: "de", hreflang: "de", locale: "de_DE", name: "Deutsch", english: "German",
     navLabel: ["Start","Einfache Tools","Guides","Dev-Tools","Token-Scans"],
     footLabel: ["Start","Guides","Über uns","Kontakt","Datenschutz","AGB"],
     title: "176 gratis Solana-Tools · Anleitungen auf Deutsch | AutoCat",
@@ -177,7 +177,7 @@ const LANGS = [
     langsH: "Andere Sprachen"
   },
   {
-    code: "pt", hreflang: "pt-BR", name: "Português", english: "Portuguese",
+    code: "pt", hreflang: "pt-BR", locale: "pt_BR", name: "Português", english: "Portuguese",
     navLabel: ["Início","Ferramentas fáceis","Guias","Ferramentas de dev","Scans"],
     footLabel: ["Início","Guias","Sobre","Contato","Privacidade","Termos"],
     title: "176 ferramentas Solana grátis · guias em português | AutoCat",
@@ -192,7 +192,7 @@ const LANGS = [
     langsH: "Outros idiomas"
   },
   {
-    code: "vi", hreflang: "vi", name: "Tiếng Việt", english: "Vietnamese",
+    code: "vi", hreflang: "vi", locale: "vi_VN", name: "Tiếng Việt", english: "Vietnamese",
     navLabel: ["Trang chủ","Công cụ dễ dùng","Hướng dẫn","Công cụ nhà phát triển","Quét token"],
     footLabel: ["Trang chủ","Hướng dẫn","Giới thiệu","Liên hệ","Quyền riêng tư","Điều khoản"],
     title: "176 công cụ Solana miễn phí · hướng dẫn tiếng Việt | AutoCat",
@@ -207,7 +207,7 @@ const LANGS = [
     langsH: "Ngôn ngữ khác"
   },
   {
-    code: "id", hreflang: "id", name: "Bahasa Indonesia", english: "Indonesian",
+    code: "id", hreflang: "id", locale: "id_ID", name: "Bahasa Indonesia", english: "Indonesian",
     navLabel: ["Beranda","Alat mudah","Panduan","Alat pengembang","Pemindaian token"],
     footLabel: ["Beranda","Panduan","Tentang","Kontak","Privasi","Ketentuan"],
     title: "176 alat Solana gratis · panduan bahasa Indonesia | AutoCat",
@@ -222,7 +222,7 @@ const LANGS = [
     langsH: "Bahasa lain"
   },
   {
-    code: "tr", hreflang: "tr", name: "Türkçe", english: "Turkish",
+    code: "tr", hreflang: "tr", locale: "tr_TR", name: "Türkçe", english: "Turkish",
     navLabel: ["Ana sayfa","Kolay araçlar","Rehberler","Geliştirici araçları","Token tarama"],
     footLabel: ["Ana sayfa","Rehberler","Hakkında","İletişim","Gizlilik","Koşullar"],
     title: "176 ücretsiz Solana aracı · Türkçe rehberler | AutoCat",
@@ -237,7 +237,7 @@ const LANGS = [
     langsH: "Diğer diller"
   },
   {
-    code: "hi", hreflang: "hi", name: "हिन्दी", english: "Hindi",
+    code: "hi", hreflang: "hi", locale: "hi_IN", name: "हिन्दी", english: "Hindi",
     navLabel: ["होम","आसान टूल","गाइड","डेवलपर टूल","टोकन स्कैन"],
     footLabel: ["होम","गाइड","परिचय","संपर्क","प्राइवेसी","शर्तें"],
     title: "176 मुफ़्त Solana टूल · हिंदी गाइड | AutoCat",
@@ -252,7 +252,7 @@ const LANGS = [
     langsH: "अन्य भाषाएँ"
   },
   {
-    code: "tl", hreflang: "fil", name: "Filipino", english: "Filipino",
+    code: "tl", hreflang: "tl", locale: "tl_PH", name: "Filipino", english: "Filipino",
     navLabel: ["Home","Madaling tool","Mga gabay","Mga tool para sa dev","Token scan"],
     footLabel: ["Home","Mga gabay","Tungkol","Kontak","Privacy","Terms"],
     title: "176 libreng Solana tool · gabay sa Filipino | AutoCat",
@@ -409,7 +409,7 @@ ${hreflang}
 <meta name="theme-color" content="#06040F">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoCat">
-<meta property="og:locale" content="${lang.hreflang.replace("-", "_")}">
+<meta property="og:locale" content="${lang.locale}">
 <meta property="og:title" content="${esc(lang.h1)}">
 <meta property="og:description" content="${esc(lang.desc)}">
 <meta property="og:url" content="${SITE}/${lang.code}/">

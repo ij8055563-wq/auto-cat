@@ -382,13 +382,14 @@ function head(g) {
     `  <link rel="alternate" hreflang="${HREFLANG[l]}" href="${canonUrlFor(l, g.slug)}">`).join("\n");
   /* The English twin of this topic, and the page x-default names. Where the
      English guide has a different slug it is TOPIC_EN's value; where no
-     English page exists yet the topic emits neither, rather than declaring
-     a hub that is not the same document. */
+     English page exists yet the page emits no en row, and x-default names
+     the page itself (1218r: the six Korean-only guides were the only pages
+     in the cluster without x-default). */
   const enPath = TOPIC_EN[g.slug] || null;
   const enCanon = enPath ? enPath.replace(/\.html$/, "") : null;
   const enTags = enCanon
     ? `  <link rel="alternate" hreflang="en" href="${SITE}${enCanon}">\n  <link rel="alternate" hreflang="x-default" href="${SITE}${enCanon}">\n`
-    : "";
+    : `  <link rel="alternate" hreflang="x-default" href="${canonUrlFor(g.lang, g.slug)}">\n`;
   return `<!DOCTYPE html>
 <html lang="${ui.htmlLang}">
 <head>

@@ -120,8 +120,8 @@ GUIDES_INTL.forEach(g => {
       head.indexOf('hreflang="' + HREFLANG[l] + '" href="' + SITE + "/" + l + "/guides/" + g.slug + '"') === -1));
   /* The English member of the cluster is the same topic in English — a guide
      with the same slug, or the guide that covers it under another slug. Where
-     no English page exists yet the page emits neither en nor x-default rather
-     than naming a hub that is not its twin. */
+     no English page exists yet the page emits no en row and x-default names
+     the page itself (1218r: the six Korean-only guides). */
   const enPath = TOPIC_EN[g.slug];
   const enCanon = enPath ? enPath.replace(/\.html$/, "") : null;
   if (enPath) {
@@ -132,8 +132,9 @@ GUIDES_INTL.forEach(g => {
     ok(rel + " switcher opens the English twin",
       html.indexOf('href="' + enCanon + '" hreflang="en" lang="en">English</a>') !== -1);
   } else {
-    ok(rel + " declares neither en nor x-default, having no English page",
-      head.indexOf('hreflang="en"') === -1 && head.indexOf('hreflang="x-default"') === -1);
+    ok(rel + " declares no en and names itself as x-default, having no English page",
+      head.indexOf('hreflang="en"') === -1 &&
+      head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + "/" + g.lang + "/guides/" + g.slug + '">') !== -1);
   }
   ok(rel + " shows the language switcher for every language that has this topic", peers.every(l =>
     html.indexOf('href="' + SITE + "/" + l + "/guides/" + g.slug + '"') !== -1));
@@ -508,6 +509,20 @@ const homeHreflang = homeHead.slice(0, homeHead.indexOf("</head>") + 7);
 ok("the English home answers the root cluster with the same fourteen rows",
   (homeHreflang.match(/rel="alternate" hreflang=/g) || []).length === 14 &&
   Object.keys(ROOT_HREFLANG).every(l => homeHreflang.indexOf('<link rel="alternate" hreflang="' + ROOT_HREFLANG[l] + '" href="' + SITE + "/" + l + '/">') !== -1));
+
+/* 1218r: every root's og:locale is a full language_territory code matching its
+   hub (es_ES, tl_PH ...), and its html lang is the hreflang code — with tl,
+   whose root said fil while all 118 Filipino pages say tl. */
+const ROOT_LOCALE = { ko: "ko_KR", ja: "ja_JP", zh: "zh_CN", fr: "fr_FR", es: "es_ES", de: "de_DE",
+  pt: "pt_BR", vi: "vi_VN", tr: "tr_TR", id: "id_ID", hi: "hi_IN", tl: "tl_PH" };
+ROOT_LANGS.forEach(code => {
+  const page = fs.readFileSync(path.join(ROOT, code, "index.html"), "utf8");
+  const head = page.slice(0, page.indexOf("</head>") + 7);
+  ok(code + " root og:locale is " + ROOT_LOCALE[code],
+    head.indexOf('<meta property="og:locale" content="' + ROOT_LOCALE[code] + '">') !== -1);
+  ok(code + " root html lang is " + ROOT_HREFLANG[code],
+    head.indexOf('<html lang="' + ROOT_HREFLANG[code] + '">') !== -1);
+});
 
 /* ---------- the tr hub no longer advertises a sniper article that does not exist ---------- */
 const trHub = fs.readFileSync(path.join(ROOT, "tr", "guides", "index.html"), "utf8");
