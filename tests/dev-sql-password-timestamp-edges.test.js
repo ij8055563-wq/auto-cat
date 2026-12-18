@@ -399,8 +399,8 @@ const testFiles = fs.readdirSync(path.join(ROOT, "tests")).filter(f => /\.test\.
    guides), guides-308 (the /guides.html -> /guides/ rule), sitemap-lastmod
    (every row dated by its own file's last commit) and noindex-headers (the
    three repository files stay out of search results). */
-ok("the suite is 109 files", testFiles.length === 109, testFiles.length);
-  ok("the README counts agree with the tree", /all 109 files, 120 tests/.test(readme) && /\*\*109 test files, 120 tests\.\*\*/.test(readme));
+ok("the suite is 110 files", testFiles.length === 110, testFiles.length);
+  ok("the README counts agree with the tree", /all 110 files, 121 tests/.test(readme) && /\*\*110 test files, 121 tests\.\*\*/.test(readme));
 
 if (failures) {
   console.error("\n" + failures + " edge-case check" + (failures === 1 ? "" : "s") + " failed.");
