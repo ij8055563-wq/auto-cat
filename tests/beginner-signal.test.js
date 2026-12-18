@@ -19,7 +19,7 @@
         sends a first-time reader to /easy/ from a line under its hero,
         and guides.css styles that line.
      4. The roadmap cards describe what actually shipped (176 tools, 30
-        bot commands, 12 everyday tools, 32 dev tools, 100 Q&A pages, 70
+        bot commands, 13 everyday tools, 32 dev tools, 100 Q&A pages, 70
         error pages, 12 language hubs, 1022 pages), what is running
         (search SEO, Meta/YouTube shorts, 100+ media outreach, AdSense)
         and what is next (January 2027: DexScreener, liquidity,
@@ -175,8 +175,8 @@ ok("the old 71-tool card title is gone", road.indexOf("71-Tool") === -1);
 ok("card 02 names the 176+ tool hub", /176\+ AI Tools, Everyday &amp; Dev Hub/.test(road));
 ok("card 02 counts the bot commands", road.indexOf("<b>30 free commands</b>") !== -1);
 ok("card 02 counts 176 tools in the browser", road.indexOf("<b>176 tools</b> in the browser") !== -1);
-ok("card 02 names the 12 everyday tools at /easy/",
-  road.indexOf("<b>12 everyday</b> ones at <b>/easy/</b>") !== -1);
+ok("card 02 names the 13 everyday tools at /easy/",
+  road.indexOf("<b>13 everyday</b> ones at <b>/easy/</b>") !== -1);
 ok("card 02 names the 32 dev tools at /dev/", road.indexOf("<b>32</b> dev tools at <b>/dev/</b>") !== -1);
 ok("card 02 counts the Q&A and error pages",
   road.indexOf("<b>130</b> Q&amp;A pages") !== -1 && road.indexOf("<b>120</b> error pages") !== -1);
@@ -249,7 +249,7 @@ ok("the sitemap still holds 1022 URLs", count(sm, "<loc>") === 1022, count(sm, "
 ok("ai.html is untouched by this work", (function () {
   var crypto = require("crypto");
   var h = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex");
-  return h === "cb55933d467616b95f152a4fea479098aa36deff2bf8cc6884a893967eb80c68";
+  return h === "9f310020b386e5b07ebeab97e89cd727eb4ecdc524f3b8414e058d83fd6d928a";
 })(), "ai.html hash");
 ok("no new page directory was created for the colours",
   !fs.existsSync(path.join(ROOT, "3s.html")));

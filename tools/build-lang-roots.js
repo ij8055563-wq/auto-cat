@@ -250,7 +250,20 @@ const LANGS = [
     hub: "सभी हिंदी गाइड देखें →",
     toolsH: "टूल का इंटरफ़ेस अंग्रेज़ी में है",
     toolsNote: "सभी 176 मुफ़्त हैं: खाता, वॉलेट या भुगतान नहीं। आप जो पेस्ट करते हैं वह किसी सर्वर पर नहीं भेजा जाता।",
-    langsH: "अन्य भाषाएँ"
+    langsH: "अन्य भाषाएँ",
+    /* 2026-12-18 (1218x, beginner 136 #100): the Hindi door leads with the
+       three beginner tools first (BMI, percentage, unit) — the three /dev/
+       calculators with the widest beginner demand — before the nine shelf
+       links below. The tool interface is English; the copy here is Hindi. */
+    beginner: {
+      h: "शुरुआती 3 आसान टूल",
+      lead: "कोड, खाता या वॉलेट की ज़रूरत नहीं — शुरुआत के लिए तीन सबसे काम के टूल (टूल का इंटरफ़ेस अंग्रेज़ी में है)।",
+      items: [
+        ["/dev/bmi-calorie-calculator", "BMI और कैलोरी कैलकुलेटर", "ऊँचाई और वज़न से BMI, और वही वज़न बनाए रखने की रोज़ की कैलोरी।"],
+        ["/dev/percentage-calculator", "प्रतिशत कैलकुलेटर", "किसी संख्या का प्रतिशत, बढ़त या छूट — टाइप करते ही जवाब।"],
+        ["/dev/unit-converter", "यूनिट कन्वर्टर", "लंबाई, वज़न, तापमान और क्षेत्रफल — सेमी, किग्रा, किमी में।"]
+      ]
+    }
   },
   {
     code: "tl", hreflang: "tl", locale: "tl_PH", name: "Filipino", english: "Filipino",
@@ -274,7 +287,7 @@ const LANGS = [
 const TOOLS = [
   ["/", "AutoCat terminal — the scanner"],
   ["/dev/", "32 browser tools"],
-  ["/easy/", "12 everyday tools"],
+  ["/easy/", "13 everyday tools"],
   ["/qa/", "Q&A — 130 answers"],
   ["/errors/", "120 error messages"],
   ["/glossary/", "60 glossary terms"],
@@ -389,6 +402,22 @@ function page(lang) {
     .join(" ·");
 
   const tools = TOOLS.map(t => `        <li><a href="${t[0]}">${esc(t[1])}</a></li>`).join("\n");
+  const beginnerHtml = lang.beginner
+    ? `  <section aria-labelledby="starter">
+    <h2 id="starter">${esc(lang.beginner.h)}</h2>
+    <p class="lead">${esc(lang.beginner.lead)}</p>
+    <ul class="cards">
+${lang.beginner.items.map((it, i) => `        <li>
+          <a href="${it[0]}">
+            <span class="n">0${i + 1}</span>
+            <b>${esc(it[1])}</b>
+            <span class="d">${esc(it[2])}</span>
+          </a>
+        </li>`).join("\n")}
+    </ul>
+  </section>
+
+` : "";
 
   const hreflang = [
     `  <link rel="alternate" hreflang="en" href="${SITE}/">`,
@@ -505,7 +534,7 @@ ${tools}
     <p class="fine">${esc(lang.toolsNote)}</p>
   </section>
 
-  <section aria-labelledby="langs">
+${beginnerHtml}  <section aria-labelledby="langs">
     <h2 id="langs">${esc(lang.langsH)}</h2>
     <p class="langs">${switcher}</p>
   </section>

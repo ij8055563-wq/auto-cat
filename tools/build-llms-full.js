@@ -126,7 +126,7 @@ for (const url of order) {
 const intro = [
   "# AutoCat — full text",
   "",
-  `> Every page of ${SITE} in plain text, for an AI crawler that would rather read one file than crawl a thousand: the 176 free Solana tools, the 32 developer utilities, the 12 everyday tools, the 47 guides — ${pages.length} pages in all, each with its own URL and its own words. The index and the nine answers an engine quotes most come first (that is llms.txt, unchanged); the pages follow. No paywall, no sign-up, no wallet; nothing a visitor pastes is uploaded.`,
+  `> Every page of ${SITE} in plain text, for an AI crawler that would rather read one file than crawl a thousand: the 176 free Solana tools, the 32 developer utilities, the 13 everyday tools, the 47 guides — ${pages.length} pages in all, each with its own URL and its own words. The index and the nine answers an engine quotes most come first (that is llms.txt, unchanged); the pages follow. No paywall, no sign-up, no wallet; nothing a visitor pastes is uploaded.`,
   "",
   `Site: ${SITE} · Updated: ${updated} · Pages: ${pages.length} · Index: ${SITE}/sitemap.xml · Short index: ${SITE}/llms.txt · Price: free · Account: not required`,
   "",

@@ -29,7 +29,7 @@
    It is links only: no script, no image, no referral chip, nothing that
    changes the layout beyond one full-width line under the copyright.
 
-   2026-12-10, second pass: the eight doors include /easy/ ("Everyday 12"),
+   2026-12-10, second pass: the eight doors include /easy/ ("Everyday 13" since the 2026-12-18 promotion of the compound interest calculator),
    because the three beginner answers on that page — a coin missing from the
    wallet list, what a signature request means, thirty terms in three lines
    — are the pages a reader arriving from a single guide needs next.
@@ -68,7 +68,7 @@ const LABELS = {
     cheatsheets: "Cheat sheets",
     devtools: "All dev tools",
     dev: "32 Dev Tools",
-    easy: "Everyday 12",
+    easy: "Everyday 13",
     cli: "CLI",
     guides: "Guides",
     scan: "Token scans"
@@ -79,7 +79,7 @@ const LABELS = {
     cheatsheets: "치트시트",
     devtools: "개발자 도구 전체",
     dev: "개발자 도구 32개",
-    easy: "생활 도구 12가지",
+    easy: "생활 도구 13가지",
     cli: "CLI",
     guides: "가이드",
     scan: "토큰 스캔"
@@ -90,7 +90,7 @@ const LABELS = {
     cheatsheets: "チートシート",
     devtools: "開発ツール一覧",
     dev: "開発ツール 32種",
-    easy: "生活ツール12",
+    easy: "生活ツール13",
     cli: "CLI",
     guides: "ガイド",
     scan: "トークンスキャン"
@@ -101,7 +101,7 @@ const LABELS = {
     cheatsheets: "速查表",
     devtools: "全部开发工具",
     dev: "32 个开发工具",
-    easy: "12 个日常工具",
+    easy: "13 个日常工具",
     cli: "CLI",
     guides: "指南",
     scan: "代币扫描"
@@ -112,7 +112,7 @@ const LABELS = {
     cheatsheets: "fiches mémo",
     devtools: "tous les outils dev",
     dev: "32 outils dev",
-    easy: "12 outils du quotidien",
+    easy: "13 outils du quotidien",
     cli: "CLI",
     guides: "guides",
     scan: "scans de jetons"
@@ -123,7 +123,7 @@ const LABELS = {
     cheatsheets: "hojas de referencia",
     devtools: "todas las herramientas dev",
     dev: "32 herramientas dev",
-    easy: "12 herramientas diarias",
+    easy: "13 herramientas diarias",
     cli: "CLI",
     guides: "guías",
     scan: "escaneos de tokens"
@@ -134,7 +134,7 @@ const LABELS = {
     cheatsheets: "Spickzettel",
     devtools: "alle Dev-Tools",
     dev: "32 Dev-Tools",
-    easy: "12 Alltagstools",
+    easy: "13 Alltagstools",
     cli: "CLI",
     guides: "Anleitungen",
     scan: "Token-Scans"
@@ -145,7 +145,7 @@ const LABELS = {
     cheatsheets: "folhas de dicas",
     devtools: "todas as ferramentas dev",
     dev: "32 ferramentas dev",
-    easy: "12 ferramentas do dia a dia",
+    easy: "13 ferramentas do dia a dia",
     cli: "CLI",
     guides: "guias",
     scan: "scans de tokens"
@@ -156,7 +156,7 @@ const LABELS = {
     cheatsheets: "bảng tra cứu",
     devtools: "tất cả công cụ dev",
     dev: "32 công cụ dev",
-    easy: "12 công cụ hằng ngày",
+    easy: "13 công cụ hằng ngày",
     cli: "CLI",
     guides: "hướng dẫn",
     scan: "quét token"
@@ -167,7 +167,7 @@ const LABELS = {
     cheatsheets: "kopya kağıtları",
     devtools: "tüm geliştirici araçları",
     dev: "32 geliştirici aracı",
-    easy: "12 günlük araç",
+    easy: "13 günlük araç",
     cli: "CLI",
     guides: "rehberler",
     scan: "token taramaları"
@@ -178,7 +178,7 @@ const LABELS = {
     cheatsheets: "lembar contekan",
     devtools: "semua alat dev",
     dev: "32 alat dev",
-    easy: "12 alat harian",
+    easy: "13 alat harian",
     cli: "CLI",
     guides: "panduan",
     scan: "pemindaian token"
@@ -189,7 +189,7 @@ const LABELS = {
     cheatsheets: "चीट शीट",
     devtools: "सभी डेव टूल",
     dev: "32 डेव टूल्स",
-    easy: "12 रोज़मर्रा टूल",
+    easy: "13 रोज़मर्रा टूल",
     cli: "CLI",
     guides: "गाइड",
     scan: "टोकन स्कैन"
@@ -200,7 +200,7 @@ const LABELS = {
     cheatsheets: "cheat sheet",
     devtools: "lahat ng dev tool",
     dev: "32 dev tool",
-    easy: "12 araw-araw na tool",
+    easy: "13 araw-araw na tool",
     cli: "CLI",
     guides: "mga gabay",
     scan: "mga token scan"

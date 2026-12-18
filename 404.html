@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found (404) — AutoCat</title>
-<meta name="description" content="This address does not exist on AutoCat. Every free door is one tap away: the home terminal, the twelve everyday tools, the dev tools, guides and token scans.">
+<meta name="description" content="This address does not exist on AutoCat. Every free door is one tap away: the home terminal, the thirteen everyday tools, the dev tools, guides and token scans.">
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#06040F">
 <meta property="og:type" content="website">
@@ -52,13 +52,24 @@
       <p>Each one answers with a 200, reads the same public data and asks for no account and no wallet.</p>
       <div class="toc">
         <a href="/">Home — the terminal: a mint in, a score out</a>
-        <a href="/easy/">Twelve everyday tools</a>
+        <a href="/easy/">Thirteen everyday tools</a>
         <a href="/dev/">32 browser tools</a>
         <a href="/scan/">289 token scans</a>
         <a href="/guides/">47 step-by-step guides</a>
         <a href="/alternatives/">115 no-upload alternatives</a>
         <a href="/cli">The CLI — npx autocat-scan</a>
         <a href="/bookmarklet">The bookmarklet — one line, any token page</a>
+      </div>
+    </div>
+
+    <div class="card" id="near">
+      <h2>Start here — 3 free tools</h2>
+      <p>Three free tools that need no account and no install — the closest fit to the address you opened. All thirteen everyday tools are at <a href="/easy/">/easy/</a>.</p>
+      <div class="toc" id="near-list">
+        <a href="/dev/percentage-calculator">Percentage calculator</a>
+        <a href="/dev/unit-converter">Unit converter</a>
+        <a href="/dev/qr-generator">QR code generator</a>
+        <a href="/easy/">All 13 everyday tools →</a>
       </div>
     </div>
 
@@ -86,11 +97,61 @@
   </div>
 </main>
 
+<script>
+/* "Start here — 3 free tools": this 404 page picks its three links from the
+   address the visitor typed. It reads location.pathname only — no storage,
+   no cookie, no request. Without JavaScript the static default stays. */
+(function () {
+  "use strict";
+  var SETS = [
+    [["scan", "token", "fdv", "slippage", "priority", "rug", "holder"],
+      [["/dev/fdv-calculator", "FDV calculator"], ["/dev/slippage-calculator", "Slippage calculator"], ["/dev/priority-fee", "Priority fee calculator"]]],
+    [["cli", "autocat-scan"],
+      [["/cli", "The CLI — npx autocat-scan"], ["/dev/priority-fee", "Priority fee calculator"], ["/dev/lamports-rent", "Lamports and rent"]]],
+    [["mcp", "api", "openapi", "tools.json"],
+      [["/mcp", "The MCP server"], ["/cli", "The CLI"], ["/bookmarklet", "The bookmarklet"]]],
+    [["pdf", "merge", "split"],
+      [["/dev/pdf-merge", "PDF merge"], ["/alternatives/pdf-merge-without-upload", "Merge PDFs without upload"], ["/dev/image-compressor", "Image compressor"]]],
+    [["jwt"],
+      [["/dev/jwt-decoder", "JWT decoder"], ["/alternatives/jwt-expiration-check", "JWT expiration check"], ["/dev/base64-url", "Base64 & URL encoder"]]],
+    [["regex"],
+      [["/dev/regex-tester", "Regex tester"], ["/dev/diff-checker", "Diff checker"], ["/dev/base64-url", "Base64 & URL encoder"]]],
+    [["sql"],
+      [["/dev/sql-formatter", "SQL formatter"], ["/dev/csv-json-converter", "CSV ⇄ JSON converter"], ["/dev/json-formatter", "JSON formatter"]]],
+    [["json"],
+      [["/dev/json-formatter", "JSON formatter"], ["/dev/csv-json-converter", "CSV ⇄ JSON converter"], ["/dev/diff-checker", "Diff checker"]]],
+    [["percent", "bmi", "calorie", "loan", "unit", "date", "time", "qr", "password", "word", "timer", "tip", "compound", "color"],
+      [["/dev/percentage-calculator", "Percentage calculator"], ["/dev/unit-converter", "Unit converter"], ["/dev/qr-generator", "QR code generator"]]],
+    [["easy", "tools", "dev", "tool"],
+      [["/dev/percentage-calculator", "Percentage calculator"], ["/dev/unit-converter", "Unit converter"], ["/dev/qr-generator", "QR code generator"]]]
+  ];
+  var OTHER = [["/dev/percentage-calculator", "Percentage calculator"], ["/dev/unit-converter", "Unit converter"], ["/dev/qr-generator", "QR code generator"]];
+  var path = "";
+  try { path = decodeURIComponent(location.pathname || "").toLowerCase(); } catch (e) { path = String(location.pathname || "").toLowerCase(); }
+  var pick = null;
+  for (var i = 0; i < SETS.length && !pick; i++) {
+    for (var j = 0; j < SETS[i][0].length; j++) {
+      if (path.indexOf(SETS[i][0][j]) !== -1) { pick = SETS[i][1]; break; }
+    }
+  }
+  if (!pick) pick = OTHER;
+  var box = document.getElementById("near-list");
+  if (!box) return;
+  box.innerHTML = "";
+  pick.concat([["/easy/", "All 13 everyday tools →"]]).forEach(function (item) {
+    var a = document.createElement("a");
+    a.href = item[0];
+    a.textContent = item[1];
+    box.appendChild(a);
+  });
+})();
+</script>
+
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
     <p class="ft-brand">100% Free Forever · Powered by $AUTOCAT</p>
-    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 12</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 13</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
     <div class="ft-foot" aria-label="Fast Trade and Snipe">
       <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
       <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>

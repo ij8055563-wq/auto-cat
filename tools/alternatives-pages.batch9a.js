@@ -426,7 +426,7 @@ const NINTH_A = [
     ],
     sources: [
       ["Omni Calculator — Rule of 72: the estimate, the exact number beside it, and the reverse mode", "https://www.omnicalculator.com/finance/rule-of-72"],
-      ["Moneychimp — Rule of 72 with a calculator: an Exact Answer line and triple or 4x modes", "http://www.moneychimp.com/features/rule72.htm"],
+      ["Moneychimp — Rule of 72 with a calculator: an Exact Answer line and triple or 4x modes (archived copy — the site itself has no HTTPS)", "https://web.archive.org/web/20241228005237/http://www.moneychimp.com/features/rule72.htm"],
       ["AutoCat — Compound Interest Calculator (the tool this page links)", "https://autocatsol.com/dev/compound-interest-calculator.html"]
     ],
     finePrint: "Both competitor pages were read on 12 December 2026. The figures quoted are the ones the pages print: Omni's 14.4 against an exact 14.2067 at 5%, Moneychimp's 72 / 8 = 9 years, and this site's own note — 10.3 years by the rule at 7% against 9.9 for monthly compounding. AutoCat's column describes the compound interest calculator on this site, which is free and needs no account."

@@ -66,11 +66,44 @@ var rules = text.split("\n")
   .filter(function (l) { return l && l[0] !== "#"; })
   .map(function (l) { return l.split(/\s+/); });
 
-ok("_redirects declares exactly one rule", rules.length === 1, rules);
-var rule = rules[0] || [];
+/* 2026-12-18 (1218x): the file now carries the /guides.html rule plus the
+   fifteen 404-recovery 301 lines from beginner 136 #030. The guides rule is
+   still pinned exactly; every other line must be a permanent 301 whose
+   source is an address the tree does not serve (a real 404) and whose
+   destination is a page this repository serves. */
+var guidesRule = rules.filter(function (r) { return r[0] === "/guides.html"; });
+ok("_redirects declares the /guides.html rule once", guidesRule.length === 1, guidesRule);
+var rule = guidesRule[0] || [];
 ok("the rule sends /guides.html to /guides/",
   rule[0] === "/guides.html" && rule[1] === "/guides/", rule);
 ok("the rule is a permanent 308, not a 302", rule[2] === "308", rule[2]);
+ok("every rule is permanent (301 or 308)",
+  rules.every(function (r) { return r[2] === "301" || r[2] === "308"; }),
+  rules.filter(function (r) { return r[2] !== "301" && r[2] !== "308"; }));
+ok("every rule has exactly source, destination and status",
+  rules.every(function (r) { return r.length === 3; }), rules.filter(function (r) { return r.length !== 3; }));
+var recovery = rules.filter(function (r) { return r[0] !== "/guides.html"; });
+ok("the 404-recovery lines are 301s", recovery.length > 0 &&
+  recovery.every(function (r) { return r[2] === "301"; }), recovery.filter(function (r) { return r[2] !== "301"; }));
+function servedPath(p) {
+  var bare = p.replace(/^\/+/, "");
+  var candidates = bare === "" ? ["index.html"]
+    : p.charAt(p.length - 1) === "/" ? [bare + "index.html"]
+    : [bare, bare + ".html", bare + "/index.html"];
+  return candidates.some(function (c) { return fs.existsSync(path.join(ROOT, c)) && fs.statSync(path.join(ROOT, c)).isFile(); });
+}
+ok("every 404-recovery destination is a page this repository serves",
+  recovery.every(function (r) { return servedPath(r[1]); }),
+  recovery.filter(function (r) { return !servedPath(r[1]); }).map(function (r) { return r[1]; }));
+ok("no 404-recovery source is a page the tree serves (it is a real 404)",
+  recovery.every(function (r) { return !servedPath(r[0]); }),
+  recovery.filter(function (r) { return servedPath(r[0]); }).map(function (r) { return r[0]; }));
+ok("no 404-recovery source repeats a destination (no loop)",
+  recovery.every(function (r) { return recovery.every(function (o) { return o[1] !== r[0]; }); }),
+  recovery.map(function (r) { return r[0]; }));
+ok("every 404-recovery source is a path, not a host or a wildcard",
+  recovery.every(function (r) { return r[0].charAt(0) === "/" && r[0].indexOf("*") === -1 && r[0].indexOf(":") === -1; }),
+  recovery.map(function (r) { return r[0]; }));
 /* A source that is also a destination is a loop: /guides/ -> /guides/ ->
    nothing. The hub address must stay outside this file. */
 ok("no rule redirects /guides or /guides/ itself",
