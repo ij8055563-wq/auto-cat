@@ -41,6 +41,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const zlib = require("zlib");
 
 const ROOT = path.join(__dirname, "..");
@@ -55,7 +56,9 @@ function ok(name, cond, extra) {
   else { fail++; console.log("FAIL " + name + (extra === undefined ? "" : " — " + JSON.stringify(extra).slice(0, 300))); }
 }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const exists = p => fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+/* 2026-12-18: TOOL[] names the canonical address (/dev/json-formatter), so the
+   check resolves it to dev/json-formatter.html the way the host does. */
+const exists = p => serves(p);
 
 /* The ten slugs this file is about, as a literal: a renamed page should fail
    here rather than follow the rename silently. */
@@ -183,7 +186,7 @@ BATCH11.forEach(slug => {
 console.log("\n== four jobs is the ceiling, and five tools sit at it");
 const primaryTool = slug => {
   const html = read("alternatives/" + slug + ".html");
-  const m = html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+\.html)\?utm_source=alternatives">/);
+  const m = html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+)\?utm_source=alternatives">/);
   return m && m[1];
 };
 const jobsPerTool = {};
@@ -193,7 +196,7 @@ PAGES.forEach(p => {
 });
 BATCH11.forEach(slug => {
   ok(slug + ": its primary CTA opens " + TOOL[slug], primaryTool(slug) === TOOL[slug], primaryTool(slug));
-  const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
+  const rows = HUB.matrix.filter(r => String(r[2]).replace(/\.html$/, "") === TOOL[slug]);
   ok(slug + ": every matrix row on that tool names a different job",
     rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
 });

@@ -138,7 +138,7 @@ PAGES.forEach(p => {
   ok(p.file + ": WebApplication schema, free", !!app && app.offers && app.offers.price === "0");
   ok(p.file + ": BreadcrumbList ends here", (function () {
     const b = parsed.find(o => o["@type"] === "BreadcrumbList");
-    return !!b && b.itemListElement[b.itemListElement.length - 1].item === SITE + "/" + p.file;
+    return !!b && b.itemListElement[b.itemListElement.length - 1].item === SITE + "/" + p.file.replace(/\.html$/, "");
   })());
   const faq = parsed.find(o => o["@type"] === "FAQPage");
   const schemaQ = (faq ? faq.mainEntity : []).map(q => q.name.trim());

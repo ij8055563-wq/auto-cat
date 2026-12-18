@@ -61,7 +61,9 @@ function textOf(html) {
     .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
 function slugsIn(html, prefix) {
-  const re = new RegExp(SITE.replace(/\./g, "\\.") + prefix + "[a-z0-9-]+\\.html", "g");
+  /* 2026-12-18: the page prints the canonical address; the file that serves it
+     keeps its .html name, which fileFor() below still resolves. */
+  const re = new RegExp(SITE.replace(/\./g, "\\.") + prefix + "[a-z0-9-]+(?![a-z0-9.-])", "g");
   return Array.from(html.matchAll(re)).map(m => m[0].replace(SITE + prefix, "").replace(/\.html$/, ""));
 }
 function fileFor(locPath) {

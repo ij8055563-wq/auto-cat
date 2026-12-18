@@ -53,7 +53,8 @@ const TARGETS = [
   ["/dev-tools/", "devtools"],
   ["/dev/", "dev"],
   ["/easy/", "easy"],
-  ["/cli.html", "cli"],
+  /* 2026-12-18: the door prints the canonical address; /cli.html answers 308. */
+  ["/cli", "cli"],
   ["/guides/", "guides"],
   ["/scan/", "scan"]
 ];

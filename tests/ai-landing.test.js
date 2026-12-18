@@ -131,7 +131,7 @@ try { ldData = JSON.parse(ld); ldOk = true; } catch (e) { ldOk = false; }
 ok("JSON-LD parses", ldOk);
 ok("JSON-LD is a free WebApplication", ldData && ldData["@type"] === "WebApplication" &&
   ldData.offers && String(ldData.offers.price) === "0", ldData && ldData["@type"]);
-ok("JSON-LD url is the canonical", ldData && ldData.url === CANON + ".html");
+ok("JSON-LD url is the canonical", ldData && ldData.url === CANON);
 
 /* ------------------------------------------------------------------ */
 /* 3. body: one h1, the promise, the sections                          */
@@ -294,10 +294,10 @@ ok("an Open Full Workspace button exists",
 ok("the workspace button points at the main site",
   ctaLinks.every(function (l) { return l.href === "https://autocatsol.com/"; }),
   ctaLinks.map(function (l) { return l.href; }));
-ok("privacy page is linked", /href="privacy\.html"/.test(html));
-ok("terms page is linked", /href="terms\.html"/.test(html));
-ok("about page is linked", /href="about\.html"/.test(html));
-ok("contact page is linked", /href="contact\.html"/.test(html));
+ok("privacy page is linked", /href="privacy"/.test(html));
+ok("terms page is linked", /href="terms"/.test(html));
+ok("about page is linked", /href="about"/.test(html));
+ok("contact page is linked", /href="contact"/.test(html));
 ok("copyright line is present", /© 2026 AutoCat AI Terminal/.test(html));
 
 /* ------------------------------------------------------------------ */

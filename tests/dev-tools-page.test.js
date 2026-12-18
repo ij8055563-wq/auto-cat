@@ -125,7 +125,9 @@ ok("the selection and the exclusion list cover all thirty-two /dev/ tools",
 const cardHrefs = Array.from(html.matchAll(/<a class="card" href="([^"]+)"/g)).map(m => m[1]);
 ok("the page carries twelve tool cards", cardHrefs.length === 12, cardHrefs.length);
 
-const expected = DEV.map(s => "/dev/" + s + ".html");
+/* 2026-12-18: the card, the ItemList and the address are canonical; the file
+   behind each one is still <slug>.html, which the exists() sweep below opens. */
+const expected = DEV.map(s => "/dev/" + s);
 const wrongTarget = cardHrefs.filter(h => expected.indexOf(h) === -1);
 ok("every card links to one of the twelve developer tools", wrongTarget.length === 0, wrongTarget);
 const missingCard = expected.filter(h => cardHrefs.indexOf(h) === -1);

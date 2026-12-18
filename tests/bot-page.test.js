@@ -110,7 +110,7 @@ ok("removal is explained", html.indexOf("Removing it is the same two taps") !== 
 
 /* ---- the CLI page points here, without shouting ---- */
 ok("cli.html nav links the bot page", cli.indexOf('<a href="/bot">Telegram bot</a>') !== -1);
-ok("cli.html footer links the bot page", (cli.match(/<a href="\/bot\.html">Telegram bot<\/a>/g) || []).length >= 2);
+ok("cli.html footer links the bot page", (cli.match(/<a href="\/bot">Telegram bot<\/a>/g) || []).length >= 2);
 
 if (failures) {
   console.error("\n" + failures + " bot-page check" + (failures === 1 ? "" : "s") + " failed.");

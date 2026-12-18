@@ -141,7 +141,7 @@ const app = parsed.find(o => o["@type"] === "WebApplication");
 ok("WebApplication schema, free", !!app && app.offers && app.offers.price === "0");
 ok("BreadcrumbList ends here", (function () {
   const b = parsed.find(o => o["@type"] === "BreadcrumbList");
-  return !!b && b.itemListElement[b.itemListElement.length - 1].item === SITE + "/" + REL;
+  return !!b && b.itemListElement[b.itemListElement.length - 1].item === SITE + "/" + REL.replace(/\.html$/, "");
 })());
 const faq = parsed.find(o => o["@type"] === "FAQPage");
 const schemaQ = (faq ? faq.mainEntity : []).map(q => q.name.trim());
@@ -244,7 +244,7 @@ if (pdf) {
     if (!m) return false;
     const list = JSON.parse(m[1]).mainEntity;
     return list.numberOfItems === 32 && list.itemListElement.length === 32 &&
-      list.itemListElement.some(x => x.url === SITE + "/" + REL);
+      list.itemListElement.some(x => x.url === SITE + "/" + REL.replace(/\.html$/, ""));
   })());
   ok("dev/ holds the hub and thirty-two tools",
     fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 33);
@@ -254,7 +254,7 @@ if (pdf) {
   ok("its note still counts the whole shelf", /thirty-two tools: these twelve and twenty others/.test(devTools));
 
   const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");
-  ok("the Hindi hub links the PDF tool once", (hiDev.split('href="' + SITE + "/dev/pdf-merge.html\"").length - 1) === 1);
+  ok("the Hindi hub links the PDF tool once", (hiDev.split('href="' + SITE + "/dev/pdf-merge\"").length - 1) === 1);
   ok("the Hindi hub counts thirty-two", /32 ब्राउज़र टूल/.test(hiDev) && /"numberOfItems": 32,/.test(hiDev));
 
   const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

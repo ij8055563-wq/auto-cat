@@ -37,6 +37,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -50,7 +51,9 @@ function ok(name, cond, extra) {
   else { fail++; console.log("FAIL " + name + (extra === undefined ? "" : " — " + JSON.stringify(extra).slice(0, 300))); }
 }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const exists = p => fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+/* 2026-12-18: TOOL[] names the canonical address (/dev/json-formatter), so the
+   check resolves it to dev/json-formatter.html the way the host does. */
+const exists = p => serves(p);
 
 /* The ten slugs this file is about. Kept as a literal on purpose: if a page
    is renamed, this list should fail rather than follow the rename silently. */
@@ -180,7 +183,7 @@ console.log("\n== each of the ten is a second job on a tool that had one");
    file rather than restated: a page whose CTA was edited cannot pass this. */
 const primaryTool = slug => {
   const html = read("alternatives/" + slug + ".html");
-  const m = html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+\.html)\?utm_source=alternatives">/);
+  const m = html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+)\?utm_source=alternatives">/);
   return m && m[1];
 };
 const jobsPerTool = {};
@@ -196,7 +199,7 @@ BATCH7.forEach(slug => {
      the count is two or three, and the job names are what cannot repeat. */
   ok(slug + ": its tool now serves two to four jobs",
     jobsPerTool[TOOL[slug]] >= 2 && jobsPerTool[TOOL[slug]] <= 4, jobsPerTool[TOOL[slug]]);
-  const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
+  const rows = HUB.matrix.filter(r => String(r[2]).replace(/\.html$/, "") === TOOL[slug]);
   ok(slug + ": its matrix row names a different job from the sibling's",
     rows.length >= 2 && new Set(rows.map(r => r[0])).size === rows.length, rows.map(r => r[0]));
 });

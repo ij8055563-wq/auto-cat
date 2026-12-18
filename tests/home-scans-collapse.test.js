@@ -84,9 +84,10 @@ ok("no pill inside the fold repeats one of the ten above",
 const allHrefs = scanHrefs(home);
 ok("the page still links 289 distinct scan pages", new Set(allHrefs).size === 289, new Set(allHrefs).size);
 
+/* the file keeps .html; the home page links the canonical /scan/<slug> */
 const onDisk = fs.readdirSync(path.join(ROOT, "scan"))
   .filter(f => f.endsWith(".html") && f !== "index.html")
-  .map(f => "scan/" + f);
+  .map(f => "scan/" + f.replace(/\.html$/, ""));
 ok("/scan/ holds the 289 pages on disk", onDisk.length === 289, onDisk.length);
 const linked = new Set(allHrefs);
 ok("every page /scan/ holds is linked from the home page",

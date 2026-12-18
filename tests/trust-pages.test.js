@@ -78,8 +78,8 @@ PAGES.forEach(function (file) {
   ok(file + " names X @autocat_ai", html.indexOf("https://x.com/autocat_ai") !== -1);
   ok(file + " names the Telegram room", html.indexOf("https://t.me/autocat_sol") !== -1);
   ok(file + " says it is not financial advice", /not financial advice/i.test(html));
-  ok(file + " links the privacy policy", /href="privacy\.html"/.test(html));
-  ok(file + " links the terms", /href="terms\.html"/.test(html));
+  ok(file + " links the privacy policy", /href="(?:\/privacy|privacy)"/.test(html));
+  ok(file + " links the terms", /href="(?:\/terms|terms)"/.test(html));
   ok(file + " makes no promise of profit",
     !/guaranteed|risk[- ]free profit|100x|get rich/i.test(html));
   ok(file + " warns about impersonators", /never (direct-)?message|never messages first|will ever direct-message|never DMs first/i.test(html));
@@ -96,7 +96,8 @@ PAGES.forEach(function (file) {
 /* the two pages point at each other, so a reviewer lands on the pair */
 ["about.html", "contact.html"].forEach(function (file) {
   var html = fs.readFileSync(path.join(ROOT, file), "utf8");
-  var other = file === "about.html" ? "contact.html" : "about.html";
+  var other = file === "about.html" ? "contact" : "about";
+  /* 2026-12-18: both pages print the canonical address (/contact, /about) */
   ok(file + " links " + other, html.indexOf('href="' + other + '"') !== -1);
 });
 
@@ -115,9 +116,9 @@ var missingAbout = [], missingContact = [];
 htmlFiles.forEach(function (f) {
   if (f === "ai.html") return; /* the ad landing page keeps its own short footer */
   var h = fs.readFileSync(path.join(ROOT, f), "utf8");
-  if (!/href="\/(about|contact)\.html"|href="(about|contact)\.html"/.test(h)) return;
-  if (!/href="\/about\.html"|href="about\.html"/.test(h)) missingAbout.push(f);
-  if (!/href="\/contact\.html"|href="contact\.html"/.test(h)) missingContact.push(f);
+  if (!/href="\/(about|contact)"|href="(about|contact)"/.test(h)) return;
+  if (!/href="\/about"|href="about"/.test(h)) missingAbout.push(f);
+  if (!/href="\/contact"|href="contact"/.test(h)) missingContact.push(f);
 });
 ok("every indexable page links the About page", missingAbout.length === 0, missingAbout.slice(0, 6));
 ok("every indexable page links the Contact page", missingContact.length === 0, missingContact.slice(0, 6));

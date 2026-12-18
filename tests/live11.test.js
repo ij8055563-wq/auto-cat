@@ -390,7 +390,9 @@ var fsPages = require("fs"), pathPages = require("path");
   var wantCanon = f === "guides.html" ? "https://autocatsol.com/guides/" : "https://autocatsol.com/" + f.replace(/\.html$/, "");
   ok(f + " has a title and a canonical url", /<title>[^<]+<\/title>/.test(body) && body.indexOf('rel="canonical" href="' + wantCanon + '"') !== -1);
   ok(f + " links back to the home page", body.indexOf('class="lg-back" href="/"') !== -1);
-  ok(f + " links the other policy pages", body.indexOf('href="privacy.html"') !== -1 && body.indexOf('href="terms.html"') !== -1 && body.indexOf('href="guides/"') !== -1);
+  /* the hand-written policy pages print the canonical address in its relative
+     form (href="privacy"), which from the site root is the same URL. */
+  ok(f + " links the other policy pages", /href="\/?privacy"/.test(body) && /href="\/?terms"/.test(body) && body.indexOf('href="/guides/"') !== -1);
   ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));
 });
 var priv = fsPages.readFileSync(pathPages.join(__dirname, "..", "privacy.html"), "utf8");
@@ -412,7 +414,7 @@ var sm = fsPages.readFileSync(pathPages.join(__dirname, "..", "sitemap.xml"), "u
    root pages linked guides.html relatively, which is /guides.html once the
    page is served — the address that answers 404 on this upload path. */
 ok("the footer links the three pages in their own row", html.indexOf('class="legal-links"') !== -1 &&
-  html.indexOf('href="guides/"') !== -1 && html.indexOf('href="privacy.html"') !== -1 && html.indexOf('href="terms.html"') !== -1);
+  html.indexOf('href="guides/"') !== -1 && /href="\/?privacy"/.test(html) && /href="\/?terms"/.test(html));
 
 if (failures) {
   console.error("\n" + failures + " Live 11 check" + (failures === 1 ? "" : "s") + " failed.");

@@ -280,8 +280,8 @@ ok("the home scanner carries a Popular scans today block",
   home.indexOf('class="topscans" aria-label="Popular scans today"') !== -1);
 ok("the home block is labelled in plain words", home.indexOf("Popular scans today") !== -1);
 POPULAR.forEach(function (p) {
-  ok("home links scan/" + p[0] + ".html from the top-5 row",
-    home.indexOf('<a href="scan/' + p[0] + '.html">' + p[1] + " ") !== -1);
+  ok("home links scan/" + p[0] + " from the top-5 row",
+    home.indexOf('<a href="scan/' + p[0] + '">' + p[1] + " ") !== -1);
 });
 ok("the home block links the full list", home.indexOf('<a class="all" href="scan/">All 289 scans →') !== -1);
 ok("the home block sits inside the scanner card",

@@ -34,6 +34,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -47,7 +48,9 @@ function ok(name, cond, extra) {
   else { fail++; console.log("FAIL " + name + (extra === undefined ? "" : " — " + JSON.stringify(extra).slice(0, 300))); }
 }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const exists = p => fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+/* 2026-12-18: TOOL[] names the canonical address (/dev/json-formatter), so the
+   check resolves it to dev/json-formatter.html the way the host does. */
+const exists = p => serves(p);
 
 /* The ten slugs this file is about. Kept as a literal on purpose: if a page
    is renamed, this list should fail rather than follow the rename silently. */

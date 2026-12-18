@@ -111,7 +111,7 @@ const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\
 ok("the hub carries ten cards", cards.length === 10, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 GUIDES.forEach(s => {
-  ok("a card opens /ko/guides/" + s + ".html", cardHrefs.indexOf("/ko/guides/" + s + ".html") !== -1, cardHrefs);
+  ok("a card opens /" + "ko/guides/" + s, cardHrefs.indexOf("/ko/guides/" + s) !== -1, cardHrefs);
   ok(s + " exists on disk", fs.existsSync(path.join(ROOT, "ko", "guides", s + ".html")));
   ok(s + " is listed in sitemap.xml",
     read("sitemap.xml").indexOf("<loc>" + URL_SELF + s + "</loc>") !== -1);
@@ -135,7 +135,7 @@ if (graph) {
   ok("the ItemList lists the ten guides", list && list.numberOfItems === 10 && list.itemListElement.length === 10,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
-    list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
+    list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s).sort().join(","),
     list && list.itemListElement.map(i => i.url));
   const crumb = graph.filter(n => n["@type"] === "BreadcrumbList")[0];
   ok("the BreadcrumbList ends on the hub itself",

@@ -59,7 +59,8 @@ GUIDES_INTL.forEach(g => {
   const file = path.join(ROOT, g.lang, "guides", g.slug + ".html");
   if (!fs.existsSync(file)) { ok(rel + " exists", false); return; }
   const html = fs.readFileSync(file, "utf8");
-  const url = SITE + "/" + rel;
+  /* 2026-12-18: the share text names the canonical address, not the .html form */
+  const url = SITE + "/" + rel.replace(/\.html$/, "");
   const block = html.slice(html.indexOf("SHARE THIS GUIDE"), html.indexOf("SHARE THIS GUIDE") + 4000);
   const waHref = attr(block, /data-share-wa href="([^"]+)"/);
   const xHref = attr(block, /data-share-x href="([^"]+)"/);

@@ -29,6 +29,7 @@
 
 var fs = require("fs");
 var path = require("path");
+var { serves } = require("./helpers/site-files.js");
 var cp = require("child_process");
 
 var ROOT = path.join(__dirname, "..");
@@ -217,12 +218,10 @@ var strip = (home.match(/<section id="everyday"[\s\S]*?<\/section>/) || [""])[0]
 ok("the home page carries the everyday strip", strip.length > 500, strip.length);
 var stripCards = Array.from(strip.matchAll(/<a class="ez-card" href="([^"]+)"/g)).map(function (m) { return m[1]; });
 check("six cards in the strip", stripCards.length, 6);
-ok("every strip card is a real page", stripCards.every(function (h) {
-  return fs.existsSync(path.join(ROOT, h.replace(/^\//, "")));
-}), stripCards);
+ok("every strip card is a real page", stripCards.every(function (h) { return serves(h); }), stripCards);
 ok("the six are photo, QR, password, word count, timer and units",
   ["image-compressor", "qr-generator", "password-generator", "word-counter", "pomodoro-timer", "unit-converter"]
-    .every(function (s) { return stripCards.indexOf("/dev/" + s + ".html") !== -1; }), stripCards);
+    .every(function (s) { return stripCards.indexOf("/dev/" + s) !== -1; }), stripCards);
 ok("the strip sits after the hero and above the terminal tools",
   home.indexOf('id="everyday"') > home.indexOf("<section class=\"hero\">") &&
   home.indexOf('id="everyday"') < home.indexOf('<section id="tools"'));
@@ -248,9 +247,7 @@ var daily = dailyStart === -1 || dailyEnd === -1 ? "" : ai.slice(dailyStart, dai
 ok("the shelf exists", daily.length > 300, daily.length);
 var dailyLinks = Array.from(daily.matchAll(/<a href="([^"]+)"/g)).map(function (m) { return m[1]; });
 check("six jobs plus the /easy/ link", dailyLinks.length, 7);
-ok("the six are the same real pages", dailyLinks.slice(0, 6).every(function (h) {
-  return fs.existsSync(path.join(ROOT, h.replace(/^\//, "")));
-}), dailyLinks);
+ok("the six are the same real pages", dailyLinks.slice(0, 6).every(function (h) { return serves(h); }), dailyLinks);
 ok("the shelf hands on to /easy/", dailyLinks[dailyLinks.length - 1] === "/easy/");
 ok("the shelf sits inside the hero, under the doors and their language line",
   daily.length > 0 && ai.indexOf('<div class="daily"') > ai.indexOf('class="quick"') &&

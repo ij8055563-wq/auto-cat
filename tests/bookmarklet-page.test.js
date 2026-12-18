@@ -137,10 +137,10 @@ if (graph) {
 /* ---------- 5. links in ---------- */
 var home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 ok("index.html footer links the page", home.indexOf('aria-label="1-click token check"') !== -1 &&
-  home.indexOf('href="bookmarklet.html"') !== -1);
+  /href="\/?bookmarklet"/.test(home));
 var lib = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
 ok("guides.html carries the card", lib.indexOf("<!-- bookmarklet-card:start -->") !== -1 &&
-  lib.indexOf("<!-- bookmarklet-card:end -->") !== -1 && lib.indexOf('href="bookmarklet.html"') !== -1);
+  lib.indexOf("<!-- bookmarklet-card:end -->") !== -1 && /href="\/?bookmarklet"/.test(lib));
 ok("the terminal accepts the ?mint= deep link the bookmarklet opens",
   home.indexOf('params.get("ca") || params.get("mint")') !== -1);
 

@@ -250,7 +250,7 @@ TOKENS.forEach(function (t) {
   if (count(html, "Share Scan on X") !== 1) { shareBad.push(t.slug + ": label"); }
   if (block.indexOf('data-copy-link') === -1 || count(html, "Copy Link") !== 1) { copyBad.push(t.slug); }
   if (html.indexOf('data-copy-text="' + t.sym) === -1) { copyBad.push(t.slug + ": text"); }
-  if (html.indexOf("https://autocatsol.com/scan/" + t.slug + ".html") === -1) { copyBad.push(t.slug + ": url"); }
+  if (html.indexOf("https://autocatsol.com/scan/" + t.slug) === -1) { copyBad.push(t.slug + ": url"); }
   if (block.indexOf('role="status"') === -1 || block.indexOf('aria-live="polite"') === -1) { copyBad.push(t.slug + ": status"); }
   /* the row sits under the live panel and above the risk table */
   var live = html.indexOf("LIVE MARKET PANEL");
@@ -268,7 +268,7 @@ var intent = attr(sample, /data-share-x href="([^"]+)"/);
 ok("the X intent is a twitter intent URL", intent.indexOf("https://twitter.com/intent/tweet?text=") === 0, intent.slice(0, 40));
 ok("the X intent is percent-encoded with no raw ampersand", intent.indexOf("&amp;") === -1 && intent.indexOf(" ") === -1);
 ok("the X intent decodes to the page URL", (function () {
-  try { return decodeURIComponent(intent.split("?text=")[1]).indexOf("https://autocatsol.com/scan/bonk.html") !== -1; }
+  try { return decodeURIComponent(intent.split("?text=")[1]).indexOf("https://autocatsol.com/scan/bonk") !== -1; }
   catch (e) { return false; }
 })());
 ok("the share text makes no price promise",

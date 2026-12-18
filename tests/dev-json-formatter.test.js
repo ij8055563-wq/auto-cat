@@ -37,6 +37,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
@@ -193,7 +194,7 @@ function footerOf(file) {
 }
 ["cli.html", "bot.html", "mcp.html"].forEach(f => {
   const foot = footerOf(f);
-  const n = (foot.match(/<a href="\/dev\/json-formatter\.html">JSON Formatter<\/a>/g) || []).length;
+  const n = (foot.match(/<a href="\/dev\/json-formatter">JSON Formatter<\/a>/g) || []).length;
   ok(f + " footer links the formatter exactly once", n === 1, n);
 });
 ok("the link text every footer uses is the page's name",
@@ -201,11 +202,7 @@ ok("the link text every footer uses is the page's name",
 
 /* every internal link on the page resolves to a file in the repo */
 const hrefs = Array.from(new Set(Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1])));
-const broken = hrefs.filter(h => {
-  if (h === "/" + REL) return false;                 /* itself */
-  const target = path.join(ROOT, h.replace(/^\//, ""));
-  return h.endsWith("/") ? !fs.existsSync(path.join(target, "index.html")) : !fs.existsSync(target);
-});
+const broken = hrefs.filter(h => h !== "/" + REL.replace(/\.html$/, "") && !serves(h));
 ok("every internal link resolves to a real page", broken.length === 0, broken);
 
 /* ---------- 5. the tool's copy stays a developer page ---------- */
@@ -308,7 +305,8 @@ ok("the UI script defines initJsonFormatter",
    so a site door no longer arrives at the bot as a bare /start (the `direct`
    bucket the funnel compares every campaign against). Text of the page and
    every other link are unchanged; an intentional edit, not drift. */
-const AI_HASH = "0a423b7ad11ff3860a2c1540fdeb10c9c122b29f0b708e28bae1c25961c54c03"; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's page-view counter and its hand-off listener moved from the end of the body into <head>, so a reader the ad sends to the landing is counted before the body is parsed — the counter was never reached on a one-second visit; an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's <title> (73 → 55 chars) and meta description (163 → 153 chars) were shortened for the Google search snippet — an intentional edit, not drift; re-pinned 2026-12-17: /ai.html's rel=canonical and og:url now name the extension-free address (https://autocatsol.com/ai), because Cloudflare Pages answers /ai.html with a 308 to /ai, so the file's hash changed — an intentional edit, not drift */
+const AI_HASH = "0d262a1a35ff777e758209ebd126fc6df3a094e25b7d9903fac53643044668b5"
+/* re-pinned 2026-12-18: every internal link ai.html prints is now the canonical, extension-free address (2026-12-18 audit: 154,595 .html hrefs became 0), so the file's bytes and its digest changed — an intentional edit, not drift */; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's page-view counter and its hand-off listener moved from the end of the body into <head>, so a reader the ad sends to the landing is counted before the body is parsed — the counter was never reached on a one-second visit; an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's <title> (73 → 55 chars) and meta description (163 → 153 chars) were shortened for the Google search snippet — an intentional edit, not drift; re-pinned 2026-12-17: /ai.html's rel=canonical and og:url now name the extension-free address (https://autocatsol.com/ai), because Cloudflare Pages answers /ai.html with a 308 to /ai, so the file's hash changed — an intentional edit, not drift */
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);

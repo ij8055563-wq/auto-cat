@@ -42,6 +42,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -112,17 +113,17 @@ console.log("\n== each page sends the reader to a tool that exists, with its sou
 PAGES.forEach(p => {
   const rel = "alternatives/" + p.slug + ".html";
   const html = read(rel);
-  const cta = (html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+\.html)\?utm_source=/g) || []);
+  const cta = (html.match(/<a class="btn primary" href="https:\/\/autocatsol\.com(\/dev\/[a-z0-9-]+)\?utm_source=/g) || []);
   ok(rel + ": has the primary tool CTA", cta.length >= 1, cta.length);
-  const tools = Array.from(html.matchAll(/<a class="tool" href="(\/dev\/[a-z0-9-]+\.html)">/g)).map(m => m[1]);
-  ok(rel + ": tool cards link real dev/ pages", tools.length >= 1 && tools.every(t => fs.existsSync(path.join(ROOT, t.replace(/^\//, "")))), tools);
+  const tools = Array.from(html.matchAll(/<a class="tool" href="(\/dev\/[a-z0-9-]+)">/g)).map(m => m[1]);
+  ok(rel + ": tool cards link real dev/ pages", tools.length >= 1 && tools.every(t => serves(t)), tools);
   ok(rel + ": three steps, numbered anchors", (html.match(/<li id="step-\d">/g) || []).length === 3);
   const sources = (html.match(/<section class="alt-sources"[\s\S]*?<\/section>/) || [""])[0];
   ok(rel + ": the sources block lists at least two links", (sources.match(/<li><a href="/g) || []).length >= 2);
   ok(rel + ": the sources block repeats the check date", sources.indexOf(LAST_CHECKED) !== -1);
   ok(rel + ": every internal source link resolves",
     Array.from(sources.matchAll(/href="https:\/\/autocatsol\.com(\/[^"]+)"/g))
-      .every(m => fs.existsSync(path.join(ROOT, m[1].replace(/^\//, "")))));
+      .every(m => serves(m[1])));
 });
 
 /* ---------- 4. the FAQ schema matches what the page prints ---------- */
@@ -158,7 +159,7 @@ const hubGraph = JSON.parse(hub.split('<script type="application/ld+json">')
 const iList = (hubGraph["@graph"] || [hubGraph]).find(n => n["@type"] === "ItemList");
 ok("the ItemList counts one hundred and fifteen", iList.itemListElement.length === 115, iList.itemListElement.length);
 ok("the ItemList names the same one hundred and fifteen pages", JSON.stringify(iList.itemListElement.map(x => x.url).sort()) ===
-  JSON.stringify(PAGES.map(p => SITE + "/alternatives/" + p.slug + ".html").sort()));
+  JSON.stringify(PAGES.map(p => SITE + "/alternatives/" + p.slug).sort()));
 ok("the hub matrix carries every job", HUB.matrix.length === 115 && Array.isArray(HUB.matrix[0]));
 ok("the hub FAQ has the schema to match", (hub.match(/<div class="qa">/g) || []).length === HUB.faq.length);
 

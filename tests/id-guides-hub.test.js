@@ -100,9 +100,9 @@ const cards = Array.from(html.matchAll(/<a class="hub-card" href="([^"]+)">([\s\
 ok("the hub carries eight cards", cards.length === 8, cards.length);
 const cardHrefs = cards.map(c => c[1]);
 ok("every card points at an Indonesian guide",
-  cardHrefs.every(h => GUIDES.some(s => h === "/id/guides/" + s + ".html")), cardHrefs);
+  cardHrefs.every(h => GUIDES.some(s => h === "/id/guides/" + s)), cardHrefs);
 GUIDES.forEach(s => {
-  ok("a card opens /id/guides/" + s + ".html", cardHrefs.indexOf("/id/guides/" + s + ".html") !== -1, cardHrefs);
+  ok("a card opens /" + "id/guides/" + s, cardHrefs.indexOf("/id/guides/" + s) !== -1, cardHrefs);
   ok("the guide file exists on disk", fs.existsSync(path.join(ROOT, "id", "guides", s + ".html")));
   ok("the guide is listed in sitemap.xml",
     fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").indexOf("<loc>" + SITE + "/id/guides/" + s + "</loc>") !== -1);
@@ -127,7 +127,7 @@ if (graph) {
   ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);
   ok("the ItemList holds the same URLs as the cards",
-    list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s + ".html").sort().join(","),
+    list && list.itemListElement.map(i => i.url).sort().join(",") === GUIDES.map(s => URL_SELF + s).sort().join(","),
     list && list.itemListElement.map(i => i.url));
 }
 ok("the page links the English hub", html.indexOf('href="/guides/"') !== -1);

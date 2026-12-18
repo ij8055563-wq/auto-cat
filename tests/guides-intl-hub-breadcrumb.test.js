@@ -80,6 +80,9 @@ function breadcrumbOf(html) {
   return null;
 }
 function rel(lang, slug) { return lang + "/guides/" + slug + ".html"; }
+/* 2026-12-18: the file keeps its .html name; the address a card prints is the
+   canonical, extension-free one. */
+function href(lang, slug) { return lang + "/guides/" + slug; }
 
 /* ---------- 1. the data names the five hubs, and only the languages that
    really have a page on disk ---------- */
@@ -93,9 +96,9 @@ HUB_LANGS.forEach(lang => {
     const hub = fs.readFileSync(p, "utf8");
     const held = GUIDES_INTL.filter(g => g.lang === lang);
     ok("the " + lang + " hub links down to all " + held.length + " of its guides",
-      held.every(g => hub.indexOf('href="/' + rel(lang, g.slug) + '"') !== -1 ||
-        hub.indexOf('href="' + rel(lang, g.slug).replace(lang + "/guides/", "") + '"') !== -1 ||
-        hub.indexOf(g.slug + ".html") !== -1), held.map(g => g.slug));
+      held.every(g => hub.indexOf('href="/' + href(lang, g.slug) + '"') !== -1 ||
+        hub.indexOf('href="' + href(lang, g.slug).replace(lang + "/guides/", "") + '"') !== -1),
+      held.map(g => g.slug));
   }
 });
 

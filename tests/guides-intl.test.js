@@ -130,7 +130,7 @@ GUIDES_INTL.forEach(g => {
     ok(rel + " names its English twin as x-default",
       head.indexOf('<link rel="alternate" hreflang="x-default" href="' + SITE + enCanon + '">') !== -1);
     ok(rel + " switcher opens the English twin",
-      html.indexOf('href="' + enPath + '" hreflang="en" lang="en">English</a>') !== -1);
+      html.indexOf('href="' + enCanon + '" hreflang="en" lang="en">English</a>') !== -1);
   } else {
     ok(rel + " declares neither en nor x-default, having no English page",
       head.indexOf('hreflang="en"') === -1 && head.indexOf('hreflang="x-default"') === -1);

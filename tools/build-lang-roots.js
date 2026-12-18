@@ -493,7 +493,10 @@ let written = 0, same = 0, changed = [];
 
 LANGS.forEach(lang => {
   const file = path.join(ROOT, lang.code, "index.html");
-  const next = page(lang);
+  /* page() prints .html addresses and the deploy folder holds the canonical
+     form, so the comparison — and the --check this test suite runs — has to
+     happen on the canonical text (2026-12-18). */
+  const next = canonicalText(canonicalHrefs(page(lang)));
   const old = fs.existsSync(file) ? read(file) : null;
   if (CHECK) {
     if (old !== next) changed.push(lang.code + "/index.html");

@@ -176,7 +176,7 @@ GUIDES.forEach(function (p) {
   /* The home footer row is written by this builder, so every one of the
      thirty-two guides has a chip on the home page. */
   ok(p.slug + " linked from the home page footer",
-    fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="guides/' + p.slug + '.html"') !== -1);
+    fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="guides/' + p.slug + '"') !== -1);
 });
 
 /* ---------- the hub ---------- */
@@ -234,7 +234,8 @@ TOKENS.forEach(function (t) {
   if (!block) { scanBad.push(t.slug); return; }
   var inner = html.split('aria-label="Related Solana token scans"')[1] || "";
   inner = inner.slice(0, inner.indexOf("</section>"));
-  var links = (inner.match(/href="([a-z0-9]+)\.html"/g) || []);
+  /* 2026-12-18: the related row links the canonical /scan/<slug> */
+  var links = (inner.match(/href="([a-z0-9]+)"/g) || []);
   if (links.length === 3 && links.indexOf('href="' + t.slug + '"') === -1) scanOk++;
   else scanBad.push(t.slug);
 });

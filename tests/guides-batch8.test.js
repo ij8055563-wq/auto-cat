@@ -24,6 +24,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const cp = require("child_process");
 const zlib = require("zlib");
 
@@ -70,7 +71,7 @@ NEW.forEach(([slug, tool]) => {
   ok(slug + " is canonical to itself",
     html.indexOf('<link rel="canonical" href="' + SITE + "/guides/" + slug + '">') !== -1);
   ok(slug + " names its tool and the tool exists",
-    html.indexOf('href="' + tool + '"') !== -1 && fs.existsSync(path.join(ROOT, tool.replace(/^\//, ""))), tool);
+    html.indexOf('href="' + tool + '"') !== -1 && serves(tool), tool);
   ok(slug + " opens the tool from a card and the CTA row",
     count(html, 'href="' + tool + '"') >= 1);
   ok(slug + " is in the sitemap",

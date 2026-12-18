@@ -36,6 +36,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -49,7 +50,9 @@ function ok(name, cond, extra) {
   else { fail++; console.log("FAIL " + name + (extra === undefined ? "" : " — " + JSON.stringify(extra).slice(0, 300))); }
 }
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
-const exists = p => fs.existsSync(path.join(ROOT, p.replace(/^\//, "")));
+/* 2026-12-18: TOOL[] names the canonical address (/dev/json-formatter), so the
+   check resolves it to dev/json-formatter.html the way the host does. */
+const exists = p => serves(p);
 
 /* The ten slugs this file is about. Kept as a literal on purpose: if a page
    is renamed, this list should fail rather than follow the rename silently. */
@@ -180,7 +183,7 @@ Object.keys(SHARED).forEach(slug => {
     links(other).indexOf(TOOL[slug]) !== -1, links(other));
   ok(slug + ": the two pages do not share a key or a title",
     other.key !== mine.key && other.title !== mine.title, [mine.key, other.key]);
-  const rows = HUB.matrix.filter(r => r[2] === TOOL[slug]);
+  const rows = HUB.matrix.filter(r => String(r[2]).replace(/\.html$/, "") === TOOL[slug]);
   /* Two or three rows may point at the same tool now — the job names still
      have to be distinct, which is what keeps a page from being a duplicate. */
   ok(slug + ": its matrix row names a different job from the sibling's",

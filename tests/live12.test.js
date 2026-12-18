@@ -348,7 +348,7 @@ ok("AdSense is still in the head", html.indexOf("ca-pub-5516996710274122") !== -
   html.indexOf("ca-pub-5516996710274122") < html.indexOf("</head>"));
 ok("the Google tag is untouched", html.indexOf("AW-1861737372") !== -1);
 ok("the Bitmedia verification meta is untouched", /name="bitmedia-site-verification"|bitmedia/.test(html.slice(0, html.indexOf("</head>"))));
-ok("the ten scan pages are still linked", (html.match(/<a href="scan\/[a-z]+\.html">/g) || []).length >= 10);
+ok("the ten scan pages are still linked", (html.match(/<a href="scan\/[a-z]+">/g) || []).length >= 10);
 var footStart = html.indexOf('<div class="foot-badges"');
 var foot = html.slice(footStart, html.indexOf("</div>", footStart));
 /* Five more directories list AutoCat only once their badge or link sits in the footer
