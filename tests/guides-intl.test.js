@@ -415,7 +415,7 @@ ok("ai.html is byte-identical to the committed file", aiHead !== null && aiHead 
 const { BOT_CTA, botCta, BOT_URL, GROUP_URL } = require("../tools/bot-cta.js");
 const ROOT_LANGS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
 const HUB_LANGS = ["ko", "ja", "es", "pt", "fr", "de", "hi", "id", "vi", "tl", "zh", "tr"];
-ok("the bot CTA keeps the ?start=easy payload", BOT_URL === "https://t.me/autocat_sol_ai_bot?start=easy", BOT_URL);
+ok("the bot CTA carries the ?start=web_lang tag, not /easy/'s (1218r)", BOT_URL === "https://t.me/autocat_sol_ai_bot?start=web_lang", BOT_URL);
 ok("the bot CTA has copy for all twelve languages", ROOT_LANGS.every(l => !!BOT_CTA[l]), Object.keys(BOT_CTA).length);
 ROOT_LANGS.forEach(lang => {
   const c = BOT_CTA[lang];
@@ -456,7 +456,12 @@ GUIDES_INTL.forEach(g => {
   const rel = g.lang + "/guides/" + g.slug + ".html";
   const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
   const tgb = html.indexOf('class="tgb"');
-  ok(rel + " opens the bot once", count(html, 'href="' + BOT_URL + '"') === 1, count(html, 'href="' + BOT_URL + '"'));
+  // 1218r: the guide's tools CTA (btn ghost) already carries ?start=web_lang,
+  // and the bot block's open button now sends the same tag — two anchors, one
+  // in the tools row and one in the block itself.
+  ok(rel + " opens the bot twice with the shared tag (tools row + block)",
+    count(html, 'href="' + BOT_URL + '"') === 2 && count(html, 'class="tgb-go" href="' + BOT_URL + '"') === 1,
+    count(html, 'href="' + BOT_URL + '"'));
   ok(rel + " offers the group once", count(html, 'href="' + GROUP_URL + '"') === 1, count(html, 'href="' + GROUP_URL + '"'));
   ok(rel + " prints the shared block verbatim, in its own language", html.indexOf(botCta(g.lang)) !== -1);
   ok(rel + " prints the block once", count(html, 'class="tgb"') === 1, count(html, 'class="tgb"'));

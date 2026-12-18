@@ -179,7 +179,7 @@ ok("it sits inside <main>, after the referral grid and before the footer",
   tgbAt > html.indexOf('<main>') && tgbAt < html.indexOf('</main>') &&
   tgbAt > html.indexOf('class="fasttrade"') && tgbAt < html.indexOf('<footer'), tgbAt);
 ok("both buttons carry a payload the bot counts",
-  html.indexOf('href="https://t.me/autocat_sol_ai_bot?start=easy"') !== -1 &&
+  html.indexOf('href="https://t.me/autocat_sol_ai_bot?start=web_lang"') !== -1 &&
   html.indexOf('href="https://t.me/autocat_sol_ai_bot?startgroup=true"') !== -1 &&
   (html.match(/data-tgbot/g) || []).length === 2);
 ok("the block is written in Hindi, in the page's own words",

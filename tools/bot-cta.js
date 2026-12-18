@@ -13,8 +13,10 @@
 
    The block is the same `.tgb` component the English hub uses (legal.css),
    so nothing new is styled: a bold lead line, one sentence of body, and
-   two anchors — open the bot, add it to a group. Both carry ?start=easy,
-   the payload the /easy/ shelf already sends and the bot already answers,
+   two anchors — open the bot, add it to a group. Open carries
+   ?start=web_lang, the payload the localized guides already send and the bot
+   already counts for "the language pages" (2026-12-18, 1218r: the 118
+   language doors no longer share /easy/'s ?start=easy and pollute E01),
    so no new deep-link contract is introduced.
 
    Copy lives here, one block per language, because two of the pages that
@@ -27,7 +29,7 @@
    ===================================================================== */
 "use strict";
 
-const BOT_URL = "https://t.me/autocat_sol_ai_bot?start=easy";
+const BOT_URL = "https://t.me/autocat_sol_ai_bot?start=web_lang";
 const GROUP_URL = "https://t.me/autocat_sol_ai_bot?startgroup=true";
 
 const BOT_CTA = {
