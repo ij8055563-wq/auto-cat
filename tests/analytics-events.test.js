@@ -50,7 +50,9 @@ var LANDINGS = [
    that used to exist on four pages now exists on 36. The checks that assert the
    four landings run their block as written still run on the four, and the ones
    that assert what the whole tree carries (only carriers, noscript, the hook
-   contract) run over every carrier. */
+   contract) run over every carrier. 2026-12-18 (1218w): dev/json-formatter.html
+   was the one /dev/ tool page still missing it and now carries it too — 35
+   carriers (33 dev pages + ai.html + easy/index.html). */
 var CARRIERS = LANDINGS.slice();
 
 
@@ -133,7 +135,7 @@ function paramsOf(c) { return c && c[0] === "init" ? c[1] : (c ? c[2] : null); }
    ===================================================================== */
 var carriers = files.filter(function (rel) { return read(rel).indexOf(FBEVENTS) !== -1; });
 ok("every page that loads fbevents.js is one the block was added to on purpose: the four landings and every /dev/ page",
-  carriers.length === 34 &&
+  carriers.length === 35 &&
   LANDINGS.every(function (l) { return carriers.indexOf(l.rel) !== -1; }) &&
   files.filter(function (rel) { return rel.indexOf("dev/") === 0 && rel.slice(-5) === ".html"; }).length === 33 &&
   carriers.every(function (rel) { return LANDINGS.some(function (l) { return l.rel === rel; }) || rel.indexOf("dev/") === 0; }),

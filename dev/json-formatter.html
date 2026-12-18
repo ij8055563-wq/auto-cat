@@ -35,7 +35,7 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Is my JSON uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline."}},
+{"@type":"Question","name":"Is my JSON uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag, the Meta pixel and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline."}},
 {"@type":"Question","name":"Does Format change my data?","acceptedAnswer":{"@type":"Answer","text":"No. Formatting only inserts whitespace. Every number and every string is re-emitted exactly as you wrote it, so a 20-digit ID or a literal 1.50 stays unchanged. The tool does not round numbers through JavaScript floats."}},
 {"@type":"Question","name":"Does Sort keys reorder arrays?","acceptedAnswer":{"@type":"Answer","text":"No. Only the properties of objects are sorted, at every level. Array items keep their original order, because their position is part of the data. Duplicate keys stay adjacent and keep their relative order."}},
 {"@type":"Question","name":"How large a file can it handle?","acceptedAnswer":{"@type":"Answer","text":"One megabyte formats in well under a second on a normal laptop, and files up to 8 MB can be opened. Syntax colouring stops above 200 KB so typing stays smooth, and nesting is capped at 1,000 levels. Beyond that, the limit is your browser’s memory, not this page."}},
@@ -246,6 +246,77 @@ footer.lg-foot a{color:var(--muted)}
 </script>
 <!-- Google AdSense site code -->
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+<!-- Meta Pixel + ad events (2026-12-11) -->
+<!-- The ID is the 15-16 digit pixel ID from Meta Events Manager. With anything
+     else in it the block returns on the first line and the page makes no
+     third-party request, so a page that never got an ID still ships clean.
+     Events: PageView, ViewContent (landing), Lead (a next-step button),
+     ScanRun (the panel door), BotOpen (the chat-app door), ToolRun (called by
+     the tool pages). Nothing you paste into a tool is sent. -->
+<script>
+(function () {
+  "use strict";
+  var PIXEL_ID = "3087162645009175";
+  if (!/^[0-9]{15,16}$/.test(PIXEL_ID)) return;
+  var path = location.pathname || "/";
+  var group = path.indexOf("/dev/") === 0 ? "dev"
+            : path.indexOf("/easy/") === 0 ? "easy"
+            : path.indexOf("/ai.html") === 0 ? "ai" : "other";
+  var slug = path.replace(/^\/|\/(index\.html)?$/g, "").replace(/\.html$/, "") || "home";
+  function eid(kind) {
+    return kind + "." + slug + "." + Date.now() + "." + Math.random().toString(36).slice(2, 8);
+  }
+  /* 2026-12-18 (playbook #117): the same send() now also reaches GA4, so a
+     tool run and a bot-door tap are counted in the analytics property the ad
+     reports read, not only in the pixel. Names stay snake_case; the pixel's
+     own event names (ToolRun, BotOpen) are unchanged. GA4 fires before the
+     fbq guard so a blocked pixel does not silence the analytics event. */
+  var GA_NAME = { ToolRun: "tool_run", BotOpen: "bot_cta_click" };
+  function send(name, params, kind, custom) {
+    var p = params || {};
+    if (GA_NAME[name] && typeof window.gtag === "function") {
+      try {
+        window.gtag("event", GA_NAME[name], name === "ToolRun"
+          ? { page: slug, tool: p.content_name || slug, lang: document.documentElement.lang || "en" }
+          : { page: slug, placement: p.placement || "other", lang: document.documentElement.lang || "en" });
+      } catch (e) { /* analytics is optional */ }
+    }
+    if (!window.fbq) return;
+    try { fbq(custom ? "trackCustom" : "track", name, p, { eventID: eid(kind) }); }
+    catch (e) { /* the pixel is optional */ }
+  }
+  !function (f, b, e, v, n, t, s) {
+    if (f.fbq) return;
+    n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!f._fbq) f._fbq = n;
+    n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
+    t = b.createElement(e); t.async = !0; t.src = v;
+    s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+  }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+  fbq("init", PIXEL_ID);
+  fbq("track", "PageView");
+  send("ViewContent", { content_name: slug, content_category: group }, "vc");
+
+  /* One delegated listener: the buttons that are a real next step, the panel
+     door and the chat-app door. A new button with the same shape is caught
+     without another line. */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var lead = t.closest('a.btn-hub,[data-ac-event="lead"],#instantRun');
+    if (lead) send("Lead", { content_name: (lead.textContent || "").trim().slice(0, 60), content_category: group }, "lead");
+    if (t.closest('a[href^="/scan/"],a[href="/scan"]')) send("ScanRun", { content_name: "door", content_category: group }, "scan", true);
+    if (t.closest('a[href*="t.me/autocat_sol_ai_bot"]')) send("BotOpen", { content_name: "bot", content_category: group, placement: t.closest("[data-tgbot]") ? "top" : "other" }, "bot", true);
+  }, true);
+
+  /* The tool pages call these one line after a result is drawn. */
+  window.acToolRun = function (tool) { send("ToolRun", { content_name: tool || slug, tool_group: group }, "tool", true); };
+  window.acScanRun = function () { send("ScanRun", { content_name: "scan", content_category: group }, "scan", true); };
+})();
+</script>
+<noscript><img height="1" width="1" alt="" style="display:none"
+ src="https://www.facebook.com/tr?id=3087162645009175&ev=PageView&noscript=1"/></noscript>
+<!-- /Meta Pixel -->
 <!-- Tool run reporter (2026-12-18) -->
 <!-- A tool page reports one ToolRun per visit: the visitor typed, picked or
      pressed something inside the tool, and then the page went quiet for 700 ms.
@@ -434,7 +505,7 @@ footer.lg-foot a{color:var(--muted)}
   </table>
 
   <h2 id="local">Why nothing is uploaded</h2>
-  <p>The whole formatter is one static HTML file and there is no account: the formatting runs in the same JavaScript that draws the page, so there is no upload endpoint and nothing in the tool sends your text anywhere. Three requests on the page belong to measurement and the ads rather than the tool — the Google Analytics tag, the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and those scripts see that the page was opened and set their own cookies; none is passed your text. Your text disappears when you close the tab, and the page keeps working from a saved copy with the network switched off.</p>
+  <p>The whole formatter is one static HTML file and there is no account: the formatting runs in the same JavaScript that draws the page, so there is no upload endpoint and nothing in the tool sends your text anywhere. Four requests on the page belong to measurement and the ads rather than the tool — the Google Analytics tag, the Meta pixel, the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and those scripts see that the page was opened and set their own cookies; none is passed your text. Your text disappears when you close the tab, and the page keeps working from a saved copy with the network switched off.</p>
   <p>That is not a marketing line — it is the reason this tool exists. The JSON people paste into a formatter is usually the most sensitive text they have open that day: customer records, an access token in a header, internal hostnames, a half-finished config. A formatter that uploads it is a data leak with a nice interface.</p>
 
   <h2 id="tips">Debugging an API response: a five-step routine</h2>
@@ -463,7 +534,7 @@ footer.lg-foot a{color:var(--muted)}
   <h2 id="faq">Frequently asked questions</h2>
   <details open>
     <summary>Is my JSON uploaded to a server?</summary>
-    <p>No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline.</p>
+    <p>No. The formatter is a single page that runs in your browser. Your text is never sent anywhere: there is no upload endpoint and no script in the tool reads what you type. The page does load the Google Analytics tag, the Meta pixel and ad scripts — the AdSense site tag in the head and the A-ADS sponsor frame above the footer — and they set their own cookies and count that a page was opened, not which keys you pressed. You can save the page and use it offline.</p>
   </details>
   <details>
     <summary>Does Format change my data?</summary>

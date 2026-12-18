@@ -11,12 +11,15 @@
      1. ONE SELF-CONTAINED FILE. Every style, script, icon and font is
         inline or on this domain; the page renders and works with the
         network switched off, and it never calls the network itself.
-     2. NO ADS IN THE TOOL, NO TRACKING. The AdSense review is open, so the
-        page carries zero ad *code*: no ad slot, no tag manager, no pixel, and
-        the tool itself computes with nothing but the AdSense site tag beside
-        it. One labelled A-ADS sponsor row sits above the footer (2026-12-10,
-        playbook 505) — a frame from the site's own unit, outside the tool, so
-        it is named here instead of being left to chance.
+     2. NO AD UNITS IN THE TOOL. The AdSense review is open, so the page
+        carries zero ad *code*: no ad slot, no tag manager, and the tool
+        itself computes with nothing but the site tags beside it — GA4, the
+        AdSense site tag and the Meta Pixel block that every other /dev/ tool
+        page also carries (2026-12-18, 1218w; the block defines
+        window.acToolRun, which the tool-run reporter calls). One labelled
+        A-ADS sponsor row sits above the footer (2026-12-10, playbook 505) —
+        a frame from the site's own unit, outside the tool, so it is named
+        here instead of being left to chance.
      3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
         page is listed in sitemap.xml (which holds 1022 URLs), and
         tests/sitemap-300.test.js no longer treats it as unindexed. Its
@@ -69,7 +72,13 @@ ok("the only external <script src> is the AdSense site tag, the toolbox and the 
 ok("no stylesheet link at all", !/<link[^>]+rel="?stylesheet/i.test(html));
 ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));
-ok("no remote <img>", !/<img[^>]+src="https?:\/\//i.test(html));
+/* 2026-12-18 (1218w): the only remote <img> is the Meta Pixel noscript
+   beacon every /dev/ tool page carries inside <noscript>. */
+const remoteImgs = Array.from(html.matchAll(/<img[^>]+src="(https?:\/\/[^"]+)"/gi)).map(m => m[1]);
+ok("the only remote <img> is the Meta Pixel noscript beacon inside <noscript>",
+  remoteImgs.length === 1 &&
+  remoteImgs[0] === "https://www.facebook.com/tr?id=3087162645009175&ev=PageView&noscript=1" &&
+  html.indexOf('<noscript><img height="1" width="1" alt="" style="display:none"') !== -1, remoteImgs);
 ok("no font or CDN host", html.indexOf("fonts.googleapis") === -1 && !/cdn\./i.test(html));
 ok("the only frame is the A-ADS sponsor row above the footer",
   (html.match(/<iframe\b/g) || []).length === 1 &&
@@ -78,8 +87,10 @@ ok("the only frame is the A-ADS sponsor row above the footer",
 
 const scriptBlocks = Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]);
 /* 2026-12-18 (1218v): the deferred GA4 loader and its config line are the
-   two extra inline scripts, the same pair every other /dev/ tool page has. */
-ok("exactly six inline scripts (GA4 loader, GA4 config, the tool-run reporter and three tool blocks)", scriptBlocks.length === 6, scriptBlocks.length);
+   two extra inline scripts, the same pair every other /dev/ tool page has.
+   2026-12-18 (1218w): the Meta Pixel block joined as the third — the same
+   block every other /dev/ tool page carries. */
+ok("exactly seven inline scripts (GA4 loader, GA4 config, the Meta Pixel block, the tool-run reporter and three tool blocks)", scriptBlocks.length === 7, scriptBlocks.length);
 ok("script tags balance", (html.match(/<script/g) || []).length === (html.match(/<\/script>/g) || []).length);
 ok("no script block is empty", scriptBlocks.every(b => b.trim().length > 100));
 
@@ -119,37 +130,51 @@ const ORG_SAMEAS = ["https://x.com/autocat_ai", "https://t.me/autocat_sol"];
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
   u.indexOf("https://www.googletagmanager.com/gtag/js?id=") !== 0 &&
+  u.indexOf("https://connect.facebook.net/") !== 0 &&
+  u.indexOf("https://www.facebook.com/tr?id=") !== 0 &&
   u.indexOf("https://acceptable.a-ads.com") !== 0 &&
   u.indexOf(BOT_URLS) !== 0 &&
   ORG_SAMEAS.indexOf(u) === -1 &&
   u !== NEWS_URL &&
   DESK_URLS.indexOf(u) === -1);
-ok("no off-site resource URL beyond the GA4 tag, the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
+ok("no off-site resource URL beyond the GA4 tag, the Meta Pixel, the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
 ok("the news channel is the last footer link",
   html.indexOf('<a href="' + NEWS_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
 ok("the bot CTA block is on the page with both buttons",
   html.indexOf(BOT_URLS + "?start=web_dev") !== -1 &&
   html.indexOf(BOT_URLS + "?startgroup=true") !== -1 &&
-  (html.match(/data-tgbot/g) || []).length === 2);
+  (html.match(/data-tgbot(?=[ >])/g) || []).length === 2);
 ok("the four desks are on the page", DESK_URLS.every(u => html.indexOf(u) !== -1));
 ok("the one off-site request the page makes is the sponsor frame",
   html.indexOf("//acceptable.a-ads.com/2464504/") !== -1);
 
-/* ---------- 2. no ad units, no analytics beyond GA4 and the site AdSense tag ---------- */
+/* ---------- 2. no ad units, no analytics beyond GA4, the Meta Pixel and the site AdSense tag ---------- */
 /* 2026-12-18 (1218v): the page was the one tool page with no GA4 tag. It now
-   carries the same deferred loader + config pair as the other /dev/ pages,
-   and nothing else: no pixel, no other tag manager. */
+   carries the same deferred loader + config pair as the other /dev/ pages.
+   2026-12-18 (1218w): it was also the one tool page without the Meta Pixel
+   block (and so without window.acToolRun, which the tool-run reporter calls).
+   It now carries that same block too; what remains banned is any other
+   pixel, tag manager or analytics vendor. */
 const GA4_ID = "G-HHENTPNWC8";
 ok("the GA4 tag is the deferred loader plus the config line, once each",
   (html.split(GA4_ID).length - 1) === 2 &&
   html.indexOf("googletagmanager.com/gtag/js?id=" + GA4_ID) !== -1 &&
   html.indexOf("setTimeout(loadTag, 1200)") !== -1 &&
   html.indexOf("gtag('config', '" + GA4_ID + "')") !== -1);
+const PIXEL_ID = "3087162645009175";
+ok("the Meta Pixel block is on the page once, with the campaign's pixel ID",
+  (html.split("<!-- Meta Pixel + ad events").length - 1) === 1 &&
+  (html.split("<!-- /Meta Pixel -->").length - 1) === 1 &&
+  (html.split('var PIXEL_ID = "' + PIXEL_ID + '"').length - 1) === 1 &&
+  (html.split("connect.facebook.net/en_US/fbevents.js").length - 1) === 1 &&
+  (html.split("www.facebook.com/tr?id=" + PIXEL_ID).length - 1) === 1);
+ok("the pixel block defines window.acToolRun that the tool-run reporter calls",
+  html.indexOf("window.acToolRun = function (tool)") !== -1 &&
+  html.indexOf("typeof window.acToolRun === \"function\"") !== -1);
 const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem",
-  "google-analytics", "clarity.ms", "facebook.net", "connect.facebook.net", "fbq(",
-  "hotjar", "plausible.io", "umami", "matomo"];
+  "google-analytics", "clarity.ms", "hotjar", "plausible.io", "umami", "matomo"];
 const adHits = AD_MARKERS.filter(t => html.toLowerCase().indexOf(t.toLowerCase()) !== -1);
-ok("zero ad-network, pixel or other analytics markers beyond GA4, the AdSense tag and the one sponsor frame",
+ok("zero ad-network or other analytics markers beyond GA4, the Meta Pixel, the AdSense tag and the one sponsor frame",
   adHits.length === 0 && (html.split("a-ads.com/2464504").length - 1) === 1, adHits);
 ok("the AdSense site code appears once, as the site tag only",
   (html.split("ca-pub-5516996710274122").length - 1) === 1 &&
@@ -333,4 +358,4 @@ if (failures) {
   console.error("\n" + failures + " json-formatter check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll json-formatter checks passed (" + Math.round(bytes / 1024) + " KB, three inline scripts, index,follow, no ads, engine runs off-file).");
+console.log("\nAll json-formatter checks passed (" + Math.round(bytes / 1024) + " KB, seven inline scripts, index,follow, no ads, engine runs off-file).");
