@@ -196,6 +196,48 @@ ok("ai.html is byte-identical to its commit",
   ok("tools/" + b + " --check passes", r.status === 0, bad);
 });
 
+/* ---------- 9. the one-line brand footer (2026-12-18, playbook #12) ---------- */
+/* Every footered page carries one plain-text line right under the copyright:
+   "100% Free Forever · Powered by $AUTOCAT" on the ordinary pages, and the
+   same line with the plain brand name (no "$AUTOCAT" ticker) on the 218
+   no-ticker pages — dev/, dev-tools/, qa/, cheatsheets/ and hi/dev/, which a
+   plain JavaScript newsletter editor or an AdSense reviewer reads without a
+   coin ticker (dev-header-nocrypto.test.js, qa-pages.test.js,
+   cheatsheets-pages.test.js). ai.html (the Meta landing) and embed.html (the
+   widget, no footer) carry none. */
+const BRAND_TICKER = "100% Free Forever · Powered by $AUTOCAT";
+const BRAND_PLAIN = "100% Free Forever · Powered by AutoCat";
+const ALL_HTML = [];
+(function walkAll(dir) {
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(e => {
+    if (e.name === ".git" || e.name === "node_modules" || e.name === "tests" || e.name === "tools") return;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walkAll(full);
+    else if (e.name.endsWith(".html")) ALL_HTML.push(path.relative(ROOT, full).split(path.sep).join("/"));
+  });
+})(ROOT);
+const noTicker = f => f.startsWith("dev/") || f.startsWith("dev-tools/") || f.startsWith("qa/") ||
+  f.startsWith("cheatsheets/") || f.startsWith("hi/dev/");
+const brandMissing = [], brandWrong = [], brandLinked = [];
+let brandPlainCount = 0, brandTickerCount = 0;
+ALL_HTML.filter(f => f !== "ai.html" && f !== "embed.html").forEach(f => {
+  const html = read(f);
+  const m = html.match(/<p class="ft-brand">[^<]*<\/p>/g) || [];
+  if (m.length !== 1) { brandMissing.push(f + ":" + m.length); return; }
+  if (/<a\b|<script|<img|target=/.test(m[0])) brandLinked.push(f);
+  const want = noTicker(f) ? BRAND_PLAIN : BRAND_TICKER;
+  if (m[0] !== '<p class="ft-brand">' + want + '</p>') brandWrong.push(f);
+  if (want === BRAND_PLAIN) brandPlainCount++; else brandTickerCount++;
+});
+ok("every footered page carries the brand line exactly once", brandMissing.length === 0, brandMissing.slice(0, 6));
+ok("the brand line is plain text, no link or script", brandLinked.length === 0, brandLinked.slice(0, 6));
+ok("the no-ticker families take the plain brand text", brandWrong.length === 0, brandWrong.slice(0, 6));
+ok("218 no-ticker pages carry the plain brand", brandPlainCount === 218, brandPlainCount);
+ok("806 pages carry the ticker brand", brandTickerCount === 806, brandTickerCount);
+ok("ai.html and embed.html carry no brand line",
+  read("ai.html").indexOf('class="ft-brand"') === -1 && read("embed.html").indexOf('class="ft-brand"') === -1);
+ok("legal.css styles the brand line", read("legal.css").indexOf("footer.lg-foot .ft-brand{") !== -1);
+
 console.log(failures === 0
   ? "\nAll internal-circulation checks passed (" + pages.length + " family pages + " + HAND.length + " hand-written)."
   : "\n" + failures + " check(s) failed.");

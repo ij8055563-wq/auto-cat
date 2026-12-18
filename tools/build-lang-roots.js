@@ -54,6 +54,7 @@ const path = require("path");
 const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 const { newsNav } = require("./footer-news.js");
 const { botCta } = require("./bot-cta.js");
+const { ftBrand } = require("./footer-brand.js");
 
 const ROOT = path.join(__dirname, "..");
 /* Every file this builder writes goes through the one link rule
@@ -517,6 +518,7 @@ ${ft.card}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ft.chips}
     <nav aria-label="Footer">
       <a href="/">${esc(lang.footLabel[0])}</a>

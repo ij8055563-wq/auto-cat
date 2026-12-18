@@ -55,6 +55,7 @@ const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const { PAGES, SHORT, HUB, LAST_CHECKED, TODAY, MODIFIED } = require("./alternatives-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-12-alternatives115a";
@@ -465,6 +466,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · free tools in the browser · nothing uploaded</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">

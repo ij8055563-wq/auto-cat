@@ -60,6 +60,7 @@ const { ADDED4 } = require("./scan-tokens.batch4.js");
 const { ADDED5 } = require("./scan-tokens.batch5.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 const { ADDED6 } = require("./scan-tokens.waveA.js");
 const { WAVEA2 } = require("./scan-tokens.waveA2.js");
 /* the site's own token — the page /scan/autocat.html was linked before it
@@ -818,6 +819,7 @@ ${tgCta(t.sym)}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
@@ -1035,6 +1037,7 @@ ${tgCta()}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
@@ -1709,6 +1712,14 @@ ALL.forEach(t => {
     html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + ftMore(); });
   } else {
     html = html.replace(/[ \t]*<p class="ft-more">[\s\S]*?<\/p>/, function () { return ftMore(); });
+  }
+  /* the one-line brand footer (playbook #12), the hand-written token pages
+     included; the generated pages already carry it from the template above.
+     Same presence check + in-place refresh as the ft-more line. */
+  if (html.indexOf('class="ft-brand"') === -1) {
+    html = html.replace(/(<span>© 2026 AutoCat · Solana · free public data<\/span>)/, function (m) { return m + "\n" + ftBrand(); });
+  } else {
+    html = html.replace(/[ \t]*<p class="ft-brand">[^<]*<\/p>/, function () { return ftBrand(); });
   }
   /* the Bybit desk was added on top of the three-desk version (2026-12-07):
      refresh the two generated blocks in place so the pages that already

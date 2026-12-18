@@ -63,6 +63,7 @@ const SCAN2 = require("./scan-tokens.batch2.js");
 const SCAN3 = require("./scan-tokens.batch3.js");
 const SCAN4 = require("./scan-tokens.batch4.js");
 const { ftMore } = require("./footer-more.js");
+const { ftBrand } = require("./footer-brand.js");
 const { newsNav } = require("./footer-news.js");
 const TOKENS = SCAN.ORIGINAL.concat(SCAN.ADDED, SCAN2.ADDED2, SCAN3.ADDED3, SCAN4.ADDED4);
 
@@ -302,6 +303,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
@@ -731,7 +733,7 @@ const G_END = "    <!-- badge-card:end -->";
 function guidesCard() {
   return `${G_START}
     <section class="card" aria-label="Free embeddable badge">
-      <h3>Running these checks on your own project?</h3>
+      <h2 class="h3">Running these checks on your own project?</h2>
       <p>The same checks are free for anyone, and there is a badge for projects that ran them: three styles, a static SVG served from this site, and a link back to the terminal or to a token's own scan page. One paste into a README, a docs page or a footer.</p>
       <div class="toc">
         <a href="badge/">Badge generator and snippets</a>

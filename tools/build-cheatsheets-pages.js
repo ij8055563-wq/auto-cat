@@ -51,6 +51,7 @@ const DEFAULT_RUNTIME = "tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, 
 
 const { TODAY, HUB, PAGES } = require("./cheatsheets-pages.data.js");
 const { ftMore } = require("./footer-more.js");
+const { ftBrand } = require("./footer-brand.js");
 const { newsNav } = require("./footer-news.js");
 
 let problems = 0;
@@ -251,6 +252,7 @@ function footer() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+${ftBrand(true)}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">

@@ -49,6 +49,7 @@ const { TERMS } = require("./glossary-pages.data.js");
 const { GUIDES_INTL, LANGS, HUBS, intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 
 /* the token pages people look up most (playbook #176-200): the guide and
    comparison clusters point back at them, so the /scan/ cluster is part of
@@ -350,6 +351,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">

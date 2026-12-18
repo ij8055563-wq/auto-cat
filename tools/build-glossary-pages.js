@@ -50,6 +50,7 @@ const { TERMS, TODAY, LAST_CHECKED, MODIFIED } = require("./glossary-pages.data.
 const { intlAltsFor } = require("./guides-intl.data.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 /* The scan count printed in the "live token scans" cross-links comes from
    the scan cluster itself, so adding a batch of /scan/ pages never leaves
    a stale number in the glossary copy. The data files carry %SCANS%. */
@@ -341,6 +342,7 @@ function footerNav() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">

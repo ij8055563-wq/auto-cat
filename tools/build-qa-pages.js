@@ -50,6 +50,7 @@ const ADSENSE = "ca-pub-5516996710274122";
 const { TODAY, HUB, PAGES } = require("./qa-pages.data.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 
 let problems = 0;
 function bad(msg) { problems++; console.log("  FAIL " + msg); }
@@ -354,6 +355,7 @@ function footer() {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+${ftBrand(true)}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">

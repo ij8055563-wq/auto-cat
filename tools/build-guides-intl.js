@@ -57,6 +57,7 @@ const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl
 const { botCta } = require("./bot-cta.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
+const { ftBrand } = require("./footer-brand.js");
 
 const SITE = "https://autocatsol.com";
 const BUILD = "2026-12-18-guides-intl11";
@@ -468,6 +469,7 @@ function footerNav(lang) {
   return `<footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore(lang)}
 ${fastTradeFoot(lang)}
     <nav aria-label="Footer">

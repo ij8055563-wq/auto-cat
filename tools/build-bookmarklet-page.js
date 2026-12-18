@@ -45,6 +45,7 @@ const fs = require("fs");
 const path = require("path");
 const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 const { ftMore } = require("./footer-more.js");
+const { ftBrand } = require("./footer-brand.js");
 const { newsNav } = require("./footer-news.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -371,6 +372,7 @@ ${faqHtml}
 <footer class="lg-foot">
   <div class="wrap">
     <span>© 2026 AutoCat · Solana · free public data</span>
+${ftBrand()}
 ${ftMore()}
 ${fastTradeFoot()}
     <nav aria-label="Footer">
@@ -548,7 +550,7 @@ const G_END = "    <!-- bookmarklet-card:end -->";
 function guidesCard() {
   return `${G_START}
     <section class="card" aria-label="1-click check bookmarklet">
-      <h3>One click from a chart to the check</h3>
+      <h2 class="h3">One click from a chart to the check</h2>
       <p>A free bookmarklet for DexScreener, Pump.fun, Birdeye and Solscan: drag it to the bookmarks bar once, then one click reads the mint from the selection or the page's address and opens the terminal with that token already scanning. Plain JavaScript, no extension, no permissions, and the whole line is printed on the page so you can read it first.</p>
       <div class="toc">
         <a href="bookmarklet.html">The bookmarklet</a>
