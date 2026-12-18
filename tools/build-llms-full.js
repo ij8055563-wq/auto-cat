@@ -78,6 +78,9 @@ function fileFor(url) {
 function textOf(html) {
   const main = (html.match(/<main[\s\S]*?<\/main>/i) || [html])[0];
   const s = main
+    /* 1219a: a gh-flag-temp-hidden block is an HTML comment — it is not visible
+       text, so it must not reach an AI crawler either. */
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")

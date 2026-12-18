@@ -158,9 +158,10 @@ p code,li code,td code,th code,h2 code,h3 code,summary code,.steps code{overflow
 
       <div class="cta">
         <a class="btn" href="#workflow">Copy the ten-line workflow ↓</a>
-        <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/action-v1">Release action-v1 →</a>
+        <!-- gh-flag-temp-hidden <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/releases/tag/action-v1">Release action-v1 →</a> -->
       </div>
       <p class="cta-note">Node 24 on the runner · one <code>uses:</code> line · read-only — it cannot sign, send or move anything</p>
+      <div class="note" data-gh-flag-temp-hidden="notice"><p><b>Temporary notice.</b> The GitHub repository link for this action is temporarily hidden while it is restored, so the workflow examples below are hidden too. The same scan runs now in <a href="/ai">the free browser terminal</a> and <a href="/bot">the Telegram bot</a>.</p></div>
 
       <div class="chips">
         <div class="chip"><b>$0 forever</b><span>No key, no token, no paid tier.</span></div>
@@ -186,7 +187,7 @@ p code,li code,td code,th code,h2 code,h3 code,summary code,.steps code{overflow
     <h2 id="workflow">The whole workflow — ten lines</h2>
     <p>Drop this in <code>.github/workflows/solana-check.yml</code>, open a PR that adds a token address, and the report appears under <b>Summary</b> on the run page. Every finding is also written as a <code>::warning::</code> annotation, so it shows up next to the changed files.</p>
 
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">.github/workflows/solana-check.yml — ten lines</span>
       <div class="cmd-row">
         <pre><code>name: Solana token check
@@ -201,7 +202,7 @@ jobs:
         with: { fail-on-mint-authority: "true" }</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the ten-line workflow">Copy</button>
       </div>
-    </div>
+    </div> -->
 
     <p><code>@action-v1</code> is a fixed tag, so a job keeps the code it was written against; <code>@main</code> always runs the latest commit of the action. <code>actions/checkout</code> is there so the action can read the diff — a <code>pull_request</code> from a fork needs <code>pull-requests: read</code> for the exact diff through the GitHub API, and without either it falls back to <code>git diff</code> in the workspace. Every input has a default, so the <code>with:</code> line is optional: leave it out and no token can fail the job.</p>
 
@@ -214,7 +215,7 @@ jobs:
 
     <h3>1 · Fail the merge when a token can still mint</h3>
     <p><code>fail-on-mint-authority: "true"</code> is what turns the report into a gate: a pull request that adds a mint whose mint authority is still active ends red, and the reason is written as a warning annotation on the run page. The <code>allowlist</code> line is the escape hatch for a stablecoin, whose mint authority is the point of it — scanned and reported, never failing the run. This is the shape for a token list, an airdrop file or a payoff config, anywhere a mint authority is never acceptable.</p>
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">.github/workflows/mint-gate.yml — 13 lines</span>
       <div class="cmd-row">
         <pre><code>name: Mint authority gate
@@ -232,11 +233,11 @@ jobs:
           allowlist: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the PR gate workflow">Copy</button>
       </div>
-    </div>
+    </div> -->
 
     <h3>2 · Watch the same five mints every night</h3>
     <p>A scheduled run needs nothing from the repository: the mints are written down, <code>scan-changes: "false"</code> stops it looking for a diff, and the job summary becomes a nightly record — price, liquidity, both authorities, LP lock and the RugCheck score for the same five tokens, comparable night to night. <code>tokens</code> takes newlines, commas or spaces, so one address per line reads best. 13:00 UTC is 22:00 in Seoul; a schedule only fires from the default branch, and <b>Run workflow</b> on the Actions tab is there to test it by hand.</p>
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">.github/workflows/night-watch.yml — 19 lines</span>
       <div class="cmd-row">
         <pre><code>name: Night watch
@@ -260,12 +261,12 @@ jobs:
           fail-on-mint-authority: "true"</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the nightly watch workflow">Copy</button>
       </div>
-    </div>
+    </div> -->
     <p class="cap">The five are the AutoCat token, BONK, WIF, POPCAT and JUP — swap in the ones your project depends on. When this was written a real run of the action on all five came back with mint and freeze authority revoked and no high-risk flag, so the watch ends green; it goes red the first night a watched token is not revoked. Either way the summary is a dated record of the same five.</p>
 
     <h3>3 · Answer <code>/scan</code> in an issue or a pull request</h3>
     <p>Anyone who can comment can now ask for a check. The comment body goes in as <code>tokens</code>, and the words that are not an address are skipped with a line in the log, so <code>/scan &lt;mint&gt;</code> works as written — <code>/scan</code> itself is reported as “not a mint address” and the address beside it is scanned. The second step puts the answer back on the thread with <code>gh</code>, which every runner already has. On a public repository this also lets a stranger spend a minute of CI: the action is read-only, capped at twenty-five mints, and no secret is exposed to it.</p>
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">.github/workflows/scan-on-comment.yml — 17 lines</span>
       <div class="cmd-row">
         <pre><code>name: Scan on request
@@ -287,7 +288,7 @@ jobs:
         run: 'gh issue comment "$N" --body "Scanned **$SCANNED** — still able to mint: `${MINTING:-none}`"'</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the comment-triggered scan workflow">Copy</button>
       </div>
-    </div>
+    </div> -->
     <p class="cap">Every one of the three uses the same tag, <code>@action-v1</code>, and the same read-only action: no key, no wallet, nothing to install. The reports land in the run's job summary; only the third one writes anywhere else, and only a comment in the thread it was asked in.</p>
 
     <h2 id="run">What a run prints — a real BONK scan</h2>
@@ -405,7 +406,7 @@ fail-on-mint-authority: true → failing the job          <span class="dim">exit
       </tbody>
     </table>
 
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">read an output in a later step</span>
       <div class="cmd-row">
         <pre><code>- id: scan
@@ -414,7 +415,7 @@ fail-on-mint-authority: true → failing the job          <span class="dim">exit
   run: echo "::error::a token in this change still has a mint authority"</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the output example">Copy</button>
       </div>
-    </div>
+    </div> -->
 
     <p>A mint that is not a listed Solana token is reported as <i>not a listed token</i> instead of being silently dropped — a typo in a config file does not slip through, because the mint account itself says whether the address exists and whether it is an SPL mint.</p>
 
@@ -427,7 +428,7 @@ fail-on-mint-authority: true → failing the job          <span class="dim">exit
     </ol>
     <p>Only added (<code>+</code>) lines are read, so a plain <code>git diff</code> from anywhere works. To scan a fixed list instead — a cron audit of the mints a product hard-codes — pass <code>tokens</code> and set <code>scan-changes: "false"</code>:</p>
 
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">a weekly audit of two hard-coded mints</span>
       <div class="cmd-row">
         <pre><code>on: { schedule: [{ cron: "0 0 * * 1" }] }
@@ -438,7 +439,7 @@ steps:
       scan-changes: "false"</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the cron example">Copy</button>
       </div>
-    </div>
+    </div> -->
 
     <h2 id="verify">Check it works</h2>
     <ol class="steps">
@@ -448,7 +449,7 @@ steps:
     </ol>
     <p>No PR at hand? The same report runs from any shell — the report goes to <code>$GITHUB_STEP_SUMMARY</code> when set and to stdout otherwise:</p>
 
-    <div class="cmd">
+    <!-- gh-flag-temp-hidden <div class="cmd">
       <span class="cmd-k">the action's own suite — 11 tests, 100 assertions, one live scan</span>
       <div class="cmd-row">
         <pre><code>git clone --depth 1 https://github.com/ij8055563-wq/auto-cat.git
@@ -456,7 +457,7 @@ node auto-cat/action/index.js DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 node auto-cat/action/test.js</code></pre>
         <button type="button" class="copy" data-copy aria-label="Copy the local run commands">Copy</button>
       </div>
-    </div>
+    </div> -->
     <p class="cap">A scan is typically 0.4–2 s per token against the live APIs. With no arguments the action reads the <code>INPUT_*</code> variables exactly as the runner sets them; <code>INPUT_DIFF=changes.diff node index.js</code> checks a diff file.</p>
 
     <h2 id="limits">What it is not</h2>
@@ -493,7 +494,7 @@ node auto-cat/action/test.js</code></pre>
 
     <div class="cta" style="margin-top:26px">
       <a class="btn" href="#workflow">Copy the ten-line workflow ↑</a>
-      <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/tree/main/action">Read the source →</a>
+      <!-- gh-flag-temp-hidden <a class="btn ghost" href="https://github.com/ij8055563-wq/auto-cat/tree/main/action">Read the source →</a> -->
     </div>
 
     <p class="powered"><span>🐱 Powered by <a href="/">autocatsol.com</a> — free public data, no wallet, no paywall.</span><span>·</span><span><a href="https://x.com/autocat_ai">@autocat_ai</a></span><span>·</span><span><a href="https://t.me/autocat_sol">t.me/autocat_sol</a></span></p>

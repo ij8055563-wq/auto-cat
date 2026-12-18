@@ -209,28 +209,12 @@
 
     <article>
       <h2>The command</h2>
-      <p>Deno 2 is the only prerequisite. The line below starts the server on stdio, which is the transport an MCP client speaks — run it by hand in a terminal and it prints nothing, because it is waiting for a request on stdin:</p>
-      <pre><code>deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag \
-  https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js
-
-# a one-second check that the URL and the network path resolve
-deno run --allow-net=… &lt;the same url&gt; --version
-# autocat-mcp 1.0.0</code></pre>
+      <p>Deno 2 is the only prerequisite. The install line is temporarily hidden while the GitHub repository is restored; the same free scan works now in the <a href="/ai">browser terminal</a> or the <a href="/bot">Telegram bot</a>.</p>
 
       <p>The first run fetches the modules and caches them, so it takes a moment longer than the second. Nothing is written into your project, and there is no lockfile to maintain because there are no dependencies to resolve.</p>
 
       <h2>The client block</h2>
-      <p>Same JSON shape as any stdio server, with Deno as the command. This is the block that answered <code>initialize</code>, <code>tools/list</code> and <code>tools/call</code> with live data on 10 December 2026:</p>
-      <pre><code>{
-  "mcpServers": {
-    "autocat": {
-      "type": "stdio",
-      "command": "deno",
-      "args": ["run", "--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag",
-        "https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js"]
-    }
-  }
-}</code></pre>
+      <p>The client config block is temporarily hidden while the GitHub repository is restored. It has the same JSON shape as any stdio server: <code>command</code> deno, and <code>args</code> run with the permission list and the module URL.</p>
 
       <h2>What the four hosts are for</h2>
       <table>
@@ -276,7 +260,7 @@ deno run --allow-net=… &lt;the same url&gt; --version
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"cli","version":"0"}}}' \
 '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
 '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-| deno run --allow-net=… https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js</code></pre>
+| deno run --allow-net=… &lt;module URL temporarily hidden&gt;</code></pre>
       <div class="warn"><p><b>Careful.</b> A tool that reads public market data still answers with numbers that move. Treat a scan from any MCP client as a reading with a timestamp, not as advice, and check a mint address yourself before you act on it.</p></div>
 
       <p>The reply to <code>tools/list</code> names the three tools: <code>scan_solana_token</code>, <code>get_autocat_tools_info</code> and <code>check_solana_error_hint</code>. If the list is empty, the client launched something other than this server; if the process exits at once, the permission flag is the first thing to check.</p>

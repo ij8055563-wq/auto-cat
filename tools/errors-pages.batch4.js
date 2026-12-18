@@ -1829,7 +1829,7 @@ const ERRORS4 = [
     tools: [
       ["Glossary", "Wallet, provider and signature defined, with what a connection actually asks for.", "/glossary/"],
       ["1-click bookmarklet", "A scan that opens from a bookmark with an address filled in — no wallet, no connection, no extension.", "/bookmarklet.html"],
-      ["Chrome extension v1.0", "A 46 KB extension that finds the token address in the tab you are on; useful when a wallet cannot connect.", "https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0"],
+      ["Telegram bot", "A 3-second rug check in any group chat — scans a token without a wallet connection.", "/bot"],
       ["Guides", "The longer guide to connecting a wallet and what a connection does and does not share.", "/guides/"]
     ],
     faq: [

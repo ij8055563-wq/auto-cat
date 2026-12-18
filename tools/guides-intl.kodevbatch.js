@@ -565,7 +565,7 @@ const GUIDES_INTL_KO_DEV = [
     lede: "MCP 서버는 AI 클라이언트가 직접 실행하는 작은 프로세스입니다. 보통은 파일을 내려받고 설정에 절대 경로를 적어야 하지만, Deno 2가 설치되어 있다면 URL 하나로 끝납니다. 이 글은 autocat-mcp를 그 방식으로 실행해 세 도구를 붙이고, 권한을 필요한 호스트로만 좁히는 방법과 연결이 안 될 때 확인할 지점을 정리합니다.",
     badges: ["명령 1줄", "도구 3개", "공개 데이터", "지갑 없음"],
     tldr: [
-      "<b>Deno가 있으면 URL 하나</b>입니다. <code>deno run --allow-net=... https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js</code>가 서버를 stdio로 띄웁니다.",
+      "<b>Deno로 한 줄 실행</b>입니다. GitHub 저장소가 복구될 때까지 설치 명령은 임시로 숨김 처리되었습니다 — 같은 스캔은 <a href=\"/bot\">텔레그램 봇</a>에서 지금 바로 쓸 수 있습니다.",
       "<b>먼저 --version으로 확인</b>하세요. 같은 줄 끝에 붙이면 <code>autocat-mcp 1.0.1</code>을 찍고 바로 끝나므로, 클라이언트를 건드리기 전에 URL이 살아 있는지 알 수 있습니다.",
       "<b>권한은 네 호스트로만</b> 엽니다. 코드를 받는 곳과 데이터 API 세 곳이고, 서명·전송 권한은 없습니다. <a href=\"/mcp.html\">MCP 페이지</a>에 설정 블록이 있습니다."
     ],
@@ -590,7 +590,7 @@ const GUIDES_INTL_KO_DEV = [
         h2: "한 줄 명령과 --version 확인",
         blocks: [
           { p: "Deno 2에서는 파일을 내려받을 필요가 없습니다. 아래 한 줄이 index.js와 그 lib 모듈을 https로 가져와 실행합니다. 클라이언트 설정의 command와 args에 그대로 넣는 값입니다." },
-          { p: "<code>deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js</code>" },
+          { p: "GitHub 저장소가 복구될 때까지 이 설치 명령은 임시로 숨김 처리되었습니다. 같은 데이터는 <a href=\"/ai\">176개 무료 도구</a>나 <a href=\"/bot\">텔레그램 봇</a>에서 확인할 수 있습니다." },
           { p: "끝에 <code>--version</code>을 붙이면 <code>autocat-mcp 1.0.1</code>을 찍고 종료합니다. 서버를 띄우기 전에 URL이 유효한지, Deno가 네트워크를 쓸 수 있는지 확인하는 1초짜리 점검입니다. 처음 실행은 모듈을 받느라 몇 초 걸리고, 이후에는 캐시에서 읽습니다." },
           { note: "명령을 셸에 붙여 넣을 때 --allow-net= 뒤에 공백을 넣으면 목록이 끊깁니다. 쉼표로 이어 붙인 한 덩어리여야 합니다." }
         ]
@@ -614,9 +614,9 @@ const GUIDES_INTL_KO_DEV = [
         h2: "클라이언트에 붙이는 블록",
         blocks: [
           { p: "Claude Code와 최신 VS Code는 프로젝트 루트의 <code>.mcp.json</code>을 읽고, Cursor와 Windsurf는 각자의 설정 파일에 같은 모양의 블록을 넣습니다. command는 deno, args는 run과 권한 목록과 URL입니다." },
-          { p: "<code>{ \"mcpServers\": { \"autocat\": { \"command\": \"deno\", \"args\": [\"run\", \"--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag\", \"https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js\"] } } }</code>" },
+          { p: "클라이언트에 붙이는 설정 블록 역시 GitHub 저장소가 복구될 때까지 임시로 숨김 처리되었습니다." },
           { p: "Claude Desktop은 앱을 완전히 종료했다가 다시 열어야 설정을 읽습니다. macOS는 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>, Windows는 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>입니다. 창만 닫으면 프로세스가 남아 있어 새 설정이 적용되지 않습니다." },
-          { p: "Deno 대신 npm을 쓰고 싶다면 릴리스 tarball을 npx로 실행하는 방법도 있습니다. <code>npx -y https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz</code>가 그것이고, 첫 실행에서 압축을 풀고 이후에는 캐시를 씁니다. autocat-mcp는 아직 npm 레지스트리에 없으므로 <code>npx autocat-mcp</code>는 404를 돌려줍니다." }
+          { p: "npm 릴리스 tarball로 실행하는 명령도 GitHub 저장소가 복구될 때까지 임시로 숨김 처리되었습니다." }
         ]
       },
       {

@@ -135,8 +135,10 @@ ok("llms.txt links /privacy", llms.indexOf("https://autocatsol.com/privacy") !==
 ok("llms.txt links /about", llms.indexOf("https://autocatsol.com/about") !== -1);
 ok("llms.txt links /contact", llms.indexOf("https://autocatsol.com/contact") !== -1);
 ok("llms.txt links /bookmarklet", llms.indexOf("https://autocatsol.com/bookmarklet") !== -1);
-ok("llms.txt links the ext-v1.0 release",
-  llms.indexOf("https://github.com/ij8055563-wq/auto-cat/releases/tag/ext-v1.0") !== -1);
+/* 1219a: the GitHub account answers 404 while ticket #5162994 is open, so
+   llms.txt hides the ext-v1.0 release link until the account is restored. */
+ok("llms.txt hides the ext-v1.0 release link while the GitHub account is hidden",
+  llms.indexOf("github.com/ij8055563-wq") === -1 && llms.indexOf("ext-v1.0") === -1);
 ok("llms.txt says 176 tools", /176 free tools/i.test(llms));
 ok("llms.txt says the extension's permission", /"permissions": \[\]/.test(llms));
 ok("llms.txt names AutoCat Quick Tools v1.0.0", /AutoCat Quick Tools v1\.0\.0/.test(llms) && !/Quick Scan/.test(llms));

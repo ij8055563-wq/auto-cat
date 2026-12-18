@@ -22,8 +22,12 @@ export const LINKS = {
   errors: `${SITE}/errors/`,
   scans: `${SITE}/scan/`,
   bot: 'https://t.me/autocat_sol_ai_bot',
+  /* gh-flag-temp-hidden (GitHub ticket #5162994) — restore these two with the repository
   github: 'https://github.com/ij8055563-wq/auto-cat',
   cliTarball: 'https://github.com/ij8055563-wq/auto-cat/releases/download/cli-v1.0/autocat-scan-1.0.0.tgz',
+  */
+  github: '',
+  cliTarball: '',
 };
 
 const SUITE_ALIASES = {
@@ -114,7 +118,8 @@ export function renderToolsInfo({ suite, query } = {}) {
   out.push('');
   out.push('SHIP IT SOMEWHERE');
   out.push(`  CLI — autocat-scan, zero deps, no key, MIT (${LINKS.cli})`);
-  out.push(`    npx ${LINKS.cliTarball} BONK`);
+  /* 1219a: the npx tarball URL is hidden while the GitHub repo is 404; the plain command stays. */
+  out.push(`    autocat-scan BONK`);
   out.push(`    autocat-scan SOL --json | jq '.risk.score, .authorities'`);
   out.push(`  Embed widget — one iframe, no signup (${LINKS.embed})`);
   out.push(`    <iframe src="${LINKS.embed}" width="100%" height="480" style="border:1px solid #1B2233;border-radius:16px;max-width:560px" title="AutoCat — free 1-second Solana token scan" loading="lazy"></iframe>`);

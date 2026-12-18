@@ -9143,7 +9143,7 @@ Glossary Wallet, provider and signature defined, with what a connection actually
 
 1-click bookmarklet A scan that opens from a bookmark with an address filled in — no wallet, no connection, no extension.
 
-Chrome extension v1.0 A 46 KB extension that finds the token address in the tab you are on; useful when a wallet cannot connect.
+Telegram bot A 3-second rug check in any group chat — scans a token without a wallet connection.
 
 Guides The longer guide to connecting a wallet and what a connection does and does not share.
 
@@ -35081,9 +35081,10 @@ Free Solana MCP server for Claude Desktop, Cursor and Windsurf
 autocat-mcp lets the AI client you already use read Solana for itself. Ask “scan BONK and tell me if the mint authority is active” and it calls scan_solana_token over stdio: live price, market cap, liquidity, holders, mint and freeze authority, and RugCheck's risk score — then answers in the chat. Same server, three tools, every client that speaks MCP. Nothing to sign up for, no API key, no wallet anywhere in the loop.
 
 Copy the config ↓
-Release v1.0.1 →
 
 Node 18.17+, Deno 2 or Bun · the whole install is one JSON block · read-only, it cannot sign or send
+
+Temporary notice. The GitHub repository that hosts autocat-mcp is temporarily hidden while it is restored, so the config blocks and commands on this page are hidden too. The same scan is free right now in the 176-tool browser terminal and the Telegram bot .
 
 $0 forever No key, no credits, no paid tier.
 
@@ -35202,71 +35203,7 @@ Copy the config
 
 One block, pasted into the client's config file. The first three are the server, in the order most people need them: nothing on your disk, a clone, or one URL when Deno is what you already run. The fourth installs the command-line scan with Scoop or Homebrew.
 
-① Release tarball works today
-
-npx -y fetches the published v1.0.1 tarball straight from GitHub Releases and runs it. This is the line to copy if you have not cloned anything.
-
-{
-"mcpServers" : {
-"autocat" : {
-"command" : "npx" ,
-"args" : [ "-y" , "https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz" ]
-}
-}
-}
-
-The first launch takes a few seconds while npx unpacks the tarball; after that it is cached. autocat-mcp is not on the npm registry yet, so npx autocat-mcp would answer 404 — use this URL.
-
-② Local checkout fastest after the first run
-
-Clone https://github.com/ij8055563-wq/Autocat-mec and point node at the server's entry point, index.js at the repository root. Put your own absolute path in — no dependencies to install first.
-
-{
-"mcpServers" : {
-"autocat" : {
-"command" : "node" ,
-"args" : [ "/absolute/path/to/Autocat-mec/index.js" ]
-}
-}
-}
-
-Windows example path: C:\\Users\\you\\Autocat-mec\\index.js (double the backslashes inside JSON). The same checkout also holds bin/autocat-scan.js , the CLI that Scoop and Homebrew install.
-
-③ Deno, one URL no checkout, no npm
-
-With Deno 2 installed there is nothing to unpack and no path to edit: Deno fetches index.js and its lib/*.js modules over https and runs the server. This is the whole command — it starts the MCP server on stdio, which is what a client launches.
-
-deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js
-
-Add --version at the end and the same line prints autocat-mcp 1.0.1 and exits — a one-second check that the URL resolves before a client tries it.
-
-Point the client at it with this block. The same four hosts are the only permission the server needs: three for the live feeds and raw.githubusercontent.com for the data/*.json catalogues, so nothing is read from your disk.
-
-{
-"mcpServers" : {
-"autocat" : {
-"type" : "stdio" ,
-"command" : "deno" ,
-"args" : [ "run" , "--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag" , "https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js" ]
-}
-}
-}
-
-Save it as .mcp.json at the project root for Claude Code and current VS Code (project scope); Cursor and Windsurf take the same block in their own config. On 2026-12-10 this exact block answered initialize → tools/list → tools/call with live BONK data. Prefer npm over Deno? The repository's own .mcp.json runs npx -y github:ij8055563-wq/Autocat-mec instead of the Deno line.
-
-④ Scoop or Homebrew the CLI, no npm
-
-The same v1.0.1 release also ships autocat-scan , the terminal scan behind /cli.html , as a package for Windows (Scoop) and macOS or Linux (Homebrew). Both install bin/autocat-scan.js from that release and verify its SHA256.
-
-# Windows — Scoop
-scoop bucket add autocat-mec https://github.com/ij8055563-wq/Autocat-mec
-scoop install autocat-scan
-
-# macOS / Linux — Homebrew
-brew tap ij8055563-wq/autocat-mec https://github.com/ij8055563-wq/Autocat-mec
-brew install autocat-scan
-
-autocat-scan --version prints autocat-scan 1.0.1 , and autocat-scan <mint> --json prints the scan as JSON for a script. This installs the CLI only — the MCP server is launched by your client from one of the three blocks above.
+The four config blocks below are temporarily hidden while the GitHub repository is restored.
 
 Where the config lives
 
@@ -35316,21 +35253,6 @@ Break something on purpose. “Transaction simulation failed: Error processing I
 
 No client at hand? The same three calls run from any shell, and print exactly what Claude Desktop would see:
 
-# the v1.0.1 release tarball, no clone, no install
-printf '%s\n' \
-'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"claude-desktop","version":"0.7.0"}}}' \
-'{"jsonrpc":"2.0","method":"notifications/initialized"}' \
-'{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-'{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"scan_solana_token","arguments":{"token":"BONK"}}}' \
-| npx -y https://github.com/ij8055563-wq/Autocat-mec/releases/download/v1.0.1/autocat-mcp-1.0.1.tgz
-
-# or one URL, with Deno — --version prints autocat-mcp 1.0.1 and exits
-deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js --version
-
-# or against a clone, with the server's own helpers
-node index.js --tools # the three tool definitions as JSON
-node index.js --version # autocat-mcp 1.0.1
-
 What it is not
 
 It cannot touch a wallet
@@ -35363,7 +35285,6 @@ The MCP server is one door into the same free data. The rest need no client and 
 🔍 289 token scan pages Pre-built reports for the most-traded Solana tokens, each with its own risk card.
 
 Copy the config ↑
-Read the source →
 
 🐱 Powered by autocatsol.com — free public data, no wallet, no paywall. · @autocat_ai · t.me/autocat_sol
 
@@ -35776,7 +35697,7 @@ Suggested citation for the hub
 
 AutoCat, "Weekly Solana token risk report — every issue", autocatsol.com/reports/, CC BY 4.0.
 
-Quote the count with the percentage — "28.2% of the 273 tokens AutoCat scanned", never "28.2% of Solana tokens" — and name the issue you took it from. Corrections: open an issue on GitHub with the report URL and the figure you think is wrong, or say so on X .
+Quote the count with the percentage — "28.2% of the 273 tokens AutoCat scanned", never "28.2% of Solana tokens" — and name the issue you took it from. Corrections: say so on X .
 
 Read Issue 0 →
 Methodology →
@@ -36001,7 +35922,7 @@ Drop the 16 symbols in section 2, then compute the twelve metrics with owner-lev
 
 Publish the denominators. Every row on the report carries the count it was computed over, and the collection window.
 
-The collection and aggregation scripts, the weekly JSON and the page builder are in the public repository: github.com/ij8055563-wq/auto-cat .
+The collection and aggregation scripts, the weekly JSON and the page builder are in the public repository, whose link is temporarily hidden while the GitHub repository is restored.
 
 8. Cite, reuse, correct
 
@@ -36011,7 +35932,7 @@ AutoCat, "Week 50 2026 — Solana token risk, measured", autocatsol.com/reports/
 
 The figures and tables are published under CC BY 4.0 : reuse them, including commercially, with the credit line above and a link back. Please quote the denominator with the percentage — "28.2% of the 273 tokens we scanned", never "28.2% of Solana tokens".
 
-Corrections: open an issue on GitHub with the report URL and the figure you think is wrong, or say so on X . A corrected figure stays on the page with its change date.
+Corrections: say so on X . A corrected figure stays on the page with its change date.
 
 ← Read the Week 50 report
 
@@ -79185,31 +79106,13 @@ The client config is the same block everywhere. command deno, args run plus that
 
 The command
 
-Deno 2 is the only prerequisite. The line below starts the server on stdio, which is the transport an MCP client speaks — run it by hand in a terminal and it prints nothing, because it is waiting for a request on stdin:
-
-deno run --allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag \
-https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js
-
-# a one-second check that the URL and the network path resolve
-deno run --allow-net=… <the same url> --version
-# autocat-mcp 1.0.0
+Deno 2 is the only prerequisite. The install line is temporarily hidden while the GitHub repository is restored; the same free scan works now in the browser terminal or the Telegram bot .
 
 The first run fetches the modules and caches them, so it takes a moment longer than the second. Nothing is written into your project, and there is no lockfile to maintain because there are no dependencies to resolve.
 
 The client block
 
-Same JSON shape as any stdio server, with Deno as the command. This is the block that answered initialize , tools/list and tools/call with live data on 10 December 2026:
-
-{
-"mcpServers": {
-"autocat": {
-"type": "stdio",
-"command": "deno",
-"args": ["run", "--allow-net=raw.githubusercontent.com,api.dexscreener.com,api.rugcheck.xyz,lite-api.jup.ag",
-"https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js"]
-}
-}
-}
+The client config block is temporarily hidden while the GitHub repository is restored. It has the same JSON shape as any stdio server: command deno, and args run with the permission list and the module URL.
 
 What the four hosts are for
 
@@ -79284,7 +79187,7 @@ printf '%s\n' \
 '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"cli","version":"0"}}}' \
 '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
 '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-| deno run --allow-net=… https://raw.githubusercontent.com/ij8055563-wq/Autocat-mec/main/index.js
+| deno run --allow-net=… <module URL temporarily hidden>
 
 Careful. A tool that reads public market data still answers with numbers that move. Treat a scan from any MCP client as a reading with a timestamp, not as advice, and check a mint address yourself before you act on it.
 
