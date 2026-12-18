@@ -462,8 +462,8 @@ SLUGS.forEach(slug => {
     head.indexOf('<meta name="robots" content="index,follow,max-image-preview:large">') !== -1);
   ok(slug + ": og:url is the page itself", metaProp(head, "og:url") === url.replace(/\.html$/, ""), metaProp(head, "og:url"));
   ok(slug + ": og:image is absolute and exists in the repo",
-    metaProp(head, "og:image") === SITE + "/autocat_logo.png" &&
-    fs.existsSync(path.join(ROOT, "autocat_logo.png")), metaProp(head, "og:image"));
+    metaProp(head, "og:image") === SITE + "/og/autocat-og.png" &&
+    fs.existsSync(path.join(ROOT, "og", "autocat-og.png")), metaProp(head, "og:image"));
   ok(slug + ": og:title and og:description are set",
     metaProp(head, "og:title").length > 10 && metaProp(head, "og:description").length > 80);
   ok(slug + ": the twitter card is a large image",

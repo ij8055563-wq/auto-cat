@@ -283,15 +283,15 @@ ${altTags}<meta property="og:type" content="article">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
 <meta property="og:url" content="${url.replace(/\.html$/, "")}">
-<meta property="og:image" content="${SITE}/autocat_logo.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
+<meta property="og:image" content="${SITE}/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AutoCat logo — Solana glossary">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${t}">
 <meta name="twitter:description" content="${d}">
-<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<meta name="twitter:image" content="${SITE}/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
@@ -641,15 +641,15 @@ function hub() {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url.replace(/\.html$/, "")}">
-<meta property="og:image" content="${SITE}/autocat_logo.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
+<meta property="og:image" content="${SITE}/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AutoCat logo — Solana glossary">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<meta name="twitter:image" content="${SITE}/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">

@@ -290,7 +290,7 @@ function keywordsFor(t) {
 }
 
 /* ---------------- the page head ---------------- */
-/* The cluster's share card is the 1080 logo, except for a token that brings
+/* The cluster's share card is the site's 1200×630 card, except for a token that brings
    its own 1200×630 card (ogImage/ogAlt in its data entry) — the site's own
    token, whose page is the one people paste into X and Telegram. */
 function shareCard(t) {
@@ -298,7 +298,7 @@ function shareCard(t) {
     return { image: "https://autocatsol.com" + t.ogImage, w: 1200, h: 630,
              alt: t.ogAlt || ("AutoCat — " + t.sym + " live token scan") };
   }
-  return { image: "https://autocatsol.com/autocat_logo.png", w: 1080, h: 1080,
+  return { image: "https://autocatsol.com/og/autocat-og.png", w: 1200, h: 630,
            alt: "AutoCat logo — free Solana token scanner" };
 }
 function head(t) {
@@ -924,12 +924,14 @@ function hub() {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url.replace(/\.html$/, "")}">
-<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${ALL.length} Solana tokens, ${ALL.length} live scan pages: whale flow, rug check and sniper analysis on free public data.">
-<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
@@ -1408,6 +1410,20 @@ function syncHead(t) {
   if (html.indexOf('<meta name="keywords" content="' + esc(keywordsFor(t)) + '">') === -1)
     put(/<meta name="keywords" content="[^"]*">/, '<meta name="keywords" content="' + esc(keywordsFor(t)) + '">');
   if (html.indexOf("<h1>" + h1 + "</h1>") === -1) put(/<h1>[\s\S]*?<\/h1>/, "<h1>" + h1 + "</h1>");
+
+  /* 2026-12-18 (1218r): the ten hand-written scan pages still pointed their
+     share card at the 1080² logo. Generated pages take shareCard(); this
+     moves the hand-written ones to the same 1200×630 card. A page with its
+     own card (autocat.html) never carries the logo URL and is left alone. */
+  html = html
+    .split('<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">')
+    .join('<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">')
+    .split('<meta name="twitter:image" content="https://autocatsol.com/autocat_logo.png">')
+    .join('<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">')
+    .split('<meta property="og:image:width" content="1080">')
+    .join('<meta property="og:image:width" content="1200">')
+    .split('<meta property="og:image:height" content="1080">')
+    .join('<meta property="og:image:height" content="630">');
 
   /* the JSON-LD graph repeats the head three times (WebPage name and
      description, SoftwareApplication name and description). It is parsed

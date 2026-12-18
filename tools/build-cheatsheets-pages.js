@@ -178,15 +178,15 @@ function head(p) {
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.desc)}">
 <meta property="og:url" content="${url.replace(/\.html$/, "")}">
-<meta property="og:image" content="${SITE}/autocat_logo.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
+<meta property="og:image" content="${SITE}/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.desc)}">
-<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<meta name="twitter:image" content="${SITE}/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
@@ -544,15 +544,15 @@ ${HUB_FAQ.map(f => `      <details>
 <meta property="og:title" content="${esc(HUB.title)}">
 <meta property="og:description" content="${esc(HUB.desc)}">
 <meta property="og:url" content="${url.replace(/\.html$/, "")}">
-<meta property="og:image" content="${SITE}/autocat_logo.png">
-<meta property="og:image:width" content="1080">
-<meta property="og:image:height" content="1080">
+<meta property="og:image" content="${SITE}/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(HUB.title)}">
 <meta name="twitter:description" content="${esc(HUB.desc)}">
-<meta name="twitter:image" content="${SITE}/autocat_logo.png">
+<meta name="twitter:image" content="${SITE}/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">

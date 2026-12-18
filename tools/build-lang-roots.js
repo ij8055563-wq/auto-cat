@@ -413,7 +413,9 @@ ${hreflang}
 <meta property="og:title" content="${esc(lang.h1)}">
 <meta property="og:description" content="${esc(lang.desc)}">
 <meta property="og:url" content="${SITE}/${lang.code}/">
-<meta property="og:image" content="https://autocatsol.com/autocat_logo.png">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="${esc(lang.h1)}">

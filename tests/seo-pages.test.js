@@ -93,8 +93,8 @@ TOKENS.forEach(function (row) {
   ok(sym + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(sym + " og:title matches the title", head.indexOf('property="og:title"') !== -1);
   ok(sym + " og:description is present", head.indexOf('property="og:description"') !== -1);
-  ok(sym + " og:image is the site logo (or the token's own card)",
-    head.indexOf('property="og:image" content="https://autocatsol.com/autocat_logo.png"') !== -1 ||
+  ok(sym + " og:image is the 1200x630 share card (or the token's own card)",
+    head.indexOf('property="og:image" content="https://autocatsol.com/og/autocat-og.png"') !== -1 ||
     head.indexOf('property="og:image" content="https://autocatsol.com/og/') !== -1);
   ok(sym + " twitter card is present", head.indexOf('name="twitter:card" content="summary_large_image"') !== -1);
   ok(sym + " robots meta allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);

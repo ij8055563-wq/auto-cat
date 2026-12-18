@@ -64,7 +64,7 @@ PAGES.forEach(function (p) {
   ok(p.slug + " og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + url.replace(/\.html$/, "") + '">') !== -1);
   ok(p.slug + " og:title is present", head.indexOf('property="og:title"') !== -1);
   ok(p.slug + " og:description is present", head.indexOf('property="og:description"') !== -1);
-  ok(p.slug + " og:image is the site logo", head.indexOf('property="og:image" content="https://autocatsol.com/autocat_logo.png"') !== -1);
+  ok(p.slug + " og:image is the 1200x630 share card", head.indexOf('property="og:image" content="https://autocatsol.com/og/autocat-og.png"') !== -1);
   ok(p.slug + " twitter card is summary_large_image", head.indexOf('name="twitter:card" content="summary_large_image"') !== -1);
   ok(p.slug + " twitter:title is present", head.indexOf('name="twitter:title"') !== -1);
   ok(p.slug + " robots allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
