@@ -330,8 +330,21 @@ SLUGS.forEach(slug => {
   const NEWS_URL = "https://t.me/autocat_sol_news";
   ok(slug + ": the news channel is the one extra footer link",
     external.filter(h => h === NEWS_URL).length === 1, external.filter(h => h === NEWS_URL).length);
-  ok(slug + ": the only outbound links are the four desks (and the news channel)",
-    external.every(h => DESKS.indexOf(h) !== -1 || h === NEWS_URL), external);
+  /* 2026-12-18 (1218r): the 51 sheets now carry the .tgb bot door before the
+     referral card, reusing the hub's web_cs_hub worker tag and the shared
+     group link. The desks stay the only sponsored links. */
+  const BOT_URL = "https://t.me/autocat_sol_ai_bot?start=web_cs_hub";
+  const BOT_GROUP = "https://t.me/autocat_sol_ai_bot?startgroup=true";
+  const botLinks = external.filter(h => h.indexOf("https://t.me/autocat_sol_ai_bot?") === 0);
+  ok(slug + ": the only outbound links are the four desks, the news channel and the bot door",
+    external.every(h => DESKS.indexOf(h) !== -1 || h === NEWS_URL || h === BOT_URL || h === BOT_GROUP), external);
+  ok(slug + ": the bot door carries the hub tag and a group link, once each",
+    botLinks.length === 2 && botLinks.filter(h => h === BOT_URL).length === 1 &&
+    botLinks.filter(h => h === BOT_GROUP).length === 1, botLinks);
+  const tgbAt = html.indexOf('class="tgb"');
+  ok(slug + ": the bot block prints once before the referral card",
+    tgbAt !== -1 && (html.match(/class="tgb"/g) || []).length === 1 && tgbAt < html.indexOf('class="fasttrade"'),
+    [tgbAt, html.indexOf('class="fasttrade"')]);
   ok(slug + ": the channel link is not sold as a desk",
     (html.match(/<a class="ft-(?:btn|chip)[^"]*"[^>]*href="https:\/\/t\.me\/autocat_sol_news"/g) || []).length === 0);
 

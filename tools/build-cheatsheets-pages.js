@@ -421,6 +421,8 @@ ${crossLinks(p)}
 
 ${disclaimer(p)}
 
+${tgbDetailCta()}
+
 ${fastTrade()}
   </div>
 </main>
@@ -445,6 +447,21 @@ function tgbCta() {
   return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
     <section class="tgb" aria-label="Open this in the Telegram bot">
       <p><b>🤖 The same syntax, answered in the chat.</b> One bot, 30 commands and 176 free tools: format JSON, decode a JWT, parse a cron line, test a regex or make a QR code. Free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_cs_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
+}
+
+/* ---------------- the bot CTA on the 51 sheets (2026-12-18, 1218r) ---------
+   The 51 detailed sheets reached the four referral desks and nothing else;
+   the hub held the only door. Same .tgb block, before the card, reusing the
+   hub's worker tag web_cs_hub so the worker needs no new source. */
+function tgbDetailCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
       <div class="tgb-row">
         <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_cs_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
         <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>

@@ -562,12 +562,25 @@ SLUGS.forEach(slug => {
      count below still measures exactly what it measured before; the channel
      is checked separately, once per page. */
   const NEWS_URL = "https://t.me/autocat_sol_news";
-  const desks = external.filter(h => h !== NEWS_URL);
+  /* 2026-12-18 (1218r): the 130 answers now carry the .tgb bot door before
+     the referral card, reusing the hub's web_qa_hub worker tag and the
+     shared group link. The desks stay the only sponsored links. */
+  const BOT_URL = "https://t.me/autocat_sol_ai_bot?start=web_qa_hub";
+  const BOT_GROUP = "https://t.me/autocat_sol_ai_bot?startgroup=true";
+  const botLinks = external.filter(h => h.indexOf("https://t.me/autocat_sol_ai_bot?") === 0);
+  const desks = external.filter(h => h !== NEWS_URL && botLinks.indexOf(h) === -1);
   ok(slug + ": the news channel is the one extra footer link",
     external.filter(h => h === NEWS_URL).length === 1);
+  ok(slug + ": the bot door carries the hub tag and a group link, once each",
+    botLinks.length === 2 && botLinks.filter(h => h === BOT_URL).length === 1 &&
+    botLinks.filter(h => h === BOT_GROUP).length === 1, botLinks);
   ok(slug + ": the only outbound links are the four desks, each twice",
     desks.length === 8 && desks.every(h => DESK_HREFS.indexOf(h) !== -1),
     desks.filter(h => DESK_HREFS.indexOf(h) === -1));
+  const tgbAt = html.indexOf('class="tgb"');
+  ok(slug + ": the bot block prints once before the referral card",
+    tgbAt !== -1 && count(html, 'class="tgb"') === 1 && tgbAt < html.indexOf('class="fasttrade"'),
+    [tgbAt, html.indexOf('class="fasttrade"')]);
 
   /* ---------- 4c. the A-ADS sponsor row, on every page and in one shape ---------- */
   ok(slug + ": carries the A-ADS adaptive unit exactly once",

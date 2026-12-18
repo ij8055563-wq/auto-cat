@@ -463,6 +463,8 @@ ${p.faq.map((f, i) => `      <details${i === 0 ? " open" : ""}>
 
 ${crossLinks(p)}
 
+${tgbDetailCta()}
+
 ${fastTrade()}
 
 ${disclaimer(p)}
@@ -489,6 +491,22 @@ function tgbCta() {
   return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
     <section class="tgb" aria-label="Open this in the Telegram bot">
       <p><b>🤖 The same answers, without the search box.</b> One bot, 30 commands and 176 free tools: format JSON, decode a JWT, parse a cron line or make a QR code in the chat. Free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>`;
+}
+
+/* ---------------- the bot CTA on the 130 answer pages (2026-12-18, 1218r) --
+   Until today the 130 detailed answers had no way off the page but the four
+   referral desks: the hub carried the door and the answers did not. The
+   block is the same .tgb component, placed before the card, and it reuses
+   the hub's existing worker tag web_qa_hub (no worker change needed).*/
+function tgbDetailCta() {
+  return `    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
       <div class="tgb-row">
         <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
         <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
