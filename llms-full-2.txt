@@ -57445,9 +57445,9 @@ Is it safe to paste a JWT into an online decoder? Only if the tool runs entirely
 
 Why does my JWT show an expiry in 1970? Because a ten-digit seconds value was compared with milliseconds. January 1970 is what a value like 1,796,858,291 looks like when it is read as milliseconds since the epoch. The token is fine; the comparison is not. Divide by 1,000 before comparing, or compare seconds with seconds. The reverse mistake — a 13-digit millisecond value read as seconds — does not fail loudly; it puts the expiry tens of thousands of years away, which is worse.
 
-Can a client-side expiry check replace server verification? No. A client check is a convenience that stops the app from sending a request it knows will fail; the server still has to verify the signature, the audience and the issuer, because the client and everything it holds can be modified. A token with a valid-looking <code>exp</code> and a forged payload passes every client check there is. Treat the client as a display, the server as the gate.
+Can a client-side expiry check replace server verification? No. A client check is a convenience that stops the app from sending a request it knows will fail; the server still has to verify the signature, the audience and the issuer, because the client and everything it holds can be modified. A token with a valid-looking exp and a forged payload passes every client check there is. Treat the client as a display, the server as the gate.
 
-What does clock tolerance do in a JWT verifier? It widens the window around <code>nbf</code> and <code>exp</code> so small clock differences between machines do not reject a valid token. With zero tolerance, a token whose <code>nbf</code> is two seconds ahead raises <code>NotBeforeError: jwt not active</code>; with five seconds of tolerance the same token verifies. The value should be small and written down — a large tolerance is an expired token with extra steps.
+What does clock tolerance do in a JWT verifier? It widens the window around nbf and exp so small clock differences between machines do not reject a valid token. With zero tolerance, a token whose nbf is two seconds ahead raises NotBeforeError: jwt not active ; with five seconds of tolerance the same token verifies. The value should be small and written down — a large tolerance is an expired token with extra steps.
 
 Run the free check →
 All 47 guides →
@@ -58007,11 +58007,11 @@ Catch an address typo: questions people ask
 
 Does Solana use a checksum on addresses? No. A base58 Solana address is the 32-byte public key written out, with no version prefix and no checksum suffix. Bitcoin's base58check adds four checksum bytes, so a typo is usually rejected; Solana does not, which is why a mistyped address is accepted by every wallet as a different destination. The only reliable checks are reading the address from a saved source, decoding it to 32 bytes and sending a test amount.
 
-Why is a Solana address sometimes 43 characters and sometimes 44? Because base58 is not a fixed 8 bits per character. Thirty-two bytes need 44 characters at most, and a leading zero byte is written as a leading <code>1</code>, which is a single character for a whole byte. The bytes are always 32; the spelling varies with the leading values. A shorter string is fine if it still decodes to 32 bytes, and a 45-character string is never a Solana address.
+Why is a Solana address sometimes 43 characters and sometimes 44? Because base58 is not a fixed 8 bits per character. Thirty-two bytes need 44 characters at most, and a leading zero byte is written as a leading 1 , which is a single character for a whole byte. The bytes are always 32; the spelling varies with the leading values. A shorter string is fine if it still decodes to 32 bytes, and a 45-character string is never a Solana address.
 
 Can a typo send my tokens to a wallet someone actually owns? Yes, and that is the uncomfortable part. Changing one character usually produces another valid 32-byte key. Whether anyone holds its private key is unknown and unknowable from the address, so the tokens may be lost forever or may land in a stranger's wallet that was never intended. Either way the transaction is final, which is why the test send exists: it turns the question into a small, known loss instead of a large one.
 
-What does a leading '1' mean in a Solana address? A <code>1</code> is zero in base58, and leading <code>1</code>s represent leading zero bytes of the 32-byte key. They are part of the address and must be kept: dropping one changes the bytes and produces a different key. The same rule makes a dropped or added character at the end just as dangerous, because there is nothing in the format that notices.
+What does a leading '1' mean in a Solana address? A 1 is zero in base58, and leading 1 s represent leading zero bytes of the 32-byte key. They are part of the address and must be kept: dropping one changes the bytes and produces a different key. The same rule makes a dropped or added character at the end just as dangerous, because there is nothing in the format that notices.
 
 Run the free check →
 All 47 guides →
@@ -58296,7 +58296,7 @@ Audit a cron schedule: questions people ask
 
 Does cron follow daylight saving time? It follows the clock it is given. If the daemon runs in a zone with DST, the expression is read against the local wall clock, so the job's UTC time moves by an hour twice a year. A job at 02:30 local is skipped on the spring-forward day, because 02:30 does not exist, and a job in the 01:00-02:00 window on the fall-back day can run twice. Running the job in UTC avoids both, at the cost of a local hour that changes twice a year instead.
 
-How do I run a job at 09:00 Seoul time regardless of the server? Run it on a clock that is Seoul time, or compute from UTC. Asia/Seoul is a fixed +09:00 with no DST, so 09:00 KST is 00:00 UTC every day of the year: <code>0 0 * * *</code> on a UTC host. Writing the job as <code>0 9 * * *</code> on a UTC host runs it at 18:00 KST. If the host's zone is uncertain, set the zone explicitly in the timer or the crontab's TZ line where the implementation supports it, and verify with the next ten runs.
+How do I run a job at 09:00 Seoul time regardless of the server? Run it on a clock that is Seoul time, or compute from UTC. Asia/Seoul is a fixed +09:00 with no DST, so 09:00 KST is 00:00 UTC every day of the year: 0 0 * * * on a UTC host. Writing the job as 0 9 * * * on a UTC host runs it at 18:00 KST. If the host's zone is uncertain, set the zone explicitly in the timer or the crontab's TZ line where the implementation supports it, and verify with the next ten runs.
 
 Why did my 02:30 job not run in March? Because the local clock went from 02:00 to 03:00 that day and 02:30 never happened. Most cron implementations skip a run in the gap rather than fire it at 03:00, and none of them report the skip. Move the job to 03:30 local, or run it in UTC and accept that its local hour shifts by one on each side of the transition.
 
@@ -58583,7 +58583,7 @@ Why did my 18-digit IDs come back with zeros at the end? Because JavaScript numb
 
 Does JSON to CSV conversion lose types? CSV has no types: every cell is text, so a number becomes a string, a null becomes an empty cell if nothing marks it, and a nested object has nowhere to go except a JSON string in one cell. Going back the other way, a CSV column of digits becomes a number unless you tell the converter to keep it as text. Both directions are lossy in ways that matter for IDs, leading zeros and nulls, so compare a sample before the file reaches a loader.
 
-Which encoding should a CSV be for Excel? UTF-8 with a BOM, <code>EF BB BF</code>, if a person will open it in Excel — without it, Korean and other non-ASCII text shows as mojibake on a system whose default code page is not UTF-8. For a database or a script, UTF-8 without a BOM is safer, because a strict parser reads the BOM as part of the first column name. Producing both copies, named for their reader, avoids choosing between the two.
+Which encoding should a CSV be for Excel? UTF-8 with a BOM, EF BB BF , if a person will open it in Excel — without it, Korean and other non-ASCII text shows as mojibake on a system whose default code page is not UTF-8. For a database or a script, UTF-8 without a BOM is safer, because a strict parser reads the BOM as part of the first column name. Producing both copies, named for their reader, avoids choosing between the two.
 
 Run the free check →
 All 47 guides →
@@ -58870,7 +58870,7 @@ Referral links · AutoCat earns a commission if you sign up; your fee is unchang
 
 Audit token account rent: questions people ask
 
-Is rent charged every epoch now? No. Rent collection over time is disabled and the <code>rent_epoch</code> field that tracked it is deprecated. What the runtime and the RPC still call the rent-exempt minimum is a balance an account must hold to exist, and the whole of it comes back when the account is closed. An account either holds the minimum and is left alone, or cannot be created at all.
+Is rent charged every epoch now? No. Rent collection over time is disabled and the rent_epoch field that tracked it is deprecated. What the runtime and the RPC still call the rent-exempt minimum is a balance an account must hold to exist, and the whole of it comes back when the account is closed. An account either holds the minimum and is left alone, or cannot be created at all.
 
 Can I close a token account that still holds tokens? The close instruction will destroy the balance, so the account must be empty first — sell, burn or transfer what it holds, then close it. This is why an account with a dust balance from an airdrop is not automatically free money: the deposit is recoverable, but the tokens go with it. Check the balance in the same read you decide on, because a bot may have moved something into it a minute ago.
 

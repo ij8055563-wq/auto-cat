@@ -429,7 +429,11 @@ ${s.blocks.map(renderBlock).join("\n")}
   const tools = p.tools.map(t =>
     `        <div class="tool"><b><a href="${t[2]}">${t[0]}</a></b><span>${t[1]}</span></div>`).join("\n");
 
-  const faqHtml = p.faq.map(q => `      <div class="qa"><b>${esc(q[0])}</b><p>${esc(q[1])}</p></div>`).join("\n");
+  /* The FAQ answers are plain prose with a few <code> spans; escaping them
+     wholesale printed the tags as text and left the visible answer differing
+     from the FAQPage text (1218p). Escape the prose, keep the code tags. */
+  const faqText = s => esc(s).replace(/&lt;code&gt;/g, "<code>").replace(/&lt;\/code&gt;/g, "</code>");
+  const faqHtml = p.faq.map(q => `      <div class="qa"><b>${faqText(q[0])}</b><p>${faqText(q[1])}</p></div>`).join("\n");
 
   const seeAlso = p.seeAlso.map(s => {
     const g = GUIDES.filter(x => x.slug === s)[0];
