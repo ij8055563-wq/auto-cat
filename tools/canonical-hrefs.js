@@ -134,8 +134,12 @@ function canonicalFeedUrls(xml) {
 function canonicalText(text) {
   return text.replace(/https?:\/\/autocatsol\.com[^\s<>"'()\[\]]*/gi,
     function (url) {
-      const next = canonicalUrl(url);
-      return next === null ? url : next;
+      /* a sentence ends "…/whitepaper.html." — the full stop is not part of
+         the address, so it is set aside before the rule and put back after. */
+      const stop = /[.,;:!?]+$/.exec(url);
+      const address = stop ? url.slice(0, -stop[0].length) : url;
+      const next = canonicalUrl(address);
+      return next === null ? url : next + (stop ? stop[0] : "");
     });
 }
 
