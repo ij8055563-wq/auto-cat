@@ -409,7 +409,7 @@ ok("ai.html is byte-identical to the committed file", aiHead !== null && aiHead 
    reads the same expectation off all 22 doors. */
 const { BOT_CTA, botCta, BOT_URL, GROUP_URL } = require("../tools/bot-cta.js");
 const ROOT_LANGS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
-const HUB_LANGS = ["ko", "ja", "es", "pt", "fr", "de", "hi", "id", "vi", "tl"];
+const HUB_LANGS = ["ko", "ja", "es", "pt", "fr", "de", "hi", "id", "vi", "tl", "zh", "tr"];
 ok("the bot CTA keeps the ?start=easy payload", BOT_URL === "https://t.me/autocat_sol_ai_bot?start=easy", BOT_URL);
 ok("the bot CTA has copy for all twelve languages", ROOT_LANGS.every(l => !!BOT_CTA[l]), Object.keys(BOT_CTA).length);
 ROOT_LANGS.forEach(lang => {
@@ -418,7 +418,7 @@ ROOT_LANGS.forEach(lang => {
     !!c && c.title.indexOf("The check these guides describe") === -1 && c.body.indexOf("30") !== -1, c && c.body);
 });
 const DOORS = ROOT_LANGS.map(l => l + "/index.html").concat(HUB_LANGS.map(l => l + "/guides/index.html"));
-ok("twenty-two language doors carry the bot block", DOORS.length === 22, DOORS.length);
+ok("twenty-four language doors carry the bot block", DOORS.length === 24, DOORS.length);
 DOORS.forEach(rel => {
   const page = fs.readFileSync(path.join(ROOT, rel), "utf8");
   const lang = rel.split("/")[0];

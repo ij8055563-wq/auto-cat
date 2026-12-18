@@ -1,9 +1,1032 @@
 # AutoCat — full text, part 4 of 4
 
-> Pages 883–1005 of 1005 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
+> Pages 892–1019 of 1019 from https://autocatsol.com. The index and the first pages are in https://autocatsol.com/llms-full.txt.
 
 ---
 
+## SQL Formatter
+
+URL: https://autocatsol.com/dev/sql-formatter
+Description: Format SQL in your browser: one clause per line, indented subqueries and readable AND / OR, or a single-line minify. Strings and comments are never rewritten.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › SQL Formatter
+
+Free developer tool · no signup
+
+SQL Formatter
+
+Paste a query that arrived in one long line and get it back with one clause per line, subqueries indented and conditions readable. Or go the other way and squeeze a formatted query onto a single line. Your strings, quoted names and comments are carried through exactly.
+
+Format Clauses and subqueries
+
+Minify One line, no comments
+
+Keyword case Upper, lower or as typed
+
+Safe Literals never rewritten
+
+Format
+Minify
+
+Sample
+Clear
+
+SQL input
+paste any dialect
+
+—
+
+Formatted SQL
+
+Copy
+Download
+
+—
+
+Keyword case
+
+UPPER (SELECT, FROM)
+lower (select, from)
+Leave as typed
+
+Indent
+
+2 spaces
+4 spaces
+
+Comments when minifying
+
+Drop them
+Keep as block comments
+
+Colour
+
+Syntax colours
+Plain text
+
+Ready
+100% local · nothing uploaded
+
+How to format a SQL query
+
+Paste the query. Any dialect, any length. The page reads it as tokens, so a value containing a comma, a semicolon or a comment marker is not mistaken for SQL.
+
+Choose Format or Minify. Format puts every clause on its own line, indents subqueries and CASE blocks, and gives each AND or OR in a condition a line. Minify removes the line breaks and the extra spaces, and drops comments unless you keep them.
+
+Pick a keyword case. UPPER is the usual house style; lower suits some teams; “Leave as typed” changes nothing, which is the safe choice when a table uses reserved words as column names.
+
+Copy or download. The output pane holds the result. Copy takes it to the clipboard; Download saves query.sql . The colouring is only on screen — copied text is plain SQL.
+
+The layout rules, stated plainly
+
+A formatter is only useful if you can predict what it will do, so these are the rules this page applies rather than a vague promise of “tidy”. A clause keyword starts a new line at the current block's indent: SELECT , FROM , WHERE , GROUP BY , ORDER BY , HAVING , LIMIT , OFFSET , VALUES , SET , RETURNING , and the joins including LEFT OUTER JOIN . A comma at the clause's own bracket level ends the line, so a long select list becomes one item per line while count(a, b) stays on one line. A subquery in brackets gets its own block, indented one level, with the closing bracket under the line that opened it.
+
+AND and OR inside a condition start a new line one level in, which is what makes a five-condition WHERE readable. The exception is the AND of BETWEEN 1 AND 10 : it belongs to the range and stays on the same line, because breaking it would change how the query reads to a person even though the server would parse it either way. CASE , WHEN , ELSE and END each get a line, and nested CASE blocks step in further.
+
+Multi-word clauses are recognised as one phrase, so you get GROUP BY and UNION ALL , not a line break between the two words. Statements separated by semicolons are separated by a blank line, which makes a migration script readable.
+
+What is never changed
+
+The page tokenizes before it lays anything out. That matters for four things that break naive formatters, which work by replacing patterns in the text. A string literal keeps every character, including doubled quotes, backslash escapes and the words that look like keywords inside it. A quoted identifier keeps its quotes and its case, so "order" stays "order" and `select` stays `select` . A dollar-quoted body in PostgreSQL — $$ ... $$ or $tag$ ... $tag$ — is one token from beginning to end, so a function body full of semicolons survives untouched. Comments keep their text, and a line comment ends the line it was on instead of swallowing the clause that followed it.
+
+The formatter does not normalise operator spelling, rename functions, add or remove brackets, or reorder anything. It only decides where the spaces and line breaks go, and what case a recognised keyword takes.
+
+Where a formatter can mislead
+
+The keyword case option is the one place where the page can change something you meant as a name. ORDER , GROUP , DESC , KEY and LIMIT are reserved words in most engines and also common column names; a tool that does not know your schema cannot tell them apart. If a query uses one of them as an identifier, choose “Leave as typed”, or quote the name. This is a formatting choice, not a data risk: SQL keywords are case-insensitive, so the query runs the same either way.
+
+It is also not a validator. The page counts brackets and tells you when they do not balance, which catches the most common paste accident, but it does not parse grammar. An unknown function, a missing comma or a column that does not exist will format beautifully and still fail on the server. And because it is dialect-neutral, it will not tell you that a construct belongs to MySQL rather than PostgreSQL — it only tidies the text.
+
+When to reach for it
+
+Reading someone else's query: a 400-character one-liner from a log or a chat message becomes something you can follow in ten seconds.
+
+Reviewing a change: formatting both versions makes a real diff visible instead of a wall of whitespace noise.
+
+Sharing a query: one clause per line is easier to comment on than a wall of text.
+
+Minify: for a query embedded in a config file, a URL parameter, a shell string or a log line, where line breaks get in the way.
+
+Not for: generating SQL from a schema, linting, or rewriting a query for performance.
+
+Nothing you paste is sent anywhere
+
+This is one static HTML file. The query stays in the tab: there is no upload, no server storage and no account, and the download is a blob assembled locally. A query often carries table names and values you would not put in a paste bin, which is exactly why the work happens here.
+
+Frequently asked questions
+
+Will the formatter change what my query does?
+It should not, and that is the design goal. The page splits the text into tokens first, then only changes the whitespace between tokens and the case of recognised keywords. String literals, quoted identifiers, dollar-quoted bodies and comments keep their exact characters, so a value that contains a semicolon or a line break cannot be broken by formatting.
+
+Why did a column called order or key get uppercased?
+Because ORDER and KEY are keywords, and a formatter that does not parse the schema cannot tell a keyword from a column with the same name. Choose the preserve case option, or quote the name in your query, if a table uses reserved words as column names.
+
+Is the minified query safe to run?
+Yes, with one thing to know: comments are dropped by default, because a -- comment would swallow the rest of a one-line query. Keep the comment option converts them to block comments instead. String values are never touched, so a -- inside a quoted value stays part of the value.
+
+Does it support MySQL, PostgreSQL, BigQuery and SQL Server syntax?
+The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, prefixed literals such as E'…', B'…', X'…' and U&'…' (kept whole, prefix and all), double-quoted and backtick identifiers, SQL Server [brackets] , PostgreSQL dollar-quoted bodies, :: casts and $1 placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine.
+
+Can it find a syntax error in my query?
+No. It counts brackets and warns when they do not balance, but it does not parse grammar, so a missing comma or an unknown function will format neatly and still fail on the server. It is a formatter, not a linter or a database.
+
+More free tools
+
+Cron Expression Parser Read a cron schedule as a sentence and see the next ten runs.
+CSV ⇄ JSON Converter Turn a CSV file into JSON or back, with a table preview.
+JSON Formatter Pretty-print, validate and minify JSON.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: cron parser · CSV ⇄ JSON converter · SQL formatter · JSON formatter.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Loan Calculator
+
+URL: https://autocatsol.com/dev/loan-calculator
+Description: Work out the monthly payment, total interest and the full amortisation schedule for a fixed-payment or equal-principal loan, then export every instalment as CSV.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Loan Calculator
+
+Free money tool · no signup
+
+Loan Calculator
+
+Type in an amount, a rate and a term to see the payment, what the loan costs in interest, and every instalment on its own line. Both repayment methods a bank offers — the fixed payment and the equal-principal loan that starts high and falls — and a CSV of the whole schedule.
+
+Two methods Fixed payment or equal principal
+
+Full schedule Every month, plus a yearly view
+
+Extra payments See what overpaying saves
+
+CSV Download the table
+
+Fixed payment (annuity)
+Equal principal
+
+Loan amount
+
+none
+$
+€
+£
+₩
+¥
+₹
+
+Annual interest rate %
+
+Term
+
+years
+months
+
+First payment date optional
+
+Extra monthly payment optional · goes to principal
+
+Principal and interest only. A rate of 0 works too.
+
+Monthly payment
+—
+
+Last payment
+—
+
+Total interest
+—
+
+Total repaid
+—
+
+Payoff
+—
+
+…
+
+Principal
+Interest
+—
+
+📤 Share result
+📋 Copy result
+
+Yearly
+Monthly
+
+Copy summary
+Download CSV
+Reset
+
+Year
+Period
+Paid
+Principal
+Interest
+Balance
+
+#
+Date
+Payment
+Principal
+Interest
+Balance
+
+Ready
+Rounded to the cent each month; the last payment clears the balance.
+
+How to use the loan calculator
+
+Pick the repayment method. “Fixed payment (annuity)” is the instalment every bank advertises: the same amount each month. “Equal principal” repays the same slice of the amount borrowed every month, so the payment starts highest and falls. Both are real products, and the difference in total interest is larger than most people expect.
+
+Enter the amount, the annual rate and the term. The rate goes in as a percentage per year, exactly as the contract prints it (6.5, not 0.065). The term can be years or months; the select next to it converts the number rather than silently reinterpreting it, so switching from 30 years to months gives 360.
+
+Leave the first payment date empty if you only want the numbers. Put a date in and every row gets a real calendar date, the yearly view shows calendar periods, and the payoff date appears in the summary.
+
+Add an extra monthly payment to see what overpaying does — it works in both repayment methods. The schedule shortens, the summary says how many months and how much interest you save, and the extra is applied to principal every month.
+
+Read the yearly table first, then the monthly one. The yearly view answers “what does this loan cost me”, the monthly view answers “what happens in March 2031”. Download CSV if you want the rows in a spreadsheet.
+
+Fixed payment or equal principal — which one costs less
+
+Both loans are repaid in full with the same interest rate, so the cheaper one is the one you pay off faster. A fixed-payment loan repays principal slowly at the start, because most of the early instalment is interest on a large balance. An equal-principal loan puts a fixed amount of principal into every payment, so the balance falls quickly and less interest accrues. That is why the equal-principal version always costs less in total, and always starts with a higher payment.
+
+Take 250,000 at 6.5% over 30 years. The fixed-payment loan is 1,580.17 a month for 360 months, and 318,861.58 of the 568,861.58 you hand over is interest — more than the amount borrowed. The equal-principal loan starts at 2,048.61 and ends at 699.81; the total interest is 244,428.64, which is 74,432.94 less. The price of that saving is the first years being harder: the first payment is 468.44 more than the fixed one, and it takes ten and a half years before the equal-principal payment drops below the fixed payment.
+
+In between sits the third option most lenders offer: a fixed-payment loan with a shorter term. Shortening 30 years to 20 raises the payment to 1,863.93 and cuts the interest to 197,344.64. That is often a better deal than either, if the payment is affordable, because it does not front-load the pain the way equal principal does.
+
+The formulas, written out
+
+Everything on this page comes from two lines of arithmetic. The fixed payment is an annuity: the amount borrowed equals the present value of all the payments, so the payment is that equation solved for the payment.
+
+Quantity
+Formula
+On 250,000 at 6.5% for 30 years
+
+Monthly rate
+annual rate ÷ 12
+6.5 ÷ 12 = 0.5417% a month
+
+Fixed payment
+P × r ÷ (1 − (1 + r) −n )
+1,580.17
+
+Interest, month 1
+balance × r
+250,000 × 0.005417 = 1,354.17
+
+Principal, month 1
+payment − interest
+1,580.17 − 1,354.17 = 226.00
+
+Equal principal part
+P ÷ n
+250,000 ÷ 360 = 694.44 every month
+
+Equal-principal payment
+P ÷ n + balance × r
+2,048.61 in month 1, 699.81 in month 360
+
+Two consequences fall straight out of the first row. The interest in a given month depends only on the balance at that moment, so paying earlier always saves more than paying later. And in month one of the fixed-payment loan, 86% of the payment is interest; by the last year it is almost nothing, which is why the balance seems to barely move for the first few years.
+
+What an extra payment actually buys
+
+An extra payment goes straight to principal, so it removes all the future interest that principal would have earned. On the same 250,000 loan at 6.5%, adding 200 a month turns 360 payments into 265, finishes the loan seven years and eleven months early, and saves 97,618.44 in interest. The saving is large because the loan is long and the rate is not small: the last payments of a 30-year loan are almost pure principal, so removing principal early deletes years of compounding.
+
+The order matters, though. On a fixed-payment loan, an extra payment shortens the term and leaves the required payment alone. On an equal-principal loan the required payment already falls each month, and the extra is added to that month's principal slice, so the loan closes early there too — the effect is smaller per unit of money, because the balance was falling faster already. This page applies the extra in both methods, and the note under the split bar says how many payments and how much interest it saved. Also worth checking before you overpay: some lenders charge an early-repayment fee or cap overpayments, and a loan at 3% may be cheaper to keep than to repay early if savings accounts pay more.
+
+What the payment does not include
+
+This calculator models principal and interest, which is what “the monthly payment” means on a loan agreement. It does not include property tax, home insurance, mortgage insurance, a valuation fee, a broker fee or an arrangement fee. Those can add a meaningful amount to the real monthly outlay, and the up-front ones do not show up in the payment at all. That is the gap the annual percentage rate (APR) exists to close: it folds the fees into one number so two offers can be compared, and it is always at least as high as the nominal rate.
+
+It also assumes one rate for the whole term. A variable-rate loan is recalculated when the reference rate moves: the remaining balance and the remaining months are put back through the same formula at the new rate. To model that here, note the balance at the month the rate changes (monthly view), then run the calculation again with that balance as the amount, the remaining months as the term, and the new rate.
+
+Rounding, and why the last payment differs
+
+A payment is money, so it is rounded to the cent every month — but the algebra produces a payment with more decimals than that. This page rounds the payment to the cent, charges interest to the cent, and lets the final instalment absorb the difference, which is what a lender's statement does. The schedule therefore ends at exactly zero and the rows add up: the principal column sums to the amount borrowed to the cent, and the payments sum to principal plus interest.
+
+Run the same loan through two banks and the last payment can differ by a cent or two, because one may round the interest before subtracting and another after. A difference of a few cents across a 30-year schedule is not an error in either; a difference of a whole payment means one of the two is using a different rate, term or method.
+
+Nothing you type leaves the page
+
+This is one static HTML file. The arithmetic runs in your browser tab, there is no upload and no server storage, and the CSV is generated on your own machine. A salary, an offer from a bank or a mortgage you are negotiating stays where you typed it and is gone when the tab closes.
+
+Frequently asked questions
+
+What is the difference between a fixed-payment and an equal-principal loan?
+With a fixed-payment (annuity) loan the instalment stays the same for the whole term and the mix inside it changes: interest first, principal later. With an equal-principal loan you repay the same slice of principal every month, so the first payment is the largest and each later one is a little smaller. On a 250,000 loan at 6.5% over 30 years the fixed payment is 1,580.17 a month and the total interest is 318,861.58; the equal-principal version starts at 2,048.61 and drops to 699.81, and pays 244,428.64 in interest.
+
+Why is the last payment on the schedule a few cents different?
+Because a monthly payment is rounded to the cent and the true annuity payment is not a whole number of cents. Over hundreds of instalments those fractions add up, so lenders (and this page) apply whatever is left of the balance to the final payment. The schedule always ends at exactly zero, and the difference is normally a few cents, never more than one instalment's worth of rounding.
+
+Does the monthly payment include fees, insurance or taxes?
+No. This is principal and interest only, which is what a bank quotes as the loan payment. Property taxes, home insurance, mortgage insurance premiums and origination fees are added on top of it in many countries, and a fee charged up front raises the real cost of borrowing without changing the payment. That is what the annual percentage rate (APR) is for: it folds the fees into one comparable number, and it is always at least as high as the interest rate.
+
+How is the monthly payment calculated?
+For a fixed-payment loan the payment is P × r ÷ (1 − (1 + r) −n ), where P is the amount borrowed, r is the annual rate divided by 12 and by 100, and n is the number of monthly payments. For a loan with no interest at all the payment is simply P ÷ n. The equal-principal method does not use that formula: it divides the principal by the number of months and adds that month's interest on the remaining balance.
+
+What happens if interest rates change during the loan?
+A variable-rate loan is recalculated whenever the reference rate moves: the remaining balance and remaining term are fed back into the same formula at the new rate, so the payment steps up or down. This page models one rate for the whole term. To see the effect of a change, run the calculation again from the month the rate moves, using the remaining balance shown in the schedule as the new loan amount.
+
+Do I type 6.5 or 0.065 for a 6.5% rate?
+Type 6.5, exactly as the contract prints it. The field is a percentage per year, so 0.065 would be read as a hundredth of the rate.
+
+Can I enter the term in months instead of years?
+Yes. Type the number and switch the select beside it to months; 30 years becomes 360 months and nothing else changes.
+
+What does an extra monthly payment do?
+It goes to the principal every month, so the loan ends sooner. The summary shows how many months and how much interest you save.
+
+More free tools
+
+Time Zone Converter Every city's clock from one time, and a meeting planner for four of them.
+BMI & Calorie Calculator BMI, resting metabolic rate and daily calories for a goal.
+All Tools Every converter and calculator on the site, in one list.
+Free tools The full index of what runs on this site without an account.
+
+Also in this pack: time zone converter · BMI and calorie calculator.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Time Zone Converter
+
+URL: https://autocatsol.com/dev/timezone-converter
+Description: Convert a time between 38 cities with daylight saving handled, follow a live world clock, and find the hour that works for a call across up to four time zones.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Time Zone Converter
+
+Free travel & work tool · no signup
+
+Time Zone Converter
+
+38 cities on one clock. See the current time everywhere, turn any moment into every city's local time with daylight saving applied, and line four cities up across a whole day to find the hour a meeting can actually happen.
+
+38 cities Every offset in use, from −11 to +14
+
+Live clock Updates every second
+
+Daylight saving Handled by the device's own database
+
+Meeting planner Four cities, one glance
+
+24-hour
+12-hour
+
+Set to now
+Copy table
+
+World clock
+
+Loading…
+Show all cities
+
+Short names are the ones your device's time-zone database uses at that moment, so EST turns into EDT in March and nothing here has to be updated by hand.
+
+Convert a time
+
+Date and time
+
+In this city
+
+…
+
+City
+Local time
+Date
+Day
+Offset
+
+Meeting planner
+—
+
+Date in the first city
+
+Hour in the first city
+
+City 1 · anchor
+
+City 2
+
+City 3
+
+City 4
+
+09:00–17:59
+awake, outside working hours
+night
+Click an hour to move the whole planner.
+
+…
+
+Jump to the best hour
+
+Ready
+Times are shown in each city's own clock, not in UTC.
+
+How to use the time zone converter
+
+Watch the world clock. Every card is one city, with its current local time, the date there, a +1 or −1 mark when it is on a different calendar day from your device, and the offset from UTC. It ticks every second without a reload.
+
+Convert a specific moment. Pick a date and time, choose the city that time belongs to, and every row below shows the same instant in another city's clock. The “Set to now” button puts the current moment in the box; “Copy table” copies the whole list as tab-separated text you can paste into a message or a spreadsheet.
+
+Check the day column. A meeting at 09:00 in Seoul is 00:00 the same day in London, and 19:00 the previous day in New York. The Day column tells you when a day has been crossed so you do not put the wrong date in the invitation.
+
+Plan a meeting. Choose a date, then move the hour slider. The first row is the anchor city: everything is expressed in its clock. Each city has a strip of 24 hours shaded green for 09:00–17:59, amber for awake and dark for night, so the workable window appears as a column of green.
+
+Read the verdict line. The planner scans the whole day and names the stretch where the most cities are inside working hours, and which cities are left out of it, so nobody gets a 03:00 call without seeing it coming.
+
+What an offset actually is
+
+Every city keeps a clock that differs from Coordinated Universal Time (UTC) by a fixed number of minutes — its offset. Seoul is UTC+9 all year, so when it is 00:00 UTC it is 09:00 in Seoul. New York is UTC−5 in winter, which means the same moment is 19:00 the previous day. To convert by hand, you add the target offset and subtract the source offset: 14:00 in Seoul is 14:00 − 9:00 = 05:00 UTC, and 05:00 UTC is 00:00 in New York because New York is five hours behind UTC. That single rule covers every conversion on this page, including the awkward ones.
+
+The awkward ones are the half-hour and quarter-hour zones. India is UTC+5:30, Nepal UTC+5:45, Adelaide UTC+9:30, and Newfoundland UTC−3:30. They exist because a country with one clock is easier to govern than a country with four, so the clock was set to the middle of the country rather than to a meridian. This is why a table of whole-hour offsets is not enough, and why this page carries the minutes.
+
+Daylight saving, and the two hours that break things
+
+About seventy countries move their clocks by an hour for part of the year, and the dates are political: the United States switches on the second Sunday in March and back on the first Sunday in November, the European Union on the last Sundays of March and October, Australia in October and April, and the southern hemisphere in the opposite direction to the north. Countries also change their minds — Turkey, Russia, Brazil, Mexico and Egypt have all altered the rules in the last decade.
+
+This page never stores those rules. Every conversion asks the browser's IANA time-zone database, which is the same data your phone uses to show the right time when you land somewhere, so a rule change arrives with a normal software update rather than with an edit to this file. Two moments are still genuinely ambiguous, and the page picks the conventional reading: in spring, a clock time that does not exist (02:30 on the morning the clocks jump to 03:00) is moved forward to 03:30; in autumn, an hour that happens twice is read as the first of the two. Both are marked in the guide rather than hidden, because a meeting booked inside one of those hours is a real problem in real calendars.
+
+The date line, and why Tuesday is not everywhere
+
+The date changes at the international date line, which runs through the Pacific with several large detours so that islands and countries stay on the same day as their neighbours. The spread is 25 hours: Kiritimati is UTC+14 and Niue is UTC−11, so at one instant the two are on different dates and different days a full day apart. That is why 23:30 on 9 December in Seoul is 03:30 on 10 December in Auckland, but 06:30 on 9 December in Los Angeles. When you write a meeting time down, write the date with it — “09:00 Seoul, 10 December” is unambiguous, “09:00 our time” is not.
+
+Finding an hour that works
+
+International teams usually settle on a rotating slot rather than a perfect one, because a perfect one rarely exists. Seoul and London are eight or nine hours apart, so 09:00 in London is 18:00 in Seoul — the last hour of the Korean working day, and the first of the British one. Add New York and the triangle has no hour where all three are comfortable; the least bad is the European afternoon, which is the Asian evening and the American morning.
+
+Two rules make this easier. First, protect the person with the least flexible day — school pickup, a commute, a factory shift — and let everyone else bend. Second, rotate the awkward slot: if the same city always takes the 23:00 call, that team stops attending. The planner here is a tool for seeing the shape of the problem, not for pretending it has a clean solution.
+
+Nothing you type leaves the page
+
+One static HTML file, no server round trip, no upload and no server storage. The only thing it reads from your device is the current time zone, so the clock opens on your own city, and even that stays in the tab. Close it and there is nothing left to find.
+
+Frequently asked questions
+
+Does this time zone converter handle daylight saving time?
+Yes, and it does so from your device's own time-zone database rather than from a table typed into the page. That means New York shows UTC−5 in January and UTC−4 in July, London shows UTC+0 and UTC+1, and Sydney is ahead of UTC by eleven hours in January but only ten in July. Places that have abolished the change, such as Seoul, Tokyo and most of India, simply stay on one offset all year.
+
+Why do some cities show a different date?
+Because the date line runs through the Pacific and a moment is never the same calendar day everywhere. When it is 23:30 on 9 December in Seoul it is still 06:30 on 9 December in Los Angeles, but already 03:30 on 10 December in Auckland. The planner marks those rows +1 or −1 so the date does not get lost when you copy a meeting time into a calendar.
+
+Why do some time zones have a 30 or 45 minute offset?
+Time zones were drawn for railways and telegraphs, not for the convenience of a round number. India keeps UTC+5:30 so the whole country shares one clock, Nepal chose UTC+5:45, Adelaide is UTC+9:30, and Newfoundland is UTC−3:30. There are also zones that changed by a half hour for daylight saving, so the only safe assumption is zero assumptions.
+
+What is the best time for an international meeting?
+There is no universal answer, but there is a method: put every city on one line of the same day, shade 09:00 to 17:59, and look for the column where the most of them fall inside it. A call between Seoul and Europe will usually land at either end of the European day, a call between Europe and the Americas in the European afternoon, and a call spanning Asia and the Americas late in the evening in Asia. The planner here does that scan for you and names who is left out.
+
+Is my time zone list or my data stored anywhere?
+No. The page is one static file, the conversions run inside your browser tab, and nothing is sent to a server, logged or kept after the tab closes. The one thing it reads from your device is the current time zone setting, so it can open on your own clock.
+
+More free tools
+
+Loan Calculator Monthly payment, total interest and a full amortisation schedule.
+BMI & Calorie Calculator BMI, resting metabolic rate and daily calories for a goal.
+All Tools Every converter and calculator on the site, in one list.
+Free tools The full index of what runs on this site without an account.
+
+Also in this pack: loan calculator · BMI and calorie calculator.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## BMI & Calorie Calculator
+
+URL: https://autocatsol.com/dev/bmi-calorie-calculator
+Description: Find your BMI, the healthy weight range for your height, the calories your body burns at rest, and the daily calories that match a goal. Metric or imperial, free.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › BMI & Calorie Calculator
+
+Free health tool · no signup · not medical advice
+
+BMI & Calorie Calculator
+
+Where your weight sits on the adult BMI scale, the weight range that would put it in the healthy band, and how many calories a day your body uses — at rest and with your real activity — so a goal can be turned into a number you can eat to.
+
+BMI & range Plus how far from it you are
+
+BMR Mifflin-St Jeor equation
+
+TDEE Five activity levels
+
+Six goals Lose, keep or gain
+
+cm / kg
+ft / lb
+
+Height (cm)
+
+Height (ft / in)
+
+Weight (kg)
+
+Weight (lb)
+
+Age
+
+Sex at birth for the BMR equation only
+
+Male
+Female
+
+Activity level
+
+Sedentary — desk job, little exercise
+Lightly active — 1–3 workouts a week
+Moderately active — 3–5 workouts a week
+Very active — 6–7 workouts a week
+Athlete — training twice a day, physical job
+
+The Mifflin-St Jeor equation has a male form (+5) and a female form (−161) and no third. BMI ignores sex entirely; only the two energy numbers need it. Pick the form that matches your body at birth — with neither chosen the page leaves BMR, TDEE and the calorie rows blank rather than guess.
+
+Body mass index
+
+Weight ÷ height², with the adult cut-offs.
+
+—
+kg/m²
+
+15 18.5 25 30 40
+
+—
+
+Healthy weight for this height
+—
+
+To the nearest edge
+—
+
+BMI 22
+—
+
+Energy
+
+At rest, then with your activity level.
+
+BMR · at rest
+—
+
+TDEE · per day
+—
+
+BMR is what breathing, circulation and a warm body cost. TDEE multiplies it by how much you move.
+
+Daily calories for a goal
+
+Goal
+Daily change
+Calories a day
+
+At 7,700 kcal per kilogram of body mass: 0.5 kg a week is about 550 kcal a day either way. Targets are rounded to the nearest calorie from the equation, not measured.
+
+📤 Share result
+📋 Copy result
+
+Ready
+
+Copy summary
+Reset
+
+This is arithmetic, not a diagnosis. BMI and the calorie equations do not know your medical history, medication, pregnancy, muscle mass or eating-disorder history. They are also adult figures: the band above is the adult cut-off table, and anyone under 20 is read on a growth chart rather than on it, while the calorie rows come from an equation fitted to adults. A number on this page is a starting point for a conversation with a doctor or a registered dietitian, not a plan.
+
+How to use the BMI and calorie calculator
+
+Choose your units. The cm/kg and ft/lb switch converts what is already on screen, so you can start in either system and change your mind midway without retyping.
+
+Enter height, weight and age, then sex and activity. Height and weight are all BMI needs; the other three only feed the calorie equations. Age matters by about five calories a year, sex by 166 at the same size, and activity by up to 58% between the lowest and highest setting.
+
+Read the BMI card. The number is the index, the marker shows where it sits between 15 and 40, and the three lines under it give the healthy weight range for your height, how many kilograms from the nearest edge you are, and what BMI 22 would weigh.
+
+Check the two energy numbers. BMR is what your body spends doing nothing; TDEE is that times your activity factor and is the number a calorie target is built from. The formula line shows the equation with your own numbers in it.
+
+Pick a goal from the table. Every row is TDEE plus or minus the daily deficit or surplus that a rate of change implies. A row whose arithmetic lands under the safe floor shows the floor in place of its number, with the arithmetic spelled out beside it — the rate is still named, but the page never hands a reader a target under the floor.
+
+What BMI is, and what it is not
+
+Body mass index is weight in kilograms divided by height in metres squared. At 70 kg and 1.75 m it is 70 ÷ 3.0625 = 22.9, which sits in the middle of the healthy band. The cut-offs come from population data: across large groups, risk of type 2 diabetes, heart disease and joint problems rises as BMI climbs past 25 and steeply past 30. That is why a single number with arbitrary-looking boundaries became the world's screening tool — it is cheap, it needs no equipment beyond a scale and a tape, and it is consistent enough to compare countries.
+
+What it is not is a measurement of you. BMI cannot distinguish a 90 kg body with 12% fat from a 90 kg body with 35% fat, and those two people have very different health risks. It says nothing about where fat sits, and fat around the organs is the kind that matters most. It also uses one set of cut-offs for everyone, although risk at the same BMI differs between populations: several Asian countries treat 23 as the start of overweight and 27.5 as the start of obesity, because the same BMI carries more metabolic risk at smaller body sizes. Athletes, pregnant people, older adults who have lost muscle, and anyone under 20 are all read badly by it. Treat it as one column in a table, not the verdict.
+
+The healthy weight range, and why it is a range
+
+Turn the formula around and BMI 18.5 to 24.9 becomes a weight range for a given height: at 1.75 m, 56.6 kg to 76.4 kg. That is a band nearly 20 kg wide, and everyone inside it has the same BMI verdict — which is the honest way to read the index. Chasing the middle of the band is not better than sitting near an edge; the edges are where risk starts to rise, not where it starts.
+
+The range is built from the same edges the category uses, and both are read on the BMI as printed, to one decimal: a weight whose index shows 24.9 is inside, one whose index shows 25.0 is not. The two numbers under the range line follow from that — if your weight is already inside, it says so instead of naming a fraction of a kilogram to lose.
+
+The card also shows BMI 22 for your height, 67.4 kg at 1.75 m. It is a common reference because it sits comfortably inside the band, and because life insurance tables and fertility guidance often quote it. It is not a target anyone needs to hit, and for a muscular person it may be under their natural weight.
+
+Resting energy: the Mifflin-St Jeor equation
+
+BMR is the energy a body spends staying alive at complete rest: breathing, circulation, temperature, cell repair. The Mifflin-St Jeor equation estimates it from four inputs — 10 × weight in kg, plus 6.25 × height in cm, minus 5 × age, plus 5 for men or minus 161 for women. At 70 kg, 175 cm, 30 years and male that is 700 + 1,094 − 150 + 5 = 1,649 kcal a day, and for a woman of the same size 1,483.
+
+The equation replaced the older Harris-Benedict formula in the 1990s because it fitted modern populations better, and it is still what most dietitians reach for. Its known bias is overestimating in people with a lot of body fat and underestimating in very muscular people, because it treats every kilogram the same while muscle burns more at rest than fat. Validation studies usually put it within about 10% of a measured value — good enough to plan from, not good enough to be certain.
+
+From resting to real life: TDEE
+
+Almost nobody spends a day at rest. Total daily energy expenditure multiplies BMR by an activity factor: 1.2 for a desk job with little exercise, 1.375 for one to three workouts a week, 1.55 for three to five, 1.725 for six or seven, and 1.9 for athletes training twice a day or people in physical jobs. The same 1,649 kcal at rest becomes 1,979 sedentary and 3,133 as an athlete. This is where most estimates go wrong, because people reliably overestimate how much they move: a 45-minute gym session three times a week is closer to 1.375 than 1.55.
+
+The honest way to use the number is as a hypothesis. Eat to it for two or three weeks, weigh yourself under the same conditions, and compare. If your weight is flat and you expected to lose, your real expenditure is lower than the equation said; adjust by 200 kcal and try again. Body weight also moves with water, salt, carbohydrate intake and the menstrual cycle, which is why a weekly average matters more than any single morning.
+
+Turning a goal into calories
+
+A kilogram of body mass is usually costed at about 7,700 kcal, a figure that comes from the energy density of fat tissue with some water and protein mixed in. Half a kilogram a week is therefore 3,850 kcal a week, or 550 a day. At a TDEE of 2,556 kcal — the 70 kg example at moderate activity — losing 0.5 kg a week means eating about 2,006 kcal, and gaining the same amount means about 3,106. The table does that arithmetic for six rates and highlights maintenance.
+
+Two cautions belong with those numbers. First, the first week of a deficit usually shows a much larger drop than the maths predicts, because glycogen holds water and it goes first; a slow week after that is not failure. Second, very low targets are not automatically better: below roughly 1,200 kcal a day for women and 1,500 for men, it becomes hard to get enough protein, micronutrients and fibre, and the body responds by moving less and burning less. So the table never offers a loss target under that floor: a loss row whose arithmetic lands there shows the floor as the number you could eat to, with the arithmetic beside it, because the arithmetic of a rate is not a recommendation to eat that little. Maintenance is a different thing — it is what your body already uses, so it prints as measured even when that is low.
+
+Nothing you type leaves the page
+
+Height, weight, age and the rest are calculated inside your browser tab on one static file. There is no upload, no account and no server storage, so the numbers disappear when the tab closes. The page does not store a history of your weight and cannot share one.
+
+Frequently asked questions
+
+What is a healthy BMI?
+For adults the World Health Organization puts the healthy range at 18.5 to 24.9. Below 18.5 is underweight, 25 to 29.9 is overweight, and 30 and above is obesity, split into three classes. A BMI of 22 sits in the middle of the healthy band and is often used as a reference point. The range is the same for men and women, which is one of its weaknesses rather than one of its strengths.
+
+Why does BMI not tell the whole story?
+BMI only knows weight and height, so it cannot tell muscle from fat, or where the fat sits. A muscular athlete can read as overweight with a body fat percentage of 12, and a person who has lost muscle with age can read as healthy while carrying too much fat. Waist circumference, body fat measurement and a doctor's reading of the whole picture say more. BMI survives because it is cheap, consistent and good enough to spot risk across millions of people.
+
+How accurate is the Mifflin-St Jeor equation?
+In most validation studies it lands within about 10% of measured resting energy expenditure for non-obese adults, which is close to the best any equation does without measuring. It tends to overestimate in people with a lot of body fat and underestimate in very muscular people, because muscle burns more at rest than fat does. If you track calories for a few weeks and the scale does not move the way the numbers predicted, the scale is the better evidence.
+
+How many calories do I need to lose half a kilogram a week?
+A kilogram of body mass is usually costed at about 7,700 kcal, so half a kilogram a week is a deficit of about 550 kcal a day. If your daily energy use is 2,556 kcal, that means eating around 2,006. The first weeks usually move faster because of water, and the rate slows as the body gets lighter and burns less. A target under about 1,200 kcal a day for women or 1,500 for men is below what most guidelines consider safe without supervision.
+
+Is this medical advice?
+No. It is arithmetic on numbers you typed: a formula for BMI, an equation for resting energy use, and a rate of change converted into calories. It cannot diagnose anything, does not know your medical history, medication, pregnancy, eating disorder history or lab results. It is built on adult figures: the bands are the adult cut-offs, so anyone under 20 is read on a growth chart instead, and the calorie rows come from an equation fitted to adults. Talk to a doctor or a registered dietitian before changing how you eat for a medical reason.
+
+Which fields do I need just for the BMI number?
+Height and weight. Age, sex and activity level only feed the calorie figures below.
+
+My scale shows pounds — can I keep typing in pounds?
+Yes. Switch to ft/lb and the page converts what is already on screen, so you can change systems halfway without retyping.
+
+Why does one calorie row show a floor instead of a number?
+That row's deficit would land under the safe floor, so the page shows the floor and spells out the arithmetic beside it.
+
+More free tools
+
+Loan Calculator Monthly payment, total interest and a full amortisation schedule.
+Time Zone Converter 38 cities, daylight saving, and a meeting planner that finds the hour.
+All Tools Every converter and calculator on the site, in one list.
+Free tools The full index of what runs on this site without an account.
+
+Also in this pack: loan calculator · time zone converter.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Pomodoro Timer
+
+URL: https://autocatsol.com/dev/pomodoro-timer
+Description: A free 25/5/15 minute pomodoro timer with start, pause and reset, a task checklist, a beep you can mute, and a count of the focus blocks you finish today.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Pomodoro Timer
+
+Free focus tool · no signup
+
+Pomodoro Timer
+
+Twenty-five minutes on one task, five minutes off, and a longer break every fourth block. Start it, pause it, reset it, and keep the tasks you mean to finish in the same window. The beep is generated in the browser, so nothing is downloaded and the page works offline.
+
+25 / 5 / 15 Adjustable to any length
+
+One button Start, pause, reset, skip
+
+Task list Survives a reload
+
+Today only Counts the blocks you finish
+
+Focus
+Short break
+Long break
+
+Focus
+25:00
+Round 1 of 4 · 25 min focus
+
+Start
+Pause
+Reset
+Skip
+Sound on
+
+0 blocks done today
+·
+0 min in focus
+
+Today's tasks
+
+No tasks yet
+
+Add
+
+One task per block. Anything you finish stays ticked until you clear it.
+
+Clear finished
+Reset today's count
+
+Block lengths
+
+Applied to the next block, so a timer that is running or paused is not cut short.
+
+Focus (min)
+
+Short break
+
+Long break
+
+Long break every
+
+Start each block automatically
+
+Ready
+Start a 25 minute block, then take 5. Four blocks earn a 15 minute break.
+
+Skip moves to the next phase without adding the block to today's count — for when a block is interrupted and you would rather start the break than claim the time. Reset restarts the current block at its full length, and the three buttons above the clock jump straight to a phase of your choice.
+
+How to use the pomodoro timer
+
+Write down the one thing the next block is for. Type it in the task field and press Add or Enter. A block with a named task is a block you can judge at the end; a block named “work” is not. Keep the list short — three to six items is what a day of blocks actually holds.
+
+Press Start. The ring fills as the twenty-five minutes are used up, the digits count down, and the button turns into Pause. The first click also unlocks audio for the page, because browsers refuse to make a sound until you have touched the page.
+
+Work on that one task until it rings. If you finish early, stop and take the break anyway: you have learned something about how long the task takes. If you are mid-sentence, note where you stopped and stop. The ring is the decision, not your mood.
+
+Take the five minute break away from the screen. The timer switches to the short break and beeps again when it ends. Four focus blocks in a row earn the fifteen minute long break, which is the one that actually restores attention.
+
+Tick the task off, or leave it for the next block. Today's count at the bottom of the clock says how many blocks you finished and how many minutes that came to. Reset today's count if you want a clean sheet; the tasks stay.
+
+Why a fixed block works better than “until it is done”
+
+Most people do not have a motivation problem, they have a starting problem. “Finish the report” is a task with no edge and no moment when you are allowed to stop, so the mind treats it as a thing to circle. A twenty-five minute block replaces that with a small, closed unit: one task, one clock, and a defined end. Starting becomes cheap because the commitment is short, and stopping becomes legitimate because the clock said so.
+
+The count at the bottom is the other half of the method. It turns an abstract day into a number — eight blocks, or three — and a number can be compared from one day to the next. That is also why the page counts minutes of focus separately from blocks: fifty minute blocks and twenty-five minute blocks produce the same count at very different amounts of work.
+
+Twenty-five and five are defaults from the original write-up by Francesco Cirillo in the late 1980s, who timed himself with a tomato-shaped kitchen timer — pomodoro is Italian for tomato — and then standardised the cycle. The numbers are not magic. What matters is that the block is short enough to start, long enough to do something, and that the break is taken.
+
+Choosing your own lengths
+
+The four fields under “Block lengths” accept any focus length from 1 to 180 minutes, any break length in the same range, and a long break after anywhere from one to twelve blocks. Three settings cover most working days:
+
+Setting
+Focus / break
+Long break
+Suits
+
+Classic
+25 / 5
+15 every 4
+Email, admin, study reading, chores — anything with frequent interruptions.
+
+Deep
+50 / 10
+30 every 3
+Writing, code, design, maths: work that costs ten minutes to get back into.
+
+Low day
+15 / 5
+15 every 4
+Bad sleep, low energy, or a first day back. Fifteen is a real block you will actually start.
+
+A block is only worth lengthening when the task is the kind that punishes interruption. If your work involves answering messages, a fifty minute block is not fifty minutes of work — it is fifty minutes of trying not to answer messages. Use the shorter length and turn the notifications off instead.
+
+The beep, and what the page does not do
+
+When a block ends the page plays a short three-note tone, and a two-note tone when a break ends, using the Web Audio API. Nothing is downloaded: the tone is synthesised from an oscillator while it plays, so the page has no audio file and no font fetched from anywhere else. Press “Sound on” in the controls to mute it; the timer keeps running and the ring still shows where you are. The browser only allows sound after a click on the page, so press Start once in a session and leave the tab alone afterwards.
+
+A background tab is slowed down by most browsers — sometimes to a tick a second, sometimes far less. The countdown is therefore computed from the real elapsed time on each tick rather than by subtracting a second per tick, so a timer left in a background tab still ends at the right moment and shows the correct time when you return. Nothing is lost if the machine sleeps; the block simply finishes late and the next one starts when the page wakes.
+
+The list stays on your device
+
+Tasks and today's count are written to the browser's local storage on your own machine. There is no account, no upload and no server storage, and the page sends nothing you type. A private window keeps them only until it closes, and clearing the site data removes them; if the browser blocks storage entirely the timer still runs and holds the list in memory for as long as the tab is open. A task list like this is a small thing to lose, but it is a list of what you were working on, and it is not sent anywhere. The record is dated: when midnight passes with the page still open, the block count and the minutes start again at zero, and the tasks come back with you.
+
+Frequently asked questions
+
+What is the pomodoro technique?
+Work in a fixed block of about 25 minutes on one task, stop when the timer rings even if the task is unfinished, take a five minute break, and start the next block. After four blocks take a longer break of fifteen to thirty minutes. The technique was written up by Francesco Cirillo in the late 1980s, who used a tomato-shaped kitchen timer, and the point of the fixed block is that the decision to stop is made by the clock rather than by your mood.
+
+Why 25 minutes, and can I change it?
+Twenty-five minutes is long enough to get into a task and short enough that starting does not feel like a commitment. It is a default, not a rule: this timer accepts any focus length from 1 to 180 minutes, and short and long breaks are adjustable in the same way. Fifty minutes of work with a ten minute break suits writing and programming for many people; fifteen minutes suits days when concentration is short.
+
+Why does nothing happen when the timer reaches zero?
+The page needs one click from you before any sound is allowed. Browsers block audio until a page has been interacted with, so press Start once; after that the beep plays at the end of every block. If the tab is in the background some browsers slow down timers, so the clock is computed from real elapsed time rather than counted down, and it will still be correct when you come back.
+
+Is my task list or my count uploaded anywhere?
+No. The list and today's count are kept in the browser's local storage on your own device and never leave the page: there is no account, no server call and no upload. Clearing the site data removes them, and a private window forgets them when it closes. If the browser blocks storage the timer still works and simply keeps the count for as long as the tab is open.
+
+Should I stop when the block ends if I am in the middle of something?
+Yes, and that is the part people skip. Stopping while the task is unfinished is what makes the block a measuring device rather than a cage: you learn how much fits in twenty-five minutes and you keep a note of where you stopped. If you push through every ring, the breaks disappear first and the count means nothing.
+
+More free tools
+
+Compound Interest Calculator What a lump sum and monthly deposits become, year by year.
+Tip & Bill Split Calculator Tip, tax and a share per person that rounds to a whole note.
+All Tools Every converter and calculator on the site, in one list.
+Free tools The full index of what runs on this site without an account.
+
+Also in this pack: compound interest calculator · tip and bill split calculator.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
 ## Compound Interest Calculator
 
 URL: https://autocatsol.com/dev/compound-interest-calculator

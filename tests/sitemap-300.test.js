@@ -77,7 +77,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1005 URLs", locs.length === 1005, locs.length);
+ok("sitemap has exactly 1019 URLs", locs.length === 1019, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -138,7 +138,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1005
+   None of them may ever be added to the sitemap, which now holds 1019
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -147,34 +147,34 @@ except the number.
    2026-12-09, so they are listed and no longer appear here; a page that goes
    back to noindex,follow belongs on this list in the same commit that removes
    its URL from sitemap.xml. */
-/* The twelve language roots joined them on 2026-12-11 (playbook 4401-4405).
+/* The twelve language roots arrived on 2026-12-11 (playbook 4401-4405):
    /ko/ /ja/ /zh/ /es/ /fr/ /de/ /pt/ /vi/ /id/ /tr/ /hi/ /tl/ were 12/12
    404 — the folders held only guides/, and GitHub Pages looks for an
-   index.html. Each now has one (tools/build-lang-roots.js), and each is
-   noindex,follow: the indexable page for that cluster is /xx/guides/ (ten
-   of the twelve have a hub), so a second indexable page listing the same
-   guides in the same language would compete with it. The roots are doors a
-   typed address or an outside link lands on, and the sitemap stays at 817
-   URLs — the number twenty test files and the 4408 note both assume. */
+   index.html. Each got one (tools/build-lang-roots.js). They were
+   noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
+   of their own; that day both hubs were written, every language had its
+   /xx/guides/ hub, and the 12 roots became index,follow and listed in
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1019 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
    promised a search box. The address is now a door — meta refresh, an
    immediate location.replace and a real button, all to /easy/, which is where
    the search bar lives. It is noindex,follow and canonicalises to /easy/, so
-   it must stay out of the sitemap exactly like the language roots above. */
-const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html", "search/index.html"].concat(LANG_ROOTS));
+   it must stay out of the sitemap. */
+const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html", "search/index.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
-/* the twelve language doors exist, are noindex,follow, and stay out of the
-   sitemap: a 404 there was the finding of the 2026-12-11 audit (4401) */
+/* the twelve language roots exist, are index,follow since 2026-12-18, and
+   are each listed once in the sitemap; a 404 there was the finding of the
+   2026-12-11 audit (4401), and the missing sitemap rows were the 12-18 one. */
 LANG_ROOTS.forEach(function (f) {
   var p = path.join(ROOT, f);
   ok(f + " exists so the root is not a 404", fs.existsSync(p));
   if (!fs.existsSync(p)) return;
   var h = fs.readFileSync(p, "utf8");
-  ok(f + " is noindex,follow", /<meta name="robots" content="noindex,follow">/.test(h));
-  ok(f + " is not in the sitemap", locs.indexOf(SITE + "/" + f.replace(/index\.html$/, "")) === -1);
+  ok(f + " is index,follow", /<meta name="robots" content="index,follow,max-image-preview:large">/.test(h));
+  ok(f + " is in the sitemap once", locs.filter(function (l) { return l === SITE + "/" + f.replace(/index\.html$/, ""); }).length === 1);
   ok(f + " is self-canonical", h.indexOf('<link rel="canonical" href="' + SITE + "/" + f.replace(/index\.html$/, "") + '">') !== -1);
 });
 ok("ai.html is in the sitemap, once", locs.filter(l => /\/ai$/.test(l)).length === 1);
@@ -245,7 +245,7 @@ ok("the scan cluster now holds 289 tokens + hub", count("/scan/") === 290, count
    carries tl as well, so the count is the whole cluster rather than the
    cluster minus Filipino: German, Japanese, Spanish and French joined the
    hub list on 2026-12-10, the last two closed the nine-language set, and the Korean door of the same day took the set to ten. */
-ok("the localized guide cluster holds 90 pages + the ten hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi|tl)\/guides\//.test(l)).length === 100,
+ok("the localized guide cluster holds 90 pages + the twelve hubs", locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi|tl)\/guides\//.test(l)).length === 102,
   locs.filter(l => /^\S+\/(ko|ja|zh|fr|es|de|pt|vi|tr|id|hi|tl)\/guides\//.test(l)).length);
 ok("the German guides have a hub at /de/guides/", locs.indexOf(SITE + "/de/guides/") !== -1);
 ok("the Japanese guides have a hub at /ja/guides/", locs.indexOf(SITE + "/ja/guides/") !== -1);
@@ -620,4 +620,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1005 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1019 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

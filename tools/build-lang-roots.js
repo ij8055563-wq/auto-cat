@@ -15,17 +15,15 @@
    needs an account-side rule nobody can review in the repository, and the
    404 page only helps someone who is already lost.
 
-   The pages are noindex,follow on purpose. sitemap.xml is pinned at 750
-   URLs by twenty test files, and every one of the twelve guide clusters it
-   already lists has its own indexable hub (/ko/guides/ and friends, ten of
-   them) — a second indexable page in the same language listing the same
-   guides would compete with that hub for the same query (4405: mixing the
-   two methods creates duplicate pages). So the root is the door, the hub is
-   the page: noindex,follow, canonical to itself, no hreflang of its own
-   (the hreflang cluster stays exactly where it was, on /xx/guides/), and
-   every guide below it is one plain link away. 4406's per-language title
-   and description are here, and 4407's twelve-language switcher runs above
-   the cards.
+   2026-12-18: the twelve roots are index,follow and listed in sitemap.xml.
+   Until today they were noindex,follow doors while zh and tr had no guide
+   hub at all; the 12-18 audit found the 12 roots missing from the sitemap
+   and closed it. Now every language has its own /xx/guides/ hub (zh and tr
+   got theirs the same day), and the root is the language landing page: the
+   title and description from 4406, the twelve-language switcher from 4407,
+   canonical to itself, index,follow,max-image-preview:large, and one plain
+   link to every guide below it. It carries no hreflang row of its own — the
+   hreflang cluster stays on /xx/guides/, where each hub declares the others.
 
    What the page carries is read from the repository, not typed twice: the
    guides listed are the .html files in <lang>/guides/ (minus its hub), in
@@ -92,7 +90,7 @@ const LANGS = [
     lead: "这个地址是中文资料的入口。每篇指南只用免费的公开数据说明核对步骤，176 款工具在浏览器里直接打开，不用安装。",
     guidesH: "中文指南",
     cta: "阅读指南 →",
-    hub: "",
+    hub: "查看全部中文指南 →",
     toolsH: "工具界面是英文",
     toolsNote: "176 款全部免费，不需要账户、钱包或付款；粘贴的内容不会发送到服务器。",
     langsH: "其他语言"
@@ -183,7 +181,7 @@ const LANGS = [
     lead: "Bu adres Türkçe sayfaların girişidir. Her rehber bir değeri ücretsiz ve herkese açık kaynaklarla nasıl doğrulayacağınızı anlatır; 176 aracın hepsi kurulum olmadan tarayıcıda açılır.",
     guidesH: "Türkçe rehberler",
     cta: "Rehberi oku →",
-    hub: "",
+    hub: "Tüm Türkçe rehberleri gör →",
     toolsH: "Araçların arayüzü İngilizce",
     toolsNote: "176 aracın hepsi ücretsiz: hesap, cüzdan veya ödeme yok. Yapıştırdığınız metin hiçbir sunucuya gönderilmez.",
     langsH: "Diğer diller"
@@ -318,8 +316,8 @@ function page(lang) {
      for the cluster it belongs to. */
   const hasHub = fs.existsSync(path.join(dir, "index.html"));
   const doorNote = hasHub
-    ? `<!-- The door, not the page: this root is noindex,follow so it cannot compete\n     with /${lang.code}/guides/, which is the indexable hub for the same cluster\n     and the only URL the hreflang row names. It exists to close the 404 a\n     typed address or an outside link used to hit (playbook 4401-4405). -->`
-    : `<!-- The door, not the page: this root is noindex,follow so it cannot compete\n     with the guides below, whose own URLs the hreflang row names. This cluster\n     has no /${lang.code}/guides/ hub, so the door links its guides directly.\n     It exists to close the 404 a typed address or an outside link used to hit\n     (playbook 4401-4405). -->`;
+    ? `<!-- The language landing page, index,follow and listed in sitemap.xml\n     since 2026-12-18. Its guide hub is /${lang.code}/guides/, which carries\n     the hreflang row for this cluster; the root links every guide below it\n     and the hub as well. It closed the 404 of 2026-12-11 (playbook 4401-4405). -->`
+    : `<!-- The language landing page, index,follow and listed in sitemap.xml\n     since 2026-12-18. This cluster has no /${lang.code}/guides/ hub, so the\n     page links its guides directly. It closed the 404 of 2026-12-11\n     (playbook 4401-4405). -->`;
 
   const cards = ordered.map((f, i) => {
     const html = read(path.join(dir, f));
@@ -345,7 +343,7 @@ function page(lang) {
 <title>${esc(lang.title)}</title>
 <meta name="description" content="${esc(lang.desc)}">
 ${doorNote}
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${SITE}/${lang.code}/">
 <meta name="theme-color" content="#06040F">
 <meta property="og:type" content="website">

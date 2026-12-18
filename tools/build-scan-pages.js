@@ -1225,6 +1225,12 @@ function sitemap() {
      its row sits right after that language's guides. INTL_DATA.HUBS lists
      the languages whose hub exists; the hub itself is hand-written. */
   (INTL_DATA.HUBS || []).forEach(h => rows.push(["https://autocatsol.com/" + h.lang + "/guides/", h.today, "monthly", "0.9"]));
+  /* The twelve language roots (/ko/ … /tl/) are the landing page of each
+     language cluster, written by tools/build-lang-roots.js. They were
+     noindex,follow doors until 2026-12-18 and absent from the sitemap; now
+     every language has its own /xx/guides/ hub and the root is index,follow,
+     so it is listed here (canonical to itself, one row each, no duplicates). */
+  INTL_DATA.LANGS.forEach(l => rows.push(["https://autocatsol.com/" + l + "/", "2026-12-18", "monthly", "0.7"]));
   /* The Hindi developer hub (/hi/dev/) is hand-written like the Hindi guide
      hub: one page that introduces the 26 /dev/ tools, the 18 cheat sheets and
      the 25 /qa/ answers in Hindi, opened 2026-12-10 for the Meta-India

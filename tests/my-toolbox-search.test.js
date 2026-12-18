@@ -18,7 +18,7 @@
      1. Wiring: both files exist, the three hubs load the search box, the 32
         tool pages load the toolbox, and the patch that put the tags there is
         idempotent (node tools/patch-my-toolbox.js --check).
-     2. The index is the sitemap: 1,005 rows, every path opens a file on disk,
+     2. The index is the sitemap: 1,019 rows, every path opens a file on disk,
         every title is non-empty, no duplicates, and every /dev/ tool page is
         in it. A stale index fails tools/build-search-index.js --check.
      3. The search really searches: "pdf" finds the PDF tool first, "qr" the QR
@@ -278,7 +278,7 @@ const INDEX = JSON.parse(indexLine.slice("var INDEX=".length).replace(/;$/, ""))
 const sitemapLocs = Array.from(read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g))
   .map(m => m[1].replace(SITE, ""));
 eq("one row per sitemap address", INDEX.length, sitemapLocs.length);
-eq("the box indexes the same 1,005 pages the sitemap lists", INDEX.length, 1005);
+eq("the box indexes the same 1,019 pages the sitemap lists", INDEX.length, 1019);
 ok("every sitemap address is in the index, in order",
   INDEX.every((r, i) => r[0] === sitemapLocs[i]));
 ok("every row is [path, title]", INDEX.every(r => Array.isArray(r) && r.length === 2 &&

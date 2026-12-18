@@ -3246,7 +3246,11 @@ const HUBS = [
   { lang: "de", today: "2026-12-10" },
   { lang: "ja", today: "2026-12-10" },
   { lang: "es", today: "2026-12-10" },
-  { lang: "fr", today: "2026-12-10" }
+  { lang: "fr", today: "2026-12-10" },
+  /* 2026-12-18: the last two clusters to get their own door — Chinese and
+     Turkish held four guides each with no /xx/guides/ index.html (404). */
+  { lang: "zh", today: "2026-12-18" },
+  { lang: "tr", today: "2026-12-18" }
 ];
 
 /* ---------------- English ↔ localized pairing (hreflang) ----------------
