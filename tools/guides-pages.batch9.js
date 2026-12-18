@@ -156,7 +156,7 @@ const GUIDES9 = [
     modified: "2026-12-17",
     short: ["Audit media queries", "25 breakpoints, zero prefers-color-scheme"],
     title: "Media Query and Dark Mode Audit: 25 Breakpoints",
-    desc: "Count the declarations before resizing anything: 25 breakpoints, all max-width, zero prefers-color-scheme, no pointer query, and 46% of the CSS that cannot match.",
+    desc: "Count the declarations before resizing anything: 25 breakpoints, all max-width, no prefers-color-scheme, no pointer query, and 46% of the CSS that cannot match.",
     keywords: "media query audit, prefers-color-scheme, color-scheme dark, prefers-reduced-motion css, pointer coarse hover none, css breakpoints, unused css selectors",
     eyebrow: "Guide 44 · Responsive CSS",
     h1: "Auditing media queries: 25 breakpoints, zero prefers-color-scheme",
