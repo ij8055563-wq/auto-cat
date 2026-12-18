@@ -57,22 +57,31 @@ PAGES.forEach(function (rel) {
   var row = h.indexOf('<section class="acsp-row" data-sponsor="aads-2464504"');
   var foot = h.indexOf(footer);
   var frame = count(h, "<iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive'");
-  var beg = count(h, "<!-- BEGIN AADS AD UNIT 2464504 -->");
-  var end = count(h, "<!-- END AADS AD UNIT 2464504 -->");
+  var beg = count(h, "BEGIN AADS AD UNIT 2464504");
+  var end = count(h, "END AADS AD UNIT 2464504");
   var other = count(h, "2464501");
   var network = /doubleclick|amazon-adsystem|media\.net|taboola|outbrain/i.test(h);
-  if (!(row > 0 && foot > row && frame === 1 && beg === 1 && end === 1 && other === 0 && !network)) {
-    badRows.push({ rel: rel, row: row, foot: foot, frame: frame, beg: beg, end: end, other: other, network: network });
+  /* 2026-12-19 (1219b): the whole row is wrapped in one
+     aads-adsense-review-temp-hidden comment until the AdSense review passes. */
+  var hidden = count(h, "<!-- aads-adsense-review-temp-hidden") === 1 &&
+    h.indexOf("<!-- aads-adsense-review-temp-hidden") < row &&
+    h.indexOf("</section>\n-->", row) !== -1;
+  if (!(row > 0 && foot > row && frame === 1 && beg === 1 && end === 1 && hidden && other === 0 && !network)) {
+    badRows.push({ rel: rel, row: row, foot: foot, frame: frame, beg: beg, end: end, hidden: hidden, other: other, network: network });
   }
 });
-ok("one A-ADS row, copied from the home page, sits above every named footer", badRows.length === 0, badRows.slice(0, 3));
+ok("one A-ADS row, copied from the home page, sits above every named footer, wrapped in the aads-adsense-review-temp-hidden comment", badRows.length === 0, badRows.slice(0, 3));
 
 var ai = read("ai.html");
 ok("the /ai.html row sits after the page's own content, below the CTA",
   ai.indexOf("</main>") < ai.indexOf('<section class="acsp-row"') &&
   ai.indexOf('<section class="acsp-row"') < ai.indexOf("\n<footer>\n"));
-ok("the row is a labelled section, not a hidden slot",
-  count(ai, 'aria-label="Advertisement"') >= 1 && ai.indexOf('class="acsp-row" hidden') === -1 &&
+ok("the row is wrapped in the aads-adsense-review-temp-hidden comment, not display:none or a hidden attribute",
+  count(ai, 'aria-label="Advertisement"') >= 1 &&
+  ai.indexOf("<!-- aads-adsense-review-temp-hidden") !== -1 &&
+  ai.indexOf("<!-- aads-adsense-review-temp-hidden") < ai.indexOf('<section class="acsp-row"') &&
+  ai.indexOf("</section>\n-->") !== -1 &&
+  ai.indexOf('class="acsp-row" hidden') === -1 &&
   !/\.acsp-row\{[^}]*display:none/.test(ai) && !/\.acsp-slot\{[^}]*display:none/.test(ai));
 ok("the tag line says Advertisement in the page's own words", ai.indexOf('<span class="acsp-tag">Advertisement</span>') !== -1);
 ok("the frame keeps the A-ADS unit id and its scrolling and title", ai.indexOf('title="Sponsor banner" scrolling="no"') !== -1);
