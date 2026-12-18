@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why does getBlockTime return -32007 for some slots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A skipped slot is an error, not a null: slot 479,697,844 answered -32007 was skipped, or missing due to ledger jump to recent snapshot."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does getBlockTime return null for old slots?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Slot 1 answered null with no error because its block time was never stored or has aged out; slots 200,000,000 and 400,000,000 still answered seconds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How precise is a Solana blockTime timestamp?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is whole seconds while slots are 400 ms, so fourteen consecutive slots carried only four distinct seconds."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Why is the block time in seconds and not milliseconds?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -259,6 +283,18 @@ async function time(slot) {
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Why does getBlockTime return -32007 for some slots?</summary>
+        <p>A skipped slot is an error, not a null: slot 479,697,844 answered -32007 was skipped, or missing due to ledger jump to recent snapshot.</p>
+      </details>
+      <details>
+        <summary>Why does getBlockTime return null for old slots?</summary>
+        <p>Slot 1 answered null with no error because its block time was never stored or has aged out; slots 200,000,000 and 400,000,000 still answered seconds.</p>
+      </details>
+      <details>
+        <summary>How precise is a Solana blockTime timestamp?</summary>
+        <p>It is whole seconds while slots are 400 ms, so fourteen consecutive slots carried only four distinct seconds.</p>
+      </details>
+      <details>
         <summary>Why is the block time in seconds and not milliseconds?</summary>
         <p>Because that is what the field holds: a Unix timestamp in whole seconds. Everything else in Solana that deals in time — epoch schedules, fee windows — is in slots, so converting one to the other is always an estimate.</p>
       </details>

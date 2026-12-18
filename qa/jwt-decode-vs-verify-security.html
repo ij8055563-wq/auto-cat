@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Is it safe to decode a JWT in the browser?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Decoding is base64url maths with no key and sends nothing anywhere; the token stays local, so it is fine for reading your own header and claims."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between decoding and verifying a JWT?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Decoding only reads the header and payload anyone can write; verifying recomputes the signature over the exact header.payload with the secret or public key and compares it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you trust the claims in a decoded JWT?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not until the server has verified the signature; anyone can forge a header and payload and append any signature segment."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is decoding a JWT in the browser safe?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -279,6 +303,18 @@ const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key,
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Is it safe to decode a JWT in the browser?</summary>
+        <p>Yes. Decoding is base64url maths with no key and sends nothing anywhere; the token stays local, so it is fine for reading your own header and claims.</p>
+      </details>
+      <details>
+        <summary>What is the difference between decoding and verifying a JWT?</summary>
+        <p>Decoding only reads the header and payload anyone can write; verifying recomputes the signature over the exact header.payload with the secret or public key and compares it.</p>
+      </details>
+      <details>
+        <summary>Can you trust the claims in a decoded JWT?</summary>
+        <p>Not until the server has verified the signature; anyone can forge a header and payload and append any signature segment.</p>
+      </details>
+      <details>
         <summary>Is decoding a JWT in the browser safe?</summary>
         <p>The decoding itself is: base64url is a pure function with no key and no network. It is safe when the page does the work locally and sends nothing, and unsafe when the token goes to a server you do not control — a JWT is a credential, so the decoder's operator can use it. Read the page's network activity, not its privacy sentence.</p>
       </details>

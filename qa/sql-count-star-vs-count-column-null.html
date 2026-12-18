@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why does COUNT(column) return fewer rows than COUNT(*)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "COUNT(*) counts rows and COUNT(col) counts non-NULL values; with two NULL coupons among four orders, COUNT(*) is 4 and COUNT(coupon) is 2."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does WHERE coupon = NULL return nothing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "NULL = NULL evaluates to UNKNOWN, not true, and a WHERE clause keeps only rows whose condition is true."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does NOT IN do when the list contains a NULL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The list becomes a comparison against an unknown, so coupon NOT IN ('SAVE10','NEW5',NULL) returns 0 rows."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is COUNT(1) the same as COUNT(*)?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -283,6 +307,18 @@ select * from customers c
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Why does COUNT(column) return fewer rows than COUNT(*)?</summary>
+        <p>COUNT(*) counts rows and COUNT(col) counts non-NULL values; with two NULL coupons among four orders, COUNT(*) is 4 and COUNT(coupon) is 2.</p>
+      </details>
+      <details>
+        <summary>Why does WHERE coupon = NULL return nothing?</summary>
+        <p>NULL = NULL evaluates to UNKNOWN, not true, and a WHERE clause keeps only rows whose condition is true.</p>
+      </details>
+      <details>
+        <summary>What does NOT IN do when the list contains a NULL?</summary>
+        <p>The list becomes a comparison against an unknown, so coupon NOT IN ('SAVE10','NEW5',NULL) returns 0 rows.</p>
+      </details>
+      <details>
         <summary>Is COUNT(1) the same as COUNT(*)?</summary>
         <p>In every engine you are likely to use, yes: the optimizer treats COUNT(1) and COUNT(*) identically and both count rows. COUNT(column) is the one that differs, because it has to inspect the column and skip NULLs.</p>
       </details>

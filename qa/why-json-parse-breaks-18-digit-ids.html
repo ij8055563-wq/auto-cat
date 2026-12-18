@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why does JSON.parse() change an 18-digit ID?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because JSON numbers are IEEE-754 doubles: JavaScript keeps integers exact only up to 2^53−1 (16 digits), so 123456789012345678 comes back as 123456789012345680."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the largest safe integer in JavaScript?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Number.MAX_SAFE_INTEGER is 9,007,199,254,740,991 (2^53−1). 9,007,199,254,740,993 is the first unsafe integer and parses off by one."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you stop JSON.parse from losing ID digits?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keep the ID as a JSON string, or parse with a reader that returns big integers as strings; String() or BigInt() after parsing cannot restore the lost digits."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is every 18-digit ID corrupted by JSON.parse?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -284,6 +308,18 @@ JSONbig.parse('{"id": 123456789012345678}').id
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Why does JSON.parse() change an 18-digit ID?</summary>
+        <p>Because JSON numbers are IEEE-754 doubles: JavaScript keeps integers exact only up to 2^53−1 (16 digits), so 123456789012345678 comes back as 123456789012345680.</p>
+      </details>
+      <details>
+        <summary>What is the largest safe integer in JavaScript?</summary>
+        <p>Number.MAX_SAFE_INTEGER is 9,007,199,254,740,991 (2^53−1). 9,007,199,254,740,993 is the first unsafe integer and parses off by one.</p>
+      </details>
+      <details>
+        <summary>How do you stop JSON.parse from losing ID digits?</summary>
+        <p>Keep the ID as a JSON string, or parse with a reader that returns big integers as strings; String() or BigInt() after parsing cannot restore the lost digits.</p>
+      </details>
+      <details>
         <summary>Is every 18-digit ID corrupted by JSON.parse?</summary>
         <p>Most are. An integer survives only if it happens to be a multiple of the spacing at its magnitude — 16 at 1.2 × 10^17 — and IDs are not chosen for that. You cannot tell by looking at a returned number whether it was damaged, so treat every integer above 9,007,199,254,740,991 as unsafe and read it as a string.</p>
       </details>

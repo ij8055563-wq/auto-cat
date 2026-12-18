@@ -811,6 +811,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Why does COUNT(column) return fewer rows than COUNT(*)?", a: "COUNT(*) counts rows and COUNT(col) counts non-NULL values; with two NULL coupons among four orders, COUNT(*) is 4 and COUNT(coupon) is 2." },
+      { q: "Why does WHERE coupon = NULL return nothing?", a: "NULL = NULL evaluates to UNKNOWN, not true, and a WHERE clause keeps only rows whose condition is true." },
+      { q: "What does NOT IN do when the list contains a NULL?", a: "The list becomes a comparison against an unknown, so coupon NOT IN ('SAVE10','NEW5',NULL) returns 0 rows." },
       { q: "Is COUNT(1) the same as COUNT(*)?", a: "In every engine you are likely to use, yes: the optimizer treats COUNT(1) and COUNT(*) identically and both count rows. COUNT(column) is the one that differs, because it has to inspect the column and skip NULLs." },
       { q: "Why does COUNT(column) skip NULLs?", a: "Because COUNT with an argument counts values, and NULL is not a value — it is the absence of one. The SQL standard defines the aggregate that way, which is also why SUM of only NULLs is NULL rather than zero." },
       { q: "Is NULL = NULL ever true?", a: "Not in a comparison. It is UNKNOWN, and WHERE keeps only TRUE. The exceptions are IS NULL, IS NOT NULL, IS DISTINCT FROM, and a few engine-specific functions; anything built on = needs the NULL handled explicitly." },
@@ -1024,7 +1027,7 @@ const PAGES = [
     question: "Why does [10, 9, 100].sort() return [1, 10, 100, 9]?",
     shortQ: "Why sort() orders numbers as strings",
     title: "Why [10, 9, 100].sort() Gives [1, 10, 100, 9] | AutoCat",
-    desc: "The default comparator converts each element with String() and compares UTF-16 code units, so '10' sorts before '9'. [10,9,100,1,21] comes back [1,10,100,21,9].",
+    desc: "The default sort compares String() values as UTF-16 code units, so '10' sorts before '9'. [10,9,100,1,21] comes back [1,10,100,21,9].",
     keywords: "array sort numbers, javascript sort default string, sort comparator, sort lexicographic, array sort mutation, tosorted vs sort",
     lede: "sort() with no argument does not sort numbers. It sorts the string form of each element, character by character, and the result is a plausible-looking order that is wrong in a way nobody notices until a chart is upside down.",
     short: [

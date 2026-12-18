@@ -754,6 +754,9 @@ module.exports = [
       },
     ],
     faq: [
+      { q: "Why does getBlockTime return -32007 for some slots?", a: "A skipped slot is an error, not a null: slot 479,697,844 answered -32007 was skipped, or missing due to ledger jump to recent snapshot." },
+      { q: "Why does getBlockTime return null for old slots?", a: "Slot 1 answered null with no error because its block time was never stored or has aged out; slots 200,000,000 and 400,000,000 still answered seconds." },
+      { q: "How precise is a Solana blockTime timestamp?", a: "It is whole seconds while slots are 400 ms, so fourteen consecutive slots carried only four distinct seconds." },
       { q: "Why is the block time in seconds and not milliseconds?", a: "Because that is what the field holds: a Unix timestamp in whole seconds. Everything else in Solana that deals in time — epoch schedules, fee windows — is in slots, so converting one to the other is always an estimate." },
       { q: "How old does a slot have to be before the time is gone?", a: "Older than the node's retained ledger, which depends on the node's configuration: slot 1 answered null while slots 200,000,000 and 400,000,000 still answered. A different node may keep a different window, so treat null as \"this node does not have it\"." },
       { q: "Do consecutive blocks ever have decreasing times?", a: "The values are coarse and duplicated rather than monotone at every step, so two adjacent slots can carry the same second. Do not use a strictly increasing check on block time to order transactions; use the slot." },
@@ -1130,7 +1133,7 @@ module.exports = [
     question: "Is JSON.parse(JSON.stringify(x)) a safe deep copy?",
     shortQ: "structuredClone against a JSON round trip",
     title: "Deep Copy: structuredClone vs JSON, 12 Values | AutoCat",
-    desc: "A JSON round trip turns a Date into a string, a Map into {}, NaN into null and throws on BigInt; structuredClone keeps them. Twelve values, measured in Node 22.",
+    desc: "A JSON round trip turns a Date into a string, a Map into {}, NaN into null and throws on BigInt; structuredClone keeps them. Node 22.",
     keywords: "structuredclone vs json parse stringify, deep clone javascript, json clone date string, structuredclone datacloneerror, copy map set javascript, structuredclone bigint",
     lede: "The one-line deep copy has been in every codebase since JSON existed, and it is a serializer, not a copier: it keeps what JSON can express and quietly rewrites everything else. structuredClone is the actual copier, and its failures are loud.",
     short: [

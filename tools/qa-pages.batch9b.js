@@ -18,7 +18,7 @@ module.exports = [
     question: "Does git revert delete a commit?",
     shortQ: "revert adds a commit; reset moves the branch",
     title: "git revert vs reset --soft: One Adds, One Moves | AutoCat",
-    desc: "revert of HEAD left all three commits and added a fourth that undid the change; reset --soft HEAD~1 moved the branch back and kept the tree staged in the index.",
+    desc: "git revert adds a commit that undoes a change; reset --soft moves the branch back and keeps the tree staged in the index.",
     keywords: "git revert vs reset soft, revert adds a commit, reset soft keeps changes staged, undo last commit, git reflog recovery, revert a pushed commit, git revert merge",
     lede: "Both commands undo the last change and they are not alternatives: one adds a commit that reverses another, the other moves the branch so the commit is no longer on it. The file ends up identical in both cases, which is why the difference is invisible until someone else has the branch, or until you look at the log.",
     short: [

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed</title>
-<meta name="description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.">
+<meta name="description" content="In Vixie cron, restricting both day fields fires when either matches. 0 0 13 * 5 runs every Friday plus every 13th: 627 runs in ten years.">
 <meta name="keywords" content="cron day of month day of week, cron or rule, crontab 13 * 5, friday the 13th cron, cron and condition, systemd OnCalendar friday 13">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed">
-<meta property="og:description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.">
+<meta property="og:description" content="In Vixie cron, restricting both day fields fires when either matches. 0 0 13 * 5 runs every Friday plus every 13th: 627 runs in ten years.">
 <meta property="og:url" content="https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule">
 <meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed">
-<meta name="twitter:description" content="In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.">
+<meta name="twitter:description" content="In Vixie cron, restricting both day fields fires when either matches. 0 0 13 * 5 runs every Friday plus every 13th: 627 runs in ten years.">
 <meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
@@ -40,7 +40,7 @@
       "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule#webpage",
       "url": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule",
       "name": "Why does cron run when either day-of-month or day-of-week matches?",
-      "description": "In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.",
+      "description": "In Vixie cron, restricting both day fields fires when either matches. 0 0 13 * 5 runs every Friday plus every 13th: 627 runs in ten years.",
       "isPartOf": {
         "@id": "https://autocatsol.com/#website"
       },
@@ -79,6 +79,30 @@
       "@type": "FAQPage",
       "@id": "https://autocatsol.com/qa/cron-day-of-month-day-of-week-or-rule#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does cron treat day-of-month and day-of-week as AND or OR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vixie cron runs the command when either field matches, so 0 0 13 * 5 runs on every 13th and every Friday, not only on Friday the 13th."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many runs does 0 0 13 * 5 produce in ten years?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "627 runs from 2027, where 15 (Friday the 13ths only) were intended. The two day fields are alternatives, not conditions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you require both a date and a weekday in cron?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Put the day-of-week check inside the job, or use a systemd timer where OnCalendar=Fri *-*-13 means both."
+          }
+        },
         {
           "@type": "Question",
           "name": "Is the OR rule the same in every cron?",
@@ -256,6 +280,18 @@ the command will be run when either field matches the current time.</code></pre>
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Does cron treat day-of-month and day-of-week as AND or OR?</summary>
+        <p>Vixie cron runs the command when either field matches, so 0 0 13 * 5 runs on every 13th and every Friday, not only on Friday the 13th.</p>
+      </details>
+      <details>
+        <summary>How many runs does 0 0 13 * 5 produce in ten years?</summary>
+        <p>627 runs from 2027, where 15 (Friday the 13ths only) were intended. The two day fields are alternatives, not conditions.</p>
+      </details>
+      <details>
+        <summary>How do you require both a date and a weekday in cron?</summary>
+        <p>Put the day-of-week check inside the job, or use a systemd timer where OnCalendar=Fri *-*-13 means both.</p>
+      </details>
+      <details>
         <summary>Is the OR rule the same in every cron?</summary>
         <p>No, and that is the danger. Vixie-derived cron (Debian/Ubuntu cron, cronie on RHEL, most BSDs, and BusyBox in many containers) uses OR; Quartz requires '?' in one of the day fields and throws on a line that sets both. Check the implementation the host actually runs, then check the line with a next-run listing rather than with an assumption.</p>
       </details>

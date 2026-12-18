@@ -145,7 +145,7 @@ module.exports = [
     question: "Why does a POST wait one second before its body is sent?",
     shortQ: "The client asked permission with Expect: 100-continue and got no answer",
     title: "Expect: 100-continue and the One-Second Wait Before a POST",
-    desc: "A client sending Expect: 100-continue waits for permission; a server that never answers costs it exactly 1,000 ms. Measured with curl 8.14.1, plus the 417 path.",
+    desc: "A client sending Expect: 100-continue waits for permission. A server that never answers costs it exactly 1,000 ms; measured with curl 8.14.1.",
     keywords: "expect 100-continue, one second delay post request, curl expect100-timeout, 417 expectation failed, http 100 continue, expect header body upload, curl slow upload first byte, http proxy 100 continue",
     lede: "The request headers arrive in a millisecond and the body follows a full second later, with no error anywhere. That is <code>Expect: 100-continue</code>: the client offers to send the body only after the server says it is willing, and when no <code>100 Continue</code> arrives it sends the body anyway after its own timeout — one second for curl. A server, proxy or load balancer that reads headers and does not answer the expectation therefore costs a second on every upload, and nothing in a status code says so.",
     short: [

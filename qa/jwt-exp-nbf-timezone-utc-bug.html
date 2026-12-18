@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why a JWT Expires at Once: exp, nbf and UTC | AutoCat</title>
-<meta name="description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.">
+<meta name="description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, with no timezone. Four unit and clock mistakes that make a valid token fail.">
 <meta name="keywords" content="jwt exp milliseconds, jwt nbf not active, jwt exp timezone, jsonwebtoken clockTolerance, jwt clock skew leeway, token expires immediately, numericdate seconds, jwt iat utc">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#06040F">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="AutoCat">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Why a JWT Expires at Once: exp, nbf and UTC | AutoCat">
-<meta property="og:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.">
+<meta property="og:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, with no timezone. Four unit and clock mistakes that make a valid token fail.">
 <meta property="og:url" content="https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug">
 <meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@autocat_ai">
 <meta name="twitter:title" content="Why a JWT Expires at Once: exp, nbf and UTC | AutoCat">
-<meta name="twitter:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.">
+<meta name="twitter:description" content="JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, with no timezone. Four unit and clock mistakes that make a valid token fail.">
 <meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
@@ -40,7 +40,7 @@
       "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug#webpage",
       "url": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug",
       "name": "Why does a JWT expire the instant it is issued?",
-      "description": "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.",
+      "description": "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, with no timezone. Four unit and clock mistakes that make a valid token fail.",
       "isPartOf": {
         "@id": "https://autocatsol.com/#website"
       },
@@ -79,6 +79,30 @@
       "@type": "FAQPage",
       "@id": "https://autocatsol.com/qa/jwt-exp-nbf-timezone-utc-bug#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are JWT exp, nbf and iat in seconds or milliseconds?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are integer seconds since 1970-01-01T00:00:00Z (RFC 7519 NumericDate); a Date.now() millisecond value is 1,000 times too large."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do JWT time claims have a timezone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. They are UTC by definition with no offset field; a value computed from local midnight is off by nine hours in Seoul."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a valid JWT fail with not active yet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "jsonwebtoken's clockTolerance defaults to 0, so an nbf even two seconds in the future is refused when two clocks differ slightly."
+          }
+        },
         {
           "@type": "Question",
           "name": "Is exp local time or UTC?",
@@ -283,6 +307,18 @@ verify(token, secret, { clockTolerance: 5 });
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Are JWT exp, nbf and iat in seconds or milliseconds?</summary>
+        <p>They are integer seconds since 1970-01-01T00:00:00Z (RFC 7519 NumericDate); a Date.now() millisecond value is 1,000 times too large.</p>
+      </details>
+      <details>
+        <summary>Do JWT time claims have a timezone?</summary>
+        <p>No. They are UTC by definition with no offset field; a value computed from local midnight is off by nine hours in Seoul.</p>
+      </details>
+      <details>
+        <summary>Why does a valid JWT fail with not active yet?</summary>
+        <p>jsonwebtoken's clockTolerance defaults to 0, so an nbf even two seconds in the future is refused when two clocks differ slightly.</p>
+      </details>
+      <details>
         <summary>Is exp local time or UTC?</summary>
         <p>UTC, always. exp is a NumericDate: integer seconds since 1970-01-01T00:00:00Z. Two clients in different timezones that write the same instant write the same number, and a verifier never applies a local offset to it.</p>
       </details>

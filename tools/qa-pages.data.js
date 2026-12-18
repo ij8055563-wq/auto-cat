@@ -136,6 +136,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Why does JSON.parse() change an 18-digit ID?", a: "Because JSON numbers are IEEE-754 doubles: JavaScript keeps integers exact only up to 2^53−1 (16 digits), so 123456789012345678 comes back as 123456789012345680." },
+      { q: "What is the largest safe integer in JavaScript?", a: "Number.MAX_SAFE_INTEGER is 9,007,199,254,740,991 (2^53−1). 9,007,199,254,740,993 is the first unsafe integer and parses off by one." },
+      { q: "How do you stop JSON.parse from losing ID digits?", a: "Keep the ID as a JSON string, or parse with a reader that returns big integers as strings; String() or BigInt() after parsing cannot restore the lost digits." },
       { q: "Is every 18-digit ID corrupted by JSON.parse?", a: "Most are. An integer survives only if it happens to be a multiple of the spacing at its magnitude — 16 at 1.2 × 10^17 — and IDs are not chosen for that. You cannot tell by looking at a returned number whether it was damaged, so treat every integer above 9,007,199,254,740,991 as unsafe and read it as a string." },
       { q: "Does JSON.stringify() break the ID as well?", a: "It writes whatever number you give it, so if the value came from JSON.parse it writes the rounded one. A full round trip — parse, then stringify — is already lossy. If the field was a string on the way in, the round trip keeps every digit." },
       { q: "Does the browser or the Node version matter?", a: "No. JSON.parse is defined by ECMA-262 and every engine implements it with IEEE-754 doubles, so Chrome, Safari, Firefox and Node return the same rounded value. A newer engine does not fix it and an older one does not make it worse." },
@@ -232,6 +235,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Is it safe to decode a JWT in the browser?", a: "Yes. Decoding is base64url maths with no key and sends nothing anywhere; the token stays local, so it is fine for reading your own header and claims." },
+      { q: "What is the difference between decoding and verifying a JWT?", a: "Decoding only reads the header and payload anyone can write; verifying recomputes the signature over the exact header.payload with the secret or public key and compares it." },
+      { q: "Can you trust the claims in a decoded JWT?", a: "Not until the server has verified the signature; anyone can forge a header and payload and append any signature segment." },
       { q: "Is decoding a JWT in the browser safe?", a: "The decoding itself is: base64url is a pure function with no key and no network. It is safe when the page does the work locally and sends nothing, and unsafe when the token goes to a server you do not control — a JWT is a credential, so the decoder's operator can use it. Read the page's network activity, not its privacy sentence." },
       { q: "Can a decoded JWT be trusted at all?", a: "Not for a decision. The claims are only as trustworthy as the signature check that follows them, and a client-side decoder cannot perform that check for an HS256 token without the secret. Use the decoded claim to explain a failure; use a verified claim on the server to grant something." },
       { q: "Why does my library accept a token that another library rejects?", a: "Usually the algorithm. Libraries differ on whether they read <code>alg</code> from the token, whether they accept <code>none</code>, and whether they allow a key of the wrong type. Pin the algorithm and the key type explicitly in both, and compare with a test token rather than with the documentation." },
@@ -252,7 +258,7 @@ const PAGES = [
     question: "Why does cron run when either day-of-month or day-of-week matches?",
     shortQ: "Cron: why day-of-month OR day-of-week",
     title: "Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed",
-    desc: "In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.",
+    desc: "In Vixie cron, restricting both day fields fires when either matches. 0 0 13 * 5 runs every Friday plus every 13th: 627 runs in ten years.",
     keywords: "cron day of month day of week, cron or rule, crontab 13 * 5, friday the 13th cron, cron and condition, systemd OnCalendar friday 13",
     lede: "A cron line that names both a day of the month and a day of the week does not mean \"both\". It means \"either\", and the schedule you wrote as Friday the 13th fires about forty times more often than you intended. The rule is older than the surprise.",
     short: [
@@ -305,6 +311,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Does cron treat day-of-month and day-of-week as AND or OR?", a: "Vixie cron runs the command when either field matches, so 0 0 13 * 5 runs on every 13th and every Friday, not only on Friday the 13th." },
+      { q: "How many runs does 0 0 13 * 5 produce in ten years?", a: "627 runs from 2027, where 15 (Friday the 13ths only) were intended. The two day fields are alternatives, not conditions." },
+      { q: "How do you require both a date and a weekday in cron?", a: "Put the day-of-week check inside the job, or use a systemd timer where OnCalendar=Fri *-*-13 means both." },
       { q: "Is the OR rule the same in every cron?", a: "No, and that is the danger. Vixie-derived cron (Debian/Ubuntu cron, cronie on RHEL, most BSDs, and BusyBox in many containers) uses OR; Quartz requires '?' in one of the day fields and throws on a line that sets both. Check the implementation the host actually runs, then check the line with a next-run listing rather than with an assumption." },
       { q: "How do I run a job only on the first Monday of the month?", a: "cron cannot express it in the schedule. Run it on Mondays, and let the job check that the date is 1–7 before doing the work: [ \"$(date +\\%d)\" -le 7 ] || exit 0. In systemd, OnCalendar=Mon *-*-01..07 says it directly." },
       { q: "Why did my job run twice?", a: "Three usual causes, in order: the OR rule above, the same line present in two files under /etc/cron.d and also in a user crontab, or a job that overran its minute and started again while the first copy was still running. The first two show in a next-run listing; the third needs a lock file or a oneshot unit." },
@@ -626,6 +635,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Why does a JWT use Base64URL instead of standard Base64?", a: "Base64URL replaces + and / with - and _ and drops the = padding, so the token can sit in a URL, header or file name without escaping." },
+      { q: "What happens if you decode a JWT with standard Base64?", a: "atob() refuses - and _ outright, and a + in a query string is read as a space, so the token is corrupted before verification." },
+      { q: "Which RFC defines JWT segment encoding?", a: "RFC 7515 defines each segment as base64url with all trailing = removed, using the RFC 4648 §5 alphabet." },
       { q: "Is Base64URL just Base64 with a find-and-replace?", a: "Almost: two characters swapped and the padding dropped. The mapping is exact because the alphabets differ only at positions 62 and 63, so a replacement plus a length check is a correct conversion. What it is not is a way to edit a signed token — the signature covers the exact ASCII, and a re-encoded segment is a different string." },
       { q: "Why can't a JWT keep the = padding?", a: "Because the padding is redundant and costs escaping. A decoder knows from the length how many bytes the last group holds, so the equals signs add nothing; and RFC 7515 requires them to be omitted so the token can pass through query strings, cookies and file names untouched. A token with the padding added back is not the token that was issued, and a strict verifier rejects it." },
       { q: "Is the payload encrypted?", a: "No. Both readable segments are plain JSON in a different alphabet, and anyone holding the token can decode them without a key. The signature proves who issued the claims, not who may read them. Encryption is the other format, JWE, which has five segments rather than three." },
@@ -1011,7 +1023,7 @@ const PAGES = [
     question: "Why does a JWT expire the instant it is issued?",
     shortQ: "Why a JWT expires the moment it is issued",
     title: "Why a JWT Expires at Once: exp, nbf and UTC | AutoCat",
-    desc: "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.",
+    desc: "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, with no timezone. Four unit and clock mistakes that make a valid token fail.",
     keywords: "jwt exp milliseconds, jwt nbf not active, jwt exp timezone, jsonwebtoken clockTolerance, jwt clock skew leeway, token expires immediately, numericdate seconds, jwt iat utc",
     lede: "A token signed a second ago comes back as <code>jwt expired</code> or <code>jwt not active</code>, and the signature was never the problem. Nearly always the claim is a number in the wrong unit, or the code that built it read the clock in local time — because a JWT carries no timezone to lose: <code>exp</code>, <code>nbf</code> and <code>iat</code> are NumericDate values, integer seconds since 1970-01-01T00:00:00Z, and every verifier compares them against UTC.",
     short: [
@@ -1085,6 +1097,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "Are JWT exp, nbf and iat in seconds or milliseconds?", a: "They are integer seconds since 1970-01-01T00:00:00Z (RFC 7519 NumericDate); a Date.now() millisecond value is 1,000 times too large." },
+      { q: "Do JWT time claims have a timezone?", a: "No. They are UTC by definition with no offset field; a value computed from local midnight is off by nine hours in Seoul." },
+      { q: "Why does a valid JWT fail with not active yet?", a: "jsonwebtoken's clockTolerance defaults to 0, so an nbf even two seconds in the future is refused when two clocks differ slightly." },
       { q: "Is exp local time or UTC?", a: "UTC, always. exp is a NumericDate: integer seconds since 1970-01-01T00:00:00Z. Two clients in different timezones that write the same instant write the same number, and a verifier never applies a local offset to it." },
       { q: "Why does my token expire nine hours early in Korea?", a: "Because the value was built from local midnight. new Date(2026, 11, 10) in Asia/Seoul is 2026-12-09T15:00:00Z, nine hours before the UTC day boundary the code had in mind; the token and the verifier are both correct, and the number is the wrong instant." },
       { q: "Does clockTolerance make verification weaker?", a: "It widens the window in which a token is accepted by the tolerance in both directions. Five seconds against a fifteen-minute lifetime is a fraction of a percent and removes a failure mode unrelated to security; a tolerance longer than the token's lifetime is where it starts to matter." },
@@ -1370,6 +1385,9 @@ const PAGES = [
       ], warn: "Priority fees are charged on failed transactions too. A retry loop that re-signs with a high price until something lands pays the fee on every attempt, including the ones that abort, so a limit set too low and a price set too high is the most expensive combination there is." }
     ],
     faq: [
+      { q: "Is a Solana priority fee based on compute used or the limit?", a: "The fee is price × limit: ceil(cu_price_micro_lamports × cu_limit / 1,000,000) lamports; consumed compute is only a report." },
+      { q: "What are Solana's compute unit limits?", a: "200,000 CU per instruction by default and 1,400,000 CU for a whole transaction; the base fee is 5,000 lamports per signature." },
+      { q: "How much is 200,000 CU at 10,000 micro-lamports per CU?", a: "2,000 lamports (0.000002 SOL) of priority fee, separate from the 5,000-lamport base fee per signature." },
       { q: "Is the compute unit limit a cap on my program's work?", a: "Yes. Exceeding it aborts the instruction with a compute budget error, and the transaction fails after paying its fee. The limit is both the ceiling on work and the quantity the priority fee is calculated from, which is why it should be close to the measured need." },
       { q: "Does a lower limit risk failure?", a: "It can: a transaction whose path takes a different branch may need more compute than the simulation showed. The usual practice is the measured consumption plus 10 to 20 percent, which keeps the failure margin small without paying for compute ten times larger than the need." },
       { q: "Why is my fee 5,000 lamports when the price is zero?", a: "Because 5,000 lamports per signature is the base fee, charged regardless of priority. A transaction with no ComputeBudget instructions and one signature costs exactly that, and the priority part is the number above it." },
@@ -1460,6 +1478,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "When does + mean a space in a URL?", a: "Only in application/x-www-form-urlencoded and URLSearchParams; in a path segment + is a literal plus, so /user+jane is not /user jane." },
+      { q: "What does encodeURIComponent leave unencoded?", a: "It leaves ! ' ( ) * alone because they are sub-delimiters, not unreserved characters, so a canonical request that needs them encoded must escape them by hand." },
+      { q: "Why do signed URLs break after re-encoding?", a: "An HMAC over a space and one over a plus differ completely; encode once, sign that exact string, and never re-encode a value that is already encoded." },
       { q: "Which should I use, encodeURIComponent or URLSearchParams?", a: "Use encodeURIComponent for a single value you are placing into a URL you build yourself, and URLSearchParams when the whole query is being assembled and the consumer speaks form encoding. The output differs on space, !, ( ) and ~, so pick one and keep it on both sides of a signature." },
       { q: "Is + valid in a URL path?", a: "Yes, and it is not a space there. The plus-as-space rule comes from application/x-www-form-urlencoded, which applies to query strings and form bodies; a path segment has no such convention, so /a+b and /a%20b are different paths." },
       { q: "Why does encodeURIComponent not encode the tilde?", a: "Because RFC 3986 made ~ an unreserved character, and encodeURIComponent follows it. In RFC 2396, which older code sometimes still assumes, ~ was escaped; that difference is why some canonicalisation routines strip or encode it by hand." },
@@ -1614,6 +1635,9 @@ const PAGES = [
       ] }
     ],
     faq: [
+      { q: "What formats can the Retry-After header use on a 429?", a: "Either a non-negative integer of seconds (Retry-After: 120) or an HTTP-date; RFC 9110 lets the server choose." },
+      { q: "Why does Date.parse(“120”) return an unexpected value?", a: "A bare number is also parsed as a date — Node v22.14.0 returns -58380424072000 (year 120) — so test for digits before parsing." },
+      { q: "What should a client do when a 429 has no Retry-After?", a: "Use its own capped exponential backoff with full jitter; the header, when present, replaces the guess." },
       { q: "Is Retry-After required on a 429?", a: "No. RFC 6585 introduced 429 with Retry-After as an optional field, and RFC 9110 describes the field as a MAY for a 429 or a 503. A 429 with no header at all is a legal response, which is why a client needs a backoff of its own and not only a parser." },
       { q: "Which form should a server send?", a: "Delay-seconds when the window is short and local to the request — it cannot be wrong because of a clock, and 120 is unambiguous. An HTTP-date is for a moment everyone must agree on, such as a maintenance window ending at a fixed time, and it costs one second of resolution plus whatever clock skew the client has." },
       { q: "What if the value is in the past or negative?", a: "Clamp it. An HTTP-date that has already passed produces a negative wait, and a malformed value such as -5 reaches the date parser and becomes a date in the past rather than an error. Math.max(0, wait) followed by Math.min(cap, wait) turns every one of those into a single retry at once." },
@@ -2083,7 +2107,7 @@ const PAGES = [
     question: "Does */5 in the minute field mean every five minutes, or five past the hour?",
     shortQ: "Cron: */5 vs 5 in the minute field",
     title: "Cron */5 vs 5: Every Five Minutes, or Minute Five?",
-    desc: "In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both print the same first run; the next ten differ.",
+    desc: "*/5 in the minute field fires 288 times a day; 5 fires once an hour at 00:05. Both print the same first run — the next ten differ.",
     keywords: "cron every 5 minutes, */5 * * * *, 5 * * * *, crontab minute field, cron step values, cron */7, cron step restarts every hour",
     lede: "The two lines differ by one character before the five, and both fire at 00:05. One keeps going five minutes later, the other waits until the next hour, and a log taken over a few minutes cannot tell them apart.",
     short: [

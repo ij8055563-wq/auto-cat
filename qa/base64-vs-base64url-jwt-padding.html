@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Why does a JWT use Base64URL instead of standard Base64?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Base64URL replaces + and / with - and _ and drops the = padding, so the token can sit in a URL, header or file name without escaping."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if you decode a JWT with standard Base64?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "atob() refuses - and _ outright, and a + in a query string is read as a space, so the token is corrupted before verification."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which RFC defines JWT segment encoding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RFC 7515 defines each segment as base64url with all trailing = removed, using the RFC 4648 §5 alphabet."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is Base64URL just Base64 with a find-and-replace?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -283,6 +307,18 @@ toStd('eyJhIjoifn5-In0')     // 'eyJhIjoifn5+In0='</code></pre>
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>Why does a JWT use Base64URL instead of standard Base64?</summary>
+        <p>Base64URL replaces + and / with - and _ and drops the = padding, so the token can sit in a URL, header or file name without escaping.</p>
+      </details>
+      <details>
+        <summary>What happens if you decode a JWT with standard Base64?</summary>
+        <p>atob() refuses - and _ outright, and a + in a query string is read as a space, so the token is corrupted before verification.</p>
+      </details>
+      <details>
+        <summary>Which RFC defines JWT segment encoding?</summary>
+        <p>RFC 7515 defines each segment as base64url with all trailing = removed, using the RFC 4648 §5 alphabet.</p>
+      </details>
+      <details>
         <summary>Is Base64URL just Base64 with a find-and-replace?</summary>
         <p>Almost: two characters swapped and the padding dropped. The mapping is exact because the alphabets differ only at positions 62 and 63, so a replacement plus a length check is a correct conversion. What it is not is a way to edit a signed token — the signature covers the exact ASCII, and a re-encoded segment is a different string.</p>
       </details>

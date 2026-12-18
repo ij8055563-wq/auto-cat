@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "When does + mean a space in a URL?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only in application/x-www-form-urlencoded and URLSearchParams; in a path segment + is a literal plus, so /user+jane is not /user jane."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does encodeURIComponent leave unencoded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It leaves ! ' ( ) * alone because they are sub-delimiters, not unreserved characters, so a canonical request that needs them encoded must escape them by hand."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do signed URLs break after re-encoding?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An HMAC over a space and one over a plus differ completely; encode once, sign that exact string, and never re-encode a value that is already encoded."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Which should I use, encodeURIComponent or URLSearchParams?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -277,6 +301,18 @@ encodeURIComponent(encodeURIComponent('a+b'))
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>When does + mean a space in a URL?</summary>
+        <p>Only in application/x-www-form-urlencoded and URLSearchParams; in a path segment + is a literal plus, so /user+jane is not /user jane.</p>
+      </details>
+      <details>
+        <summary>What does encodeURIComponent leave unencoded?</summary>
+        <p>It leaves ! ' ( ) * alone because they are sub-delimiters, not unreserved characters, so a canonical request that needs them encoded must escape them by hand.</p>
+      </details>
+      <details>
+        <summary>Why do signed URLs break after re-encoding?</summary>
+        <p>An HMAC over a space and one over a plus differ completely; encode once, sign that exact string, and never re-encode a value that is already encoded.</p>
+      </details>
+      <details>
         <summary>Which should I use, encodeURIComponent or URLSearchParams?</summary>
         <p>Use encodeURIComponent for a single value you are placing into a URL you build yourself, and URLSearchParams when the whole query is being assembled and the consumer speaks form encoding. The output differs on space, !, ( ) and ~, so pick one and keep it on both sides of a signature.</p>
       </details>

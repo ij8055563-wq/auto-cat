@@ -81,6 +81,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "What formats can the Retry-After header use on a 429?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either a non-negative integer of seconds (Retry-After: 120) or an HTTP-date; RFC 9110 lets the server choose."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Date.parse(“120”) return an unexpected value?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A bare number is also parsed as a date — Node v22.14.0 returns -58380424072000 (year 120) — so test for digits before parsing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What should a client do when a 429 has no Retry-After?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use its own capped exponential backoff with full jitter; the header, when present, replaces the guess."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Is Retry-After required on a 429?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -349,6 +373,18 @@ function fullJitter(attempt) {                       // attempt starts at 1
     <section aria-labelledby="h-faq">
       <h2 id="h-faq">Questions that follow this one</h2>
       <details open>
+        <summary>What formats can the Retry-After header use on a 429?</summary>
+        <p>Either a non-negative integer of seconds (Retry-After: 120) or an HTTP-date; RFC 9110 lets the server choose.</p>
+      </details>
+      <details>
+        <summary>Why does Date.parse(“120”) return an unexpected value?</summary>
+        <p>A bare number is also parsed as a date — Node v22.14.0 returns -58380424072000 (year 120) — so test for digits before parsing.</p>
+      </details>
+      <details>
+        <summary>What should a client do when a 429 has no Retry-After?</summary>
+        <p>Use its own capped exponential backoff with full jitter; the header, when present, replaces the guess.</p>
+      </details>
+      <details>
         <summary>Is Retry-After required on a 429?</summary>
         <p>No. RFC 6585 introduced 429 with Retry-After as an optional field, and RFC 9110 describes the field as a MAY for a 429 or a 503. A 429 with no header at all is a legal response, which is why a client needs a backoff of its own and not only a parser.</p>
       </details>
