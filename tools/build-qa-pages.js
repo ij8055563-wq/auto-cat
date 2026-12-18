@@ -663,7 +663,7 @@ ${cardsFor(g)}`).join("\n\n")}
       <h2>Where to go next</h2>
       <div class="related">
         <a class="rel" href="/dev/json-formatter.html"><b>The tools these answers use</b><span>JSON formatter, JWT decoder, cron parser, Base64/URL, SQL, diff and Markdown — one HTML file each, nothing uploaded.</span></a>
-        <a class="rel" href="/guides/"><b>Guides</b><span>Twenty step-by-step reads on Solana data: bundles, honeypots, authorities, holder distribution, slippage and MEV.</span></a>
+        <a class="rel" href="/guides/"><b>Guides</b><span>Forty-seven step-by-step reads on Solana data: bundles, honeypots, authorities, holder distribution, slippage and MEV.</span></a>
         <a class="rel" href="/glossary/"><b>Glossary</b><span>Sixty terms in plain language, from authority renounced to token decimals.</span></a>
       </div>
     </article>
