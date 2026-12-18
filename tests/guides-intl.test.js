@@ -18,6 +18,11 @@
    referral desks. Before that the whole cluster described a one-tap check
    with nothing to tap.
 
+   The same day adds a second: the ninety guide pages themselves print that
+   block too, from the same file, between their terminal strip and the
+   referral desks, so a reader who is inside a guide does not have to scroll
+   to the footer to run the check it describes.
+
    Run:  node tests/guides-intl.test.js
    ===================================================================== */
 "use strict";
@@ -433,6 +438,35 @@ HUB_LANGS.forEach(lang => {
   ok(lang + "/guides/ puts the block above its disclaimer box",
     page.indexOf('class="tgb"') < page.indexOf('class="disclaimer-box"'));
 });
+
+/* ---------- the ninety guide bodies open the bot too (2026-12-18) ----------
+   The doors of the same day gave the 22 language doors a way in. A reader who
+   does not stop at the door — who opens one of the ninety guides, reads five
+   sections about mint authority or a bundle wallet and now wants to run the
+   check — was still left with nothing to tap until the footer. Each guide
+   prints the same block, in its own language, once, between the terminal strip
+   it has just shown and the four referral desks: the free one-tap version of
+   the check first, the sponsored desks below it. */
+GUIDES_INTL.forEach(g => {
+  const rel = g.lang + "/guides/" + g.slug + ".html";
+  const html = fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8");
+  const tgb = html.indexOf('class="tgb"');
+  ok(rel + " opens the bot once", count(html, 'href="' + BOT_URL + '"') === 1, count(html, 'href="' + BOT_URL + '"'));
+  ok(rel + " offers the group once", count(html, 'href="' + GROUP_URL + '"') === 1, count(html, 'href="' + GROUP_URL + '"'));
+  ok(rel + " prints the shared block verbatim, in its own language", html.indexOf(botCta(g.lang)) !== -1);
+  ok(rel + " prints the block once", count(html, 'class="tgb"') === 1, count(html, 'class="tgb"'));
+  ok(rel + " opens the bot safely",
+    html.indexOf('href="' + BOT_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
+  ok(rel + " keeps the block inside <main>, after the strip, before the desks and the disclaimer",
+    tgb > html.indexOf("<main") && tgb < html.indexOf("</main>") &&
+    tgb > html.indexOf('class="termstrip"') && tgb < html.indexOf('class="fasttrade"') &&
+    tgb < html.indexOf('class="disclaimer-box"'));
+});
+ok("every one of the twelve languages carries the block on its guides",
+  LANGS.every(l => GUIDES_INTL.filter(g => g.lang === l).every(g =>
+    fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8").indexOf(botCta(l)) !== -1)),
+  LANGS.filter(l => GUIDES_INTL.filter(g => g.lang === l).some(g =>
+    fs.readFileSync(path.join(ROOT, g.lang, "guides", g.slug + ".html"), "utf8").indexOf(botCta(l)) === -1)));
 
 if (failures) {
   console.error("\n" + failures + " localized-guide check" + (failures === 1 ? "" : "s") + " failed.");

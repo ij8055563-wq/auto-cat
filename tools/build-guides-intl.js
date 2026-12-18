@@ -11,9 +11,11 @@
 
    The pages share the English cluster's stylesheets (legal.css, scan.css,
    compare.css and guides/guides.css) and the same blocks: hero, short
-   answer, sections, HowTo steps, tool cards, the static terminal strip,
-   the ⚡ Fast Trade & Snipe bar with the same four referral links, FAQ and
-   a localized disclaimer. Copy lives in tools/guides-intl.data.js.
+   answer, sections, HowTo steps, tool cards, the static terminal strip, the
+   Telegram bot block (tools/bot-cta.js, added 2026-12-18 — the reader who has
+   just read how to check a token gets the one-tap version of that check, and
+   the group-add button beside it), the ⚡ Fast Trade & Snipe bar with the same
+   four referral links, FAQ and a localized disclaimer. Copy lives in tools/guides-intl.data.js.
 
    Structured data per page: WebPage + BreadcrumbList + HowTo + FAQPage +
    SoftwareApplication + Organization, with inLanguage set to the page's
@@ -32,11 +34,17 @@ const ROOT = path.join(__dirname, "..");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl.data.js");
+/* The Telegram block the twelve language doors print (2026-12-18), reused
+   here rather than retyped: these ninety pages describe the same check in the
+   same twelve languages, so the sentence that offers it in one tap has to be
+   the same sentence — one copy in tools/bot-cta.js, checked by
+   tests/guides-intl.test.js. */
+const { botCta } = require("./bot-cta.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
 
 const SITE = "https://autocatsol.com";
-const BUILD = "2026-12-10-guides-intl10";
+const BUILD = "2026-12-18-guides-intl11";
 /* Languages whose hand-written hub exists at /<lang>/guides/. A guide in one
    of these languages walks its breadcrumb through its own door instead of
    the English /guides/: the hub is where that reader's cluster starts, and
@@ -597,6 +605,8 @@ ${tools}
 ${ui.strip.map(r => `        <div class="row"><span>${esc(r[0])}</span><b class="${r[2]}">${esc(r[1])}</b></div>`).join("\n")}
       </div>
     </div>
+
+${botCta(g.lang)}
 
 ${fastTrade(g.lang)}
 
