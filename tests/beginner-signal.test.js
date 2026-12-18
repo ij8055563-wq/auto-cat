@@ -245,11 +245,11 @@ ok("a hub table keeps its columns inside the page",
 console.log("\n== scope ==");
 var sm = read("sitemap.xml");
 ok("the sitemap still holds 1022 URLs", count(sm, "<loc>") === 1022, count(sm, "<loc>"));
-/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions — an intentional edit, not drift. */
+/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions and the footer column headings are h3 (was h4 after h2) — an intentional edit, not drift. */
 ok("ai.html is untouched by this work", (function () {
   var crypto = require("crypto");
   var h = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex");
-  return h === "952070a2c8158e3fcc09c0fc1fba3952ff127fe945e964adadc5fe3f8ea3c314";
+  return h === "cb55933d467616b95f152a4fea479098aa36deff2bf8cc6884a893967eb80c68";
 })(), "ai.html hash");
 ok("no new page directory was created for the colours",
   !fs.existsSync(path.join(ROOT, "3s.html")));

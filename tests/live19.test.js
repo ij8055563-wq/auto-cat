@@ -358,8 +358,8 @@ check("version.json names the Live 19 build", ver.build, "2026-12-08-live20b");
    Nothing else may move. */
 var crypto = require("crypto");
 var aiHash = crypto.createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", "ai.html"))).digest("hex");
-/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions — an intentional edit, not drift. */
-check("ai.html is byte-for-byte unchanged", aiHash, "952070a2c8158e3fcc09c0fc1fba3952ff127fe945e964adadc5fe3f8ea3c314");
+/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions and the footer column headings are h3 (was h4 after h2) — an intentional edit, not drift. */
+check("ai.html is byte-for-byte unchanged", aiHash, "cb55933d467616b95f152a4fea479098aa36deff2bf8cc6884a893967eb80c68");
 
 /* ---------------- seven-language copy ---------------- */
 function readDict(name) {

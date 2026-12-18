@@ -600,8 +600,8 @@ ok("robots.txt points at the sitemap", fs.readFileSync(path.join(ROOT, "robots.t
    bucket the funnel compares every campaign against). Text of the page and
    every other link are unchanged; an intentional edit, not drift. */
 /* re-pinned 2026-12-18 (1218p): the Meta pixel block ai.html carries now also sends GA4 tool_run / bot_cta_click, the same block every /dev/ page got — an intentional edit, not drift. */
-/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions — an intentional edit, not drift. */
-const AI_HASH = "952070a2c8158e3fcc09c0fc1fba3952ff127fe945e964adadc5fe3f8ea3c314"
+/* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions and the footer column headings are h3 (was h4 after h2) — an intentional edit, not drift. */
+const AI_HASH = "cb55933d467616b95f152a4fea479098aa36deff2bf8cc6884a893967eb80c68"
 /* re-pinned 2026-12-18: every internal link ai.html prints is now the canonical, extension-free address (2026-12-18 audit: 154,595 .html hrefs became 0), so the file's bytes and its digest changed — an intentional edit, not drift */;
 const crypto = require("crypto");
 const aiNow = fs.readFileSync(path.join(ROOT, "ai.html"));
