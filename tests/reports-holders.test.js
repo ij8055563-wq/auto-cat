@@ -239,7 +239,7 @@ ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") ===
    so a site door no longer arrives at the bot as a bare /start (the `direct`
    bucket the funnel compares every campaign against). Text of the page and
    every other link are unchanged; an intentional edit, not drift. */
-const AI_HASH = "4b64fb71fa0ee60caa9eead5e75315d8951fab36876d90579bf070bb87224553"
+const AI_HASH = "d193f2f760027f8d128756639ceae59ef4257f302698a9e166396e0da847e543"
 /* re-pinned 2026-12-18: every internal link ai.html prints is now the canonical, extension-free address (2026-12-18 audit: 154,595 .html hrefs became 0), so the file's bytes and its digest changed — an intentional edit, not drift */;
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
