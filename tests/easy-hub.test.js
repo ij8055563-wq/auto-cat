@@ -4,7 +4,7 @@
 
    What this holds down:
 
-     1. /easy/ — the plain-words hub. Twelve everyday tools, each an
+     1. /easy/ — the plain-words hub. Thirteen everyday tools, each an
         ordinary link to a page that exists under /dev/, every card in
         both languages (English and 한국어), a three-step "how to use",
         a three-step fake-coin check, no developer word in the visible
@@ -91,9 +91,9 @@ ok("the GA4 loader is deferred rather than blocking the first paint",
 check("the AdSense site code is on the page once", count(easy, ADSENSE), 1);
 check("exactly one <h1>", (easy.match(/<h1[\s>]/g) || []).length, 1);
 
-/* the twelve cards, each a real page under /dev/ */
+/* the thirteen cards, each a real page under /dev/ */
 var cards = Array.from(easy.matchAll(/<a class="card" href="([^"]+)"/g)).map(function (m) { return m[1]; });
-check("twelve cards", cards.length, 12);
+check("thirteen cards", cards.length, 13);
 check("no card is printed twice", new Set(cards).size, cards.length);
 /* The cards link the canonical URL (2026-12-17, playbook "next ten" #6):
    /dev/image-compressor, not /dev/image-compressor.html — GitHub Pages answers
@@ -103,13 +103,18 @@ ok("every card is a /dev/ tool page", cards.every(function (h) { return /^\/dev\
 var deadCards = cards.filter(function (h) { return !fs.existsSync(path.join(ROOT, h.replace(/^\//, "") + ".html")); });
 ok("every card target exists on disk", deadCards.length === 0, deadCards);
 var unique = Array.from(new Set(cards));
-/* the playbook's six named jobs, plus the six that follow them */
+/* the playbook's six named jobs, plus the six that follow them, plus the
+   compound interest calculator as its own card (2026-12-18, #0044): it used
+   to be only a text link below the grid */
 ["image-compressor", "qr-generator", "password-generator", "word-counter", "pomodoro-timer", "unit-converter",
   "date-calculator", "percentage-calculator", "tip-split-calculator", "bmi-calorie-calculator",
-  "timezone-converter", "loan-calculator"].forEach(function (slug) {
-  ok("the twelve include " + slug, unique.indexOf("/dev/" + slug) !== -1);
+  "timezone-converter", "loan-calculator", "compound-interest-calculator"].forEach(function (slug) {
+  ok("the thirteen include " + slug, unique.indexOf("/dev/" + slug) !== -1);
 });
-check("the twelve are exactly those pages", unique.length, 12);
+check("the thirteen are exactly those pages", unique.length, 13);
+ok("the compound interest card is a real card, not a link in a paragraph",
+  easy.indexOf('<a class="card" href="/dev/compound-interest-calculator">') !== -1 &&
+  count(easy, 'href="/dev/compound-interest-calculator"') === 1);
 
 /* every card reads in both languages */
 var cardParts = easy.split('<a class="card"');
@@ -119,7 +124,7 @@ for (var ci = 1; ci < cardParts.length; ci += 1) {
   var cut = cardParts[ci].indexOf('<a class="card"');
   cardBlocks.push(cut === -1 ? cardParts[ci] : cardParts[ci].slice(0, cut));
 }
-check("twelve card blocks", cardBlocks.length, 12);
+check("thirteen card blocks", cardBlocks.length, 13);
 ok("every card carries its title in English and in Korean",
   cardBlocks.every(function (c) { return c.indexOf('class="t-en"') !== -1 && c.indexOf('class="t-ko"') !== -1; }),
   cardBlocks.filter(function (c) { return c.indexOf('class="t-ko"') === -1; }).length);
@@ -189,16 +194,28 @@ var parsed = [];
 ld.forEach(function (b) { try { parsed.push(JSON.parse(b)); } catch (e) { parsed.push(null); } });
 ok("every JSON-LD block parses", parsed.every(Boolean));
 var coll = parsed.filter(Boolean).find(function (o) { return o["@type"] === "CollectionPage"; });
-ok("a CollectionPage counts twelve and lists the twelve cards",
-  !!coll && coll.mainEntity.numberOfItems === 12 && coll.mainEntity.itemListElement.length === 12,
+ok("a CollectionPage counts thirteen and lists the thirteen cards",
+  !!coll && coll.mainEntity.numberOfItems === 13 && coll.mainEntity.itemListElement.length === 13,
   coll && coll.mainEntity && coll.mainEntity.numberOfItems);
 if (coll) {
   var listed = coll.mainEntity.itemListElement.map(function (x) { return x.url.replace(SITE, ""); });
   /* the ItemList names file URLs, the cards link canonical ones: same pages */
-  check("the structured data names the same twelve URLs as the cards",
+  check("the structured data names the same thirteen URLs as the cards",
     JSON.stringify(listed.map(u => u.replace(/\.html$/, "")).sort()),
     JSON.stringify(cards.map(u => u.replace(/\.html$/, "")).sort()));
 }
+  /* 2026-12-18 (#0062, #0063): the two autocat_sol_ai_bot doors on /easy/.
+     The first screen's link names the bot for a screen reader, and both
+     open in a new tab without handing the opener to Telegram. */
+  ok("the tgtop door carries an aria-label",
+    easy.indexOf('<a class="tgtop-go" data-tgbot aria-label="Open the free Telegram bot"') !== -1);
+  ok("every t.me link on /easy/ has target=_blank and rel=noopener noreferrer",
+    Array.from(easy.matchAll(/<a\b[^>]*href="https:\/\/t\.me\/[^"]*"[^>]*>/g)).every(function (m) {
+      return m[0].indexOf('target="_blank"') !== -1 && m[0].indexOf("noopener") !== -1 && m[0].indexOf("noreferrer") !== -1;
+    }));
+  ok("the tgdoor-go link opens safely in a new tab",
+    /<a class="tgdoor-go" href="https:\/\/t\.me\/autocat_sol_ai_bot\?start=scan_[^"]*" target="_blank" rel="noopener noreferrer">/.test(easy));
+  /* 2026-12-18 (#0062, #0063) end */
 ok("a FAQPage answers the account, the upload and the fake-coin questions",
   parsed.some(function (o) { return o && o["@type"] === "FAQPage" && o.mainEntity.length >= 4; }));
 
@@ -291,7 +308,7 @@ ok("the sitemap row carries the page's own date",
 check("the sitemap holds 1022 URLs", (sm.match(/<loc>/g) || []).length, 1022);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
-ok("llms.txt says what the page is", /12 everyday jobs in plain words/i.test(llms));
+ok("llms.txt says what the page is", /13 everyday jobs in plain words/i.test(llms));
 ok("llms.txt still fits its 24,576-byte cap", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 
 /* =====================================================================
@@ -307,4 +324,4 @@ if (failures) {
   console.log("\n" + failures + " check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll beginner-door checks passed (/easy/ 12 cards, home strip, ai.html shelf, one count, sitemap 749, llms.txt).");
+console.log("\nAll beginner-door checks passed (/easy/ 13 cards, home strip, ai.html shelf, one count, sitemap 749, llms.txt).");

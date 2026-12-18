@@ -124,7 +124,10 @@ if (graph) {
     ok("the JSON-LD carries a " + t, types.indexOf(t) !== -1, types));
   const page = graph.filter(n => n["@type"] === "CollectionPage")[0];
   ok("CollectionPage points at the canonical", page && page.url === URL_SELF, page && page.url);
-  ok("CollectionPage declares inLanguage pt-BR", page && page.inLanguage === "pt-BR", page && page.inLanguage);
+  /* 2026-12-18 (playbook #1105): the JSON-LD language matches <html lang="pt">
+     and the eight /pt/ guides (build-guides-intl sets inLanguage to ui.htmlLang
+     = "pt"); hreflang and og:locale stay pt-BR because the cluster is Brazilian. */
+  ok("CollectionPage declares inLanguage pt", page && page.inLanguage === "pt", page && page.inLanguage);
   const list = graph.filter(n => n["@type"] === "ItemList")[0];
   ok("the ItemList lists the eight guides", list && list.numberOfItems === 8 && list.itemListElement.length === 8,
     list && list.itemListElement && list.itemListElement.length);

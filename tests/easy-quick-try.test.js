@@ -67,7 +67,7 @@ ok("the bar sits under the h1", markupStart > easy.indexOf("</h1>"));
 ok("the bar sits above the lede, so it comes before the explanation",
   markupStart < easy.indexOf('class="lg-lede"'));
 ok("the bar sits above the chips", markupStart < easy.indexOf('class="chips"'));
-ok("the bar sits above the twelve cards", markupStart < easy.indexOf('<div class="grid">'));
+ok("the bar sits above the thirteen cards", markupStart < easy.indexOf('<div class="grid">'));
 ok("the bar is above the three-step how-to", markupStart < easy.indexOf('class="steps"'));
 ok("the bar is the page's own section, not a new heading level",
   compressed(block).indexOf("<h1") === -1 && compressed(block).indexOf("<h2") === -1);
@@ -213,8 +213,8 @@ ok("the page keeps its seven plain script blocks, the strip and the search box",
     .filter(function (t) { return t.indexOf("ld+json") === -1 && t.indexOf("pagead2") === -1; }).length === 7 &&
   count(easy, '<script src="/assets/js/pin-recent.js" defer></script>') === 1 &&
   (easy.match(/src="\/assets\/js\/tool-search\.js(\?[^"]*)?" defer/g) || []).length === 1);
-ok("the twelve cards are still twelve",
-  (easy.match(/<a class="card" href="/g) || []).length === 12);
+ok("the thirteen cards are still thirteen",
+  (easy.match(/<a class="card" href="/g) || []).length === 13);
 ok("no pill reuses the card class", count(block, 'class="card"') === 0);
 
 /* ---------- 6. the three doors ---------- */
