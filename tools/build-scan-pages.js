@@ -349,7 +349,7 @@ function head(t) {
         name: "AutoCat",
         url: "https://autocatsol.com/",
         logo: "https://autocatsol.com/autocat_logo.png",
-        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol", "https://t.me/autocat_sol_news"]
       },
       { "@type": "FAQPage", "@id": url + "#faq", mainEntity: faq(t).map(q => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.text || q.a } })) }
     ]
@@ -880,7 +880,8 @@ function hub() {
         "@id": "https://autocatsol.com/#org",
         name: "AutoCat",
         url: "https://autocatsol.com/",
-        logo: "https://autocatsol.com/autocat_logo.png"
+        logo: { "@type": "ImageObject", "@id": "https://autocatsol.com/#logo", url: "https://autocatsol.com/autocat_logo.png" },
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol", "https://t.me/autocat_sol_news"]
       }
     ]
   };
@@ -1450,6 +1451,11 @@ function syncHead(t) {
       console.log("  ! JSON-LD not parsed in " + t.slug + ".html — head kept as it is");
     }
   }
+  /* 2026-12-18 (1218r): the ten hand-written scan pages still listed two
+     sameAs profiles; every #org now names all three (home's set). */
+  html = html
+    .split('        "https://x.com/autocat_ai",\n        "https://t.me/autocat_sol"\n      ]')
+    .join('        "https://x.com/autocat_ai",\n        "https://t.me/autocat_sol",\n        "https://t.me/autocat_sol_news"\n      ]');
   if (html === before) return;
   writeCanonical(file, html);
   console.log("  ~ head: " + t.slug + ".html");

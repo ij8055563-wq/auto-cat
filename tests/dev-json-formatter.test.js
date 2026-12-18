@@ -110,10 +110,15 @@ const BOT_URLS = "https://t.me/autocat_sol_ai_bot";
    footer, clicked and never fetched — so the "no off-site request" promise
    below is still untouched; the channel is asserted on its own line. */
 const NEWS_URL = "https://t.me/autocat_sol_news";
+/* 2026-12-18 (1218r): the publisher Organization in the JSON-LD now carries
+   the home page's sameAs profiles (X and the Telegram community; the news
+   channel is NEWS_URL below). They are schema identifiers, not fetched. */
+const ORG_SAMEAS = ["https://x.com/autocat_ai", "https://t.me/autocat_sol"];
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
   u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
   u.indexOf("https://acceptable.a-ads.com") !== 0 &&
   u.indexOf(BOT_URLS) !== 0 &&
+  ORG_SAMEAS.indexOf(u) === -1 &&
   u !== NEWS_URL &&
   DESK_URLS.indexOf(u) === -1);
 ok("no off-site resource URL beyond the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));

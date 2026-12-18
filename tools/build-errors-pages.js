@@ -200,7 +200,7 @@ const ORG = {
   name: "AutoCat",
   url: SITE + "/",
   logo: { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/autocat_logo.png" },
-  sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol"]
+  sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol", "https://t.me/autocat_sol_news"]
 };
 function ldFor(p) {
   const url = urlFor(p.slug);

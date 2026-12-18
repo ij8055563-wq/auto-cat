@@ -156,7 +156,8 @@ function head(p) {
         "@id": SITE + "/#org",
         name: "AutoCat",
         url: SITE + "/",
-        logo: SITE + "/autocat_logo.png"
+        logo: { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/autocat_logo.png" },
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol", "https://t.me/autocat_sol_news"]
       }
     ]
   };
@@ -528,7 +529,8 @@ function hub() {
         "@id": SITE + "/#org",
         name: "AutoCat",
         url: SITE + "/",
-        logo: SITE + "/autocat_logo.png"
+        logo: { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/autocat_logo.png" },
+        sameAs: ["https://x.com/autocat_ai", "https://t.me/autocat_sol", "https://t.me/autocat_sol_news"]
       }
     ]
   };
