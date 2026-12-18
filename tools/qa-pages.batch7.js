@@ -31,7 +31,7 @@ module.exports = [
     question: "Where do supply and decimals live in a Solana mint account?",
     shortQ: "Where supply and decimals live in an 82-byte mint",
     title: "A Mint Is 82 Bytes: Supply at 36, Decimals at 44 | AutoCat",
-    desc: "An SPL mint is 82 bytes: a four-byte COption tag, a 32-byte authority, supply as a u64 at offset 36, decimals at 44 and a second tag at 46. The offsets, with a real hexdump.",
+    desc: "An SPL mint is 82 bytes: a four-byte COption tag, a 32-byte authority, supply as a u64 at offset 36, decimals at 44 and a second tag at 46. With a real hexdump.",
     keywords: "solana mint account layout, mint supply offset 36, decimals offset 44, 82 byte mint, gettokensupply vs getaccountinfo, coption tag, mint authority offset, spl token mint bytes",
     lede: "getTokenSupply answers two fields out of the mint; getAccountInfo answers the whole 82 bytes. Every field in those bytes has a fixed offset, which is why a decoder written from the layout works without a library — and why a reader that starts one byte late turns a supply into a number nobody can explain.",
     short: [
@@ -132,8 +132,8 @@ module.exports = [
     tag: "Solana · RPC",
     question: "How do I page through getSignaturesForAddress without missing rows?",
     shortQ: "Paging getSignaturesForAddress with before and until",
-    title: "getSignaturesForAddress Paging: before, until, 1000 | AutoCat",
-    desc: "before and until are both exclusive, limit stops at 1000, and a page does not tell you it was cut short. How to walk a history without dropping or repeating a signature.",
+    title: "getSignaturesForAddress Paging: before, until, 1000",
+    desc: "before and until are both exclusive, limit stops at 1000, and a page does not say it was cut short. How to walk a history without dropping a signature.",
     keywords: "getsignaturesforaddress pagination, before until solana rpc, getsignaturesforaddress limit 1000, invalid limit max 1000, solana transaction history paging, signature cursor",
     lede: "The method returns newest first and takes two cursors that look like the same idea. They are not: one is where the next page starts, the other is where the walk stops, and both exclude the signature you hand them. Get that wrong and a history silently loses its oldest page.",
     short: [
@@ -236,7 +236,7 @@ module.exports = [
     question: "base64+zstd or jsonParsed: which getAccountInfo encoding should I ask for?",
     shortQ: "base64+zstd against jsonParsed on getAccountInfo",
     title: "base64+zstd vs jsonParsed: 699 Bytes or 2,199 | AutoCat",
-    desc: "The same 866-byte Token-2022 mint costs 1,418 bytes as base64, 699 as base64+zstd and 2,199 as jsonParsed. What each encoding gives you, and when zstd is the larger one.",
+    desc: "The same 866-byte Token-2022 mint costs 1,418 bytes as base64, 699 as base64+zstd and 2,199 as jsonParsed. What each gives you, and when zstd is larger.",
     keywords: "getaccountinfo base64+zstd, jsonparsed encoding solana, account info compression, zstd magic 28 b5 2f fd, solana rpc response size, jsonParsed mint extensions",
     lede: "Encoding decides three things at once: how many bytes cross the wire, whether you need a decompressor, and whether the fields arrive as bytes or as a parsed structure. The sizes are not proportional — on a small account the compressed form is the biggest of the three.",
     short: [
@@ -323,7 +323,7 @@ module.exports = [
     question: "Which account does index 44 mean in a v0 transaction?",
     shortQ: "Mapping an account index through address table lookups",
     title: "v0 Account Indexes: Static Keys, Then Loaded | AutoCat",
-    desc: "A v0 message lists some keys directly and fetches the rest from lookup tables. Reading an instruction index means rebuilding the same order the runtime uses: static, loaded writable, loaded readonly.",
+    desc: "A v0 message lists some keys directly and fetches the rest from lookup tables. Reading an index means rebuilding the order: static, loaded writable, readonly.",
     keywords: "versioned transaction account index, addressTableLookups, loadedAddresses writable readonly, v0 transaction accountKeys, solana lookup table index math, maxSupportedTransactionVersion",
     lede: "An instruction in a v0 transaction names its accounts by number, and the numbers run past the end of the key list the message carries. The rest come from lookup tables, in an order the runtime fixes and a reader has to reproduce exactly — one list out of order and every account after it is the wrong one.",
     short: [
@@ -415,7 +415,7 @@ module.exports = [
     question: "What are the 12 bytes in a SystemProgram transfer instruction?",
     shortQ: "The 12 bytes of a System transfer",
     title: "A SOL Transfer Is 12 Bytes: 02 00 00 00 and a u64 | AutoCat",
-    desc: "SystemProgram transfer carries a four-byte instruction discriminator and an eight-byte lamport amount, in little-endian, with two accounts and no other field. A real transaction, decoded.",
+    desc: "SystemProgram transfer carries a four-byte discriminator and an eight-byte lamport amount, little-endian, with two accounts. A real transaction, decoded.",
     keywords: "systemprogram transfer data, solana transfer instruction bytes, 02000000 lamports u64, instruction discriminator, solana instruction layout, system transfer decode, prebalance postbalance fee",
     lede: "Every SOL transfer in the network is the same twelve bytes: four that name the instruction and eight that carry the amount. Decoding one by hand is the fastest way to see that an instruction is data plus a list of account indexes and nothing else.",
     short: [
@@ -507,7 +507,7 @@ module.exports = [
     question: "How many Korean characters fit in a Solana Memo instruction?",
     shortQ: "How many Korean characters fit in a memo",
     title: "A Memo Is UTF-8 Bytes: 1,028 Fit, 342 in Korean | AutoCat",
-    desc: "The Memo program stores the bytes you give it, and those bytes count against the 1,232-byte packet. A 96-byte memo measured on chain, the exact budget, and why Korean costs three bytes a character.",
+    desc: "The Memo program stores the bytes you give it, and they count against the 1,232-byte packet. A 96-byte memo measured on chain, and why Korean costs three bytes.",
     keywords: "solana memo size limit, memo program utf8, 1232 byte transaction limit, memo korean characters, memo instruction data bytes, transaction too large memo",
     lede: "A memo on Solana is not a string field with a character limit. It is instruction data, byte for byte, and every byte competes with signatures, keys and blockhash for the same 1,232-byte packet. In Korean that budget buys a third as much text as it does in English.",
     short: [
@@ -594,8 +594,8 @@ module.exports = [
     tag: "Solana · slots",
     question: "Why is getSlot always ahead of getBlockHeight by millions?",
     shortQ: "Why getSlot runs ahead of getBlockHeight",
-    title: "getSlot vs getBlockHeight: 22 M Slots With No Block | AutoCat",
-    desc: "getSlot counts slots since genesis, getBlockHeight counts blocks. Because some slots produce no block, the two numbers differ by every skipped slot ever: 21,992,036 on 10 December 2026.",
+    title: "getSlot vs getBlockHeight: 22 M Slots With No Block",
+    desc: "getSlot counts slots since genesis, getBlockHeight counts blocks. Because some slots produce no block, the two differ by every skip: 21,992,036 in Dec 2026.",
     keywords: "getslot vs getblockheight, solana skipped slots, block height definition, slot block difference, solana 432000 slots epoch, block height millions behind slot",
     lede: "The two numbers look like the same measurement in different units, and a dashboard that plots one against the other starts to drift. They are different measurements: one counts time the network kept, the other counts blocks it made, and the gap is every slot a leader missed.",
     short: [
@@ -679,7 +679,7 @@ module.exports = [
     tag: "Solana · blocks",
     question: "Why does getBlockTime return null or -32007 for a slot?",
     shortQ: "Why getBlockTime answers null or -32007",
-    title: "getBlockTime: null for Old Slots, -32007 for Skipped | AutoCat",
+    title: "getBlockTime: null for Old Slots, -32007 for Skipped",
     desc: "A skipped slot answers -32007 and an old slot answers null, so a null check is not enough. Measured timestamps, including four slots that share one second.",
     keywords: "getblocktime null, solana -32007 slot was skipped, block time retention, blocktime seconds granularity, getblocktime error, solana block timestamp",
     lede: "The method returns a Unix timestamp in whole seconds, or it does not return. The two ways it does not return look alike in a client and mean different things: one slot never had a block, the other had one the node no longer keeps a time for.",
@@ -775,7 +775,7 @@ module.exports = [
     question: "Why is a Token-2022 account 187 bytes when the layout is 165?",
     shortQ: "Why a Token-2022 account is not 165 bytes",
     title: "Token-2022: Type Byte at 165, TLV After It | AutoCat",
-    desc: "A Token-2022 account keeps the 165-byte base layout, then adds an account-type byte at 165 and TLV extensions: a measured mint of 866 bytes and 541,407 accounts of 183 and 187 bytes.",
+    desc: "A Token-2022 account keeps the 165-byte base layout, then adds an account-type byte at 165 and TLV extensions: a 866-byte mint and 183 and 187-byte accounts.",
     keywords: "token-2022 account size, account type byte 165, tlv extension layout, token 2022 mint 866 bytes, immutable owner extension, 187 byte token account",
     lede: "The 165-byte account is the one everybody learned first, and Token-2022 keeps it: the amount is still at offset 64, the mint at 0, the owner at 32. What it adds is a byte at 165 that says what kind of account this is, followed by extensions, so the account is longer than the layout people memorize.",
     short: [
@@ -863,7 +863,7 @@ module.exports = [
     question: "How far into an epoch are we, from getEpochInfo?",
     shortQ: "Reading epoch progress from getEpochInfo",
     title: "getEpochInfo: slotIndex in 432,000, and Height | AutoCat",
-    desc: "getEpochInfo returns the epoch, the slot index inside it, the slot count, the absolute slot and the block height in one answer. How to read the six fields, with the numbers from 10 December 2026.",
+    desc: "getEpochInfo returns the epoch, the slot index inside it, the slot count, the absolute slot and the block height at once. How to read the six fields.",
     keywords: "getepochinfo fields, slotindex slotsinepoch 432000, solana epoch progress, epochs per year, absoluteSlot blockHeight, transactionCount",
     lede: "One call answers six questions that otherwise take three calls and a subtraction: which epoch it is, how far in, how long an epoch is, the slot, the block height and the transaction count since genesis. The only trap is which of them is a slot and which is a count of blocks.",
     short: [
@@ -948,8 +948,8 @@ module.exports = [
     tag: "JavaScript · objects",
     question: "Why does my object's key order change when I add a number?",
     shortQ: "Why Object.keys puts integers first",
-    title: "Object.keys Order: Integers Ascending, Then Insertion | AutoCat",
-    desc: "JavaScript sorts array-index-like keys numerically before every other key, whatever order you inserted them in, and 2^32-1 is not one of them. The measured order, and where it breaks.",
+    title: "Object.keys Order: Integers Ascending, Then Insertion",
+    desc: "JavaScript sorts array-index-like keys numerically before every other key, whatever the insertion order, and 2^32-1 is not one of them. The measured order.",
     keywords: "object.keys order, javascript property order integer keys, array index property, object key sorting numeric, json.stringify key order, 4294967295 key, insertion order javascript",
     lede: "The object was built left to right and it prints in a different order. Nothing is wrong with the object: property order is specified, and the specification gives integer-like keys a place of their own — sorted, and ahead of everything you inserted.",
     short: [
@@ -1044,7 +1044,7 @@ module.exports = [
     question: "Does Promise.all stop the other promises when one fails?",
     shortQ: "What Promise.all does when one promise fails",
     title: "Promise.all Rejects Early but Keeps Running | AutoCat",
-    desc: "Promise.all rejects with the first failure while the other promises keep running and their results are lost; allSettled waits for all of them. Measured timings, and which one a form needs.",
+    desc: "Promise.all rejects on the first failure while the other promises keep running and their results are lost; allSettled waits for all. Which one a form needs.",
     keywords: "promise.all vs allsettled, promise.all first rejection, promise.all cancel others, promise.any first success, promise.race rejection, unhandled rejection all",
     lede: "A failed Promise.all returns in 21 milliseconds and the work it started keeps going. That is not a leak, it is the specification: the array is a waiting point, not a controller. The three combinators differ only in which settlement they stop at and what they hand back.",
     short: [
@@ -1130,7 +1130,7 @@ module.exports = [
     question: "Is JSON.parse(JSON.stringify(x)) a safe deep copy?",
     shortQ: "structuredClone against a JSON round trip",
     title: "Deep Copy: structuredClone vs JSON, 12 Values | AutoCat",
-    desc: "A JSON round trip turns a Date into a string, a Map into {}, NaN into null and throws on BigInt; structuredClone keeps them and throws on functions. Twelve values, measured in Node 22.",
+    desc: "A JSON round trip turns a Date into a string, a Map into {}, NaN into null and throws on BigInt; structuredClone keeps them. Twelve values, measured in Node 22.",
     keywords: "structuredclone vs json parse stringify, deep clone javascript, json clone date string, structuredclone datacloneerror, copy map set javascript, structuredclone bigint",
     lede: "The one-line deep copy has been in every codebase since JSON existed, and it is a serializer, not a copier: it keeps what JSON can express and quietly rewrites everything else. structuredClone is the actual copier, and its failures are loud.",
     short: [
@@ -1232,7 +1232,7 @@ module.exports = [
     question: "When does a Python dict read change the dict?",
     shortQ: "When a dict read inserts a key",
     title: "Python dicts: Ordered, Except When Reading | AutoCat",
-    desc: "A defaultdict inserts on read, fromkeys shares one mutable value, and dict equality ignores order. The measured behaviour on CPython 3.12, and the three lines it silently changes.",
+    desc: "A defaultdict inserts on read, fromkeys shares one mutable value, and dict equality ignores order. Measured on CPython 3.12, with the code it silently changes.",
     keywords: "python dict insertion order, defaultdict trap, defaultdict none keyerror, dict.fromkeys shared list, dict get vs brackets, python ordered dict guarantee",
     lede: "Dictionaries keep insertion order, and that promise is why they are used as ordered maps. The same dictionary can gain a key from a read, share one list across several keys, and compare equal to a differently ordered copy — all three are by design, and all three surprise people.",
     short: [
@@ -1327,7 +1327,7 @@ module.exports = [
     question: "Where do NULLs sort, and why does it differ between databases?",
     shortQ: "Where NULLs sort, and why engines differ",
     title: "ORDER BY NULLs: First in SQLite, Last in Postgres | AutoCat",
-    desc: "SQLite, MySQL and Oracle put NULLs first on an ascending sort; PostgreSQL puts them last. Measured in SQLite 3.46.1, with NULLS FIRST/LAST and the GROUP BY rule that goes with it.",
+    desc: "SQLite, MySQL and Oracle put NULLs first on an ascending sort; PostgreSQL puts them last. Measured in SQLite 3.46.1, with NULLS FIRST/LAST and GROUP BY.",
     keywords: "sql order by nulls first last, nulls sort asc desc, postgres nulls last default, sqlite null first, group by null, order by nulls last syntax",
     lede: "NULL is not a value, so where it sorts is a decision each engine makes for itself. The same ORDER BY returns two different row orders on two databases, and a report that looks sorted in development can be wrong in production for exactly this reason.",
     short: [
@@ -1425,7 +1425,7 @@ module.exports = [
     question: "Why does LIMIT 1 return a different row after a delete?",
     shortQ: "Why LIMIT without ORDER BY picks a new row",
     title: "LIMIT Without ORDER BY Has No Order | AutoCat",
-    desc: "LIMIT without ORDER BY returns whichever rows the plan reaches first, and that plan changes with a delete, an index or a version. Measured in SQLite 3.46.1, with the two fixes.",
+    desc: "LIMIT without ORDER BY returns whichever rows the plan reaches first, and that plan changes with a delete, an index or a version. Measured in SQLite 3.46.1.",
     keywords: "sql limit without order by, nondeterministic limit, sqlite limit row order, order by before limit, limit offset unstable pagination, select first row undefined",
     lede: "The query has no ORDER BY, so the database has no reason to return rows in any particular order — and it will not, as soon as the table changes shape. The row that comes first today is the row the plan reaches first today.",
     short: [
@@ -1520,7 +1520,7 @@ module.exports = [
     question: "Why does my POST arrive as a GET after a redirect?",
     shortQ: "Why a 301 or 302 turns a POST into a GET",
     title: "301/302 vs 307/308: POST Becomes GET | AutoCat",
-    desc: "A 301, 302 or 303 answers a POST with a GET and drops the body; 307 and 308 keep the method and the bytes. Measured with curl against a local server, five status codes, one request.",
+    desc: "A 301, 302 or 303 answers a POST with a GET and drops the body; 307 and 308 keep the method and the bytes. Measured with curl, five status codes, one request.",
     keywords: "301 vs 307 post redirect, 302 changes post to get, 308 preserves method, http redirect method change, curl -L post redirect, 303 see other",
     lede: "The four redirect codes look interchangeable and are not: two of them rewrite the request, two of them replay it. A form that posts to an http address, gets redirected to https, and finds an empty body has met the first pair.",
     short: [
@@ -1598,7 +1598,7 @@ module.exports = [
     question: "Why does a response have Transfer-Encoding and no Content-Length?",
     shortQ: "Why a streamed response has no Content-Length",
     title: "Chunked vs Content-Length: 3 Bytes, Then 2 | AutoCat",
-    desc: "A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire, with the client that hangs.",
+    desc: "A response that does not know its length sends Transfer-Encoding: chunked and no Content-Length, and the body arrives as sized chunks. Measured on the wire.",
     keywords: "transfer-encoding chunked, content-length missing, chunked vs content-length, http streaming response, content-length wrong hangs, both headers bad request",
     lede: "One header says how many bytes follow; the other says the bytes come in pieces and the last piece is zero. A response may have one, may have the other, and may not have both — and the client that reads the wrong one waits forever for bytes that were never sent.",
     short: [
@@ -1683,7 +1683,7 @@ module.exports = [
     question: "I committed on a detached HEAD — where did the commit go?",
     shortQ: "Where a commit on a detached HEAD goes",
     title: "Detached HEAD: The Commit That Is Not on a Branch | AutoCat",
-    desc: "A commit made on a detached HEAD exists, moves no branch, and disappears from the working tree when you switch back. How to give it a name, and how to find it in the reflog.",
+    desc: "A commit made on a detached HEAD exists, moves no branch, and disappears from the working tree when you switch back. How to name it, and find it in the reflog.",
     keywords: "detached head commit lost, git checkout --detach commit, reflog recover commit, git switch -c rescue, head detached at, git branch pointer",
     lede: "HEAD is a pointer, and usually it points at a branch that points at a commit. Detached, it points at a commit directly — so a new commit moves HEAD and nothing else. The work is not gone; nothing is holding it.",
     short: [
@@ -1780,7 +1780,7 @@ module.exports = [
     question: "Why does set -e not stop my script when a command fails?",
     shortQ: "Why set -e does not stop the script",
     title: "set -e: The Failures It Ignores, Measured | AutoCat",
-    desc: "set -e exits on a bare failing command and not on a pipeline, a condition, a tested command or a local assignment. Eleven cases run in bash, and dash's newer pipefail measured beside them.",
+    desc: "set -e exits on a bare failing command and not on a pipeline, a condition, a tested command or a local assignment. Eleven cases in bash, plus dash's pipefail.",
     keywords: "set -e not working, bash errexit pitfalls, set -o pipefail, local assignment masks exit code, errexit subshell, shell script stop on error",
     lede: "The option is called errexit and it does less than its name suggests: it applies to commands whose status nobody is looking at. The moment a status is tested — by an if, by &&, by a pipeline, by local — set -e steps aside and the script continues.",
     short: [

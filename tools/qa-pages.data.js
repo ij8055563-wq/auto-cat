@@ -52,8 +52,8 @@ const PAGES = [
     tag: "JavaScript · JSON",
     question: "Why does JSON.parse() corrupt 18-digit IDs?",
     shortQ: "Why JSON.parse() corrupts 18-digit IDs",
-    title: "Why JSON.parse() Corrupts 18-Digit IDs (and the Fix) | AutoCat",
-    desc: "JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it. The three fixes, with real outputs.",
+    title: "Why JSON.parse() Corrupts 18-Digit IDs (and the Fix)",
+    desc: "JavaScript reads every JSON number as a 64-bit float, exact only to 2^53-1, so an 18-digit ID is rounded by JSON.parse before your code sees it.",
     keywords: "json.parse 18 digit id, javascript big integer json, 9007199254740991, snowflake id json, json bigint parse, json id loses digits",
     lede: "The number in the response is exact. The parser is not. Everything that reads an 18-digit ID as a JavaScript number — a Twitter or Discord snowflake, a BIGINT primary key, an order reference — is working with a rounded value from the moment JSON.parse returns, and the rounded value still looks valid.",
     short: [
@@ -156,7 +156,7 @@ const PAGES = [
     question: "Is decoding a JWT in the browser safe, and why is decode not verify?",
     shortQ: "JWT: why decoding is not verifying",
     title: "JWT Decode vs Verify: What Is Safe in a Browser | AutoCat",
-    desc: "Decoding a JWT only base64url-decodes two JSON objects and proves nothing. Verification recomputes the signature with the key. What that means for a browser tool, and the three attacks it stops.",
+    desc: "Decoding a JWT only base64url-decodes two JSON objects and proves nothing; verification recomputes the signature with the key. What that means in a browser.",
     keywords: "jwt decode vs verify, is jwt decoder safe, jwt signature verification, alg none attack, rs256 hs256 confusion, browser jwt decode",
     lede: "A JWT looks like proof because it is signed, but the part you can read is readable by anyone — the signature sits in the third segment, untouched, whether or not it matches. Decoding tells you what the token claims. Verifying is the separate step that decides whether the claim is genuine, and only one of the two belongs in a browser.",
     short: [
@@ -251,8 +251,8 @@ const PAGES = [
     tag: "cron · scheduling",
     question: "Why does cron run when either day-of-month or day-of-week matches?",
     shortQ: "Cron: why day-of-month OR day-of-week",
-    title: "Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed | AutoCat",
-    desc: "In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is not Friday the 13th: it is every Friday plus every 13th — 627 runs in ten years instead of 15.",
+    title: "Cron: Day-of-Month and Day-of-Week Are ORed, Not ANDed",
+    desc: "In Vixie-style cron, a line that restricts both day fields fires when either matches. 0 0 13 * 5 is every Friday plus every 13th: 627 runs in ten years, not 15.",
     keywords: "cron day of month day of week, cron or rule, crontab 13 * 5, friday the 13th cron, cron and condition, systemd OnCalendar friday 13",
     lede: "A cron line that names both a day of the month and a day of the week does not mean \"both\". It means \"either\", and the schedule you wrote as Friday the 13th fires about forty times more often than you intended. The rule is older than the surprise.",
     short: [
@@ -324,8 +324,8 @@ const PAGES = [
     tag: "Solana · authorities",
     question: "How do I verify a Solana mint authority is revoked without connecting a wallet?",
     shortQ: "Check a Solana mint authority with no wallet",
-    title: "Check a Solana Mint Authority Is Revoked — No Wallet | AutoCat",
-    desc: "One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. If mintAuthority is null nobody can mint more. What that does and does not prove.",
+    title: "Check a Solana Mint Authority Is Revoked — No Wallet",
+    desc: "One getAccountInfo call to a public RPC prints mintAuthority, freezeAuthority, supply and decimals. A null mintAuthority means no more can be minted.",
     keywords: "solana mint authority revoked, check mint authority solana, freeze authority null, getAccountInfo jsonParsed mint, verify token without wallet, token-2022 permanent delegate",
     lede: "The mint account is a small piece of public state, and reading it needs no wallet, no signature and no connection — one JSON-RPC call returns the two authorities that decide whether supply can grow and whether your balance can be frozen. The check takes a second; interpreting it honestly takes a little longer.",
     short: [
@@ -442,8 +442,8 @@ const PAGES = [
     tag: "Solana · launch forensics",
     question: "How can you tell 40 bundled wallets from real buyers on Solana?",
     shortQ: "40 bundled wallets vs real buyers",
-    title: "40 Bundled Wallets or 40 Real Buyers? Six Solana Tells | AutoCat",
-    desc: "A bundle is one buyer split across many wallets, and it shows in the funding rather than the holder count: one funder, one batch, identical sizes, same slot, empty wallets, synchronised exits.",
+    title: "40 Bundled Wallets or 40 Real Buyers? Six Solana Tells",
+    desc: "A bundle is one buyer split across many wallets, and it shows in the funding, not the holder count: one funder, one batch, same slot, synchronised exits.",
     keywords: "solana bundled wallets, detect bundle solana, wallet funding trace, same slot buys, sybil cluster solana, organic buyers vs bundle",
     lede: "Forty wallets at a launch look like demand. A bundle makes them from one address, in one batch, with the same half SOL each — and the on-chain record of that is short, public and cheap to read. The holder count is the last place to look, because a bundle is built to keep it looking healthy.",
     short: [
@@ -542,8 +542,8 @@ const PAGES = [
     tag: "Encoding · JWT",
     question: "Why do JWTs use Base64URL without padding instead of standard Base64?",
     shortQ: "Why a JWT is Base64URL, never Base64",
-    title: "Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone) | AutoCat",
-    desc: "A JWT is three Base64URL strings with the padding stripped. The two characters and the two equals signs that differ are not style: they are what keeps a token intact in a URL, a header and a log line.",
+    title: "Why JWTs Use Base64URL, Not Base64 (and Why the = Is Gone)",
+    desc: "A JWT is three Base64URL strings with the padding stripped. The two characters and two equals that differ keep a token intact in a URL and a header.",
     keywords: "base64 vs base64url, jwt padding, base64url no padding, jwt base64 decode error, atob invalid character, rfc 7515 base64url, base64 plus slash url",
     lede: "A JWT looks like Base64 with a strange alphabet, and that is close to what it is: the same 6-bit encoding, with two characters swapped and the padding cut off. Both changes exist for one reason — a token has to pass through a URL, a header and a log line without being altered — and both are the source of the \"invalid character\" errors people hit when they decode one by hand.",
     short: [
@@ -645,8 +645,8 @@ const PAGES = [
     tag: "Time · Unix epoch",
     question: "Why does Date.now() break an API that expects a 10-digit Unix timestamp?",
     shortQ: "Seconds vs milliseconds: the 13-digit bug",
-    title: "Why Date.now() Breaks a 10-Digit Unix Timestamp API | AutoCat",
-    desc: "Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field, and the one-line fix.",
+    title: "Why Date.now() Breaks a 10-Digit Unix Timestamp API",
+    desc: "Date.now() counts milliseconds, Unix time counts seconds, and JavaScript stores both as the same type. What a 13-digit value does to a 10-digit field.",
     keywords: "date.now seconds, unix timestamp milliseconds vs seconds, 10 digit timestamp, javascript timestamp bug, jwt exp milliseconds, 2038 problem javascript, date.now()/1000",
     lede: "Every timestamp bug of this kind is the same bug: a number that means one thing in milliseconds and another in seconds, sent to a field that cannot tell the difference. The value is not slightly wrong — it is off by a factor of a thousand, which puts it in the year 58910 or in January 1970. What makes it survive review is that both numbers are valid integers.",
     short: [
@@ -732,8 +732,8 @@ const PAGES = [
     tag: "Randomness · UUID",
     question: "Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?",
     shortQ: "Math.random() UUIDs vs crypto.randomUUID()",
-    title: "Math.random() vs crypto.randomUUID(): UUID Collisions | AutoCat",
-    desc: "A v4 UUID holds 122 random bits. Math.random() is not a source for them — it is predictable and seeded from little entropy. What crypto.randomUUID() uses, and when a collision is real.",
+    title: "Math.random() vs crypto.randomUUID(): UUID Collisions",
+    desc: "A v4 UUID holds 122 random bits. Math.random() is not a source for them: it is predictable and seeded from little entropy. What crypto.randomUUID() uses.",
     keywords: "math.random uuid, crypto.randomuuid, uuid v4 collision probability, uuid v4 bits, javascript uuid secure, randomuuid polyfill, uuid predictability",
     lede: "A version 4 UUID is 122 random bits in a fixed costume, and every question about it is really a question about where those bits came from. Math.random() gives you a fast generator whose state can be worked out from its output; crypto.randomUUID() asks the operating system for bytes. The strings look identical, which is the whole difficulty.",
     short: [
@@ -813,7 +813,7 @@ const PAGES = [
     question: "What happens when a Solana token keeps its freeze authority enabled?",
     shortQ: "A live freeze authority, and what it can do",
     title: "Solana Freeze Authority Left On: What It Can Do | AutoCat",
-    desc: "A live freeze authority can freeze any token account of the mint — a buyer's, or the pool's vault — while the chart keeps printing buys. What the field means, who holds it, and how to read it free.",
+    desc: "A live freeze authority can freeze any token account of the mint — a buyer's, or the pool's vault — while the chart keeps printing buys. How to read it free.",
     keywords: "solana freeze authority, freeze authority honeypot, spl token frozen account, token-2022 freeze authority, check freeze authority solana, freezeAuthority null, default account state frozen",
     lede: "On Solana a honeypot is not clever code. It is one field in the mint account, and the instruction that uses it is part of the token program every token already runs. A freeze authority that is still set can stop any account of that mint from moving its tokens, at any moment, without touching the price or the pool.",
     short: [
@@ -906,7 +906,7 @@ const PAGES = [
     question: "How does a Token-2022 transfer fee take a cut out of every swap?",
     shortQ: "The Token-2022 transfer fee, priced",
     title: "Token-2022 Transfer Fee: The Tax on Every Swap | AutoCat",
-    desc: "A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, and there is no fee wallet on the chart. How to read the config and price it.",
+    desc: "A Token-2022 mint can withhold a fee from every transfer — 3% on each leg of a round trip is 5.91% gone, with no fee wallet on the chart. How to price it.",
     keywords: "token-2022 transfer fee, solana transfer fee extension, transferFeeConfig, solana hidden fee token, token-2022 3% fee, withheld amount solana, token extensions fee",
     lede: "A transfer fee is the one Token-2022 extension that takes money from a trade without ever looking like a fee: it is charged by the token program on every transfer, on both sides of a round trip, and it is withheld inside accounts rather than paid to an address you can watch. The mint can have every authority revoked and still charge it.",
     short: [
@@ -1011,7 +1011,7 @@ const PAGES = [
     question: "Why does a JWT expire the instant it is issued?",
     shortQ: "Why a JWT expires the moment it is issued",
     title: "Why a JWT Expires at Once: exp, nbf and UTC | AutoCat",
-    desc: "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail, with the output of each.",
+    desc: "JWT exp, nbf and iat are integer seconds since 1970-01-01 UTC, and the token carries no timezone. The four unit and clock mistakes that make a valid token fail.",
     keywords: "jwt exp milliseconds, jwt nbf not active, jwt exp timezone, jsonwebtoken clockTolerance, jwt clock skew leeway, token expires immediately, numericdate seconds, jwt iat utc",
     lede: "A token signed a second ago comes back as <code>jwt expired</code> or <code>jwt not active</code>, and the signature was never the problem. Nearly always the claim is a number in the wrong unit, or the code that built it read the clock in local time — because a JWT carries no timezone to lose: <code>exp</code>, <code>nbf</code> and <code>iat</code> are NumericDate values, integer seconds since 1970-01-01T00:00:00Z, and every verifier compares them against UTC.",
     short: [
@@ -1107,7 +1107,7 @@ const PAGES = [
     question: "Why do token amounts and cents drift in JavaScript?",
     shortQ: "Why token amounts drift in JavaScript",
     title: "JSON and Token Amount Precision Loss in JavaScript | AutoCat",
-    desc: "A JavaScript number holds 15 to 17 significant digits, so an 18-decimal token amount, a cent-level fee or a u64 supply drifts once it is added or multiplied. The integer-unit fix, measured.",
+    desc: "A JavaScript number holds 15 to 17 significant digits, so an 18-decimal token amount or a u64 supply drifts once it is added or multiplied.",
     keywords: "javascript precision loss, json bigint, 0.1+0.2, token decimals, lamports number, big integer json parse, float money javascript, json-bigint storeAsString",
     lede: "The API sent the exact amount and the screen shows a different one. A JavaScript <code>Number</code> is a 64-bit float with 15 to 17 significant decimal digits, so anything longer — an 18-decimal token amount, a u64 supply, a price with cents — loses its last digits the moment it is parsed or multiplied, and the wrong value still looks plausible.",
     short: [
@@ -1207,7 +1207,7 @@ const PAGES = [
     question: "Why does a CORS preflight come back 404 or 403?",
     shortQ: "Why the OPTIONS preflight returns 404 or 403",
     title: "CORS Preflight 404 or 403: the OPTIONS Checklist | AutoCat",
-    desc: "A browser sends OPTIONS before a cross-origin JSON POST, so a route that only answers POST returns 404 to the preflight and the real request never leaves. The checklist, measured.",
+    desc: "A browser sends OPTIONS before a cross-origin JSON POST, so a route that only answers POST returns 404 to the preflight and the real request never leaves.",
     keywords: "cors preflight 404, options 403, access-control-allow-origin, preflight request failed, cors allow headers, options method 405, browser cors error, cors credentials wildcard",
     lede: "The request works in Postman and fails in the browser, with no server log line for the call you made — because the browser sent a different request first. A cross-origin <code>POST</code> with a JSON body or an <code>Authorization</code> header is preceded by an <code>OPTIONS</code> preflight, and if that preflight lands on a route that only answers <code>POST</code>, the developer sees a CORS error and the server sees a 404.",
     short: [
@@ -1306,8 +1306,8 @@ const PAGES = [
     tag: "Solana · Fees",
     question: "How is a Solana priority fee calculated, and why does a high CU limit overpay?",
     shortQ: "How a Solana priority fee is calculated",
-    title: "Solana Priority Fee and Compute Unit Limit Explained | AutoCat",
-    desc: "A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request rather than the compute you use, plus 5,000 lamports per signature.",
+    title: "Solana Priority Fee and Compute Unit Limit Explained",
+    desc: "A Solana priority fee is ceil(price x compute unit limit / 1,000,000) lamports, charged on the limit you request, plus 5,000 lamports per signature.",
     keywords: "solana priority fee, compute unit limit, setComputeUnitPrice, setComputeUnitLimit, getRecentPrioritizationFees, units consumed, overpay priority fee, solana transaction fee",
     lede: "Two numbers decide what a Solana transaction costs beyond the base fee, and only one of them describes the work done. The priority fee is charged on the compute unit limit you ask for — multiplied by a price in micro-lamports — so a transaction that sets a generous limit pays for compute it never uses, every time, whether it succeeds or fails.",
     short: [
@@ -1391,7 +1391,7 @@ const PAGES = [
     question: "Why does a signature break when %20 becomes +?",
     shortQ: "Why %20 and + break a signed URL",
     title: "encodeURIComponent vs URLSearchParams: %20 and + | AutoCat",
-    desc: "Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL or webhook fails, with the output of each encoder.",
+    desc: "Both %20 and + decode to a space in a query string, but + is a literal plus in a path and neither survives a re-encode. Why a signed URL fails, with outputs.",
     keywords: "encodeURIComponent plus, urlsearchparams space, percent20 vs plus, url encoding signature mismatch, encodeURIComponent not encoding, webhook hmac url encode, application/x-www-form-urlencoded",
     lede: "The sender signed one string and the receiver checked another, and the difference is a single character: a space became a <code>+</code>, or a <code>+</code> became a space, or a value was encoded twice. JavaScript offers two encoders with two different alphabets, and the one you pick decides which bytes reach the other side.",
     short: [
@@ -1480,7 +1480,7 @@ const PAGES = [
     question: "How should a client read a 429 Retry-After header?",
     shortQ: "Reading Retry-After: seconds or a date",
     title: "Retry-After on a 429: Integer Seconds or HTTP-Date | AutoCat",
-    desc: "A 429's Retry-After is either a delay in seconds or an HTTP-date, and Date.parse reads \"120\" as a date in the year 120. The measured parse, the clamp, and full-jitter backoff.",
+    desc: "A 429's Retry-After is a delay in seconds or an HTTP-date, and Date.parse reads \"120\" as the year 120. The measured parse, the clamp and jitter backoff.",
     keywords: "retry-after header, http 429 retry after seconds or date, retry-after http-date parse, exponential backoff jitter, 429 too many requests client, date.parse 120, retry-after missing",
     lede: "The status line says what happened; this one header says when to come back, and it has two allowed shapes with nothing in the value to tell them apart. Read it as digits and you are safe. Hand it to a date parser and a server that politely said <code>120</code> sends your client back to the second century — which is what Node does. Every number below was produced on 10 December 2026 in Node v22.14.0, including a real 429 that carried no header at all.",
     short: [
@@ -1636,7 +1636,7 @@ const PAGES = [
     question: "When a gateway returns 502 or 504, what actually failed?",
     shortQ: "502 vs 504: which side failed",
     title: "502 vs 504: Invalid Upstream Response or Timeout | AutoCat",
-    desc: "502 means the gateway got an answer it could not use; 504 means it gave up waiting. A local reproduction of both, the truncated 200 in between, and why a retry duplicated a POST.",
+    desc: "502 means the gateway got an answer it could not use; 504 means it gave up waiting. Both reproduced locally, plus a retry that duplicated a POST.",
     keywords: "502 bad gateway vs 504 gateway timeout, nginx 502 504 cause, retry 502 post duplicate, upstream timeout proxy_read_timeout, truncated response 200, 524 cloudflare",
     lede: "Both codes point behind the proxy, and the difference decides what you look at and whether you may retry. One means the upstream answered badly — a reset socket, a status line that is not there, a body shorter than its own Content-Length. The other means it never answered at all and the gateway's timer gave up. The two failures were reproduced here against one small proxy with a 300 ms upstream timeout: nine lines of code and five measurements that pull the two codes apart.",
     short: [
@@ -1729,7 +1729,7 @@ const PAGES = [
     question: "Why does Excel garble a UTF-8 CSV that has no BOM?",
     shortQ: "Why Excel garbles a UTF-8 CSV",
     title: "Excel, UTF-8 CSV and the EF BB BF BOM, Measured | AutoCat",
-    desc: "Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell of every parser that ignores them.",
+    desc: "Excel decodes an unmarked CSV with the system ANSI code page, so Korean arrives as 湲. Three bytes at the front fix it — and break the first header cell.",
     keywords: "excel csv utf-8 korean garbled, utf-8 bom excel, ef bb bf, csv 한글 깨짐, csv utf-8 sig, excel ansi code page 949, bom first header cell",
     lede: "The file is valid UTF-8 and Excel still shows a wall of hanja. Nothing is broken in the text: the mark that tells Excel which decoder to use is missing, and Excel falls back to the code page of the operating system — CP949 on Korean Windows. Adding the three bytes fixes the double-click. It also puts an invisible character into the first cell of every file, which is why the same file that reads perfectly in Excel makes a script fail on a header called <code>name</code>.",
     short: [
@@ -1840,7 +1840,7 @@ const PAGES = [
     question: "Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?",
     shortQ: "Why ^ and ~ split only at 0.0.z",
     title: "^ vs ~ on 0.x Versions: The Same Range Until 0.0.z | AutoCat",
-    desc: "Measured with npm's own semver: ^0.2.3 and ~0.2.3 compile to an identical range, and the two operators part ways only at 0.0.z — where the tilde installs 0.1.0 and the caret installs no patch at all.",
+    desc: "Measured with npm's semver: ^0.2.3 and ~0.2.3 compile to an identical range and part ways only at 0.0.z — the tilde installs 0.1.0, the caret no patch at all.",
     keywords: "semver caret vs tilde 0.x, ^0.2.3 vs ~0.2.3, ^0.0.3 range, npm version range 0.0.z, caret leftmost non-zero, npm install different version ci, semver prerelease range",
     lede: "The advice is repeated everywhere — under 1.0.0 the caret and the tilde behave differently, so pick carefully — and on most 0.x versions it is simply not true. Run both through the resolver npm itself uses and <code>^0.2.3</code> and <code>~0.2.3</code> compile to the same range, character for character. The two operators really do split, but at one narrow place: 0.0.z. Knowing which place is the difference between fixing a broken build and rewriting a range that was never the problem.",
     short: [
@@ -1959,7 +1959,7 @@ const PAGES = [
     question: "How do you batch Solana account reads without hitting 429?",
     shortQ: "Batching Solana reads without a 429",
     title: "Solana RPC 429: Batches, Rate Headers and Backoff | AutoCat",
-    desc: "The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — returned as HTTP 200 with an error body. Measured, with a batched client that paces itself.",
+    desc: "The public endpoint publishes its budget in x-ratelimit headers and caps a batch at 100 accounts — as HTTP 200 with an error body. Measured with pacing.",
     keywords: "solana rpc 429, getMultipleAccounts batch limit 100, solana public rpc rate limit, x-ratelimit-method-remaining, solana retry after backoff, json-rpc error http 200, solana getAccountInfo batch",
     lede: "A public Solana endpoint is free, shared, and honest about its budget: every response carries the counters in <code>x-ratelimit-*</code> headers, and a batch bigger than the limit comes back not as a 429 but as a perfectly ordinary <code>200</code> with an error in the body. Both facts change how a client should be written. One <code>getMultipleAccounts</code> call carrying two mints spends one method unit instead of two, and checking <code>res.ok</code> is not a check at all. Every number below was returned by a public mainnet endpoint on 10 December 2026.",
     short: [
@@ -2082,8 +2082,8 @@ const PAGES = [
     tag: "cron · scheduling",
     question: "Does */5 in the minute field mean every five minutes, or five past the hour?",
     shortQ: "Cron: */5 vs 5 in the minute field",
-    title: "Cron */5 vs 5: Every Five Minutes, or Minute Five? | AutoCat",
-    desc: "In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both lines print the same first run; the next ten tell them apart.",
+    title: "Cron */5 vs 5: Every Five Minutes, or Minute Five?",
+    desc: "In the minute field */5 expands to 0,5,10…55 and fires 288 times a day, while 5 fires once an hour at 00:05. Both print the same first run; the next ten differ.",
     keywords: "cron every 5 minutes, */5 * * * *, 5 * * * *, crontab minute field, cron step values, cron */7, cron step restarts every hour",
     lede: "The two lines differ by one character before the five, and both fire at 00:05. One keeps going five minutes later, the other waits until the next hour, and a log taken over a few minutes cannot tell them apart.",
     short: [
@@ -2285,8 +2285,8 @@ const PAGES = [
     tag: "JavaScript · JSON",
     question: "Why does JSON.stringify drop undefined keys but turn NaN into null?",
     shortQ: "JSON.stringify: undefined vs null vs NaN",
-    title: "JSON.stringify: undefined Vanishes, NaN Becomes null | AutoCat",
-    desc: "A key whose value is undefined is left out of the string while NaN, Infinity and undefined inside an array become null — and a BigInt throws. The rule, with the outputs.",
+    title: "JSON.stringify: undefined Vanishes, NaN Becomes null",
+    desc: "A key whose value is undefined is left out of the string while NaN, Infinity and undefined in an array become null — and a BigInt throws. With the outputs.",
     keywords: "json.stringify undefined, json stringify removes undefined, json.stringify nan null, json stringify infinity, json stringify bigint error, json round trip undefined",
     lede: "Serialising has to produce JSON, and JSON knows four primitives: string, number, boolean, null. A JavaScript value outside those four is either skipped or replaced, and which one happens depends on whether the engine is walking an object or an array.",
     short: [
@@ -2373,8 +2373,8 @@ const PAGES = [
     tag: "curl · HTTP",
     question: "Why does curl send a POST as soon as I add -d?",
     shortQ: "curl -d makes the request a POST",
-    title: "curl -d Makes It a POST, and -G Puts the Data in the URL | AutoCat",
-    desc: "Add -d and curl changes the method to POST, sets a form content type and sends the bytes as a body; -G keeps the data and moves it into the query string. Measured on a local server.",
+    title: "curl -d Makes It a POST, and -G Puts the Data in the URL",
+    desc: "Add -d and curl switches to POST, sets a form content type and sends a body; -G keeps the data and moves it into the query string. Measured locally.",
     keywords: "curl -d post, curl -d get, curl -G, curl -X GET -d body, curl data binary newline, curl content-type form-urlencoded, curl sends post",
     lede: "curl chooses the method from what you gave it to send. -d is a body, and a body on an HTTP request means POST unless a flag says otherwise — which is why a command that reads like a query arrives at the server as a write.",
     short: [
@@ -2470,7 +2470,7 @@ const PAGES = [
     question: "Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?",
     shortQ: "Greedy .* vs lazy .*?",
     title: "Greedy .* vs Lazy .*? in a Regex, With the Runs | AutoCat",
-    desc: "A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. The same line, both matches, and what backtracking costs.",
+    desc: "A greedy quantifier takes as much as it can and gives characters back one at a time; a lazy one takes as little as it can. Both matches, and the cost.",
     keywords: "regex greedy vs lazy, .*? lazy quantifier, regex backtracking, regex matches too much, non-greedy regex, catastrophic backtracking, redos",
     lede: "The two patterns differ by one character and can return different text from the same line. In the worst case they differ by four orders of magnitude in time.",
     short: [
@@ -2572,8 +2572,8 @@ const PAGES = [
     tag: "Solana · Fees",
     question: "Who receives the Solana priority fee, and is any of it burned any more?",
     shortQ: "Who receives the Solana priority fee",
-    title: "Who Gets the Solana Priority Fee? SIMD-0096, Explained | AutoCat",
-    desc: "SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, what the base fee still burns, and how to read your own fee.",
+    title: "Who Gets the Solana Priority Fee? SIMD-0096, Explained",
+    desc: "SIMD-0096 pays 100% of a Solana priority fee to the validator that lands the block; before it, half was burned. What changed, and what the base fee still burns.",
     keywords: "who gets solana priority fee, simd-0096, priority fee burned, reward full priority fee to validator, solana fee burn, base fee burn, validator revenue, solana transaction fee breakdown",
     lede: "Every Solana transaction that carries a priority fee hands all of it to the validator that schedules it. That was not always true: until SIMD-0096 activated, half of the priority fee was burned and half went to the leader, and a guide written before then describes a split that no longer exists.",
     short: [
@@ -2611,7 +2611,7 @@ const PAGES = [
     question: "Why do Solana Base58 addresses have no checksum, and what happens when one character is wrong?",
     shortQ: "Why Solana addresses have no checksum",
     title: "Why Solana Base58 Addresses Have No Checksum | AutoCat",
-    desc: "Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes perfectly into a different account. Where the typo shows up and how to catch it first.",
+    desc: "Solana writes a 32-byte key as plain Base58 with no check digits, so a mistyped address decodes into a different account. How to catch the typo first.",
     keywords: "solana base58 checksum, base58 no checksum, mistyped solana address, invalid solana address, base58check, solana address validation, address poisoning, base58 alphabet",
     lede: "An address on Solana is a 32-byte public key written in Base58 — no version byte, no padding, no check digits. That is a choice of alphabet over error detection, and it moves the job of catching a typo from the decoder to you.",
     short: [
@@ -2650,7 +2650,7 @@ const PAGES = [
     question: "Why is a Solana token account's rent 754,475 lamports today when guides say 2,039,280?",
     shortQ: "Why token account rent is now 754,475 lamports",
     title: "Solana Token Account Rent Is 754,475 Lamports Now | AutoCat",
-    desc: "SIMD-0437 step 3 took the rate to 2,575 lamports per byte on 9 December 2026, so a 165-byte token account now needs 754,475 lamports — and the documentation still prints 5,080. Why.",
+    desc: "SIMD-0437 step 3 took the rate to 2,575 lamports per byte on 9 December 2026, so a 165-byte token account needs 754,475 lamports. The docs still print 5,080.",
     keywords: "solana rent 754475, lamports per byte, simd-0437, token account rent, rent exempt minimum, 5080 lamports, 2575 lamports, getMinimumBalanceForRentExemption",
     lede: "The minimum balance of a Solana account is a multiplication, and one of its two factors moved on 9 December 2026. Every number written before that date is now the answer to a different question.",
     short: [
@@ -2691,8 +2691,8 @@ const PAGES = [
     tag: "Solana · Wallet safety",
     question: "How does one SetAuthority signature empty a Solana wallet?",
     shortQ: "How a SetAuthority signature drains a wallet",
-    title: "How One SetAuthority Signature Drains a Solana Wallet | AutoCat",
-    desc: "A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, what the wallet shows, and the check before signing.",
+    title: "How One SetAuthority Signature Drains a Solana Wallet",
+    desc: "A SetAuthority instruction rewrites who controls a token account with one signature, and a revoke cannot undo it. The four authority types, and the check first.",
     keywords: "solana setauthority drainer, set authority scam, solana wallet drained one signature, authority type accountowner, token account owner changed, solana drainer signatures, revoke setauthority",
     lede: "Most drained Solana wallets were never asked for a seed phrase. They were asked for one signature on a transaction that looked like a mint or a claim and contained an instruction that reassigned control of a token account. This page is about that instruction.",
     short: [
@@ -2731,8 +2731,8 @@ const PAGES = [
     tag: "Solana · MCP",
     question: "How do I run a Solana MCP server with one Deno URL and no install?",
     shortQ: "Run a Solana MCP server with one Deno URL",
-    title: "Run a Solana MCP Server With One Deno URL, No Install | AutoCat",
-    desc: "Deno 2 runs the autocat-mcp server straight from one https URL: no clone, no npm install, no lockfile. The exact command, the client block, and the four hosts it is allowed to read.",
+    title: "Run a Solana MCP Server With One Deno URL, No Install",
+    desc: "Deno 2 runs the autocat-mcp server from one https URL: no clone, no npm install, no lockfile. The command, the client block, and the four hosts it may read.",
     keywords: "solana mcp server deno, deno run https url, mcp server without npm install, claude desktop solana mcp, cursor mcp json, stdio mcp server, autocat-mcp, mcp allow-net",
     lede: "An MCP server is a program a client launches over stdio, so it has to live somewhere the client can reach. With Deno 2 that somewhere can be an https URL: one command fetches the server and its modules, and there is no package to install and no path to edit.",
     short: [

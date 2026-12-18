@@ -19,8 +19,8 @@ module.exports = [
     tag: "Solana · Anchor",
     question: "How does an Anchor program know which instruction was called?",
     shortQ: "The eight bytes that name an Anchor instruction",
-    title: "Anchor's 8-Byte Instruction Discriminator, Verified | AutoCat",
-    desc: "The first eight bytes of Anchor instruction data are sha256(\"global:name\") cut to eight. In one block, three of five distinct prefixes matched a public name exactly.",
+    title: "Anchor's 8-Byte Instruction Discriminator, Verified",
+    desc: "The first eight bytes of Anchor instruction data are sha256(\"global:name\") cut to eight. In one block, three of five prefixes matched a public name.",
     keywords: "anchor instruction discriminator, 8 byte discriminator sha256 global, anchor program instruction data, anchor instruction fallback not found 101, anchor account discriminator, decode anchor instruction",
     lede: "An Anchor program receives an instruction as bytes and has to decide, in the first few of them, which of its functions was meant. It does that with a hash: the first eight bytes of <code>sha256(\"global:\" + name)</code>. Not a table, not an ordinal — which is why the prefix changes when you rename a function, and why a decoder cannot guess it from the payload.",
     short: [
@@ -116,7 +116,7 @@ module.exports = [
     question: "Why does getLeaderSchedule return 432,000 slot entries?",
     shortQ: "Why the leader schedule is 432,000 entries long",
     title: "getLeaderSchedule: 627 Validators, 432,000 Slots | AutoCat",
-    desc: "The schedule is one entry per slot in the epoch, not one per validator: 627 identities shared 432,000 slots, each in runs of four, and the argument is an epoch number.",
+    desc: "The schedule is one entry per slot in the epoch, not one per validator: 627 identities shared 432,000 slots, each in runs of four. The argument is an epoch.",
     keywords: "getleaderschedule 432000, solana leader schedule slots per epoch, leader schedule identity, getleaderschedule invalid params current, four consecutive slots leader, solana epoch 432000 slots",
     lede: "The method answers with an object whose keys are validator identities and whose values are slot indices — and the total of those arrays is 432,000, the number of slots in an epoch. It is a timetable, not a ranking: to find who led a slot you scan the arrays, and to find what a validator earned you count four-slot runs.",
     short: [
@@ -216,8 +216,8 @@ module.exports = [
     tag: "Solana · Fees",
     question: "Why does getRecentPrioritizationFees return mostly zero?",
     shortQ: "Why the fee sample is mostly zero, and what to do with it",
-    title: "getRecentPrioritizationFees: 129 of 150 Slots at Zero | AutoCat",
-    desc: "A 150-slot sample read 0 in 129 slots, 131,414 micro-lamports at the 90th percentile and 2,791,912 at the top — and the same call returned 150 zeros minutes later.",
+    title: "getRecentPrioritizationFees: 129 of 150 Slots at Zero",
+    desc: "A 150-slot sample read 0 in 129 slots, 131,414 micro-lamports at the 90th percentile and 2,791,912 at the top — and 150 zeros minutes later.",
     keywords: "getrecentprioritizationfees zero, solana priority fee sample, micro lamports per compute unit, recent prioritization fees percentile, solana fee estimate, prioritization fee median 0",
     lede: "The method answers with 150 slots and one number each, in micro-lamports per compute unit. Two thirds of those numbers are often zero, which makes the median useless and the 90th percentile useful: the distribution is not a price, it is a record of what cleared. The sample below also moved to all zeros within minutes, which is the other thing to know before you build a bid on it.",
     short: [
@@ -312,7 +312,7 @@ module.exports = [
     question: "What is a version 1 Solana transaction?",
     shortQ: "Version 1: the fee moved into the message",
     title: "Version 1 Transactions: 251 of 523 in One Block | AutoCat",
-    desc: "Half the transactions in a December 2026 block were version 1: no ComputeBudget instruction, a transactionConfig in the message, and a priorityFee in lamports rather than per unit.",
+    desc: "Half the transactions in a December 2026 block were version 1: no ComputeBudget instruction, a transactionConfig in the message, a flat priorityFee in lamports.",
     keywords: "solana version 1 transaction, transaction version 1 not supported 32015, maxSupportedTransactionVersion 1, transactionConfig priorityFee, compute unit limit in message, solana v1 transaction format",
     lede: "A block read on 10 December 2026 refused to load until the request said it could handle version 1 — and then half its transactions turned out to be version 1. The format is not a small revision: the fee instruction is gone, replaced by four fields inside the message, and a client that only knows version 0 sees the whole block as unsupported rather than as partially new.",
     short: [

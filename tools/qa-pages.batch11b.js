@@ -16,8 +16,8 @@ module.exports = [
     tag: "SQLite · WAL",
     question: "Why does PRAGMA wal_checkpoint(TRUNCATE) return busy=1 and leave the WAL huge?",
     shortQ: "An open read transaction blocks the checkpoint, not the writer",
-    title: "SQLite WAL Checkpoint Stuck at busy=1 Because a Reader Is Open | AutoCat",
-    desc: "A reader holding a read transaction pins the WAL's oldest frame, so a FULL, RESTART or TRUNCATE checkpoint returns busy=1 and copies nothing. Measured: 8.3 MB stayed until the reader committed.",
+    title: "SQLite WAL Checkpoint Stuck at busy=1 | AutoCat",
+    desc: "A reader holding a read transaction pins the WAL's oldest frame, so a FULL, RESTART or TRUNCATE checkpoint returns busy=1 and copies nothing. 8.3 MB stayed.",
     keywords: "sqlite wal checkpoint busy, wal_checkpoint truncate, sqlite wal file huge, checkpoint starved by reader, wal_autocheckpoint, sqlite3 wal 8mb, pragma wal_checkpoint returns 1",
     lede: "The WAL grows because readers keep it alive, and the checkpoint that would shrink it cannot run while one is open. <code>PRAGMA wal_checkpoint(TRUNCATE)</code> answers with three numbers — <i>busy</i>, <i>log</i> and <i>checkpointed</i> — and in a database with a reader inside a transaction, the first number is <b>1</b>: the checkpoint gave up, the file kept every frame, and nothing in the return value says which connection was in the way.",
     short: [
@@ -319,8 +319,8 @@ module.exports = [
     tag: "Python · JSON",
     question: "Why does json.dumps turn Korean into \\uc548 escapes, and should I stop it?",
     shortQ: "ensure_ascii defaults to True, so every non-ASCII character is escaped",
-    title: "json.dumps ensure_ascii: Why Korean Becomes \\uc548 Escapes | AutoCat",
-    desc: "json.dumps escapes every non-ASCII character unless ensure_ascii=False, so 안녕하세요 becomes 32 bytes of \\uXXXX where 17 bytes of UTF-8 would do. Both are valid JSON; here is when each is right.",
+    title: "json.dumps ensure_ascii: Why Korean Becomes \\u Escapes",
+    desc: "json.dumps escapes every non-ASCII character unless ensure_ascii=False, so 안녕하세요 becomes 32 bytes where 17 bytes of UTF-8 would do. When each is right.",
     keywords: "json.dumps ensure_ascii, python json korean escape, ensure_ascii false, json dumps unicode escape, python json 한글, json dump utf-8, json.dumps bytes bigger",
     lede: "The escapes are not corruption and not an encoding error: <code>ensure_ascii</code> defaults to <code>True</code>, so <code>json.dumps</code> writes every character outside ASCII as a <code>\\uXXXX</code> sequence. The output is valid JSON that decodes to exactly the string you put in — it is simply larger, unreadable to a human, and invisible to <code>grep</code>. Turning it off is one keyword, and it moves the responsibility for the bytes to whatever writes the file.",
     short: [
@@ -470,8 +470,8 @@ module.exports = [
     tag: "Linux · file system",
     question: "Is the target of ln -s ../a b/c resolved from my shell's directory or from b?",
     shortQ: "From the directory the link is in, never the one you typed it in",
-    title: "ln -s ../a: The Target Is Read From the Link's Own Directory | AutoCat",
-    desc: "A relative symlink target is stored as text and resolved against the link's own directory, so the same ../a means two different files depending on where the link sits. Measured, with ELOOP and -sr.",
+    title: "ln -s ../a: The Target Is Read From the Link's Own Directory",
+    desc: "A relative symlink target is stored as text and resolved against the link's own directory, so the same ../a means two files. Measured, with ELOOP and -sr.",
     keywords: "ln -s relative path, symlink relative target, ln -s resolves from where, symlink wrong directory, ln -sr, readlink -f, dangling symlink, symbolic link too many levels",
     lede: "<code>ln -s</code> does not store a resolved path. It stores the target string exactly as typed, and the file system resolves that string when something walks through the link — against the directory the link lives in, not against the directory the command ran in. That is why the same <code>../a</code> points at two different files in two different directories, and why a link that looked right when it was created can be dangling a moment later.",
     short: [
@@ -621,8 +621,8 @@ module.exports = [
     tag: "SQL · grouping",
     question: "Why can't COUNT(*) go in WHERE, and what does HAVING do instead?",
     shortQ: "WHERE filters rows before the grouping; HAVING filters the groups after",
-    title: "SQL HAVING vs WHERE: The Grouping Already Happened by Then | AutoCat",
-    desc: "WHERE runs before GROUP BY, so it can only see single rows; HAVING runs after the aggregates are computed, so it can filter on COUNT or SUM. Measured in SQLite, with the errors each order produces.",
+    title: "SQL HAVING vs WHERE: The Grouping Already Happened by Then",
+    desc: "WHERE runs before GROUP BY, so it can only see single rows; HAVING runs after the aggregates are computed, so it can filter on COUNT or SUM. Measured in SQLite.",
     keywords: "having vs where, count in where clause, sql having count, group by having, misuse of aggregate, sqlite having alias, where before group by, sql aggregate filter",
     lede: "The two clauses look similar and run at different stages. <code>WHERE</code> removes rows before anything is grouped, so it sees one row at a time — <code>COUNT(*)</code> is not computed yet and naming it is an error. <code>HAVING</code> runs after <code>GROUP BY</code> and the aggregate functions, so it sees one row per group and is the only place a condition on <code>COUNT</code>, <code>SUM</code> or <code>AVG</code> can live. Choosing the wrong one gives an error in one direction and a silently wrong number in the other.",
     short: [

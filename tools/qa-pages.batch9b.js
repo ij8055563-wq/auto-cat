@@ -18,7 +18,7 @@ module.exports = [
     question: "Does git revert delete a commit?",
     shortQ: "revert adds a commit; reset moves the branch",
     title: "git revert vs reset --soft: One Adds, One Moves | AutoCat",
-    desc: "revert of HEAD left all three commits and added a fourth that undid the change; reset --soft HEAD~1 moved the branch back and kept the same tree staged in the index.",
+    desc: "revert of HEAD left all three commits and added a fourth that undid the change; reset --soft HEAD~1 moved the branch back and kept the tree staged in the index.",
     keywords: "git revert vs reset soft, revert adds a commit, reset soft keeps changes staged, undo last commit, git reflog recovery, revert a pushed commit, git revert merge",
     lede: "Both commands undo the last change and they are not alternatives: one adds a commit that reverses another, the other moves the branch so the commit is no longer on it. The file ends up identical in both cases, which is why the difference is invisible until someone else has the branch, or until you look at the log.",
     short: [
@@ -260,7 +260,7 @@ module.exports = [
     question: "Why does my 0 ms timer fire after 25 ms?",
     shortQ: "Microtasks run before the timer, all of them",
     title: "Why a 0 ms Timer Fires 25 ms Late: Microtasks | AutoCat",
-    desc: "One million chained microtasks delayed a timer scheduled before them by 25-30 ms, and the chain itself took 42-44 ms. The order is sync, nextTick, microtasks, then timers.",
+    desc: "One million chained microtasks delayed a timer scheduled before them by 25-30 ms, and the chain took 42-44 ms. Order: sync, nextTick, microtasks, timers.",
     keywords: "node event loop order, nextTick vs promise, setTimeout 0 delayed, microtask starvation, queueMicrotask order, setImmediate vs setTimeout, event loop phases",
     lede: "A timer is not a promise that fires after zero milliseconds; it is a phase in a loop, and the loop cannot reach that phase until the microtask queue is empty. A chain of promises that keeps queueing more promises is one long microtask, so the timer that was due first runs last — and the delay is proportional to the chain, not to the timer.",
     short: [
@@ -371,7 +371,7 @@ module.exports = [
     tag: "Regex · performance",
     question: "Why does this regex take 840 ms on 28 characters?",
     shortQ: "Nested quantifiers backtrack exponentially",
-    title: "Catastrophic Backtracking: 0.2 ms to 840 ms in 12 Chars | AutoCat",
+    title: "Catastrophic Backtracking: 0.2 ms to 840 ms in 12 Chars",
     desc: "^(a+)+$ took 0.2 ms on 16 characters and 839.9 ms on 28, quadrupling every two characters. The nested quantifier tries every way to split the run.",
     keywords: "catastrophic backtracking, regex exponential time, nested quantifier redos, (a+)+ slow, regex denial of service, atomic group javascript, possessive quantifier",
     lede: "The pattern is four tokens long and it does not do what it looks like. <code>^(a+)+$</code> matches a run of a's, and for an input that fails at the last character it tries every way of splitting that run into groups — a number of ways that doubles with every two characters. Twelve extra characters turned 0.2 ms into 840 ms.",

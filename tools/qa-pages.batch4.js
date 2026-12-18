@@ -22,7 +22,7 @@ const PAGES = [
     question: "Why does a token with alg:none pass verification?",
     shortQ: "Why alg:none passes a naive verifier",
     title: "Why an alg:none JWT Passes a Naive Verifier | AutoCat",
-    desc: "A verifier that reads the header first accepted alg:none, and accepted an HS256 token signed with the RS256 public key. Both are three lines of node, and both are closed by pinning the algorithm.",
+    desc: "A verifier that reads the header first accepted alg:none and an HS256 token signed with the RS256 public key. Both are three lines of node to close.",
     keywords: "jwt alg none, algorithm confusion jwt, jwt verification bypass, hs256 public key attack, jwt signature none, jwt library vuln",
     lede: "A JWT's header tells the verifier which algorithm to use, and a verifier that trusts that field is asking the attacker which lock to pick. Two forgeries were built here with nothing but node:crypto, and both were accepted by a verifier that reads the header before it decides how to check anything.",
     short: [
@@ -263,8 +263,8 @@ const PAGES = [
     tag: "Data · CSV",
     question: "Why does one comma or quote break a CSV import?",
     shortQ: "Why a comma or quote breaks a CSV import",
-    title: "CSV Quoting: Why One Comma or Quote Breaks the Import | AutoCat",
-    desc: "RFC 4180 wraps a field containing a comma, a quote or a line break in quotes and doubles the quote inside. Python wrote 5 records in 135 bytes; a naive split saw 5 fields in a 4-field row.",
+    title: "CSV Quoting: One Comma or Quote Breaks the Import | AutoCat",
+    desc: "RFC 4180 wraps a field containing a comma, a quote or a line break in quotes and doubles the quote. Python wrote 5 records; a naive split saw 5 fields.",
     keywords: "csv quoting, rfc 4180, csv comma in field, double quote csv, csv line break field, csv import wrong columns, csv formula injection",
     lede: "A CSV file is not a table of comma-separated values. It is a text format whose rules exist so a value can contain a comma, a quote or a line break, and every reader that splits on commas is one address or one product name away from shifting every column after it.",
     short: [

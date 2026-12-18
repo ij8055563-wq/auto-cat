@@ -31,7 +31,7 @@ module.exports = [
     question: "What do the four ComputeBudget instruction tags mean?",
     shortQ: "Four ComputeBudget tags, and the bytes behind them",
     title: "Four ComputeBudget Instructions: Tags 1, 2, 3, 4 | AutoCat",
-    desc: "A ComputeBudget instruction is one tag byte plus a u32 or a u64: 2 sets the CU limit, 3 the price per CU, 4 the loaded-data limit, 1 the heap frame. Counted in one block.",
+    desc: "A ComputeBudget instruction is one tag byte plus a u32 or u64: 2 sets the CU limit, 3 the price per CU, 4 the loaded-data limit, 1 the heap frame.",
     keywords: "computebudget instruction tags, setcomputeunitlimit tag 2, setcomputeunitprice tag 3 u64, requestheapframe tag 1, setloadedaccountsdatasizelimit tag 4, solana priority fee micro lamports, computebudget program instruction data",
     lede: "Every priority fee, every compute limit and every heap frame reaches the runtime as one instruction to <code>ComputeBudget111111111111111111111111111111</code>, and the whole instruction is a tag byte followed by four or eight bytes. Once you can read the tag, the fee you were charged stops being a mystery: the block below carries 569 of these instructions between them, and they sort into exactly four kinds.",
     short: [
@@ -151,7 +151,7 @@ module.exports = [
     question: "Why is every Solana fee a multiple of 5,000 lamports?",
     shortQ: "The 5,000 lamports nobody sets and everybody pays",
     title: "The Base Fee: 5,000 Lamports per Signature | AutoCat",
-    desc: "Every transaction pays 5,000 lamports for each signature it carries, before any priority fee. In one block: 122 transactions paid exactly 5,000 and a two-signer paid exactly 10,000.",
+    desc: "Every transaction pays 5,000 lamports per signature before any priority fee. In one block: 122 transactions paid exactly 5,000 and a two-signer paid 10,000.",
     keywords: "solana base fee 5000 lamports, lamports per signature, transaction fee formula, priority fee plus base fee, solana fee 5000, multi signature fee 10000, solana fee calculation",
     lede: "A fee is two numbers added together, and only one of them is yours to choose. The base fee is 5,000 lamports times the number of signatures, charged whether the transaction succeeds or fails and whether it uses one compute unit or a million. The priority fee is the part you bid. In block 479,706,568 that split is visible in every one of 523 transactions.",
     short: [
@@ -252,7 +252,7 @@ module.exports = [
     question: "What do the three header bytes of a Solana message mean?",
     shortQ: "The three header bytes and the order they impose",
     title: "Three Header Bytes Decide Who Signs and Who Pays | AutoCat",
-    desc: "A message header is three counts: required signatures, read-only signers, read-only non-signers. They are not decoration — they divide the account list, and the fee is charged on the first.",
+    desc: "A message header is three counts: required signatures, read-only signers, read-only non-signers. They divide the account list, and the fee falls on the first.",
     keywords: "solana message header, numRequiredSignatures numReadonlySignedAccounts numReadonlyUnsignedAccounts, account order message, solana transaction layout, readonly signer, message header bytes",
     lede: "Before a single instruction, a Solana message opens with three numbers, and everything after them is read against them. They are small enough to look like metadata, but they decide which accounts sign, which can be written, and how many times 5,000 lamports the fee is. A decoder that skips them reads a wallet's balance out of the wrong slot.",
     short: [
@@ -351,8 +351,8 @@ module.exports = [
     tag: "Solana · account layout",
     question: "Where does a token account keep its owner and its balance?",
     shortQ: "The 165 bytes of a token account, field by field",
-    title: "A Token Account in 165 Bytes: Owner at 32, Amount at 64 | AutoCat",
-    desc: "An SPL token account is 165 bytes: mint at 0, owner at 32, amount as a u64 at 64, a COption delegate at 72, state at 108, and three more fields to 165. Read from three real accounts.",
+    title: "A Token Account in 165 Bytes: Owner at 32, Amount at 64",
+    desc: "An SPL token account is 165 bytes: mint at 0, owner at 32, amount as a u64 at 64, a COption delegate at 72, state at 108. Read from three real accounts.",
     keywords: "spl token account layout, token account 165 bytes, owner offset 32, amount offset 64, token account delegate coption, close authority offset 129, rentepoch u64 max, getaccountinfo token account",
     lede: "A token account is not a record with a schema; it is 165 bytes read at fixed offsets. The two that matter most sit at 32 and 64: the owner, which is the wallet allowed to move the tokens, and the amount, which is an integer in the mint's smallest unit. Three accounts read on 10 December 2026 show the whole layout, including the fields that are empty in almost every account you will meet.",
     short: [
@@ -454,8 +454,8 @@ module.exports = [
     tag: "Solana · tokens",
     question: "Why does TransferChecked take four accounts and Transfer three?",
     shortQ: "Transfer takes three accounts, TransferChecked four",
-    title: "Transfer vs TransferChecked: Three Accounts or Four | AutoCat",
-    desc: "Transfer names the source, the destination and the owner; TransferChecked inserts the mint between them and repeats the decimals in the data. The extra account is the check.",
+    title: "Transfer vs TransferChecked: Three Accounts or Four",
+    desc: "Transfer names source, destination and owner; TransferChecked inserts the mint between them and repeats the decimals. The extra account is the check.",
     keywords: "spl token transfer vs transferchecked, transferchecked accounts mint, transfer instruction 3 accounts, token decimals check, spl token tag 3 tag 12, transferchecked 10 bytes",
     lede: "Both instructions move tokens from one account to another and both are owned by the token program. The difference is one account and one byte, and it is the difference between a transfer that cannot verify what it is moving and one that can. The block read for this page contains 48 Transfers and 5 TransferCheckeds, which is roughly the ratio you see when wallets build instructions by hand.",
     short: [

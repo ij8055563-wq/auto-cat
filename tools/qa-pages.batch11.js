@@ -37,8 +37,8 @@ module.exports = [
     tag: "JavaScript · security",
     question: "Does JSON.parse() keep a __proto__ key, or does it pollute the prototype?",
     shortQ: "A __proto__ key: data in JSON.parse, pollution in the copy",
-    title: "JSON.parse Keeps __proto__ as Data; Object.assign Pollutes | AutoCat",
-    desc: "JSON.parse defines __proto__ as an own property, so nothing is polluted. Object.assign runs the setter on the target, and a recursive merge writes Object.prototype. Measured on Node 22.",
+    title: "JSON.parse Keeps __proto__ as Data; Object.assign Pollutes",
+    desc: "JSON.parse defines __proto__ as an own property, so nothing is polluted; Object.assign runs the setter, and a recursive merge writes Object.prototype. Measured.",
     keywords: "json.parse prototype pollution, __proto__ json, object.assign prototype pollution, javascript merge pollution, disable-proto, hasownproperty __proto__, json parse security",
     lede: "The line that worries people is <code>JSON.parse('{\"__proto__\": {\"admin\": true}}')</code>, and by itself it does nothing: the parser uses define semantics, so the key lands as an own property of the returned object and <code>Object.prototype</code> is untouched. The pollution happens one step later, in whatever copies the parsed object into something else — <code>Object.assign</code>, a bracket assignment, or the recursive merge that every config loader has.",
     short: [
@@ -209,8 +209,8 @@ module.exports = [
     tag: "Node · memory",
     question: "What is the difference between Buffer.alloc and Buffer.allocUnsafe?",
     shortQ: "alloc zero-fills; allocUnsafe slices a shared 8 KB pool",
-    title: "Buffer.alloc vs allocUnsafe: Zeroed Memory or an 8 KB Slice | AutoCat",
-    desc: "Buffer.alloc returns a zero-filled ArrayBuffer of exactly that size. Buffer.allocUnsafe returns a slice of a shared 8,192-byte pool that is not zeroed — 3,198 of 10,000 slices held old bytes.",
+    title: "Buffer.alloc vs allocUnsafe: Zeroed Memory or an 8 KB Slice",
+    desc: "Buffer.alloc returns a zero-filled ArrayBuffer; allocUnsafe returns a slice of a shared 8,192-byte pool that is not zeroed. 3,198 of 10,000 held old bytes.",
     keywords: "buffer.allocunsafe, buffer.alloc difference, node buffer poolsize, buffer zero fill, buffer memory leak, buffer.allocunsafeslow, new buffer deprecated, node buffer security",
     lede: "Both calls return a Buffer of the length you asked for, and only one of them promises anything about the bytes. <code>Buffer.alloc(n)</code> allocates its own backing store and writes a zero over every byte; <code>Buffer.allocUnsafe(n)</code> cuts a slice out of a shared 8,192-byte slab and hands it back as it is. The name is not a suggestion: the slab is the same memory other buffers are using, so a slice can contain what was there before.",
     short: [
@@ -508,8 +508,8 @@ module.exports = [
     tag: "bash · pipelines",
     question: "Why is a variable set inside 'cmd | while read' empty afterwards?",
     shortQ: "The loop on the right of a pipe runs in its own subshell",
-    title: "Bash: A Variable Set Inside a Pipeline Is Empty Afterwards | AutoCat",
-    desc: "Every element of a pipeline runs in its own subshell, so a counter or an array set in the while loop is gone when the pipeline ends. Four measured ways to keep it, including lastpipe.",
+    title: "Bash: A Variable Set Inside a Pipeline Is Empty Afterwards",
+    desc: "Every element of a pipeline runs in its own subshell, so a counter set in the while loop is gone at the end. Four measured ways to keep it, with lastpipe.",
     keywords: "bash pipe while read variable empty, subshell variable lost, lastpipe shopt, process substitution while read, bash counter in pipe, bash read loop, while read no trailing newline",
     lede: "The loop runs, the lines are read, the counter goes up — and after the pipeline the variable is empty. Nothing failed: each command in a pipeline runs in a subshell, so the loop's <code>n</code> is a copy of the shell's <code>n</code> made for that subshell, and it is thrown away with the subshell. The pipe's exit status is the last command's, which is why the script looks like it worked.",
     short: [

@@ -17,7 +17,7 @@ const PAGES = [
     question: "Do I need a Jito tip, a priority fee, or both?",
     shortQ: "Jito tip and priority fee, compared",
     title: "Jito Tip vs Priority Fee: Which One, and When | AutoCat",
-    desc: "A tip is a transfer inside the transaction; a priority fee is part of the fee. Jito enforces a 1,000-lamport minimum, runs its auction in 50 ms ticks, and the eight tip accounts are readable.",
+    desc: "A tip is a transfer inside the transaction; a priority fee is part of the fee. Jito enforces a 1,000-lamport minimum, auctions in 50 ms ticks, 8 tip accounts.",
     keywords: "jito tip vs priority fee, jito bundle tip, solana priority fee, jito tip accounts, minimum tip 1000 lamports, jito bundle not landed",
     lede: "Both payments make a transaction more likely to land, and they go to different places by different routes. A priority fee is part of the transaction's fee and the leader collects it; a Jito tip is a SOL transfer inside the transaction, addressed to one of eight accounts, and it is what the block engine's auction measures.",
     short: [
@@ -103,7 +103,7 @@ const PAGES = [
     question: "Why does a simulation pass when the same transaction fails on-chain?",
     shortQ: "Why a simulation disagrees with the chain",
     title: "Why simulateTransaction Disagrees With the Chain | AutoCat",
-    desc: "A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state, which is why it can be right and wrong.",
+    desc: "A landed transaction replayed a minute later simulated to Custom 6024 with 16,464 CU where it had used 60,863. A simulation runs against today's state.",
     keywords: "simulateTransaction, transaction simulation failed, custom program error 6024, solana simulate vs send, unitsConsumed, sigVerify false",
     lede: "simulateTransaction runs your instructions against the accounts as they are at that moment and reports what would happen if they ran now. It is the most useful check a client has, and it is not a promise: the state it read is already a block old, and the transaction you send will execute against a later one.",
     short: [
@@ -180,8 +180,8 @@ const PAGES = [
     tag: "Solana · RPC",
     question: "Why does getProgramAccounts return half a gigabyte?",
     shortQ: "Why getProgramAccounts is so large, and the fix",
-    title: "Why getProgramAccounts Blows Up, and What dataSlice Does | AutoCat",
-    desc: "One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint then answered 413 for every retry. dataSlice, memcmp and dataSize are what keep the reply small enough to use.",
+    title: "Why getProgramAccounts Blows Up, and What dataSlice Does",
+    desc: "One scan of a popular mint exceeded Node's 512 MB string limit and the endpoint answered 413 for every retry. dataSlice, memcmp and dataSize keep it usable.",
     keywords: "getProgramAccounts, gpa solana, dataSlice memcmp, solana 413 data allowance, getProgramAccounts timeout, getTokenAccountsByOwner, account scan",
     lede: "getProgramAccounts is the one Solana call that can answer with every account a program owns, and the answer is measured in hundreds of megabytes long before it is measured in rows. The filters exist to shrink that answer before it leaves the node: dataSize picks a shape, memcmp picks a value, and dataSlice throws away the bytes you were never going to read.",
     short: [

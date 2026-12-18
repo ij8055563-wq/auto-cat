@@ -45,7 +45,7 @@ const PAGES = [
     question: "Why does a v0 transaction need an address lookup table to fit?",
     shortQ: "Why a v0 transaction needs an address lookup table",
     title: "Why a v0 Transaction Needs an Address Lookup Table | AutoCat",
-    desc: "A Solana message writes 32 bytes per account. An address lookup table turns each one into a one-byte index, which is how a 23-account swap stays under 1,232 bytes — measured on a real transaction.",
+    desc: "A Solana message writes 32 bytes per account. A lookup table turns each into a one-byte index, so a 23-account swap fits 1,232 bytes — measured on chain.",
     keywords: "solana versioned transaction v0, address lookup table, alt solana, transaction too large 1232, maxSupportedTransactionVersion, solana transaction size, v0 message",
     lede: "A single Solana transaction cannot exceed 1,232 bytes on the wire, and every account it touches costs 32 bytes of message. A swap on a modern router touches twenty or thirty accounts, which does not fit — so the v0 format lets the message write one-byte indices into an on-chain address lookup table instead of the keys themselves.",
     short: [
@@ -146,8 +146,8 @@ const PAGES = [
     tag: "Solana · transactions",
     question: "Why does a transaction fail with BlockhashNotFound after a minute?",
     shortQ: "Why a blockhash expires after about a minute",
-    title: "Why BlockhashNotFound Hits After 150 Blocks (60 Seconds) | AutoCat",
-    desc: "\"BlockhashNotFound\" means the blockhash you signed is older than 150 blocks. Measured: lastValidBlockHeight sat exactly 150 above the block height, twice in a row. Here is the retry loop.",
+    title: "Why BlockhashNotFound Hits After 150 Blocks (60 Seconds)",
+    desc: "\"BlockhashNotFound\" means the signed blockhash is older than 150 blocks. Measured: lastValidBlockHeight sat exactly 150 above the block height. The retry loop.",
     keywords: "blockhash not found, solana blockhash expired, lastValidBlockHeight, 150 blocks, transaction expired solana, solana retry loop, blockhashnotfound",
     lede: "A Solana transaction carries a recent blockhash, and that hash stops being accepted after 150 blocks. If your retry loop keeps re-sending the same signed bytes, the failure you eventually see is not \"too late\" — it is BlockhashNotFound, and no amount of retrying the same bytes will clear it.",
     short: [
@@ -237,8 +237,8 @@ const PAGES = [
     tag: "Solana · RPC",
     question: "What is the difference between processed, confirmed and finalized?",
     shortQ: "Processed, confirmed and finalized, compared",
-    title: "processed vs confirmed vs finalized on Solana, With Numbers | AutoCat",
-    desc: "Three commitment levels, three different promises. One method refuses anything below confirmed (-32602), getBlockHeight lags by a block, and confirmations: null means the slot was rooted.",
+    title: "processed vs confirmed vs finalized on Solana, With Numbers",
+    desc: "Three levels, three promises. One method refuses anything below confirmed (-32602), getBlockHeight lags a block, and confirmations: null means rooted.",
     keywords: "solana commitment levels, processed vs confirmed vs finalized, confirmationStatus, getSignatureStatuses confirmations null, solana finality, rpc commitment",
     lede: "Every Solana read takes a commitment, and each level is a different promise about how permanent the answer is. Choosing processed for a balance you are about to spend, or confirmed for a deposit you are about to credit, is how a client ends up acting on a slot the cluster later abandons.",
     short: [
@@ -327,8 +327,8 @@ const PAGES = [
     tag: "Solana · accounts",
     question: "How is an associated token account address derived, and why do two exist?",
     shortQ: "How an associated token account is derived",
-    title: "How an Associated Token Account Address Is Derived (and Why Two Exist)",
-    desc: "Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match — and two accounts that are not ATAs.",
+    title: "How an Associated Token Account Is Derived | AutoCat",
+    desc: "Seeds [owner, token program, mint] hashed under the ATA program give one address per wallet per mint. Measured against a real account: bump 254, an exact match.",
     keywords: "associated token account, ATA derivation, findProgramAddressSync, token account address, createAssociatedTokenAccount, token account not ATA, ATokenGPv",
     lede: "An associated token account is the one address a wallet is expected to use for a given mint, and it is not stored anywhere — it is computed from the owner, the token program and the mint. Understanding the derivation explains both why creating the same one twice fails and why a wallet can hold a second token account that is not an ATA at all.",
     short: [
@@ -427,8 +427,8 @@ const PAGES = [
     tag: "Solana · Token-2022",
     question: "Why does a Token-2022 token show a balance but fail to swap?",
     shortQ: "Why a Token-2022 balance shows but the swap fails",
-    title: "Why a Token-2022 Token Shows a Balance but Fails to Swap | AutoCat",
-    desc: "A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program that moves it is TokenzQd…, not Tokenkeg…, and a swap built for SPL Token rejects the mint outright.",
+    title: "Why a Token-2022 Token Shows a Balance but Fails to Swap",
+    desc: "A wallet reads decimals from the mint, so a Token-2022 balance looks normal. The program is TokenzQd…, not Tokenkeg…, so an SPL Token swap rejects the mint.",
     keywords: "token-2022 vs spl token, tokenzqd, token-2022 swap fails, token program id, token-2022 extensions, spl token program, token 2022 wallet balance",
     lede: "A wallet does not move tokens — it shows a balance it can read from any mint. The program that moves them is the mint's owner, and when that program is Token-2022 a swap that was built against the older SPL Token program has nothing to send the instruction to.",
     short: [

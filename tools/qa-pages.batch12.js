@@ -23,8 +23,8 @@ module.exports = [
     tag: "JavaScript · objects",
     question: "Does Object.freeze() stop a nested object from changing?",
     shortQ: "freeze() locks one object, and the objects inside it stay open",
-    title: "Object.freeze() Is Shallow: Why a Nested Object Still Changes | AutoCat",
-    desc: "Object.freeze() locks the object it is given, not the objects inside it: a nested pool changed from 5 to 99 and a child array took a push. What freeze, seal and preventExtensions block, measured.",
+    title: "Object.freeze() Is Shallow — Nested Objects Change | AutoCat",
+    desc: "Object.freeze() locks the object it is given, not the objects inside: a nested pool changed from 5 to 99 and a child array took a push. What seal blocks.",
     keywords: "object.freeze shallow, deep freeze javascript, object.freeze nested object, object.seal vs freeze, object.preventextensions, frozen array push, object.isfrozen nested, deepfreeze function, javascript immutable config",
     lede: "The freeze worked and the configuration still changed. <code>Object.freeze()</code> makes one object non-extensible and its own properties non-writable; every object that object refers to is untouched, with its own extensibility and its own writable properties exactly as before. So a frozen config whose <code>db</code> is an object still has a writable <code>db.pool</code>, and a frozen object whose <code>list</code> is an array still has an array you can push into. Nothing warns you, because nothing went wrong: that is what the operation promises.",
     short: [
@@ -149,8 +149,8 @@ module.exports = [
     tag: "Node.js · modules",
     question: "Why does editing a required module change nothing until I restart Node?",
     shortQ: "require() reads a file once and hands out the same exports forever",
-    title: "Why require() Keeps the Old Module Until You Restart Node | AutoCat",
-    desc: "Node caches a module by its resolved filename for the life of the process: two require() calls returned the same object, and deleting require.cache was the only thing that re-read the file. Measured.",
+    title: "Why require() Keeps the Old Module Until You Restart Node",
+    desc: "Node caches a module by resolved filename for the life of the process: two require() calls returned one object, and deleting require.cache was the only re-read.",
     keywords: "node require cache, module not reloading, delete require.cache, require cache hot reload, esm import cache, import query string cache bust, node module singleton, require returns same object",
     lede: "The edit is on disk and the process is still running the version it read at startup. That is not a watcher failing: <code>require()</code> resolves a filename, checks a cache, and on a hit returns the same <code>module.exports</code> object it built the first time. A module is therefore a singleton for the life of the process, its top-level code runs once, and any state it keeps in a variable is shared by every file that requires it.",
     short: [
@@ -295,8 +295,8 @@ module.exports = [
     tag: "Python · lists",
     question: "Why does a copied Python list of lists still change when I edit the copy?",
     shortQ: "a[:], list(a) and copy.copy all share the inner lists",
-    title: "Shallow Copy vs deepcopy: Why a List of Lists Still Changes | AutoCat",
-    desc: "a[:], list(a) and copy.copy build a new outer list and reuse the same inner ones, so b[0].append(99) changed a[0] too. deepcopy cost 410x the time on 100,000 rows. Measured on CPython 3.12.16.",
+    title: "Shallow Copy vs deepcopy: Why a List of Lists Still Changes",
+    desc: "a[:], list(a) and copy.copy build a new outer list and reuse the same inner ones, so b[0].append(99) changed a[0] too. deepcopy cost 410x on 100,000 rows.",
     keywords: "python shallow copy list, copy.deepcopy nested list, list slice copy, copy.copy vs deepcopy, python list of lists copy, python [[0]*n]*n, shallow copy performance, python copy module",
     lede: "Three different spellings of \"copy\" produce the same shallow result, and the object that bites you is the one inside. <code>a[:]</code>, <code>list(a)</code> and <code>copy.copy(a)</code> each allocate a new outer list and then copy the <b>references</b> it holds; the inner lists are the same objects in both. Edit one through the copy and the original changes, because there was only ever one inner list.",
     short: [
@@ -434,8 +434,8 @@ module.exports = [
     tag: "Bash · arrays",
     question: "Why does an empty array under set -u print one blank line and still fail on ${arr[0]}?",
     shortQ: "An empty array is not an error, but one element of it is",
-    title: "Empty Bash Array Under set -u: ${arr[@]} and ${arr[0]} | AutoCat",
-    desc: "bash 5.2.37 with set -u and arr=() expands \"${arr[@]}\" cleanly, prints one blank line from printf and then exits 1 on ${arr[0]}. The measured output, and the forms that stay safe.",
+    title: "Empty Bash Array Under set -u: ${arr[@]} and ${arr[0]}",
+    desc: "bash 5.2.37 with set -u and arr=() expands \"${arr[@]}\" cleanly, prints one blank line and then exits 1 on ${arr[0]}. The measured output and the safe forms.",
     keywords: "bash empty array set -u, unbound variable array, ${arr[@]} empty, set -u bash 5, printf one blank line empty array, bash array default value, shell set -u arrays, dash array syntax",
     lede: "Four separate behaviours hide behind one empty array, and only one of them is an error. Under <code>set -u</code>, bash 5.2.37 expands <code>\"${arr[@]}\"</code> on an empty array without complaint, reports its length as 0, and lets a <code>for</code> loop over it run zero times — and then exits the script with status 1 the moment the code asks for <code>${arr[0]}</code>, because there is no element zero. <code>printf</code> adds a fifth: it formats its format string once even when the argument list is empty, so the loop that printed nothing still printed a line.",
     short: [

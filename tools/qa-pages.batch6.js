@@ -33,8 +33,8 @@ const PAGES = [
     tag: "Solana · RPC",
     question: "Why is my transaction confirmed but getTransaction returns null?",
     shortQ: "Why getTransaction returns null for a confirmed signature",
-    title: "Confirmed but getTransaction Returns Null: Four Causes | AutoCat",
-    desc: "getTransaction answers null until the commitment requested reaches the transaction, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.",
+    title: "Confirmed but getTransaction Returns Null: Four Causes",
+    desc: "getTransaction answers null until the requested commitment is reached, and -32015 for a version 0 transaction without maxSupportedTransactionVersion.",
     keywords: "gettransaction returns null, gettransaction -32015, maxSupportedTransactionVersion, gettransaction commitment finalized, solana gettransaction confirmed, transaction version not supported",
     lede: "Two RPC calls, one signature, opposite answers: a status call says the transaction landed and the transaction call hands back null. The word null covers four different situations, and only one of them means the transaction does not exist.",
     short: [
@@ -122,8 +122,8 @@ const PAGES = [
     tag: "Solana · errors",
     question: "In InstructionError: [4, { Custom: 95 }], which instruction failed?",
     shortQ: "How to read the number in an InstructionError",
-    title: "InstructionError [4, Custom 95]: Which Instruction Failed | AutoCat",
-    desc: "The number before Custom is a zero-based position in the message's top-level instruction list, so 4 means the fifth call — after two ComputeBudget instructions. Read from a real failed transaction.",
+    title: "InstructionError [4, Custom 95]: Which Instruction Failed",
+    desc: "The number before Custom is a zero-based position in the top-level instruction list, so 4 means the fifth call, after two ComputeBudget instructions.",
     keywords: "instructionerror index, custom program error 95, solana which instruction failed, custom program error 0x5f, instructionerror custom, solana transaction err meta",
     lede: "The error names two things and explains neither: a number that looks like an instruction and a code that looks like an error. Both are exact, and both are readable from the same transaction object that carried them.",
     short: [
@@ -223,8 +223,8 @@ const PAGES = [
     tag: "Solana · tokens",
     question: "Why do I need two calls to list a wallet's token accounts?",
     shortQ: "Why one call misses a wallet's Token-2022 accounts",
-    title: "Two Calls for a Wallet's Tokens: SPL and Token-2022 | AutoCat",
-    desc: "getParsedTokenAccountsByOwner is a client-library name, not an RPC method, so the endpoint answers -32601. The filter is by program: one wallet returned 3,858 SPL accounts and 492 Token-2022.",
+    title: "Two Calls for a Wallet's Tokens: SPL and Token-2022",
+    desc: "getParsedTokenAccountsByOwner is a client-library name, not an RPC method, so the endpoint answers -32601. The filter is by program: 3,858 SPL, 492 Token-2022.",
     keywords: "getparsedtokenaccountsbyowner method not found, gettokenaccountsbyowner token-2022, spl token tokenkeg tokenzqd filter, solana list wallet token accounts, tokenkegqfezyiwnajbnbgkpfxcwubvf9ss623vq5da tokenzqd",
     lede: "A wallet's token accounts are not one list. Two programs own them, and the call that lists them takes a filter that names a program — so a single call answers about half the wallet and says nothing about the other half.",
     short: [
@@ -318,7 +318,7 @@ const PAGES = [
     question: "Why must AdvanceNonceAccount be the first instruction?",
     shortQ: "Why the nonce advance has to be instruction zero",
     title: "Why AdvanceNonceAccount Must Be Instruction Zero | AutoCat",
-    desc: "The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce account.",
+    desc: "The runtime recognises a durable nonce transaction only when instruction 0 is a System Program AdvanceNonceAccount whose first account is the writable nonce.",
     keywords: "durable nonce first instruction, advancenonceaccount index 0, nonced_tx_marker_ix_index, solana durable nonce structure, advance nonce account bytes, offline signing solana nonce",
     lede: "A durable nonce replaces the 150-block expiry with a value stored in an account, and the whole trick rests on one byte of position: the advance must be the first instruction of the message, not merely present in it.",
     short: [
@@ -397,8 +397,8 @@ const PAGES = [
     tag: "Solana · RPC",
     question: "Why does getMultipleAccounts reject 101 addresses?",
     shortQ: "Why a batch of accounts stops at 100",
-    title: "getMultipleAccounts Tops Out at 100 Keys: How to Batch | AutoCat",
-    desc: "101 keys answer -32602 \"Too many inputs provided; max 100\" and the same 100 keys return 100 values. What the cap is for, how to chunk a list, and how to keep the order after the round trips.",
+    title: "getMultipleAccounts Tops Out at 100 Keys: How to Batch",
+    desc: "101 keys answer -32602 \"Too many inputs provided; max 100\" and the same 100 keys return 100 values. How to chunk a list and keep the order.",
     keywords: "getmultipleaccounts max 100, too many inputs provided, solana batch account read, getmultipleaccounts chunk, json rpc -32602, solana rpc batch limit",
     lede: "One call for a hundred accounts is a hundred reads for one round trip, which is the whole reason the method exists. The hundred-first address is not a suggestion to slow down; it is a hard refusal, and the error text says exactly why.",
     short: [
@@ -479,7 +479,7 @@ const PAGES = [
     question: "Why does getBalance() on a token mint return SOL instead of its supply?",
     shortQ: "Why a mint's balance is not its supply",
     title: "getBalance on a Mint Returns SOL, Not Token Supply | AutoCat",
-    desc: "A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 SOL on PayPal's PYUSD, against supplies in the billions. The token count is getTokenSupply.",
+    desc: "A mint account answers getBalance with its own lamports: 564.001705209 SOL on USDC and 2.078 on PYUSD, against supplies in the billions. That is not the supply.",
     keywords: "getbalance token mint, solana mint lamports, gettokensupply vs getbalance, mint account lamports, solana token supply rpc, usdc mint balance sol",
     lede: "The number is real and it is about the account, not about the token. A mint address is an account like any other: it holds lamports, and getBalance reports those, which is why a token with eight billion in supply can answer with five hundred SOL.",
     short: [
@@ -561,8 +561,8 @@ const PAGES = [
     tag: "Solana · tokens",
     question: "Why does a token balance come back as a huge integer?",
     shortQ: "Why token amounts are integers with decimals",
-    title: "Token Amount 8799425435598149873: Decimals and uiAmount | AutoCat",
-    desc: "The RPC returns base units plus the mint's decimals. BONK's supply reads 8799425435598149873 with 5 decimals, and uiAmount rounds it to 87994254355981.5 while uiAmountString keeps the .49873.",
+    title: "Token Amount 8799425435598149873: Decimals and uiAmount",
+    desc: "The RPC returns base units plus the mint's decimals. BONK's supply reads 8799425435598149873: uiAmount rounds it to …981.5, uiAmountString keeps .49873.",
     keywords: "solana token amount decimals, uiamount vs uiamountstring, gettokensupply amount, token amount huge number, solana raw amount, uiAmount deprecated precision",
     lede: "Every token amount in the RPC is an integer and a small number beside it. The integer is what the chain stores; the decimals are what turns it into something a person recognises — and the float that sits between them is where digits go missing.",
     short: [
@@ -649,8 +649,8 @@ const PAGES = [
     tag: "JavaScript · dates",
     question: "Why is new Date('2026-12-10') a different moment from new Date('2026-12-10T00:00')?",
     shortQ: "Why a date-only string parses as UTC",
-    title: "Date-Only Strings Parse as UTC, Date-Time Strings as Local | AutoCat",
-    desc: "ECMA-262 reads '2026-12-10' as UTC midnight and '2026-12-10T00:00' as local midnight — nine hours apart in Seoul, and a day apart once toISOString() slices it. Measured in node 22.",
+    title: "Date-Only Strings Parse as UTC, Date-Time Strings as Local",
+    desc: "ECMA-262 reads '2026-12-10' as UTC midnight and '2026-12-10T00:00' as local midnight — nine hours apart in Seoul, and a day apart once toISOString() slices it.",
     keywords: "new date utc vs local, date only string utc, javascript date off by one day, toisobyte slice date, date.parse timezone, iso 8601 date parsing javascript",
     lede: "The same date, typed two ways, is two different instants, and neither parse warns you. One string is defined as UTC and the other as local time, so a form value and a hand-built date cannot be compared without knowing which one you have.",
     short: [
@@ -831,7 +831,7 @@ const PAGES = [
     question: "Why does an unquoted $VAR lose its spaces?",
     shortQ: "Why unquoted variables split and expand globs",
     title: "Unquoted $VAR Splits Words and Expands Globs | AutoCat",
-    desc: "An unquoted expansion is split on IFS and then pathname-expanded: one file name became two arguments and a variable holding * became four. The quoted forms, measured in dash on 10 December 2026.",
+    desc: "An unquoted expansion is split on IFS and then pathname-expanded: one file name became two arguments and a variable holding * became four. Measured in dash.",
     keywords: "shell word splitting, unquoted variable spaces, bash quoting, glob expansion variable, $@ vs $*, ifs splitting, dash quoting test",
     lede: "A shell does the same three things to every unquoted expansion: it substitutes the text, splits it on whitespace, and then expands anything that looks like a pattern. Quoting turns off the last two, and that is the whole difference between a script that works on a filename with a space and one that does not.",
     short: [
@@ -930,7 +930,7 @@ const PAGES = [
     question: "Why does git rebase change every commit hash?",
     shortQ: "Why rebase rewrites hashes and merge does not",
     title: "git rebase Rewrites Every Hash, git merge Does Not | AutoCat",
-    desc: "A rebase replays each commit onto a new parent, and the hash covers the parent, so the id changes with it: f944f6f became 6073dbe. Push with --force-with-lease, never --force.",
+    desc: "A rebase replays each commit onto a new parent, and the hash covers the parent, so the id changes with it: f944f6f became 6073dbe. Use --force-with-lease.",
     keywords: "git rebase hash change, rebase vs merge, force-with-lease, git push rejected non-fast-forward, why do commit shas change, shared branch rebase",
     lede: "A commit id is a hash of its content and its parent's id. Rebase changes the parent, so the id changes — every commit in the branch, not just the first. Merge adds a commit that points at two parents and leaves the others alone.",
     short: [
@@ -1024,7 +1024,7 @@ const PAGES = [
     question: "Why does [10, 9, 100].sort() return [1, 10, 100, 9]?",
     shortQ: "Why sort() orders numbers as strings",
     title: "Why [10, 9, 100].sort() Gives [1, 10, 100, 9] | AutoCat",
-    desc: "The default comparator converts each element with String() and compares UTF-16 code units, so '10' sorts before '9'. [10,9,100,1,21] comes back as [1,10,100,21,9] until you pass (a,b)=>a-b.",
+    desc: "The default comparator converts each element with String() and compares UTF-16 code units, so '10' sorts before '9'. [10,9,100,1,21] comes back [1,10,100,21,9].",
     keywords: "array sort numbers, javascript sort default string, sort comparator, sort lexicographic, array sort mutation, tosorted vs sort",
     lede: "sort() with no argument does not sort numbers. It sorts the string form of each element, character by character, and the result is a plausible-looking order that is wrong in a way nobody notices until a chart is upside down.",
     short: [
@@ -1209,7 +1209,7 @@ const PAGES = [
     question: "Why does (1.005).toFixed(2) return \"1.00\"?",
     shortQ: "Why toFixed rounds 1.005 down",
     title: "Why (1.005).toFixed(2) Returns 1.00, Not 1.01 | AutoCat",
-    desc: "1.005 is stored as 1.00499999999999989, so toFixed(2) rounds the value that exists rather than the one you typed. 2.55 gives 2.5 and 1.45 gives 1.4 for the same reason, measured in node 22.",
+    desc: "1.005 is stored as 1.00499999999999989, so toFixed(2) rounds the value that exists, not the one you typed. 2.55 gives 2.5 and 1.45 gives 1.4, in node 22.",
     keywords: "tofixed rounding wrong, 1.005 tofixed, javascript rounding bug, floating point tofixed, 2.55 tofixed, round half up javascript",
     lede: "The number you type and the number the engine stores are not the same number. toFixed rounds what is stored, and 1.005 is stored just below the halfway point — so the answer is correct for the value and wrong for the text.",
     short: [
@@ -1294,7 +1294,7 @@ const PAGES = [
     question: "Why does the same regex test() return true and then false?",
     shortQ: "Why a /g regex remembers lastIndex",
     title: "Why a /g Regex Test Alternates True and False | AutoCat",
-    desc: "A global regex keeps lastIndex between calls, so test() resumes where the previous match ended: true at 3, true at 7, then false and a reset to 0. Measured in node 22 on one literal.",
+    desc: "A global regex keeps lastIndex between calls, so test() resumes where the last match ended: true at 3, true at 7, then false and a reset to 0. In node 22.",
     keywords: "regex test alternates, lastindex global regex, regex stateful, javascript regex returns false every other time, sticky flag, regex literal in loop",
     lede: "A regular expression with the global flag is not a pattern; it is a cursor. It remembers where the last match ended, and every call starts from there — which is why the same call on the same string alternates between true and false.",
     short: [

@@ -19,8 +19,8 @@ const PAGES = [
     tag: "Browser · encoding",
     question: "Why does btoa() throw on a non-ASCII string?",
     shortQ: "Why btoa() throws, and how to encode UTF-8",
-    title: "Why btoa() Throws on Non-ASCII Text (and the UTF-8 Fix) | AutoCat",
-    desc: "btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' silently becomes one byte (6Q==) where UTF-8 needs two (w6k=). Use TextEncoder.",
+    title: "Why btoa() Throws on Non-ASCII Text (and the UTF-8 Fix)",
+    desc: "btoa() encodes one byte per character code, so a Korean name throws InvalidCharacterError and 'é' becomes one byte where UTF-8 needs two. Use TextEncoder.",
     keywords: "btoa invalidcharactererror, atob utf8, btoa korean, unicode base64 javascript, textencoder base64, btoa é wrong, javascript base64 utf8",
     lede: "btoa() does not encode text. It encodes a string whose every character is one byte, and anything above U+00FF makes it throw while anything between U+007F and U+00FF quietly loses bytes. Both outcomes are visible in one run of node, and both are fixed by converting to bytes before encoding.",
     short: [
@@ -113,7 +113,7 @@ const PAGES = [
     question: "Why do random UUID primary keys slow down inserts?",
     shortQ: "Why random UUID primary keys slow inserts",
     title: "UUID v4 vs v7: Why Random Keys Slow Down Inserts | AutoCat",
-    desc: "500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.",
+    desc: "500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp.",
     keywords: "uuid v4 vs v7, uuid primary key performance, uuidv7 timestamp, random uuid index fragmentation, uuid v7 layout, time ordered uuid",
     lede: "A v4 UUID is random in every bit, so every new row lands in a random page of a B-tree index. A v7 UUID starts with a 48-bit millisecond timestamp, so new rows arrive at the right edge of the index — and the difference is measurable on a laptop-sized table.",
     short: [
@@ -201,7 +201,7 @@ const PAGES = [
     question: "Why does a 304 response have no body?",
     shortQ: "Why a 304 carries no body",
     title: "Why a 304 Not Modified Carries No Body | AutoCat",
-    desc: "A 304 answers a conditional request with headers only: the cache already holds the bytes. Measured against a local server — no Content-Length, no Transfer-Encoding, zero bytes on the wire.",
+    desc: "A 304 answers a conditional request with headers only: the cache holds the bytes. Measured: no Content-Length, no Transfer-Encoding, zero bytes on the wire.",
     keywords: "304 not modified, conditional request, if-none-match, etag, http caching, 304 no body, 304 content-length, if-modified-since",
     lede: "A 304 is the server saying \"nothing changed, use what you have\". It is not a shortened 200 and it has no body by definition, which is why a client that waits for one hangs and a proxy that adds a Content-Length turns a valid response into a broken one.",
     short: [
