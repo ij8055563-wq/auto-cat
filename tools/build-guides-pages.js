@@ -534,6 +534,7 @@ ${disclaimer(p)}
 ${sponsorRow()}
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
@@ -773,6 +774,7 @@ ${disclaimer()}
 ${sponsorRow()}
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

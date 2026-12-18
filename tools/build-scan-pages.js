@@ -820,6 +820,7 @@ ${newsNav()}
 </footer>
 
 <script src="scan.js" defer></script>
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
@@ -1033,6 +1034,7 @@ ${newsNav()}
 </footer>
 
 <script src="scan.js" defer></script>
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

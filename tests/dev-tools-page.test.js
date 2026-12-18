@@ -214,10 +214,14 @@ const crumbs = parsed.find(o => o["@type"] === "BreadcrumbList");
 ok("the breadcrumb ends at /dev-tools/", !!crumbs &&
   crumbs.itemListElement[crumbs.itemListElement.length - 1].item === SITE + "/dev-tools/");
 
-/* the page needs no script of its own: JSON-LD and the GA4 tag only */
+/* the page needs no script of its own: JSON-LD, the GA4 tag and the one
+   same-origin visitor count every page carries since 2026-12-18
+   (/assets/js/ac-visit.js, the same one-a-day POST as the /dev/ pages) */
 const scripts = Array.from(html.matchAll(/<script([^>]*)>/g)).map(m => m[1].trim());
 const appScripts = scripts.filter(a => a.indexOf("application/ld+json") === -1);
-ok("the only plain script blocks are the GA4 loader and its config", appScripts.length === 2, appScripts);
+ok("the only plain script blocks are the GA4 loader, its config and /assets/js/ac-visit.js",
+  appScripts.length === 3 && appScripts.filter(a => a.indexOf('src="/assets/js/ac-visit.js"') !== -1).length === 1,
+  appScripts);
 ok("the cards are ordinary links that work without JavaScript", html.indexOf('<a class="card" href="/dev/') !== -1);
 ok("no inline event handler on a card", !/<a class="card"[^>]*\son[a-z]+=/.test(html));
 

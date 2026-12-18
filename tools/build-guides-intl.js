@@ -635,6 +635,7 @@ ${disclaimer(g.lang, guideModified(g))}
 </main>
 
 ${footerNav(g.lang)}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

@@ -457,6 +457,7 @@ ${disclaimer(p)}
 ${sponsorRow()}
 
 ${footer()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
@@ -663,6 +664,7 @@ ${tgbCta()}
 ${sponsorRow()}
 
 ${footer()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

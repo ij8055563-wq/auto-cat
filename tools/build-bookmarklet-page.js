@@ -416,6 +416,7 @@ ${newsNav()}
   });
 })();
 </script>
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

@@ -514,6 +514,7 @@ ${disclaimer()}
 </main>
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
@@ -721,6 +722,7 @@ ${disclaimer()}
 </main>
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

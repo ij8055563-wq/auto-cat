@@ -638,6 +638,7 @@ ${tgbCta("web_alt")}
 ${sponsorRow()}
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
@@ -836,6 +837,7 @@ ${tgbCta("web_alt")}
 ${sponsorRow()}
 
 ${footerNav()}
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;

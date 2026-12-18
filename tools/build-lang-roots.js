@@ -469,6 +469,7 @@ ${newsNav(lang.code)}
   </div>
 </footer>
 
+<script src="/assets/js/ac-visit.js" defer></script>
 </body>
 </html>
 `;
