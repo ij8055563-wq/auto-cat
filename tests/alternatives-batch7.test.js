@@ -71,16 +71,16 @@ const BATCH7 = [
    writes the CTA from, restated so the two cannot drift apart unnoticed.
    Every one of these tools served exactly one job before this batch. */
 const TOOL = {
-  "json-minifier-no-upload": "/dev/json-formatter.html",
-  "json-diff-checker": "/dev/diff-checker.html",
-  "cron-expression-builder": "/dev/cron-parser.html",
-  "character-limit-checker": "/dev/word-counter.html",
-  "image-to-base64-data-uri": "/dev/base64-url.html",
-  "markdown-to-html-converter": "/dev/markdown-preview.html",
-  "mb-to-gb-converter": "/dev/unit-converter.html",
-  "tdee-calculator-no-account": "/dev/bmi-calorie-calculator.html",
-  "color-shades-generator": "/dev/color-converter.html",
-  "vcard-qr-code-generator": "/dev/qr-generator.html"
+  "json-minifier-no-upload": "/dev/json-formatter",
+  "json-diff-checker": "/dev/diff-checker",
+  "cron-expression-builder": "/dev/cron-parser",
+  "character-limit-checker": "/dev/word-counter",
+  "image-to-base64-data-uri": "/dev/base64-url",
+  "markdown-to-html-converter": "/dev/markdown-preview",
+  "mb-to-gb-converter": "/dev/unit-converter",
+  "tdee-calculator-no-account": "/dev/bmi-calorie-calculator",
+  "color-shades-generator": "/dev/color-converter",
+  "vcard-qr-code-generator": "/dev/qr-generator"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

@@ -29,8 +29,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const { UI, GUIDES_INTL, TODAY, LANGS, HUBS, TOPIC_EN } = require("./guides-intl.data.js");
@@ -660,7 +675,7 @@ function updateSitemap() {
   </url>`).join("\n");
   if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
   xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " localized URLs)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (" + missing.length + " localized URLs)"); }
 }
 
 /* ---------------- run ---------------- */
@@ -671,7 +686,7 @@ if (!CHECK_ONLY) {
   GUIDES_INTL.forEach(g => {
     const dir = path.join(ROOT, g.lang, "guides");
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(pagePath(g.lang, g.slug), page(g));
+    writeCanonical(pagePath(g.lang, g.slug), page(g));
     console.log("  + " + g.lang + "/guides/" + g.slug + ".html");
   });
 }

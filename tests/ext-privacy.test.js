@@ -55,8 +55,8 @@ ok("self-canonical", html.indexOf('<link rel="canonical" href="' + SITE + '/ext/
 ok("index,follow and not max-image-preview:large", /<meta name="robots" content="index,follow">/.test(html));
 ok("names an effective date", /Effective and last updated: 11 December 2026/.test(html));
 ok("names the version", /version 1\.0\.0/.test(html));
-ok("links the site privacy policy", html.indexOf('href="/privacy.html"') !== -1);
-ok("links the contact page", html.indexOf('href="/contact.html"') !== -1);
+ok("links the site privacy policy", html.indexOf('href="/privacy"') !== -1);
+ok("links the contact page", html.indexOf('href="/contact"') !== -1);
 
 /* ---------- 2. the promises ---------- */
 console.log("\n== the policy states the four zeros");

@@ -77,16 +77,16 @@ const BATCH9 = [
    this file cannot drift apart unnoticed. Every one of these ten tools
    served exactly one job before this batch. */
 const TOOL = {
-  "jwt-expiration-check": "/dev/jwt-decoder.html",
-  "age-calculator-by-birthday": "/dev/date-calculator.html",
-  "market-cap-calculator": "/dev/fdv-calculator.html",
-  "percent-off-calculator": "/dev/percentage-calculator.html",
-  "doubling-time-calculator": "/dev/compound-interest-calculator.html",
-  "sol-to-lamports": "/dev/lamports-rent.html",
-  "compute-unit-limit": "/dev/priority-fee.html",
-  "fifty-minute-timer": "/dev/pomodoro-timer.html",
-  "rent-split-calculator": "/dev/tip-split-calculator.html",
-  "slippage-tolerance-calculator": "/dev/slippage-calculator.html"
+  "jwt-expiration-check": "/dev/jwt-decoder",
+  "age-calculator-by-birthday": "/dev/date-calculator",
+  "market-cap-calculator": "/dev/fdv-calculator",
+  "percent-off-calculator": "/dev/percentage-calculator",
+  "doubling-time-calculator": "/dev/compound-interest-calculator",
+  "sol-to-lamports": "/dev/lamports-rent",
+  "compute-unit-limit": "/dev/priority-fee",
+  "fifty-minute-timer": "/dev/pomodoro-timer",
+  "rent-split-calculator": "/dev/tip-split-calculator",
+  "slippage-tolerance-calculator": "/dev/slippage-calculator"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

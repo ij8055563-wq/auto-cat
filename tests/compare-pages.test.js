@@ -48,7 +48,7 @@ PAGES.forEach(function (p) {
 
   var html = fs.readFileSync(file, "utf8");
   var head = html.slice(0, html.indexOf("</head>") + 7);
-  var url = SITE + "/compare/" + p.slug + ".html";
+  var url = SITE + "/compare/" + p.slug;
 
   var title = attr(head, /<title>([^<]+)<\/title>/);
   var desc = attr(head, /<meta name="description" content="([^"]*)"/);
@@ -128,7 +128,7 @@ PAGES.forEach(function (p) {
   ok(p.slug + " page has a substantial body", words > 800, words);
   ok(p.slug + " renders its FAQ on the page", count(html, 'class="qa"') === 4, count(html, 'class="qa"'));
   ok(p.slug + " links the other four comparisons", PAGES.filter(function (x) { return x.slug !== p.slug; })
-    .every(function (x) { return html.indexOf('href="' + x.slug + '.html"') !== -1; }));
+    .every(function (x) { return html.indexOf('href="' + x.slug + '"') !== -1; }));
   ok(p.slug + " links the hub", html.indexOf('href="/compare/"') !== -1);
   ok(p.slug + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
 });
@@ -138,7 +138,7 @@ var hubPath = path.join(CMP, "index.html");
 ok("compare/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /compare/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/compare/">') !== -1);
-ok("hub lists every page", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '.html"') !== -1; }));
+ok("hub lists every page", PAGES.every(function (p) { return hub.indexOf('href="' + p.slug + '"') !== -1; }));
 ok("hub keeps its hand-written three-line short answer", hub.indexOf('class="verdict"') !== -1 &&
   count(hub.slice(hub.indexOf('class="verdict"'), hub.indexOf('</section>', hub.indexOf('class="verdict"'))), "<li>") === 3);
 ok("hub JSON-LD has a CollectionPage", hub.indexOf('"CollectionPage"') !== -1);
@@ -181,7 +181,7 @@ ok("sitemap still lists the scan hub", sm.indexOf("<loc>https://autocatsol.com/s
 /* ---------- internal links from the home page ---------- */
 var index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 PAGES.forEach(function (p) {
-  ok("index.html footer links compare/" + p.slug + ".html", index.indexOf('href="compare/' + p.slug + '.html"') !== -1);
+  ok("index.html footer links compare/" + p.slug + ".html", index.indexOf('href="compare/' + p.slug + '"') !== -1);
 });
 ok("index.html footer links the comparison hub", index.indexOf('href="compare/"') !== -1);
 

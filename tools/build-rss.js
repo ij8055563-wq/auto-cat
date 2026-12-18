@@ -45,6 +45,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalFeedUrls } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -203,7 +204,9 @@ function build() {
 const check = process.argv.indexOf("--check") !== -1;
 let out;
 try {
-  out = build();
+  /* <link> and <guid> name the canonical address (2026-12-18): a reader that
+     follows an item should not spend the 308 that /x.html costs. */
+  out = canonicalFeedUrls(build());
 } catch (err) {
   console.error("build-rss: " + err.message);
   process.exit(1);

@@ -69,7 +69,9 @@ TOKENS.forEach(function (row) {
 
   var html = fs.readFileSync(file, "utf8");
   var head = html.slice(0, html.indexOf("</head>") + 7);
-  var url = "https://autocatsol.com/scan/" + slug + ".html";
+  /* 2026-12-18: the page and its JSON-LD both name the canonical, extension-free
+     address; the file on disk keeps its .html name (see the existsSync check). */
+  var url = "https://autocatsol.com/scan/" + slug;
 
   ok(sym + " mint is valid base58", BASE58.test(mint), mint);
   ok(sym + " page carries its mint on <body>", html.indexOf('data-mint="' + mint + '"') !== -1);
@@ -145,7 +147,7 @@ TOKENS.forEach(function (row) {
     });
   ok(sym + " loads the shared script", html.indexOf('<script src="scan.js" defer></script>') !== -1);
   ok(sym + " links every sibling scan", TOKENS.filter(function (r) { return r[0] !== slug; })
-    .every(function (r) { return html.indexOf('href="' + r[0] + '.html"') !== -1; }));
+    .every(function (r) { return html.indexOf('href="' + r[0] + '"') !== -1; }));
   ok(sym + " page has a substantial body", html.replace(/<[^>]+>/g, " ").split(/\s+/).length > 700,
     html.replace(/<[^>]+>/g, " ").split(/\s+/).length);
 });
@@ -316,7 +318,7 @@ if (hubGraph) {
 var index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 ok("index.html has the Popular Solana Token Scans block", index.indexOf('class="foot-scans"') !== -1);
 TOKENS.forEach(function (r) {
-  ok("index.html footer links scan/" + r[0] + ".html", index.indexOf('href="scan/' + r[0] + '.html"') !== -1);
+  ok("index.html footer links scan/" + r[0] + ".html", index.indexOf('href="scan/' + r[0] + '"') !== -1);
 });
 ok("index.html footer links the hub", index.indexOf('href="scan/"') !== -1);
 ok("the Dang.ai badge is gone from index.html", index.indexOf("dang.ai") === -1);
@@ -337,7 +339,7 @@ ok("the Bitmedia verification meta survives", index.indexOf("bitmedia-site-verif
 /* ---- guides.html card ---- */
 var guides = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
 TOKENS.forEach(function (r) {
-  ok("guides.html links scan/" + r[0] + ".html", guides.indexOf('href="scan/' + r[0] + '.html"') !== -1);
+  ok("guides.html links scan/" + r[0] + ".html", guides.indexOf('href="scan/' + r[0] + '"') !== -1);
 });
 
 /* ---- sitemap + robots ---- */

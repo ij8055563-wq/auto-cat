@@ -104,12 +104,12 @@ ok("removal is explained", html.indexOf("Removing it is the same two taps") !== 
   .forEach(function (line) { ok("trust: " + line, html.indexOf(line) !== -1); });
 
 /* ---- the site's other doors ---- */
-["/ai.html", "/cli.html", "/embed.html", "/scan/", "/compare/", "/guides/"].forEach(function (href) {
+["/ai", "/cli", "/embed", "/scan/", "/compare/", "/guides/"].forEach(function (href) {
   ok("links to " + href, html.indexOf('href="' + href + '"') !== -1);
 });
 
 /* ---- the CLI page points here, without shouting ---- */
-ok("cli.html nav links the bot page", cli.indexOf('<a href="/bot.html">Telegram bot</a>') !== -1);
+ok("cli.html nav links the bot page", cli.indexOf('<a href="/bot">Telegram bot</a>') !== -1);
 ok("cli.html footer links the bot page", (cli.match(/<a href="\/bot\.html">Telegram bot<\/a>/g) || []).length >= 2);
 
 if (failures) {

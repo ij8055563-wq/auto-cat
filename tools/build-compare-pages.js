@@ -27,8 +27,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const OUT = path.join(ROOT, "compare");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
@@ -699,7 +714,7 @@ function updateSitemap() {
   </url>`).join("\n");
   if (xml.indexOf("</urlset>") === -1) { bad("sitemap.xml has no </urlset>"); return; }
   xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " compare URLs)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (" + missing.length + " compare URLs)"); }
 }
 
 /* ---------------- index.html footer row (insert once, before the scan rows) ---------------- */
@@ -722,13 +737,13 @@ function updateIndexFooter() {
     if (re.test(html) && html.replace(re, block) === html) { console.log("  = index.html already has the compare footer row"); return; }
     const next = html.replace(re, block);
     if (next === html) { bad("index.html compare footer row could not be refreshed"); return; }
-    if (!CHECK_ONLY) { fs.writeFileSync(file, next); console.log("  ~ index.html compare footer row"); }
+    if (!CHECK_ONLY) { writeCanonical(file, next); console.log("  ~ index.html compare footer row"); }
     return;
   }
   const anchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';
   if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
   html = html.replace(anchor, block + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html compare footer row"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + index.html compare footer row"); }
 }
 
 /* ---------------- run ---------------- */
@@ -739,10 +754,10 @@ if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   PAGES.forEach(p => {
     const file = path.join(OUT, p.slug + ".html");
-    fs.writeFileSync(file, page(p));
+    writeCanonical(file, page(p));
     console.log("  + compare/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), hub());
+  writeCanonical(path.join(OUT, "index.html"), hub());
   console.log("  + compare/index.html");
 }
 updateSitemap();

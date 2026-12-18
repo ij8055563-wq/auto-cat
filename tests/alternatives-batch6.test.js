@@ -69,16 +69,16 @@ const BATCH6 = [
 /* The tool each page must send the reader to — the same map the builder
    writes the CTA from, restated so the two cannot drift apart unnoticed. */
 const TOOL = {
-  "percentage-calculator-no-signup": "/dev/percentage-calculator.html",
-  "loan-calculator-no-lead-form": "/dev/loan-calculator.html",
-  "compound-interest-calculator-free": "/dev/compound-interest-calculator.html",
-  "tip-split-calculator": "/dev/tip-split-calculator.html",
-  "pomodoro-timer-no-account": "/dev/pomodoro-timer.html",
-  "slippage-calculator-crypto": "/dev/slippage-calculator.html",
-  "solana-rent-exempt-calculator": "/dev/lamports-rent.html",
-  "file-checksum-sha256-no-upload": "/dev/uuid-hash.html",
-  "webp-converter-no-upload": "/dev/image-compressor.html",
-  "remove-pages-from-pdf": "/dev/pdf-merge.html"
+  "percentage-calculator-no-signup": "/dev/percentage-calculator",
+  "loan-calculator-no-lead-form": "/dev/loan-calculator",
+  "compound-interest-calculator-free": "/dev/compound-interest-calculator",
+  "tip-split-calculator": "/dev/tip-split-calculator",
+  "pomodoro-timer-no-account": "/dev/pomodoro-timer",
+  "slippage-calculator-crypto": "/dev/slippage-calculator",
+  "solana-rent-exempt-calculator": "/dev/lamports-rent",
+  "file-checksum-sha256-no-upload": "/dev/uuid-hash",
+  "webp-converter-no-upload": "/dev/image-compressor",
+  "remove-pages-from-pdf": "/dev/pdf-merge"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

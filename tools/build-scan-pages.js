@@ -32,9 +32,24 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const SCAN = path.join(ROOT, "scan");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
@@ -1337,32 +1352,27 @@ function guidesToc() {
   return ALL.map(t => `        <a href="scan/${t.slug}.html">${esc(t.sym)}</a>`).join("\n") + "\n";
 }
 
-/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
-   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
-   form spends a round trip on every click and splits the link graph over two
-   URLs for one page. The page files keep their own names; only the href
-   attributes a visitor clicks are rewritten here, and external hosts are left
-   alone. The guard in tests/internal-link-audit.test.js still proves the result
-   resolves. */
-function canonicalHrefs(html) {
-  return html.replace(
-    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
-    'href="$1$2"'
-  );
-}
+/* Every link this builder writes is the canonical one (2026-12-18): the
+   rule lives in tools/canonical-hrefs.js, and the deploy folder is checked by
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js).
+   What it does here: /qa/x.html -> /qa/x, /dev/index.html -> /dev/, and
+   /guides.html -> /guides/, because Cloudflare Pages answers the .html form
+   with a 308 and the sitemap has never carried the extension. Was hub-only
+   until 2026-12-18, when the audit counted 154,595 .html links on 1,014 of
+   1,023 pages. */
 
 /* ---------------- write ---------------- */
 function writeIfChanged(file, content) {
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
   if (old === content) { console.log("  = " + path.relative(ROOT, file)); return; }
   if (CHECK_ONLY) { console.log("  ~ " + path.relative(ROOT, file) + " would change"); return; }
-  fs.writeFileSync(file, content);
+  writeCanonical(file, content);
   console.log("  + " + path.relative(ROOT, file));
 }
 
 if (CHECK_ONLY) process.exit(0);
 
-NEW.forEach(t => writeIfChanged(path.join(SCAN, t.slug + ".html"), page(t)));
+NEW.forEach(t => writeIfChanged(path.join(SCAN, t.slug + ".html"), canonicalHrefs(page(t))));
 
 /* ---------------- head sync: one title rule, every page ----------------
    page() writes the head of the generated pages, but ten pages in this
@@ -1425,7 +1435,7 @@ function syncHead(t) {
     }
   }
   if (html === before) return;
-  fs.writeFileSync(file, html);
+  writeCanonical(file, html);
   console.log("  ~ head: " + t.slug + ".html");
 }
 ALL.forEach(syncHead);
@@ -1450,7 +1460,7 @@ ALL.forEach(t => {
   if (!fs.existsSync(file)) return;
   const html = fs.readFileSync(file, "utf8");
   if (html.indexOf(NAV_FROM) === -1) return;
-  fs.writeFileSync(file, html.split(NAV_FROM).join(NAV_TO));
+  writeCanonical(file, html.split(NAV_FROM).join(NAV_TO));
   console.log("  ~ nav: " + t.slug + ".html");
 });
 
@@ -1467,7 +1477,7 @@ ALL.forEach(t => {
   const next = html.replace(/(\n)([ \t]*)<section class="related"/, function (m, nl, ind) {
     return nl + marker + "\n" + ind + '<section class="related"';
   });
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related marker: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ related marker: " + t.slug + ".html"); }
 });
 
 /* related block on every page, the ten originals included */
@@ -1484,7 +1494,7 @@ ALL.forEach(t => {
   const re = /\n[ \t]*<!-- =+ RELATED SCANS =+ -->[\s\S]*?<\/section>(?=\s*\n\s*(?:<!-- =+ TELEGRAM BOT CTA =+ -->|<p class="disclaimer-box">))/;
   if (!re.test(html)) { console.log("  ! no related block in " + t.slug + ".html"); return; }
   const next = html.replace(re, "\n" + related(t));
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ related: " + t.slug + ".html"); }
 });
 
 /* the three-scan row above it, once per page (playbook #286) */
@@ -1501,7 +1511,7 @@ ALL.forEach(t => {
   const next = html.replace(anchor, function () {
     return "\n" + relatedThree(t) + "\n\n    <!-- ======================= RELATED SCANS ======================= -->";
   });
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ related3: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ related3: " + t.slug + ".html"); }
 });
 
 /* read next (guides + comparisons) above the three-scan row, the ten
@@ -1516,13 +1526,13 @@ ALL.forEach(t => {
   const re = /\n[ \t]*<!-- =+ READ NEXT: GUIDES & COMPARISONS =+ -->[\s\S]*?<\/section>/;
   if (re.test(html)) {
     const next = html.replace(re, "\n" + readNext(t));
-    if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ read-next refresh: " + t.slug + ".html"); }
+    if (next !== html) { writeCanonical(file, next); console.log("  ~ read-next refresh: " + t.slug + ".html"); }
     return;
   }
   const anchor = /\n[ \t]*<!-- =+ RELATED SCANS \(3\) =+ -->/;
   if (!anchor.test(html)) { console.log("  ! no read-next anchor in " + t.slug + ".html"); return; }
   const next = html.replace(anchor, function (m) { return "\n" + readNext(t) + "\n" + m; });
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ read-next: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ read-next: " + t.slug + ".html"); }
 });
 
 writeIfChanged(path.join(SCAN, "index.html"), canonicalHrefs(hub()));
@@ -1553,7 +1563,7 @@ ALL.forEach(t => {
       return;
     }
   }
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ bot CTA: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ bot CTA: " + t.slug + ".html"); }
 });
 
 /* the Telegram bot CTA above the fold, on every token page, the ten
@@ -1579,7 +1589,7 @@ ALL.forEach(t => {
       return;
     }
   }
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ top CTA: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ top CTA: " + t.slug + ".html"); }
 });
 
 /* ⚡ fast-trade card + footer chips on every page, the ten originals included
@@ -1628,7 +1638,7 @@ ALL.forEach(t => {
       html = html.replace(/[ \t]*<div class="ft-foot"[\s\S]*?<\/div>/, function () { return fastTradeFoot(); });
     }
   }
-  if (html !== before) { fs.writeFileSync(file, html); console.log("  ~ fast-trade: " + t.slug + ".html"); }
+  if (html !== before) { writeCanonical(file, html); console.log("  ~ fast-trade: " + t.slug + ".html"); }
 });
 
 /* share this scan: the ten hand-written pages get the same block as the
@@ -1644,13 +1654,13 @@ ALL.forEach(t => {
     const fixed = html.replace(/(data-copy-link data-copy-text=")([^"]*)(")/, function (m, a, b, c) {
       return a + b.replace(/\r?\n/g, "&#10;") + c;
     }).replace('<span class="ss-ico" aria-hidden="true">𝕏</span> ', "");
-    if (fixed !== html) { fs.writeFileSync(file, fixed); console.log("  ~ share text: " + t.slug + ".html"); }
+    if (fixed !== html) { writeCanonical(file, fixed); console.log("  ~ share text: " + t.slug + ".html"); }
     return;
   }
   const anchor = /(\n[ \t]*<!-- =+ RISK SUMMARY =+ -->)/;
   if (!anchor.test(html)) { console.log("  ! no risk anchor in " + t.slug + ".html"); return; }
   const next = html.replace(anchor, function (m) { return "\n" + shareBlock(t) + "\n" + m; });
-  if (next !== html) { fs.writeFileSync(file, next); console.log("  ~ share: " + t.slug + ".html"); }
+  if (next !== html) { writeCanonical(file, next); console.log("  ~ share: " + t.slug + ".html"); }
 });
 
 /* index.html footer. The match runs from the popular row through whichever
@@ -1661,7 +1671,7 @@ let index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const footRe = /    <div class="foot-scans" aria-label="Popular Solana token scans">[\s\S]*?\n    <\/div>\n\n(?:    <details class="seo-scans-collapse">[\s\S]*?\n    <\/details>|    <div class="foot-scans" aria-label="More Solana token scans">[\s\S]*?\n    <\/div>)/;
 if (footRe.test(index)) {
   const next = index.replace(footRe, footScans());
-  if (next !== index) { fs.writeFileSync(path.join(ROOT, "index.html"), next); console.log("  ~ index.html foot-scans"); }
+  if (next !== index) { writeCanonical(path.join(ROOT, "index.html"), next); console.log("  ~ index.html foot-scans"); }
   index = next;
 } else {
   console.log("  ! index.html .foot-scans block not found");
@@ -1681,7 +1691,7 @@ if (tocRe.test(guides)) {
     `<p>${ALL.length} live pages that apply the methods above — memecoins, AI agents, DeFi and DePIN — each with price, tape, pool depth and a RugCheck risk summary from free public data, with the terminal scan one tap away.</p>`);
   next = next.replace(/<p><a class="lg-back" href="scan\/">All [^<]* token scans →<\/a><\/p>/,
     `<p><a class="lg-back" href="scan/">All ${ALL.length} token scans →</a></p>`);
-  if (next !== guides) { fs.writeFileSync(path.join(ROOT, "guides.html"), next); console.log("  ~ guides.html toc"); }
+  if (next !== guides) { writeCanonical(path.join(ROOT, "guides.html"), next); console.log("  ~ guides.html toc"); }
 } else {
   console.log("  ! guides.html .toc block not found");
 }

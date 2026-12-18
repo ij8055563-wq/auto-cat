@@ -68,7 +68,7 @@ ok("the only iframe is the one A-ADS sponsor row",
 ok("no third-party stylesheet", !/<link[^>]+rel="stylesheet"[^>]+href="https?:/.test(html));
 ok("no tracking host rides along", !/googletagmanager|google-analytics|gtag\(|fbq\(|clarity\.ms|plausible|matomo|hotjar/i.test(html));
 ok("styles are the site's own file", html.indexOf('<link rel="stylesheet" href="legal.css">') !== -1);
-ok("the nav marks this page current", html.indexOf('<a href="/mcp.html" aria-current="page">MCP</a>') !== -1);
+ok("the nav marks this page current", html.indexOf('<a href="/mcp" aria-current="page">MCP</a>') !== -1);
 
 /* ---- the three tools, by the names the server registers ---- */
 ["scan_solana_token", "get_autocat_tools_info", "check_solana_error_hint"].forEach(function (name) {
@@ -145,15 +145,15 @@ ok("the page points at the plain-Node URL form as an alternative",
 ok("the feeds are named", html.indexOf("DexScreener") !== -1 && html.indexOf("RugCheck") !== -1 && html.indexOf("Jupiter") !== -1);
 
 /* ---- the site's other doors ---- */
-["/ai.html", "/cli.html", "/bot.html", "/embed.html", "/errors/", "/scan/"].forEach(function (href) {
+["/ai", "/cli", "/bot", "/embed", "/errors/", "/scan/"].forEach(function (href) {
   ok("links to " + href, html.indexOf('href="' + href + '"') !== -1);
 });
 
 /* ---- bot.html and cli.html point here, nav and footer ---- */
-ok("bot.html nav links the MCP page", bot.indexOf('<a href="/mcp.html">MCP</a>') !== -1);
-ok("bot.html footer links the MCP page", bot.indexOf('<a href="/mcp.html">MCP server</a>') !== -1);
-ok("cli.html nav links the MCP page", cli.indexOf('<a href="/mcp.html">MCP</a>') !== -1);
-ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp.html">MCP server</a>') !== -1);
+ok("bot.html nav links the MCP page", bot.indexOf('<a href="/mcp">MCP</a>') !== -1);
+ok("bot.html footer links the MCP page", bot.indexOf('<a href="/mcp">MCP server</a>') !== -1);
+ok("cli.html nav links the MCP page", cli.indexOf('<a href="/mcp">MCP</a>') !== -1);
+ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp">MCP server</a>') !== -1);
 
 /* ---- in the sitemap since 2026-12-10 ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

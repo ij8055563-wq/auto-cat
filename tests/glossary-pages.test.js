@@ -60,7 +60,7 @@ TERMS.forEach(function (p) {
 
   var html = fs.readFileSync(file, "utf8");
   var head = html.slice(0, html.indexOf("</head>") + 7);
-  var url = SITE + "/glossary/" + p.slug + ".html";
+  var url = SITE + "/glossary/" + p.slug;
 
   /* ---------- meta ---------- */
   var title = attr(head, /<title>([^<]+)<\/title>/);
@@ -167,9 +167,9 @@ TERMS.forEach(function (p) {
   ok(p.slug + " shows the definition card", html.indexOf('class="gl-def"') !== -1);
   ok(p.slug + " links the other 59 terms",
     TERMS.filter(function (x) { return x.slug !== p.slug; })
-      .every(function (x) { return html.indexOf('href="' + x.slug + '.html"') !== -1; }));
+      .every(function (x) { return html.indexOf('href="' + x.slug + '"') !== -1; }));
   ok(p.slug + " links its three related terms in the hero row",
-    p.related.every(function (s) { return html.indexOf('href="' + s + '.html"') !== -1; }));
+    p.related.every(function (s) { return html.indexOf('href="' + s + '"') !== -1; }));
   ok(p.slug + " links the glossary hub", html.indexOf('href="/glossary/"') !== -1);
   ok(p.slug + " is linked from the home page footer",
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="glossary/' + p.slug + '.html"') !== -1 ||
@@ -240,7 +240,7 @@ var shareBad = [], copyBad = [], orderBad = [];
 TOKENS.forEach(function (t) {
   var file = path.join(ROOT, "scan", t.slug + ".html");
   var html = fs.readFileSync(file, "utf8");
-  var url = SITE + "/scan/" + t.slug + ".html";
+  var url = SITE + "/scan/" + t.slug;
   if (count(html, 'class="scan-share"') !== 1) { shareBad.push(t.slug); return; }
   var block = html.split('class="scan-share"')[1] || "";
   block = block.slice(0, block.indexOf('<p class="ss-note"') + 400);

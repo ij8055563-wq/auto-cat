@@ -24,8 +24,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const SHEETS = path.join(ROOT, "cheatsheets");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
@@ -633,26 +648,21 @@ ${footer()}
 `;
 }
 
-/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
-   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
-   form spends a round trip on every click and splits the link graph over two
-   URLs for one page. The page files keep their own names; only the href
-   attributes a visitor clicks are rewritten here, and external hosts are left
-   alone. The guard in tests/internal-link-audit.test.js still proves the result
-   resolves. */
-function canonicalHrefs(html) {
-  return html.replace(
-    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
-    'href="$1$2"'
-  );
-}
+/* Every link this builder writes is the canonical one (2026-12-18): the
+   rule lives in tools/canonical-hrefs.js, and the deploy folder is checked by
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js).
+   What it does here: /qa/x.html -> /qa/x, /dev/index.html -> /dev/, and
+   /guides.html -> /guides/, because Cloudflare Pages answers the .html form
+   with a 308 and the sitemap has never carried the extension. Was hub-only
+   until 2026-12-18, when the audit counted 154,595 .html links on 1,014 of
+   1,023 pages. */
 
 /* ---------------- write ---------------- */
 function writeIfChanged(file, content) {
   const old = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
   if (old === content) { console.log("  = " + path.relative(ROOT, file)); return; }
   if (CHECK_ONLY) { console.log("  ~ " + path.relative(ROOT, file) + " would change"); return; }
-  fs.writeFileSync(file, content);
+  writeCanonical(file, content);
   console.log("  + " + path.relative(ROOT, file));
 }
 
@@ -660,7 +670,7 @@ if (!fs.existsSync(SHEETS)) {
   if (CHECK_ONLY) { console.log("  ! cheatsheets/ does not exist"); process.exit(1); }
   fs.mkdirSync(SHEETS);
 }
-PAGES.forEach(p => writeIfChanged(path.join(SHEETS, p.slug + ".html"), page(p)));
+PAGES.forEach(p => writeIfChanged(path.join(SHEETS, p.slug + ".html"), canonicalHrefs(page(p))));
 writeIfChanged(path.join(SHEETS, "index.html"), canonicalHrefs(hub()));
 
 console.log("\ndone: " + PAGES.length + " cheat sheets + hub (" + (CHECK_ONLY ? "check only" : "written") + ")");

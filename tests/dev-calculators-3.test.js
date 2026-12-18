@@ -302,11 +302,11 @@ ok("llms.txt still fits its 24,576-byte cap", Buffer.byteLength(llms, "utf8") <=
 const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
 ok("the developer-only page does not link the new calculators",
   ["slippage-calculator", "fdv-calculator", "lamports-rent"]
-    .every(s => devTools.indexOf('href="/dev/' + s + '.html"') === -1));
+    .every(s => devTools.indexOf('href="/dev/' + s + '"') === -1));
 const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");
 ok("the Hindi hub links the new calculators",
   ["slippage-calculator", "fdv-calculator", "lamports-rent"]
-    .every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '.html"') !== -1));
+    .every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '"') !== -1));
 
 /* ---------- 4. the copy keeps the promises ---------- */
 console.log("\n== copy ==");

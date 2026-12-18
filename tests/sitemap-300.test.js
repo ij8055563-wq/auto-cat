@@ -61,6 +61,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -95,6 +96,7 @@ function fileFor(loc) {
      /x.html answers 308 -> /x, so a loc names the file without its extension */
   if (fs.existsSync(path.join(ROOT, rel + ".html"))) return rel + ".html";
   if (fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).isFile()) return rel;
+  if (fs.existsSync(path.join(ROOT, rel + ".html"))) return rel + ".html";
   if (fs.existsSync(path.join(ROOT, rel + "/index.html"))) return rel + "/index.html";
   return rel;
 }
@@ -180,7 +182,7 @@ LANG_ROOTS.forEach(function (f) {
 ok("ai.html is in the sitemap, once", locs.filter(l => /\/ai$/.test(l)).length === 1);
 ok("404.html is deliberately not in the sitemap", locs.some(l => /\/404\.html$/.test(l)) === false);
 ok("the holder page is deliberately not in the sitemap",
-  locs.some(l => l === SITE + "/holders/index.html" || l === SITE + "/holders/") === false);
+  locs.some(l => l === SITE + "/holders/index" || l === SITE + "/holders/") === false);
 const FLIPPED = ["action.html", "mcp.html", "bot.html", "embed.html", "reports/2026-w50.html",
   "reports/methodology.html"];
 FLIPPED.forEach(f => ok(f + " is listed in the sitemap once",

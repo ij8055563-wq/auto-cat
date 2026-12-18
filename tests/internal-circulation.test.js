@@ -152,7 +152,7 @@ ok("index.html has the free-tools footer row", homeRow.length > 0);
 /* The row owns the five tool doors. /guides/ and /scan/ have their own
    footer rows on the terminal (the 21-guide row, the 289-scan row), so the
    row does not repeat them; both are still one hop from the home page. */
-const ROW_DOORS = ["/qa/", "/cheatsheets/", "/dev-tools/", "/dev/", "/cli.html"];
+const ROW_DOORS = ["/qa/", "/cheatsheets/", "/dev-tools/", "/dev/", "/cli"];
 ROW_DOORS.forEach(t => {
   const rel = t.replace(/^\/+/, "");
   ok("index.html row links " + rel, homeRow.indexOf('href="' + rel + '"') !== -1);

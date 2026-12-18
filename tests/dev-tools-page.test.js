@@ -39,6 +39,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 
 const ROOT = path.join(__dirname, "..");
 const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
@@ -132,7 +133,7 @@ ok("every one of the twelve has a card", missingCard.length === 0, missingCard);
 ok("no card is printed twice", new Set(cardHrefs).size === cardHrefs.length, cardHrefs.length - new Set(cardHrefs).size);
 ok("no card link carries a query string", cardHrefs.every(h => h.indexOf("?") === -1));
 
-const notDevLinks = NOT_DEV.filter(s => html.indexOf('href="/dev/' + s + '.html"') !== -1);
+const notDevLinks = NOT_DEV.filter(s => html.indexOf('href="/dev/' + s + '"') !== -1);
 ok("no everyday calculator, marketing utility or general file tool is linked", notDevLinks.length === 0, notDevLinks);
 
 /* the everyday calculators are 9 and the marketing tools 2 — the exact mix
@@ -142,11 +143,11 @@ const everydayLinked = ["date-calculator", "unit-converter", "percentage-calcula
   "tip-split-calculator"].filter(s => html.indexOf('href="/dev/' + s + ".html\"") !== -1);
 ok("everyday calculator links on this page: 0", everydayLinked.length === 0, everydayLinked);
 const newCalcLinked = ["slippage-calculator", "fdv-calculator", "lamports-rent"]
-  .filter(s => html.indexOf('href="/dev/' + s + '.html"') !== -1);
+  .filter(s => html.indexOf('href="/dev/' + s + '"') !== -1);
 ok("the three 2026-12-10 calculators are not linked from the developer page", newCalcLinked.length === 0, newCalcLinked);
 
 /* every card points at a page that is really deployed */
-const dead = expected.filter(h => !fs.existsSync(path.join(ROOT, h.replace(/^\//, ""))));
+const dead = expected.filter(h => !serves(h));
 ok("every card target exists under /dev/", dead.length === 0, dead);
 
 /* each card carries a description and tags, not just a name */
@@ -183,7 +184,7 @@ ok("the four referral desks close the page, marked and disclosed",
   html.indexOf('<span class="ft-tag">Referral</span>') !== -1);
 const header = (html.match(/<header class="lg-head">([\s\S]*?)<\/header>/) || [])[1] || "";
 ok("the header links the five section doors and /dev/",
-  ["/", "/ai.html", "/guides/", "/glossary/", "/about.html", "/dev/"].every(h => header.indexOf('href="' + h + '"') !== -1),
+  ["/", "/ai", "/guides/", "/glossary/", "/about", "/dev/"].every(h => header.indexOf('href="' + h + '"') !== -1),
   header.length);
 
 /* ---------- 4. the structured data agrees with the cards ---------- */

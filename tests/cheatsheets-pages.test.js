@@ -55,6 +55,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -136,56 +137,56 @@ ok("cheatsheets/ holds one stylesheet and nothing else",
 
 /* each sheet points at the free tool the brief paired it with */
 const TARGET = {
-  "awk-cheatsheet": "/dev/csv-json-converter.html",
-  "grep-cheatsheet": "/dev/regex-tester.html",
-  "sort-uniq-cut-cheatsheet": "/dev/csv-json-converter.html",
-  "git-rebase-bisect-cheatsheet": "/dev/diff-checker.html",
+  "awk-cheatsheet": "/dev/csv-json-converter",
+  "grep-cheatsheet": "/dev/regex-tester",
+  "sort-uniq-cut-cheatsheet": "/dev/csv-json-converter",
+  "git-rebase-bisect-cheatsheet": "/dev/diff-checker",
   "ssh-tunneling-cheatsheet": "/dev-tools/",
-  "ffmpeg-cheatsheet": "/dev/image-compressor.html",
+  "ffmpeg-cheatsheet": "/dev/image-compressor",
   "python-pip-venv-cheatsheet": "/dev-tools/",
   "ipv4-subnet-cidr-cheatsheet": "/dev-tools/",
-  "npm-cheatsheet": "/dev/json-formatter.html",
+  "npm-cheatsheet": "/dev/json-formatter",
   "redis-cli-cheatsheet": "/dev-tools/",
-  "jq-cheatsheet": "/dev/json-formatter.html",
-  "ssh-keys-config-cheatsheet": "/dev/base64-url.html",
-  "docker-compose-cheatsheet": "/dev/diff-checker.html",
-  "systemd-journalctl-cheatsheet": "/dev/timestamp-converter.html",
-  "openssl-x509-cheatsheet": "/dev/timestamp-converter.html",
+  "jq-cheatsheet": "/dev/json-formatter",
+  "ssh-keys-config-cheatsheet": "/dev/base64-url",
+  "docker-compose-cheatsheet": "/dev/diff-checker",
+  "systemd-journalctl-cheatsheet": "/dev/timestamp-converter",
+  "openssl-x509-cheatsheet": "/dev/timestamp-converter",
   "tar-gzip-cheatsheet": "/dev-tools/",
-  "postgres-psql-cheatsheet": "/dev/sql-formatter.html",
+  "postgres-psql-cheatsheet": "/dev/sql-formatter",
   "chmod-permissions-cheatsheet": "/dev-tools/",
-  "sed-cheatsheet": "/dev/regex-tester.html",
+  "sed-cheatsheet": "/dev/regex-tester",
   "find-xargs-cheatsheet": "/dev-tools/",
-  "typescript-cheat-sheet": "/dev/json-formatter.html",
-  "python-cheat-sheet": "/dev/csv-json-converter.html",
-  "curl-cheat-sheet": "/dev/json-formatter.html",
-  "linux-cheat-sheet": "/dev/uuid-hash.html",
-  "git-cheat-sheet": "/dev/diff-checker.html",
-  "docker-cheat-sheet": "/dev/json-formatter.html",
-  "sql-cheat-sheet": "/dev/sql-formatter.html",
-  "bash-cheat-sheet": "/dev/regex-tester.html",
-  "cron-expressions-cheatsheet": "/dev/cron-parser.html",
-  "javascript-regex-cheatsheet": "/dev/regex-tester.html",
-  "jwt-claims-and-headers-cheatsheet": "/dev/jwt-decoder.html",
-  "base64-url-encoding-cheatsheet": "/dev/base64-url.html",
-  "unix-timestamp-epoch-cheatsheet": "/dev/timestamp-converter.html",
-  "http-status-codes-cheatsheet": "/dev/json-formatter.html",
-  "semver-versioning-cheatsheet": "/dev/json-formatter.html",
-  "iso-8601-date-time-cheatsheet": "/dev/timezone-converter.html",
-  "csv-escaping-rfc4180-cheatsheet": "/dev/csv-json-converter.html",
+  "typescript-cheat-sheet": "/dev/json-formatter",
+  "python-cheat-sheet": "/dev/csv-json-converter",
+  "curl-cheat-sheet": "/dev/json-formatter",
+  "linux-cheat-sheet": "/dev/uuid-hash",
+  "git-cheat-sheet": "/dev/diff-checker",
+  "docker-cheat-sheet": "/dev/json-formatter",
+  "sql-cheat-sheet": "/dev/sql-formatter",
+  "bash-cheat-sheet": "/dev/regex-tester",
+  "cron-expressions-cheatsheet": "/dev/cron-parser",
+  "javascript-regex-cheatsheet": "/dev/regex-tester",
+  "jwt-claims-and-headers-cheatsheet": "/dev/jwt-decoder",
+  "base64-url-encoding-cheatsheet": "/dev/base64-url",
+  "unix-timestamp-epoch-cheatsheet": "/dev/timestamp-converter",
+  "http-status-codes-cheatsheet": "/dev/json-formatter",
+  "semver-versioning-cheatsheet": "/dev/json-formatter",
+  "iso-8601-date-time-cheatsheet": "/dev/timezone-converter",
+  "csv-escaping-rfc4180-cheatsheet": "/dev/csv-json-converter",
   "shell-quoting-bash-cheatsheet": "/dev-tools/",
-  "http-headers-security-cheatsheet": "/dev/jwt-decoder.html",
-  "nginx-config-cheatsheet": "/dev/regex-tester.html",
-  "ss-sockets-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet.html",
-  "checksums-sha256-cheatsheet": "/dev/uuid-hash.html",
-  "diff-cmp-cheatsheet": "/dev/diff-checker.html",
-  "file-encoding-iconv-cheatsheet": "/cheatsheets/csv-escaping-rfc4180-cheatsheet.html",
-  "tr-paste-join-cheatsheet": "/dev/csv-json-converter.html",
-  "disk-usage-df-du-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet.html",
-  "process-priority-nice-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet.html",
-  "exit-codes-signals-cheatsheet": "/cheatsheets/bash-cheat-sheet.html",
-  "proc-filesystem-cheatsheet": "/cheatsheets/ss-sockets-cheatsheet.html",
-  "dd-cheatsheet": "/cheatsheets/disk-usage-df-du-cheatsheet.html",
+  "http-headers-security-cheatsheet": "/dev/jwt-decoder",
+  "nginx-config-cheatsheet": "/dev/regex-tester",
+  "ss-sockets-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet",
+  "checksums-sha256-cheatsheet": "/dev/uuid-hash",
+  "diff-cmp-cheatsheet": "/dev/diff-checker",
+  "file-encoding-iconv-cheatsheet": "/cheatsheets/csv-escaping-rfc4180-cheatsheet",
+  "tr-paste-join-cheatsheet": "/dev/csv-json-converter",
+  "disk-usage-df-du-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet",
+  "process-priority-nice-cheatsheet": "/cheatsheets/proc-filesystem-cheatsheet",
+  "exit-codes-signals-cheatsheet": "/cheatsheets/bash-cheat-sheet",
+  "proc-filesystem-cheatsheet": "/cheatsheets/ss-sockets-cheatsheet",
+  "dd-cheatsheet": "/cheatsheets/disk-usage-df-du-cheatsheet",
   "node-cli-cheatsheet": "/dev-tools/"
 };
 
@@ -203,10 +204,10 @@ function metaName(head, key) {
 const titles = [];
 
 SLUGS.forEach(slug => {
-  const rel = slug + ".html";
+  const rel = slug + ".html";              /* the file on disk keeps its name */
   const html = readHtml(rel);
   const head = headOf(html);
-  const url = SITE + "/cheatsheets/" + rel;
+  const url = SITE + "/cheatsheets/" + slug;  /* the address is canonical */
 
   /* ---------- 1. the head ---------- */
   const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
@@ -336,11 +337,9 @@ SLUGS.forEach(slug => {
 
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
-  const dead = hrefs.filter(h => {
-    const p = h.replace(/^\//, "");
-    return h.endsWith("/") ? !fs.existsSync(path.join(ROOT, p, "index.html"))
-      : !fs.existsSync(path.join(ROOT, p));
-  });
+  /* 2026-12-18: a page links the canonical address (/dev/json-formatter, not
+     .../json-formatter.html), so the check resolves the way the host does. */
+  const dead = hrefs.filter(h => !serves(h));
   ok(slug + ": every internal link resolves to a file", dead.length === 0, dead.slice(0, 6));
   ok(slug + ": the sheet links the tool the brief paired it with (" + TARGET[slug] + ")",
     html.indexOf('href="' + TARGET[slug] + '"') !== -1);
@@ -348,10 +347,10 @@ SLUGS.forEach(slug => {
   /* ---------- 6. circulation ---------- */
   ok(slug + ": the page links the hub", html.indexOf('href="/cheatsheets/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
-    .filter(s => html.indexOf('href="/cheatsheets/' + s + '.html"') !== -1);
+    .filter(s => html.indexOf('href="/cheatsheets/' + s + '"') !== -1);
   ok(slug + ": the page links the other fifty sheets", sisters.length === 50, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
-    ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
+    ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
 });
 
@@ -385,7 +384,7 @@ const list = hubNodes.find(n => n["@type"] === "ItemList");
 ok("the hub's ItemList counts fifty-one", !!list && list.numberOfItems === 51, list && list.numberOfItems);
 ok("the hub's ItemList lists the same URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
-  JSON.stringify(SLUGS.map(s => SITE + "/cheatsheets/" + s + ".html").sort()),
+  JSON.stringify(SLUGS.map(s => SITE + "/cheatsheets/" + s).sort()),
   list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 /* the hub carries the same block as its thirty sheets (2026-12-11) */

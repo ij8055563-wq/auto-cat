@@ -43,10 +43,25 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 const { ftMore } = require("./footer-more.js");
 const { newsNav } = require("./footer-news.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
 const SITE = "https://autocatsol.com";
@@ -490,7 +505,7 @@ function updateSitemap() {
     <priority>0.6</priority>
   </url>`;
   xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (/bookmarklet.html)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (/bookmarklet.html)"); }
 }
 
 /* ---------------- index.html footer row ---------------- */
@@ -517,14 +532,14 @@ function updateIndexFooter() {
     const next = footerRow().replace(/\n\n$/, "");
     if (current === next) { console.log("  = index.html bookmarklet footer row is current"); return; }
     html = html.slice(0, at) + next + html.slice(close + 6);
-    if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  ~ index.html bookmarklet footer row"); }
+    if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  ~ index.html bookmarklet footer row"); }
     return;
   }
   /* sit it above the badge row; every footer builder rewrites only its own block */
   const anchor = '    <div class="foot-scans" aria-label="Free AutoCat badge">';
   if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
   html = html.replace(anchor, footerRow() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html bookmarklet footer row"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + index.html bookmarklet footer row"); }
 }
 
 /* ---------------- guides.html card ---------------- */
@@ -556,13 +571,13 @@ function updateGuidesCard() {
     const next = guidesCard().replace(/\n\n$/, "\n");
     if (current === next) { console.log("  = guides.html bookmarklet card is current"); return; }
     html = html.slice(0, at) + next + html.slice(endAt + G_END.length + 1);
-    if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  ~ guides.html bookmarklet card"); }
+    if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  ~ guides.html bookmarklet card"); }
     return;
   }
   const anchor = "    <!-- badge-card:start -->";
   if (html.indexOf(anchor) === -1) { bad("guides.html badge anchor not found"); return; }
   html = html.replace(anchor, guidesCard() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + guides.html bookmarklet card"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + guides.html bookmarklet card"); }
 }
 
 /* ---------------- validate ---------------- */
@@ -589,9 +604,9 @@ validate();
 if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
 
 if (!CHECK_ONLY) {
-  fs.writeFileSync(path.join(ROOT, "bookmarklet.html"), page());
+  writeCanonical(path.join(ROOT, "bookmarklet.html"), page());
   console.log("  + bookmarklet.html");
-  fs.writeFileSync(path.join(ROOT, "bookmarklet.css"), css());
+  writeCanonical(path.join(ROOT, "bookmarklet.css"), css());
   console.log("  + bookmarklet.css");
 }
 if (!fs.existsSync(path.join(ROOT, "bookmarklet.css"))) bad("missing bookmarklet.css");

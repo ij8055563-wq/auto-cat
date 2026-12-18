@@ -185,7 +185,7 @@ GUIDES_INTL.forEach(g => {
   ok(rel + " renders its FAQ on the page", count(html, 'class="qa"') === g.faq.length, count(html, 'class="qa"'));
   ok(rel + " renders the HowTo as a numbered step list", count(html, '<li id="step-') === g.howto.steps.length);
   ok(rel + " links the other guide in its language", GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug)
-    .every(x => html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+    .every(x => html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '"') !== -1));
   ok(rel + " reaches the English hub", html.indexOf('href="/guides/"') !== -1);
   ok(rel + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
   ok(rel + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
@@ -239,7 +239,7 @@ BATCH3.forEach(g => {
   ok(rel + " keeps the plain terminal CTA in the tools section", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1);
   ok(rel + " links its own language's other guides",
     GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
-      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '"') !== -1));
 });
 
 /* ---------- batch 4: the same five topics, one per remaining market ---------- */
@@ -273,7 +273,7 @@ BATCH4.forEach(g => {
   ok(rel + " keeps the plain terminal CTA in the tools section", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1);
   ok(rel + " links its own language's other guides",
     GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
-      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '"') !== -1));
 });
 ok("the five batch topics now exist in at least two languages each",
   ["token-2022-freeze-authority-risks", "solana-lp-burn-vs-lock-check", "solana-slippage-mev-protection",
@@ -304,7 +304,7 @@ BATCH5.forEach(g => {
   ok(rel + " keeps the plain terminal CTA in the tools section", html.indexOf('class="btn primary" href="' + SITE + '/"') !== -1);
   ok(rel + " links its own language's other guides",
     GUIDES_INTL.filter(x => x.lang === g.lang && x.slug !== g.slug).some(x =>
-      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '.html"') !== -1));
+      html.indexOf('href="/' + g.lang + "/guides/" + x.slug + '"') !== -1));
 });
 
 /* ---------- batch 8: the three pages that take /tl/ from two to five ---------- */

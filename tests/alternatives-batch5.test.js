@@ -67,16 +67,16 @@ const BATCH5 = [
 /* The tool each page must send the reader to — the same map the builder
    writes the CTA from, restated so the two cannot drift apart unnoticed. */
 const TOOL = {
-  "password-generator-no-signup": "/dev/password-generator.html",
-  "time-zone-meeting-planner": "/dev/timezone-converter.html",
-  "unit-converter-online": "/dev/unit-converter.html",
-  "bmi-calorie-calculator-no-account": "/dev/bmi-calorie-calculator.html",
-  "utm-builder-free": "/dev/utm-builder.html",
-  "date-duration-calculator": "/dev/date-calculator.html",
-  "color-converter-online": "/dev/color-converter.html",
-  "fdv-calculator-crypto": "/dev/fdv-calculator.html",
-  "base58-decoder-solana": "/dev/base58.html",
-  "solana-priority-fee-calculator": "/dev/priority-fee.html"
+  "password-generator-no-signup": "/dev/password-generator",
+  "time-zone-meeting-planner": "/dev/timezone-converter",
+  "unit-converter-online": "/dev/unit-converter",
+  "bmi-calorie-calculator-no-account": "/dev/bmi-calorie-calculator",
+  "utm-builder-free": "/dev/utm-builder",
+  "date-duration-calculator": "/dev/date-calculator",
+  "color-converter-online": "/dev/color-converter",
+  "fdv-calculator-crypto": "/dev/fdv-calculator",
+  "base58-decoder-solana": "/dev/base58",
+  "solana-priority-fee-calculator": "/dev/priority-fee"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

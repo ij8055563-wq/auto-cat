@@ -98,8 +98,8 @@ NEW.forEach((slug) => {
 
   ok(slug + " is in the sitemap once", count(sm, "<loc>" + url + "</loc>") === 1);
   ok(slug + " is carded on the hub", hub.indexOf('href="' + slug + '"') !== -1);
-  ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '.html"') !== -1);
-  ok(slug + " is chipped in the home footer", home.indexOf('href="guides/' + slug + '.html"') !== -1);
+  ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '"') !== -1);
+  ok(slug + " is chipped in the home footer", home.indexOf('href="guides/' + slug + '"') !== -1);
   ok(slug + " is in llms.txt's guide hub line", llms.indexOf("47 guides") !== -1);
 
   /* JSON-LD: four questions, six steps, the same four the page renders */

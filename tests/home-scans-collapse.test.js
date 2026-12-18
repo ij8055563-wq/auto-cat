@@ -33,6 +33,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 
 const ROOT = path.join(__dirname, "..");
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -92,8 +93,8 @@ ok("every page /scan/ holds is linked from the home page",
   onDisk.every(p => linked.has(p)),
   onDisk.filter(p => !linked.has(p)).slice(0, 5));
 ok("no home-page scan link is a page that does not exist",
-  allHrefs.every(h => fs.existsSync(path.join(ROOT, h))),
-  allHrefs.filter(h => !fs.existsSync(path.join(ROOT, h))).slice(0, 5));
+  allHrefs.every(h => serves("/" + h)),
+  allHrefs.filter(h => !serves("/" + h)).slice(0, 5));
 
 /* ---------- 3. markup only ---------- */
 const summary = (fold.match(/<summary>([\s\S]*?)<\/summary>/) || ["", ""])[1];

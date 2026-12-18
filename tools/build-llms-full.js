@@ -31,6 +31,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
@@ -179,7 +180,7 @@ const manifest = [
 
 partBlocks.forEach((list, i) => {
   const body = list.join("");
-  const out =
+  let out =
     i === 0
       ? intro.join("\n") + manifest + llmsBlock + body
       : `# AutoCat — full text, part ${i + 1} of ${total}\n\n` +
@@ -187,6 +188,11 @@ partBlocks.forEach((list, i) => {
         `The index and the first pages are in ${SITE}/${files[0]}.\n\n---\n\n` +
         body;
   const target = path.join(ROOT, files[i]);
+  /* Every address in the file is the canonical one (2026-12-18): a model that
+     cites what it reads should cite the address sitemap.xml carries, not the
+     .html form that answers with a 308. Applied before the --check comparison
+     so a rebuilt file matches the committed one byte for byte. */
+  out = canonicalText(out);
   const bytes = Buffer.byteLength(out, "utf8");
   if (CHECK) {
     if (!fs.existsSync(target)) bad(files[i] + " is missing");

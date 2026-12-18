@@ -49,7 +49,7 @@ GUIDES.forEach(function (p) {
 
   var html = fs.readFileSync(file, "utf8");
   var head = html.slice(0, html.indexOf("</head>") + 7);
-  var url = SITE + "/guides/" + p.slug + ".html";
+  var url = SITE + "/guides/" + p.slug;
 
   var title = attr(head, /<title>([^<]+)<\/title>/);
   var desc = attr(head, /<meta name="description" content="([^"]*)"/);
@@ -164,11 +164,14 @@ GUIDES.forEach(function (p) {
     count(html, '<li id="step-') === p.howto.steps.length,
     count(html, '<li id="step-'));
   ok(p.slug + " links the other four guides", GUIDES.filter(function (x) { return x.slug !== p.slug; })
-    .every(function (x) { return html.indexOf('href="' + x.slug + '.html"') !== -1; }));
+    .every(function (x) { return html.indexOf('href="' + x.slug + '"') !== -1; }));
   ok(p.slug + " links the hub", html.indexOf('href="/guides/"') !== -1);
   ok(p.slug + " reaches the token scans", html.indexOf('href="/scan/"') !== -1);
   ok(p.slug + " reaches the comparisons", html.indexOf('href="/compare/"') !== -1);
   ok(p.slug + " links the research library", html.indexOf('href="/guides/"') !== -1);
+  /* the old address, not the hub: /guides/ is where every guide page sends
+     the reader, and /guides.html is the library alias that only the two
+     glossary deep links still name (tests/guides-308.test.js pins those). */
   ok(p.slug + " names no /guides.html link", html.indexOf('href="/guides.html"') === -1);
   /* The home footer row is written by this builder, so every one of the
      thirty-two guides has a chip on the home page. */
@@ -195,7 +198,7 @@ ok("hub carries one A-ADS sponsor row",
 /* ---------- the research library links the cluster ---------- */
 var lib = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
 ok("guides.html links all " + GUIDES.length + " long-tail guides",
-  GUIDES.every(function (p) { return lib.indexOf('href="guides/' + p.slug + '.html"') !== -1; }));
+  GUIDES.every(function (p) { return lib.indexOf('href="guides/' + p.slug + '"') !== -1; }));
 ok("guides.html links the guide hub", lib.indexOf('href="guides/"') !== -1);
 
 /* ---------- the stylesheet ---------- */
@@ -232,7 +235,7 @@ TOKENS.forEach(function (t) {
   var inner = html.split('aria-label="Related Solana token scans"')[1] || "";
   inner = inner.slice(0, inner.indexOf("</section>"));
   var links = (inner.match(/href="([a-z0-9]+)\.html"/g) || []);
-  if (links.length === 3 && links.indexOf('href="' + t.slug + '.html"') === -1) scanOk++;
+  if (links.length === 3 && links.indexOf('href="' + t.slug + '"') === -1) scanOk++;
   else scanBad.push(t.slug);
 });
 ok("all " + TOKENS.length + " scan pages carry the Related Solana Token Scans row with 3 other tokens",

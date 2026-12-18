@@ -24,6 +24,7 @@
 
 var fs = require("fs");
 var path = require("path");
+var { serves } = require("./helpers/site-files.js");
 
 var ROOT = path.join(__dirname, "..");
 var failures = 0;
@@ -149,7 +150,7 @@ ok("there is a Q&A block an engine can quote", /^## Q&A/m.test(llms));
 ok("the Q&A answers the free / wallet question",
   /\*\*Is AutoCat free\?\*\*/.test(llms) && /\*\*Do I need to connect a wallet/.test(llms));
 
-["/guides/", "/compare/", "/errors/", "/glossary/", "/scan/", "/ai.html", "/whitepaper.html"].forEach(function (hub) {
+["/guides/", "/compare/", "/errors/", "/glossary/", "/scan/", "/ai", "/whitepaper"].forEach(function (hub) {
   ok("llms.txt links " + hub, llms.indexOf("(https://autocatsol.com" + hub + ")") !== -1);
 });
 
@@ -160,9 +161,9 @@ var uniq = links.filter(function (v, i) { return links.indexOf(v) === i; });
 ok("llms.txt carries a useful number of links", uniq.length >= 8, uniq.length);
 
 var missing = uniq.filter(function (p) {
-  var rel = p.replace(/^\//, "");
-  var file = rel === "" ? "index.html" : (/\/$/.test(rel) || rel === "" ? rel + "index.html" : rel);
-  return !fs.existsSync(path.join(ROOT, file));
+  /* 2026-12-18: llms.txt names the canonical address (/qa/x, not /qa/x.html),
+     which the host serves from qa/x.html — so resolve it that way. */
+  return !serves(p);
 });
 ok("every llms.txt link resolves to a file", missing.length === 0, missing);
 

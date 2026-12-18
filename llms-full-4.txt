@@ -4,10 +4,426 @@
 
 ---
 
-## SQL Formatter
+## Why do random UUID primary keys slow down inserts?
 
-URL: https://autocatsol.com/dev/sql-formatter
-Description: Format SQL in your browser: one clause per line, indented subqueries and readable AND / OR, or a single-line minify. Strings and comments are never rewritten.
+URL: https://autocatsol.com/qa/uuid-v4-vs-v7-index-locality
+Description: 500,000 rows with a 2 MB cache took 1.56 s with random v4 keys and 0.83 s with time-ordered v7 on SQLite. The first 48 bits of a v7 are a millisecond timestamp, and that is the fix.
+
+Q&A · Data · identifiers
+
+Why do random UUID primary keys slow down inserts?
+
+Answered 10 December 2026 · every example run, not remembered · nothing uploaded · all one hundred thirty answers
+
+A v4 UUID is random in every bit, so every new row lands in a random page of a B-tree index. A v7 UUID starts with a 48-bit millisecond timestamp, so new rows arrive at the right edge of the index — and the difference is measurable on a laptop-sized table.
+
+The short answer
+
+Why random UUID primary keys slow inserts
+
+Random keys scatter the writes. Every insert into a B-tree of random keys touches a different leaf page, so the pages a working set needs grow with the table instead of staying at its edge.
+
+v7 puts time in the first 48 bits. The layout is a big-endian millisecond timestamp, a version nibble, 12 random bits, a variant, then 62 random bits — so sorting the text sorts by creation time.
+
+The difference was 1.56 s against 0.83 s. 500,000 inserts into the same table with a 2 MB cache: 1.56 s for v4 and 0.83 s for v7 in SQLite 3.46.1, with the same file size to within a megabyte.
+
+Sorting is the whole difference
+
+Five v4 UUIDs and five v7 UUIDs, each generated in a loop and then sorted. The v4 set comes back in an order unrelated to the order it was created; the v7 set comes back in creation order, because the timestamp is the high bits:
+
+v4, sorted:
+557af459-61cf-4bc2-85d0-5c7cb0566970
+6333f1a3-76ff-428f-8288-004914b34510
+972ece56-97e9-4b8f-b4d0-8f5c928e170e
+f00eb521-a147-4843-9880-e3bb960083e3
+
+v7, sorted:
+01a25e7d-01ea-7704-9a7a-a33681de2452
+01a25e7d-01ea-78ce-86c0-11c4cbe10342
+01a25e7d-01ea-7a0a-8ee2-fe2163bb2eed
+01a25e7d-01ea-7ab2-9694-d92dbe753426
+
+The first 13 characters of every v7 above are the same, because they are the timestamp of the same minute. That shared prefix is the property an index likes: new keys sort next to old ones.
+
+The layout, field by field
+
+122 random bits in v4 against 74 in v7. That is still 74 bits of randomness inside one millisecond, which is far more than a table needs: two v7 values generated in the same millisecond collide only if their random halves do.
+
+Bits
+v4
+v7
+
+0–47
+random
+unix timestamp in milliseconds
+
+48–51
+version 4
+version 7
+
+52–63
+random
+random (12 bits)
+
+64–65
+variant 10
+variant 10
+
+66–127
+random
+random (62 bits)
+
+The insert benchmark
+
+The file sizes are within a megabyte of each other, which is worth saying plainly: the cost is not in the bytes, it is in the pages touched. A random key makes each insert find, load and dirty a page somewhere in the tree; an ordered key dirties the same rightmost pages until they fill. The gap grows with the number of rows and shrinks with the size of the cache.
+
+CREATE TABLE t (id TEXT PRIMARY KEY, v TEXT);
+PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA cache_size=-2000; // 2 MB
+
+500,000 inserts, v4 (random keys) 1.56 s file 67.9 MB
+500,000 inserts, v7 (time-ordered) 0.83 s file 68.7 MB
+
+Careful. This is a SQLite measurement, not MySQL's. InnoDB pays the same shape of cost with a larger constant because of its page splits and doublewrite, and PostgreSQL pays it in the buffer cache — the direction is the same everywhere a B-tree is behind a text key, but do not quote these seconds as an InnoDB number.
+
+The second gain: a range query that works
+
+That is the part that survives even when the insert time difference is small on a fast machine: one index instead of two, and a primary key that is also a timeline.
+
+-- v7: the key is the time
+SELECT * FROM t WHERE id >= '01a25e7d-01ea-7000-0000-000000000000'
+AND id < '01a25e7d-01eb-0000-0000-000000000000';
+
+-- v4: needs another column
+SELECT * FROM t WHERE created_at >= '2026-12-10 00:00';
+
+What to do about it
+
+New tables, new keys. Use v7 (or a ULID) for a primary key that will grow, and keep v4 for identifiers that must not reveal time — a public share link, a one-time token.
+
+Existing tables are fine. A UUID that is already random does not need migrating for speed alone; add the v7 pattern where the write volume justifies it.
+
+Do not use a v7 where time is a secret. The first 48 bits are the creation minute, visible to anyone who holds the id, and that is a real disclosure for an order number or a support ticket.
+
+Generate it yourself if the language has no v7. The layout is twenty lines: 6 bytes of timestamp, a version nibble, 12 random bits, a variant, 62 random bits.
+
+The collision arithmetic from the v4 page still applies to the random part: 74 bits inside one millisecond is a birthday bound far above any real write rate.
+
+The free tool that does this
+
+Generate and inspect UUIDs v4 and v7 in the browser, the fields of each, and a hash beside them for when an id needs to be opaque.
+Is Math.random() safe for UUIDs? The collision arithmetic and why the random source matters more than the version number.
+Timestamps that sort The same ordering idea in text form: why an ISO 8601 string with a timezone sorts correctly and a localized one does not.
+
+Questions that follow this one
+
+Does the UUID version really matter for a primary key?
+For inserts, yes, when the table grows and the cache is smaller than the index. Random keys touch random pages, ordered keys touch the right edge. The gap in the measurement above was nearly 2× on half a million rows, and it widens with the table.
+
+Can I sort v4 UUIDs to get creation order?
+No. The bits that encode time in a v7 do not exist in a v4; it is random in all 122 bits, so sorting it produces a random permutation. A created_at column is the only way to recover the order of v4-keyed rows.
+
+Is a v7 UUID a privacy problem?
+It reveals the millisecond it was created, which is enough to order events and to learn when an account, an order or a ticket appeared. For internal keys that is usually fine; for a public identifier, decide deliberately.
+
+What about ULID?
+The same idea with a different format: 48 bits of millisecond timestamp followed by 80 random bits, encoded in Crockford base32 so it sorts as text. It carries a millisecond timestamp and sorts lexicographically, which is the property that matters.
+
+Does a sequential integer stay the best key?
+For a single database, an auto-increment integer is still the fastest and the smallest. The reasons to use a UUID are distribution, merging and not exposing a count — and if those matter, v7 gives most of the integer's locality back.
+
+The other answers
+
+Why JSON.parse() corrupts 18-digit IDs JavaScript · JSON
+
+JWT: why decoding is not verifying Auth · JWT
+
+Cron: why day-of-month OR day-of-week cron · scheduling
+
+Check a Solana mint authority with no wallet Solana · authorities
+
+40 bundled wallets vs real buyers Solana · launch forensics
+
+Why a JWT is Base64URL, never Base64 Encoding · JWT
+
+Seconds vs milliseconds: the 13-digit bug Time · Unix epoch
+
+Math.random() UUIDs vs crypto.randomUUID() Randomness · UUID
+
+A live freeze authority, and what it can do Solana · authorities
+
+The Token-2022 transfer fee, priced Solana · Token-2022
+
+Why a JWT expires the moment it is issued JWT · NumericDate
+
+Why token amounts drift in JavaScript JavaScript · Numbers
+
+Why the OPTIONS preflight returns 404 or 403 HTTP · CORS
+
+How a Solana priority fee is calculated Solana · Fees
+
+Why %20 and + break a signed URL URL · Encoding
+
+Reading Retry-After: seconds or a date HTTP · Rate limits
+
+502 vs 504: which side failed HTTP · Gateways
+
+Why Excel garbles a UTF-8 CSV CSV · Encoding
+
+Why ^ and ~ split only at 0.0.z npm · SemVer
+
+Batching Solana reads without a 429 Solana · JSON-RPC
+
+Cron: */5 vs 5 in the minute field cron · scheduling
+
+401 vs 403 in an API HTTP · Auth
+
+JSON.stringify: undefined vs null vs NaN JavaScript · JSON
+
+curl -d makes the request a POST curl · HTTP
+
+Greedy .* vs lazy .*? Regex · quantifiers
+
+Who receives the Solana priority fee Solana · Fees
+
+Why Solana addresses have no checksum Solana · Base58
+
+Why token account rent is now 754,475 lamports Solana · Rent
+
+How a SetAuthority signature drains a wallet Solana · Wallet safety
+
+Run a Solana MCP server with one Deno URL Solana · MCP
+
+Why a v0 transaction needs an address lookup table Solana · transactions
+
+Why a blockhash expires after about a minute Solana · transactions
+
+Processed, confirmed and finalized, compared Solana · RPC
+
+How an associated token account is derived Solana · accounts
+
+Why a Token-2022 balance shows but the swap fails Solana · Token-2022
+
+Jito tip and priority fee, compared Solana · fees
+
+Why a simulation disagrees with the chain Solana · simulation
+
+Why getProgramAccounts is so large, and the fix Solana · RPC
+
+Why alg:none passes a naive verifier Security · JWT
+
+Why a six-field cron expression misfires Scheduling · cron
+
+Why a WHERE filter turns a LEFT JOIN into an inner join SQL · joins
+
+Why a comma or quote breaks a CSV import Data · CSV
+
+Why btoa() throws, and how to encode UTF-8 Browser · encoding
+
+Why a 304 carries no body HTTP · caching
+
+Why getTransaction returns null for a confirmed signature Solana · RPC
+
+How to read the number in an InstructionError Solana · errors
+
+Why one call misses a wallet's Token-2022 accounts Solana · tokens
+
+Why the nonce advance has to be instruction zero Solana · nonce
+
+Why a batch of accounts stops at 100 Solana · RPC
+
+Why a mint's balance is not its supply Solana · accounts
+
+Why token amounts are integers with decimals Solana · tokens
+
+Why a date-only string parses as UTC JavaScript · dates
+
+Why COUNT(column) skips rows SQL · NULL
+
+Why unquoted variables split and expand globs Shell · quoting
+
+Why rebase rewrites hashes and merge does not Git · history
+
+Why sort() orders numbers as strings JavaScript · arrays
+
+Why await in forEach does not wait JavaScript · async
+
+Why toFixed rounds 1.005 down JavaScript · numbers
+
+Why a /g regex remembers lastIndex JavaScript · regex
+
+Where supply and decimals live in an 82-byte mint Solana · account layout
+
+Paging getSignaturesForAddress with before and until Solana · RPC
+
+base64+zstd against jsonParsed on getAccountInfo Solana · RPC encoding
+
+Mapping an account index through address table lookups Solana · transactions
+
+The 12 bytes of a System transfer Solana · instructions
+
+How many Korean characters fit in a memo Solana · instructions
+
+Why getSlot runs ahead of getBlockHeight Solana · slots
+
+Why getBlockTime answers null or -32007 Solana · blocks
+
+Why a Token-2022 account is not 165 bytes Solana · Token-2022
+
+Reading epoch progress from getEpochInfo Solana · epochs
+
+Why Object.keys puts integers first JavaScript · objects
+
+What Promise.all does when one promise fails JavaScript · promises
+
+structuredClone against a JSON round trip JavaScript · copying
+
+When a dict read inserts a key Python · dictionaries
+
+Where NULLs sort, and why engines differ SQL · sorting
+
+Why LIMIT without ORDER BY picks a new row SQL · queries
+
+Why a 301 or 302 turns a POST into a GET HTTP · redirects
+
+Why a streamed response has no Content-Length HTTP · responses
+
+Where a commit on a detached HEAD goes Git · history
+
+Why set -e does not stop the script Shell · scripts
+
+Four ComputeBudget tags, and the bytes behind them Solana · ComputeBudget
+
+The 5,000 lamports nobody sets and everybody pays Solana · Fees
+
+The three header bytes and the order they impose Solana · transactions
+
+The 165 bytes of a token account, field by field Solana · account layout
+
+Transfer takes three accounts, TransferChecked four Solana · tokens
+
+The eight bytes that name an Anchor instruction Solana · Anchor
+
+Why the leader schedule is 432,000 entries long Solana · epochs
+
+Why the fee sample is mostly zero, and what to do with it Solana · Fees
+
+Version 1: the fee moved into the message Solana · transactions
+
+238 of 523 failed: a block's failure census Solana · failures
+
+readFile takes the whole file, a stream does not Node · files
+
+fetch has no timeout until you give it one Node · HTTP
+
+A default is evaluated once, at def time Python · functions
+
+[ is a command; [[ is syntax Shell · tests
+
+-s hides, -S shows, -f fails curl · HTTP
+
+revert adds a commit; reset moves the branch Git · history
+
+One order, three items, three times the total SQL · joins
+
+Microtasks run before the timer, all of them Node · event loop
+
+Nested quantifiers backtrack exponentially Regex · performance
+
+UNION sorts to remove duplicates; UNION ALL does not SQL · set operators
+
+readFile on a directory: EISDIR, and no path in the error Node · file system
+
+kill -QUIT on a background job: delivered, then discarded bash · signals
+
+timeout returns 124, but 137 when the signal was KILL Linux · exit codes
+
+206 carries Content-Range; 416 says the range was not satisfiable HTTP · ranges
+
+E2BIG at 131,072 bytes: one argument has its own limit Linux · processes
+
+at(-1) reads the last item; [-1] reads a property JavaScript · arrays
+
+cherry-pick copies the change into a new commit Git · history
+
+NOT IN over a NULL returns nothing, not everything SQL · NULL
+
+round(2.5) is 2: Python rounds half to even Python · numbers
+
+A directory needs the x bit to walk through it Linux · permissions
+
+A __proto__ key: data in JSON.parse, pollution in the copy JavaScript · security
+
+alloc zero-fills; allocUnsafe slices a shared 8 KB pool Node · memory
+
+join appends every segment; resolve restarts at the last absolute one Node · paths
+
+The loop on the right of a pipe runs in its own subshell bash · pipelines
+
+HEAD always moves; soft keeps the index, mixed resets it, hard resets the files Git · undo
+
+An open read transaction blocks the checkpoint, not the writer SQLite · WAL
+
+The size is checked on every step; deleting changes it Python · dicts
+
+ensure_ascii defaults to True, so every non-ASCII character is escaped Python · JSON
+
+From the directory the link is in, never the one you typed it in Linux · file system
+
+WHERE filters rows before the grouping; HAVING filters the groups after SQL · grouping
+
+freeze() locks one object, and the objects inside it stay open JavaScript · objects
+
+require() reads a file once and hands out the same exports forever Node.js · modules
+
+a[:], list(a) and copy.copy all share the inner lists Python · lists
+
+An empty array is not an error, but one element of it is Bash · arrays
+
+A plain stash saves tracked changes only, unless you pass -u Git · stash
+
+NULL never equals NULL, so the index never sees a duplicate SQLite · constraints
+
+The client asked permission with Expect: 100-continue and got no answer HTTP · Expect
+
+The hard link is another name for the file; the symlink is only a path Linux · files
+
+false means the buffer is full, not that the write failed Node.js · streams
+
+CPython caches -5 to 256, and folds literals inside one code object Python · integers
+
+All one hundred thirty, on the Q&A hub One page per question
+
+⚡ Fast Trade & Snipe
+
+Read the answer, then trade it on the desk you already use.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+Scope. This page explains how one standard behaves in the engines named, and every example was run or read on 10 December 2026; another implementation, version or provider can differ, so check the behaviour on your own runtime. The AutoCat tools linked here are static HTML files that do their work in your tab — there is no upload endpoint and no account behind them. See Terms and Privacy .
+
+---
+## Word Counter
+
+URL: https://autocatsol.com/dev/word-counter
+Description: Characters with and without spaces, words, sentences and paragraphs as you type, silent and spoken reading time, a keyword list and a 1,000-char limit.
 
 : a field, a picker, or the button that runs it. */
 function inTool(t) {
@@ -21,135 +437,1497 @@ document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm();
 
 AutoCat
 
-AutoCat › Free tools › SQL Formatter
+AutoCat › Free tools › Word Counter
 
-Free developer tool · no signup
+Free writing tool · no signup
 
-SQL Formatter
+Word Counter
 
-Paste a query that arrived in one long line and get it back with one clause per line, subqueries indented and conditions readable. Or go the other way and squeeze a formatted query onto a single line. Your strings, quoted names and comments are carried through exactly.
+Paste a draft and see every number at once: characters with and without spaces, words, sentences, paragraphs, how long it takes to read and to say out loud, and which words you lean on. Each count updates as you type.
 
-Format Clauses and subqueries
+KO 한국어 3단계 — 자기소개서 1,000자, 공백 포함/제외로 세기
 
-Minify One line, no comments
+① 원고를 붙여넣습니다. 자기소개서 전체를 위 ‘Your text’ 칸에 붙여넣거나 Open a .txt file 로 파일을 엽니다. 숫자는 입력하는 즉시 다시 계산되고, 붙여넣은 글은 서버로 올라가지 않습니다.
 
-Keyword case Upper, lower or as typed
+② 어느 숫자를 볼지 정합니다. 오른쪽 위 Characters · with spaces 가 공백 포함, Characters · no spaces 가 공백 제외입니다. 공고에 ‘공백 포함 1,000자’라고 쓰여 있으면 왼쪽, ‘공백 제외’면 오른쪽 숫자로 판단합니다. 두 숫자의 차이는 띄어쓰기와 줄바꿈 개수이고, 줄바꿈도 1자로 셉니다.
 
-Safe Literals never rewritten
+③ 1,000자와 비교합니다. 목표가 1,000자면 Count toward 에서 자기소개서 — 1,000자 를 고르세요 — 남은 글자와 넘침이 진행 막대로 표시됩니다. 그 항목이 없으면 1,000 − (공백 포함 숫자) 로 계산하고, 0보다 작으면 넘친 것입니다.
 
-Format
-Minify
+제출 전에 두 숫자를 모두 적어 두세요. 사이트마다 세는 기준이 달라, 한 곳에서 1,000자여도 다른 곳에서는 넘칠 수 있습니다.
 
-Sample
+Live Every count updates as you type
+
+Reading time Silent and spoken, at your pace
+
+Keyword density Top 10, stopwords removed
+
+Limit check Post, SMS and meta length
+
+Your text
+0 characters
+
+Paste
+·
 Clear
+·
+Copy stats
+·
+Open a .txt file
 
-SQL input
-paste any dialect
+Never uploaded
 
-—
+0
+Characters · with spaces
 
-Formatted SQL
+0
+Characters · no spaces
 
-Copy
-Download
+0
+Words
 
-—
+0
+Sentences
 
-Keyword case
+0
+Paragraphs
 
-UPPER (SELECT, FROM)
-lower (select, from)
-Leave as typed
+0 sec
+Reading time
 
-Indent
+0 sec
+Speaking time
 
-2 spaces
-4 spaces
+Count toward
 
-Comments when minifying
+No limit
+X / Twitter post — 280
+SMS — 160
+Google title — 60
+Meta description — 160
+Instagram caption — 2200
+LinkedIn post — 3000
+자기소개서 — 1,000자
 
-Drop them
-Keep as block comments
+0 characters used
 
-Colour
+📤 Share result
+📋 Copy result
 
-Syntax colours
-Plain text
+Waiting for text
 
-Ready
-100% local · nothing uploaded
+Read at
 
-How to format a SQL query
+150 wpm · careful
+200 wpm · average
+250 wpm · fast
+300 wpm · skim
 
-Paste the query. Any dialect, any length. The page reads it as tokens, so a value containing a comma, a semicolon or a comment marker is not mistaken for SQL.
+Speak at
 
-Choose Format or Minify. Format puts every clause on its own line, indents subqueries and CASE blocks, and gives each AND or OR in a condition a line. Minify removes the line breaks and the extra spaces, and drops comments unless you keep them.
+100 wpm · slow
+130 wpm · average
+160 wpm · brisk
 
-Pick a keyword case. UPPER is the usual house style; lower suits some teams; “Leave as typed” changes nothing, which is the safe choice when a table uses reserved words as column names.
+Lines 0
 
-Copy or download. The output pane holds the result. Copy takes it to the clipboard; Download saves query.sql . The colouring is only on screen — copied text is plain SQL.
+Unique words 0
 
-The layout rules, stated plainly
+Words / sentence 0
 
-A formatter is only useful if you can predict what it will do, so these are the rules this page applies rather than a vague promise of “tidy”. A clause keyword starts a new line at the current block's indent: SELECT , FROM , WHERE , GROUP BY , ORDER BY , HAVING , LIMIT , OFFSET , VALUES , SET , RETURNING , and the joins including LEFT OUTER JOIN . A comma at the clause's own bracket level ends the line, so a long select list becomes one item per line while count(a, b) stays on one line. A subquery in brackets gets its own block, indented one level, with the closing bracket under the line that opened it.
+Average word 0
 
-AND and OR inside a condition start a new line one level in, which is what makes a five-condition WHERE readable. The exception is the AND of BETWEEN 1 AND 10 : it belongs to the range and stays on the same line, because breaking it would change how the query reads to a person even though the server would parse it either way. CASE , WHEN , ELSE and END each get a line, and nested CASE blocks step in further.
+Longest word —
 
-Multi-word clauses are recognised as one phrase, so you get GROUP BY and UNION ALL , not a line break between the two words. Statements separated by semicolons are separated by a blank line, which makes a migration script readable.
+CJK characters 0
 
-What is never changed
+Keyword density — top 10
 
-The page tokenizes before it lays anything out. That matters for four things that break naive formatters, which work by replacing patterns in the text. A string literal keeps every character, including doubled quotes, backslash escapes and the words that look like keywords inside it. A quoted identifier keeps its quotes and its case, so "order" stays "order" and `select` stays `select` . A dollar-quoted body in PostgreSQL — $$ ... $$ or $tag$ ... $tag$ — is one token from beginning to end, so a function body full of semicolons survives untouched. Comments keep their text, and a line comment ends the line it was on instead of swallowing the clause that followed it.
+Word
+Count
+Share
+%
 
-The formatter does not normalise operator spelling, rename functions, add or remove brackets, or reorder anything. It only decides where the spaces and line breaks go, and what case a recognised keyword takes.
+Start typing to see which words you use most. Common English words such as “the” and “and” are left out.
 
-Where a formatter can mislead
+How to count words, characters and reading time
 
-The keyword case option is the one place where the page can change something you meant as a name. ORDER , GROUP , DESC , KEY and LIMIT are reserved words in most engines and also common column names; a tool that does not know your schema cannot tell them apart. If a query uses one of them as an identifier, choose “Leave as typed”, or quote the name. This is a formatting choice, not a data risk: SQL keywords are case-insensitive, so the query runs the same either way.
+Paste or type the text in the box. Counting is live; there is no button to press and nothing to install.
 
-It is also not a validator. The page counts brackets and tells you when they do not balance, which catches the most common paste accident, but it does not parse grammar. An unknown function, a missing comma or a column that does not exist will format beautifully and still fail on the server. And because it is dialect-neutral, it will not tell you that a construct belongs to MySQL rather than PostgreSQL — it only tidies the text.
+Read the character count first when a form or a post has a limit. The number with spaces is what most platforms measure; the number without spaces is what a text field with maxlength sometimes enforces.
 
-When to reach for it
+Check words and sentences for length and rhythm. A long average sentence and very few paragraph breaks are what make a page feel heavy.
 
-Reading someone else's query: a 400-character one-liner from a log or a chat message becomes something you can follow in ten seconds.
+Pick your reading and speaking pace above the numbers. 200 words per minute is average silent reading; 130 is a comfortable speaking pace, roughly the pace of a news anchor.
 
-Reviewing a change: formatting both versions makes a real diff visible instead of a wall of whitespace noise.
+Use the limit checker to see the remaining characters for a post, an SMS, a title tag or a meta description. The bar turns red the moment you pass the limit.
 
-Sharing a query: one clause per line is easier to comment on than a wall of text.
+Scan the keyword list to notice repetition. Ten words is deliberate: a longer list turns into noise for a normal article.
 
-Minify: for a query embedded in a config file, a URL parameter, a shell string or a log line, where line breaks get in the way.
+How each number is counted
 
-Not for: generating SQL from a schema, linting, or rewriting a query for performance.
+Counters disagree because the definitions are different, not because one is broken. These are the rules this page uses, so you can compare it with another tool:
 
-Nothing you paste is sent anywhere
+Count
+Rule
+Edge case you may notice
 
-This is one static HTML file. The query stays in the tab: there is no upload, no server storage and no account, and the download is a blob assembled locally. A query often carries table names and values you would not put in a paste bin, which is exactly why the work happens here.
+Characters (with spaces)
+Unicode code points, including spaces and line breaks.
+An emoji is one character; a flag or a skin-tone sequence is two or more.
+
+Characters (no spaces)
+The same count with every whitespace character removed.
+Tabs and line breaks count as whitespace and disappear from this number.
+
+Words
+A run of letters, digits and combining marks. Apostrophes and hyphens stay inside, so don't and well-known are one word. 3.14 and 1,000 are one number.
+Email addresses and URLs split at @ , . and / .
+
+Sentences
+A run of terminal punctuation: . ! ? … and the full-width versions. Decimals and common abbreviations such as Dr. and e.g. do not count; an initial such as J. does not either, and neither does a list number, so 1. Buy milk. 2. Call mom. is two sentences.
+A heading without punctuation is counted as one sentence, and so is a final fragment without a full stop.
+
+Paragraphs
+Blocks separated by a blank line. A single line break stays inside the same paragraph.
+A line that only contains spaces still separates two paragraphs.
+
+Reading time
+Words divided by your chosen pace, rounded to the nearest second.
+Headings, captions and code are counted like prose.
+
+Speaking time
+The same arithmetic at a speaking pace, 130 wpm by default.
+Pauses, slides and laughter are not in the estimate.
+
+The limits people actually hit
+
+Where
+Characters
+What counts
+
+X / Twitter post
+280
+Every character, including spaces. Links are shortened to a fixed length, so a long URL costs less than it looks.
+
+SMS, one segment
+160
+Plain characters; a message with emoji can be split into several segments earlier than 160.
+
+Google title tag
+≈60
+A display guideline, not a hard rule: long titles are cut with an ellipsis.
+
+Meta description
+≈160
+The same: a guideline for what fits on a results page.
+
+Instagram caption
+2200
+A hard limit, counted with spaces.
+
+LinkedIn post
+3000
+A hard limit for the post text.
+
+The two search limits are where most people lose clicks: the first 55–60 characters of a title and the first 150–160 of a description are the part a reader sees, so put the useful words there and let the rest be cut.
+
+What the keyword list is for
+
+The table lists the ten most frequent words after removing common English function words such as the , and and of . Each row shows how many times the word appears and what share of all words that is. The share is calculated against the whole text, not against the filtered list, so 5% means five words in a hundred.
+
+Two honest cautions. First, there is no target density: search engines do not score a percentage, and writing to one produces text that reads like it was written to one. Second, the list is a blunt instrument for languages that attach particles to words — in Korean, particles are part of the word, so 사과가 and 사과는 appear as two different entries. Use the table to spot a word you repeat without meaning to, or a topic the text claims to cover but barely mentions.
+
+How the time estimates are made
+
+Reading speed for adults is usually quoted as 200–250 words per minute for ordinary prose, and slower for technical or legal text. Presenting is slower again: 120–150 words per minute is a comfortable pace with pauses, which is roughly the pace of a radio news bulletin. The estimates here are arithmetic on those rates — words divided by the rate — and they assume the text is read once, with no stops.
+
+A script that reads 260 words is about two minutes out loud at 130 wpm. If you have a hard time slot, leave a margin: a three-minute slot is about 330 words, not 390, because nobody speaks at a constant speed.
+
+Your text stays on this page
+
+The counter is a single static HTML file with no upload call and no server storage. Whatever you paste — a client contract, a job application, an unpublished article — is handled in JavaScript inside the tab and disappears when you close it. There is no account, no history and no server that could keep a copy, which is the reason to use a local counter for anything under an NDA.
 
 Frequently asked questions
 
-Will the formatter change what my query does?
-It should not, and that is the design goal. The page splits the text into tokens first, then only changes the whitespace between tokens and the case of recognised keywords. String literals, quoted identifiers, dollar-quoted bodies and comments keep their exact characters, so a value that contains a semicolon or a line break cannot be broken by formatting.
+Is my text uploaded anywhere?
+No. The counting happens in JavaScript inside the tab and the page has no upload call and no server storage. Closing the tab discards the text.
 
-Why did a column called order or key get uppercased?
-Because ORDER and KEY are keywords, and a formatter that does not parse the schema cannot tell a keyword from a column with the same name. Choose the preserve case option, or quote the name in your query, if a table uses reserved words as column names.
+Why does Microsoft Word or Google Docs show a different word count?
+Each tool defines a word slightly differently. Word treats well-known and cannot as one word, Google Docs counts a run of Chinese or Japanese characters as one word, and some counters split on every space. This page counts a run of letters and digits as one word, keeps apostrophes and hyphens inside it, and treats 3.14 as a single number. When a limit matters, use the same counter the platform uses.
 
-Is the minified query safe to run?
-Yes, with one thing to know: comments are dropped by default, because a -- comment would swallow the rest of a one-line query. Keep the comment option converts them to block comments instead. String values are never touched, so a -- inside a quoted value stays part of the value.
+How are emoji and Korean characters counted?
+Characters are counted as Unicode code points, so an emoji is one character and each Korean syllable is one. A skin-tone modifier or a flag is made of two or more code points and counts as two or more, which is exactly how a character limit on a social platform will see it.
 
-Does it support MySQL, PostgreSQL, BigQuery and SQL Server syntax?
-The tokenizer reads the quoting each dialect uses: single-quoted strings with doubled or backslash escapes, prefixed literals such as E'…', B'…', X'…' and U&'…' (kept whole, prefix and all), double-quoted and backtick identifiers, SQL Server [brackets] , PostgreSQL dollar-quoted bodies, :: casts and $1 placeholders. Formatting is dialect-neutral, so it will not rewrite functions or validate the statement for a particular engine.
+Does keyword density help my search ranking?
+No. Search engines do not use a target density, and writing to a percentage produces unnatural text. The table is useful the other way round: it shows when one word dominates a page, and it shows which terms you repeat without meaning to.
 
-Can it find a syntax error in my query?
-No. It counts brackets and warns when they do not balance, but it does not parse grammar, so a missing comma or an unknown function will format neatly and still fail on the server. It is a formatter, not a linter or a database.
+How accurate are the reading and speaking times?
+They are estimates from a words-per-minute rate you choose: 200 wpm is average silent reading for adults, 130 wpm is a comfortable speaking pace. Dense technical text is slower, a rehearsed script is faster. Change the rate in the toolbar to match how you actually read or present.
+
+Which number does a 1,000-character form mean?
+Check the wording: Characters · with spaces if the form says so, Characters · no spaces if it does not. A line break counts as one character.
+
+How do I see how many characters I have left?
+Choose the limit in Count toward — a Twitter post, an SMS, a Google title, 자기소개서 1,000자 — and the bar shows what is left or over.
+
+Can I open a file instead of pasting my text?
+Yes. Open a .txt file reads it in the browser, and the text is counted on your device without being uploaded.
 
 More free tools
 
-Cron Expression Parser Read a cron schedule as a sentence and see the next ten runs.
-CSV ⇄ JSON Converter Turn a CSV file into JSON or back, with a table preview.
-JSON Formatter Pretty-print, validate and minify JSON.
+Text Diff Checker Compare two versions line by line with added and removed lines highlighted.
+Image Compressor Shrink and resize JPG, PNG and WebP photos without uploading them.
+Regex Tester Test a regular expression with live matches and capture groups.
 All free tools Every converter and checker on the site, in one list.
 
-Also in this pack: cron parser · CSV ⇄ JSON converter · SQL formatter · JSON formatter.
+Also in this pack: image compressor · text diff · QR generator · password generator.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## UTM Builder
+
+URL: https://autocatsol.com/dev/utm-builder
+Description: Build a tagged campaign URL from a destination link and five UTM fields. Copy it, open it, or print a QR code. Presets for Google, Meta, X and email, plus a parser for links you receive. Free, no signup, runs in your browser.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › UTM Builder
+
+Free marketing tool · no signup
+
+UTM Builder
+
+Paste the page you are promoting, name the campaign, and get one clean tagged link back. Every parameter is listed under the result so you can see exactly what a report will read, and a QR code is drawn for the same address.
+
+Five parameters Source, medium, campaign, term, content
+
+Presets Google Ads, Meta, X, email
+
+Parser See every parameter in a link you received
+
+QR code Drawn locally, ready to print
+
+Campaign
+Nothing is uploaded
+
+Destination URL
+
+Start from a preset
+
+Google Ads
+Meta Ads
+X (Twitter)
+Email newsletter
+
+Pick a channel to fill source and medium. Campaign, term and content stay yours.
+
+utm_source where
+
+utm_medium how
+
+utm_campaign which campaign
+
+utm_term optional
+
+utm_content optional
+
+Read parameters from the URL
+Load an example
+
+Tagged link
+0 characters
+
+Copy link
+Open
+
+The builder keeps any non-UTM parameter and replaces the five it owns.
+
+QR code
+—
+
+Paste an address
+
+Same link, drawn in this tab.
+
+Download SVG
+
+Waiting for an address
+0 parameters
+
+Every parameter in the finished link
+
+Parameter
+Value
+Kind
+
+The parameter list fills in once the address is valid. utm_ parameters are the campaign tags; everything else is kept from the original link.
+
+Before you paste it into an ad
+
+How to tag a campaign link
+
+Paste the destination. Use the final page a visitor should see, not a redirect and not your home page unless that is the target. A missing https:// is added for you.
+
+Pick a channel preset. Google Ads fills source=google and medium=cpc ; Meta fills facebook and paid_social ; X fills x and social ; a newsletter fills newsletter and email . The preset only fills those two fields, so a campaign you already typed is never overwritten.
+
+Name the campaign. A date plus the offer is enough to find it later: 2027-03-spring-sale . The campaign stays the same across every channel and creative in the same push, which is what lets a report group them.
+
+Add term and content when they mean something. utm_term is the keyword for paid search; utm_content separates two creatives, buttons or email placements. Leave them empty instead of typing “none”.
+
+Read the warnings. They are not errors: a capital letter or a space still works, but the report will treat one value as two or show %20 where you expected a space. Fix the ones that would confuse you in six months.
+
+Copy the link or print the QR code. Both come from the same address. The QR panel downloads a vector SVG that stays sharp on a poster, a table card or a sticker.
+
+What each parameter is for
+
+Parameter
+Answers
+Typical value
+Example
+
+utm_source
+Where the click came from
+The platform or the sender
+google , facebook , newsletter , partner-name
+
+utm_medium
+What kind of traffic it was
+A small, reused list
+cpc , paid_social , email , organic_social , referral
+
+utm_campaign
+Which push it belonged to
+Product, offer or date
+spring-sale-2027 , launch-webinar
+
+utm_term
+Which keyword was bought
+Paid search only, usually
+running-shoes
+
+utm_content
+Which creative or placement
+A/B variants, ad names
+blue-button-a , hero-2027-03
+
+Reports are built from these five strings, so the useful discipline is not clever naming but the same naming every time. If one person writes Facebook and another writes facebook , the acquisition report shows two sources and neither is complete. A short written convention — lower case, hyphens instead of spaces, medium values from a fixed list — prevents most of the mess.
+
+A naming pattern that survives a year
+
+Source is the noun, medium is the channel type, campaign is the shared name, and content is the only field that changes between two versions of the same ad. In practice:
+
+Placement
+source
+medium
+campaign
+content
+
+Google search ad
+google
+cpc
+spring-sale-2027
+brand-exact
+
+Instagram feed ad
+facebook
+paid_social
+spring-sale-2027
+reel-a
+
+Organic X post
+x
+organic_social
+spring-sale-2027
+thread-1
+
+Weekly newsletter
+newsletter
+email
+spring-sale-2027
+2027-03-04-hero
+
+Partner's blog post
+partner-name
+referral
+spring-sale-2027
+sidebar
+
+Putting a date in utm_content is more useful than putting it in the campaign when the same campaign runs for weeks: you keep one campaign row and still see which send or which creative produced the click. Reserve numbers for things a person can read later; a hash or an internal ID is unreadable in a report that someone else has to explain.
+
+Reading a link someone sent you
+
+Paste any address into the destination field and press Read parameters from the URL . The builder splits the query string into a table, labels each row as a campaign tag or as a custom parameter, and copies the five UTM values into the fields if they are still empty. This is the fastest way to answer “which campaign is this link from?” without opening a spreadsheet, and it is also how you check a partner's link before you publish it.
+
+Three details are worth knowing. A repeated parameter such as two different utm_source values is legal in a URL, but tools disagree about which one wins, so the builder keeps the field value and removes the rest. Any parameter that is not a UTM tag — an affiliate ID, a language flag, a tracking key from your own site — is kept untouched in its original order, because dropping it could break the link. And parameter names are case-sensitive: UTM_SOURCE from link shorteners and ad platforms that shout is not utm_source to the analytics tool, so it travels beside the standard key rather than replacing it, and the report counts the same campaign twice. The builder keeps such a parameter, labels it in the table and warns, because rewriting a partner's link without saying so would be worse.
+
+What happens to the link
+
+Everything here runs in the tab: parsing, encoding, the QR drawing and the copy button. There is no upload call, no account and no server that could keep a copy. That matters because campaign links sometimes carry an internal page name or a partner code before launch. Close the tab and the draft is gone.
+
+The other side of that coin is that UTM parameters are public. They sit in the address bar, in the copy a visitor makes, and in any screenshot of the link. Never put an email address, a customer name, an order number or anything else personal in utm_term or utm_content : it will be stored by every analytics tool that receives the visit and often shared in exported reports.
+
+Frequently asked questions
+
+Is this UTM builder free to use?
+Yes. The page is a static HTML file with no account, no trial and no watermark. Nothing is sent to a server, so there is no usage limit either. You can bookmark it, keep it on a laptop, or copy the file into an intranet.
+
+Will Google Analytics or another tool read these parameters?
+Any analytics tool that understands the utm_ convention reads them: Google Analytics 4, Adobe Analytics, Matomo, Plausible, HubSpot and most CRMs. The visit is attributed to the source and medium reported in the tool, not inside this page. Data usually appears under Traffic acquisition within a few hours, and same-session visits can take up to a day to finish processing.
+
+Do UTM parameters hurt SEO?
+Not directly: the tagged URL is only the link you share, and search engines index the clean address when it is the canonical one. The risk is duplicate content when a parameterised URL is linked publicly and no canonical points back to the clean page. Use tags in ads, email, social posts and QR codes, not as the address in your sitemap or internal navigation.
+
+Should UTM values be lower case, and can they contain spaces?
+Lower case is the convention because reports compare the exact string: Google and google become two rows in most tools. Spaces work but arrive percent-encoded as %20 , which is hard to read in an exported report, so hyphens are easier. Pick one naming pattern and keep it for every campaign.
+
+Why does my tagged traffic show up as direct?
+A parameter is lost before the page loads in a few common cases: a redirect that forwards to a different address without the query string, a link opened by an app that strips the query, an email client that rewrites links, or a visit that starts and ends in the same session as an earlier direct visit. Check the final URL in the browser after the redirect, and keep the redirect's target tagged or use the tag on the final address.
+
+More free tools
+
+Color Converter HEX, RGB and HSL both ways, with a WCAG contrast checker and a palette to copy.
+Markdown Preview Write Markdown and see the safe HTML, with the source ready to copy.
+Word Counter Characters, words, reading time and the limits of each platform.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: color converter · markdown preview.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Color Converter
+
+URL: https://autocatsol.com/dev/color-converter
+Description: Convert HEX, RGB and HSL in both directions as you type. Check WCAG AA and AAA contrast ratios on real text, copy the values, and take away an 11-step palette. Free, no signup, nothing uploaded.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Color Converter
+
+Free design tool · no signup
+
+Color Converter
+
+Type a colour in whichever form you have it and read the other two back immediately, alpha included. The same colour becomes a text preview with a WCAG AA and AAA verdict, and an eleven-step palette you can copy as CSS.
+
+Three formats HEX, RGB and HSL both ways
+
+Contrast WCAG AA and AAA on real text
+
+Palette 11 tints and shades, CSS ready
+
+Local No upload, no account
+
+Color
+HEX
+
+#14F195
+
+Alpha
+
+100%
+
+HEX
+
+Copy
+
+RGB
+
+Copy
+
+HSL
+
+Copy
+
+Accepts #4f8 , #14F19580 , rgb(20 241 149 / 50%) and names such as tomato .
+
+WCAG contrast
+21:1
+
+Text colour
+
+Background
+
+⇄ Swap text and background
+
+21 : 1 contrast ratio
+AAA
+
+Large heading at 21:1
+
+Body text at the same ratio. This is the size most paragraphs are read at.
+
+Small print sits here, where the ratio matters most.
+
+Transparency is blended over what sits behind it before the ratio is measured.
+
+Use current as text
+Use current as background
+
+Palette from this colour
+500 is the colour
+
+Click a step to copy its HEX. The middle step is the colour you typed.
+Copy palette as CSS
+
+Ready
+
+How to convert a colour
+
+Type it in the field you already have. HEX, RGB and HSL are all editable. Anything valid in one field is written into the other two as you type, and the matching CSS value is what the Copy button gives you.
+
+Paste a value from a design file. A hex code from Figma, an rgb() line from a stylesheet, or a CSS name such as rebeccapurple all work. Spaces, commas and the modern space-separated syntax are accepted.
+
+Set alpha if the colour is translucent. The checkerboard behind the swatch shows what the alpha does, and the HEX field gains an eight-digit form such as #14F19580 where the last two digits are the alpha channel.
+
+Check the contrast on the real pair. Put the text colour and the background colour into the contrast panel. The preview shows both at heading and body size, because the same ratio passes or fails depending on the size of the type.
+
+Take the palette. The eleven steps are tints and shades of the same hue, labelled 50 to 950. Click one to copy its HEX, or copy the whole set as CSS custom properties.
+
+The same colour in three notations
+
+Format
+What it holds
+Reads well when
+Example
+
+HEX
+Three pairs of hexadecimal digits for red, green and blue, with an optional fourth pair for alpha.
+You are handing a value to a developer or pasting into CSS.
+#14F195
+
+RGB
+Three channel values 0–255, the numbers a screen actually mixes.
+You need to reason about a channel, or build a colour in code.
+rgb(20, 241, 149)
+
+HSL
+A hue angle 0–360, saturation and lightness as percentages.
+You are adjusting by eye: keep hue, lower lightness for a shade.
+hsl(155, 89%, 51%)
+
+All three describe the same sRGB colour. The conversion is not lossy in principle, but this page keeps the HSL fields as whole numbers because that is what a person can read. Going from HSL back to RGB therefore follows the rounded value, and a channel can land one step away from where it started. If an exact match matters, keep the HEX value as the source of truth and use the HSL fields for choosing, not for storing.
+
+Reading the contrast ratio
+
+The ratio comes from the WCAG relative-luminance formula: each channel is made linear, the three are weighted 0.2126, 0.7152 and 0.0722, and the brighter result plus 0.05 is divided by the darker plus 0.05. It runs from 1:1 for a colour against itself to 21:1 for black on white. The thresholds that matter:
+
+Content
+AA
+AAA
+What counts as large
+
+Body text
+4.5:1
+7:1
+—
+
+Large text
+3:1
+4.5:1
+24px regular, or 18.66px bold and above
+
+Icons, borders, focus rings
+3:1
+3:1
+Non-text interface parts
+
+Two practical notes. A ratio is measured between two solid colours, so a coloured text on a photograph cannot be checked with one number: check it on the lightest and darkest part of the image and use the worse result. And a ratio that barely passes at the default size can fail after a designer reduces the weight, because thin strokes lose effective contrast even when the colour pair is unchanged.
+
+What the palette is for
+
+The eleven steps are built by mixing the colour with white towards 50 and with black towards 950, which keeps the hue intact and changes only the lightness. The result is a usable scale for a design system: 50 for a tinted background, 100–200 for borders and hover states, 500 for the brand colour itself, 600–700 for text on light backgrounds, and 900–950 for headings. Because every step comes from one hue, a page built from the scale looks deliberate without extra colour decisions.
+
+The CSS copy writes custom properties named --shade-50 to --shade-950 . Paste it into a stylesheet and every step is available by name. Nothing is saved: the palette is recalculated from the current colour each time you change it.
+
+Screen colour and print colour are different
+
+Everything on this page is sRGB, the colour space a browser renders. A print shop works in CMYK, and there is no exact conversion between them: bright greens and saturated oranges in particular fall outside what ink can reproduce, and the same HEX can print duller than it looks. If a brand colour has to match on paper, ask the printer for a proof rather than trusting a screen value. For the web the HEX is enough, and a monitor that has never been calibrated will still show it slightly differently from the phone next to it.
+
+Nothing leaves the tab
+
+The converter is one static HTML file. Parsing, the contrast arithmetic, the palette and the copy buttons all run in JavaScript on this page; there is no upload, no account and no server storage. A colour palette is rarely secret, but the same guarantee covers a client's unreleased brand colour, which is the reason the page sends nothing you type and works with the connection switched off.
+
+Frequently asked questions
+
+Is this color converter free, and are my colors uploaded?
+It is free and nothing is uploaded. The conversion is a few arithmetic functions in the page itself; there is no account, no upload and no server call. The colours you type stay in the tab and disappear when you close it.
+
+What is the difference between HEX, RGB and HSL?
+They describe the same sRGB colour in different ways. HEX is the compact form written into HTML and CSS, for example #14F195 . RGB gives the red, green and blue channel values from 0 to 255 and is what a screen mixes. HSL describes hue, saturation and lightness, which is easier for a person to adjust: keep the hue, lower the lightness and you have a shade of the same colour.
+
+Why did my HEX value change by one when I converted from HSL?
+HSL is stored here with whole-number hue, saturation and lightness for readable fields, and converting that rounded value back to RGB can land one step away from the original channel. The HEX you copy is always exact, and typing a HEX value never changes it. Work in HSL while choosing and switch to HEX for the final value.
+
+What contrast ratio do I need for WCAG AA and AAA?
+For normal body text, AA asks for 4.5:1 and AAA for 7:1. For large text, meaning 18.66px bold or 24px regular and above, AA asks for 3:1 and AAA for 4.5:1. Interface parts such as icons, input borders and focus rings need 3:1 against what is next to them. AA is the usual legal baseline; AAA is a design choice.
+
+Does the contrast checker handle transparency and gradients?
+A translucent colour is blended over white before the ratio is calculated, because a ratio needs one solid colour. That is the right assumption on a white page and the wrong one on a dark card, so set the actual background hex instead. For a gradient, check the ratio at the lightest and darkest stop and use the worse one; the checker measures one pair at a time.
+
+More free tools
+
+UTM Builder Tag a campaign link, copy it, or print a QR code.
+Markdown Preview Write Markdown and copy the safe HTML it produces.
+Image Compressor Shrink and resize JPG, PNG and WebP photos in the browser.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: UTM builder · markdown preview.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Date Calculator
+
+URL: https://autocatsol.com/dev/date-calculator
+Description: Days, weeks, months and business days between two dates, a date moved by days or months, and the exact age with the next birthday. Calendar days, no clock.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Date Calculator
+
+Free date tool · no signup
+
+Date Calculator
+
+Three questions in one page: how long is it between two dates, what date falls N days from now, and how old is someone exactly today. Every answer updates the moment you change a date, and nothing leaves the tab.
+
+Between dates Days, weeks, months, business days
+
+Add or subtract Days, weeks, months, years
+
+Age & D-Day Exact age and birthday countdown
+
+Timezone-safe Calendar days, not clock hours
+
+Days between dates
+Add or subtract
+Age & next birthday
+
+Start date
+
+Today
+
+End date
+
+Today
+
+⇄ Swap dates
+Copy result
+
+Count both start and end day (+1)
+
+Pick two dates to see the gap.
+
+0 days
+Total days
+
+0 weeks
+Weeks and days
+
+0 mo
+Calendar span
+
+0 mo
+Whole months
+
+0 days
+Business days
+
+0 days
+Weekend days
+
+0
+Hours
+
+Start from
+
+Today
+
+Amount
+
+Unit
+
+Days
+Business days
+Weeks
+Months
+Years
+
+Direction
+
+After (add)
+Before (subtract)
+
+Copy result
+
+Skips Saturdays and Sundays for business days.
+
+—
+
+—
+Weekday
+
+—
+ISO date
+
+—
+ISO week
+
+0 days
+Calendar days moved
+
+Date of birth
+
+Age on
+
+Today
+
+Copy result
+
+Show the countdown as D-Day
+
+—
+
+—
+Exact age
+
+0 days
+Days lived
+
+—
+Next birthday
+
+—
+Countdown
+
+—
+Turning
+
+—
+Born on a
+
+📤 Share result
+📋 Copy result
+
+Waiting for two dates
+
+How to use the date calculator
+
+Pick the mode. “Days between dates” answers “how long between these two days”, “Add or subtract” answers “what date is 90 days from here”, and “Age & next birthday” answers “how old exactly, and when is the next birthday”.
+
+Set the dates. The Today buttons fill in today’s date from your device, which is what most people want for deadlines, notice periods and countdowns. Write the year in four digits: 2024-01-01 . A browser with no date picker, or a date pasted in, is read literally, so 24-1-1 is the year 24 and the page says so under the tabs.
+
+Decide whether both ends count. A gap is normally measured half-open — 1 January to 2 January is one day — so tick “Count both start and end day” when you mean calendar squares on a wall planner instead of elapsed days.
+
+Read the second line, not just the big number. A total of 219 days is also seven months and a few days, 31 weeks, or about 157 working days. Which of those numbers matters depends on whether you are booking a hotel, a tenancy or a project.
+
+For a deadline, shift the date instead of counting by hand. 90 days after an invoice date, six weeks before an event, or ten business days from a request are all one field and one click.
+
+How each number is counted
+
+Date arithmetic looks trivial and is not. These are the rules this page follows, stated plainly so you can check any result against a paper calendar.
+
+Number
+Rule
+Example
+
+Total days
+Calendar days from the start date up to, but not including, the end date. End before start gives a negative number, stated as such rather than silently flipped.
+1 Feb to 1 Mar = 28 days in 2026, 29 in 2028.
+
+Weeks and days
+The same total split by seven, with the remainder shown separately.
+30 days = 4 weeks 2 days.
+
+Calendar span
+Whole years, then whole months, then days, using month-end clamping. This is the number people quote out loud.
+2024-02-29 to 2025-02-28 = 1 year 0 months 0 days.
+
+Whole months
+The largest number of whole months that fits inside the range.
+1 Jan to 30 Mar = 2 months (2 months 29 days).
+
+Business days
+Monday to Friday only, counted half-open. Public holidays are not known to a static page and are not removed.
+Monday to Friday = 4 business days; Monday to next Monday = 5.
+
+Weekend days
+Saturday and Sunday inside the same half-open range.
+Seven days always contain two weekend days.
+
+Hours and years
+Days × 24, and days ÷ 365.2425 for a decimal year. Both are conveniences; the day count is the real answer.
+365 days ≈ 0.9993 years.
+
+The five places date maths goes wrong
+
+1. Including the end date or not
+
+A hotel stay from the 3rd to the 6th is three nights, not four; a project from Monday to Friday is five working days, not four. Both conventions exist and both are correct in their own context, which is why the toggle is next to the numbers instead of hidden in a settings page. When a contract states a period “from 1 March to 1 June inclusive”, add the day.
+
+2. Month ends
+
+Adding a month is not adding 30 days. One month after 31 January is 28 February, and one month after 31 March is 30 April. The page clamps to the last valid day of the target month, because that is the reading every calendar and every court uses. A rate that “runs monthly from the 31st” therefore slips to the 28th, 29th or 30th as the year turns — worth knowing before you promise a date.
+
+3. Leap years and 29 February
+
+A leap year is divisible by four, except centuries, except centuries divisible by 400: 2024, 2028 and 2000 are leap years, 1900 and 2100 are not. A birthday on 29 February falls on 28 February in the three years between, which is the convention for legal ages; this page follows it and says so in the countdown.
+
+4. Time zones and daylight saving
+
+If you subtract two timestamps in hours and divide by 24, a clock change makes the answer 0.958 days instead of 1, and rounding then produces an off-by-one that is very hard to see. This page never looks at hours: it compares calendar days at midnight UTC. Crossing the international date line in a plane still changes the date on your phone, so when a countdown really matters, agree which date you are both counting from.
+
+5. Working days and holidays
+
+“Ten business days” is a legal phrase in many contracts, and it almost always means weekdays excluding public holidays. Holidays are local, move with lunar calendars and get declared at short notice, so a static page cannot subtract them; it removes weekends only. For a deadline that is legally binding, check the holidays of the relevant country and subtract them yourself — usually one to three days in a ten-day window.
+
+How the age and birthday countdown work
+
+Exact age is counted the way a passport counts it: whole years first, then whole months, then days. Someone born on 15 May 1995 is 31 years, 6 months and 24 days old on 9 December 2026, which is also 11,531 days lived. Two other conventions exist and are worth keeping apart: the “age you turn this year” (32 in 2026 after the birthday) and the East Asian counting ages that used to add a year at birth and at every new year — Korea abolished that system for official use in June 2023 and now uses the international rule, which is the one this page calculates.
+
+The countdown is the half-open gap to the next birthday, so “D-30” means thirty more days, and a birthday on the reference date shows D-0 with 365 days until the following one. The weekday is shown because booking a table, a party or a leave day is easier once you know whether the date lands on a Saturday.
+
+Where people actually use this
+
+Notice periods and contracts: 30, 60 or 90 days from a signature date, and whether that lands on a weekend.
+
+Immigration and visas: the 90-in-180 rule and “days since entry” counters, where an off-by-one is a real problem.
+
+Pregnancy and medical dates: a due date is 280 days from the first day of the last period; the same shift works backwards for conception dates.
+
+Project planning: ten business days from a request, or how many working days are left before a release.
+
+Travel: nights in a hotel, days between flights, and whether the return date is inside a visa window.
+
+Personal: exact age for a form, days together, or a countdown to a birthday.
+
+Nothing you type is sent anywhere
+
+This is a single static HTML file. The dates stay in the tab, the arithmetic runs in JavaScript on your device, and there is no upload call, no server storage and no account. Closing the tab discards everything, including a birthday you entered to check a form.
+
+Frequently asked questions
+
+Why is my day count one day short of what I expected?
+A day difference here is half-open: 1 January to 2 January is one day, because one full day has passed. Travel, hotel nights and deadlines are usually counted that way. If you want both the start and the end day counted, tick “Count both start and end day (+1)” and every number on the page gains a day.
+
+How is one month calculated between 31 January and 28 February?
+Months are counted by clamping to the end of the month, which is what people mean when they add a month by hand: one month after 31 January is 28 February in a common year and 29 February in a leap year. So 31 January to 28 February is one month and zero days, and 31 January to 1 March is one month and one day.
+
+Does my timezone or daylight saving change the result?
+No. Every date is treated as a plain calendar day at midnight UTC, so a daylight-saving change, a flight across time zones or a device clock set to another zone cannot add or remove a day. The page counts calendar days, not elapsed hours; 25-hour days and 23-hour days both count as one.
+
+Do the business day counts include public holidays?
+No, and no static page can: holidays differ by country, state and year, and many move every year. The business day figure removes Saturday and Sunday only. Subtract your own holidays afterwards, or use the date shift in business days to land on a weekday.
+
+I was born on 29 February. When is my next birthday?
+In a common year the page uses 28 February, the convention most legal ages and calendars follow; in a leap year it uses 29 February. The countdown, the weekday and the age you turn all follow that date, and the reference date can be changed to check any past or future birthday.
+
+How do I find the date 90 days from today?
+Choose Add or subtract, press Today to fill the start date, type 90 in the days field, and the end date appears.
+
+Why is 1 January to 2 January only one day?
+A gap is measured half-open, the way elapsed time works. Tick Count both start and end day if you are counting calendar squares instead.
+
+Why does the page say my date is the year 24?
+A pasted or two-digit date is read literally, so 24-1-1 means the year 24. Write the year in four digits, as 2024-01-01.
+
+More free tools
+
+Unit Converter Length, weight, temperature and data size, converted as you type.
+Percentage Calculator Percent of a number, change, discounts and tax in both directions.
+Timestamp Converter Unix time to a readable date, in every timezone.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: unit converter · percentage calculator · word counter · timestamp converter.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Unit Converter
+
+URL: https://autocatsol.com/dev/unit-converter
+Description: Convert length, weight, temperature, area, volume, speed, time, data size and energy in both directions as you type. Exact factors, decimal and binary units, no signup.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Unit Converter
+
+Free conversion tool · no signup
+
+Unit Converter
+
+Nine categories, one box. Type a value in either field and the other side follows as you type, with a table of every unit in the category underneath so you can read the answer in the unit you actually think in.
+
+Two-way Type on either side
+
+Exact factors Definitions, not rounded tables
+
+Decimal & binary GB and GiB side by side
+
+Nine categories Length to energy
+
+Value
+
+Result
+
+⇄ Swap units
+Copy result
+
+Digits
+
+4 · realistic
+6
+8
+10 · full
+
+1 metre = 3.280839895 feet
+
+Unit
+Value
+
+Ready
+
+How to use the converter
+
+Pick a category — length, weight, temperature, area, volume, speed, time, data size or energy. Each one keeps its own units and its own last value, so switching back and forth does not lose your place.
+
+Type the value in either box. The left box is the source and the right box is the answer, but you can type into the answer box to work the other way round: put in 6 ft and read the metres on the left. A comma that groups three digits is a thousands separator ( 1,234.5 ); any other comma is read as a decimal comma ( 1,5 is one and a half), and the line under the result says so when the reading could have gone either way.
+
+Change either unit with the two dropdowns. Swap units reverses the pair, which is the fastest way to check that 1 mile is 1.609 km and back again.
+
+Read the table under the calculator when you need a third or fourth unit — it converts your value into every unit of the category at once, with the category's base unit shown in green.
+
+Set the digits to match your measurement. Ten digits shows the arithmetic; four digits is what a real measurement usually justifies.
+
+The factors are definitions, not averages
+
+Most converter pages multiply by a table of numbers somebody typed once. The numbers here are the legal definitions agreed in 1959 and kept by national metrology institutes, which is why the answers agree with an engineering handbook to the last digit shown.
+
+Relation
+Exact value
+Note
+
+1 inch
+25.4 mm
+Exact since the 1959 international yard and pound agreement; every imperial length follows from it.
+
+1 foot
+0.3048 m
+Twelve inches. A “survey foot” was 0.3048006096 m until the US retired it in 2023.
+
+1 mile
+1609.344 m
+5,280 feet. The nautical mile is different: 1,852 m exactly.
+
+1 pound
+453.59237 g
+Exact. The ounce is one sixteenth of it: 28.349523125 g.
+
+1 US gallon
+3.785411784 L
+231 cubic inches. The imperial gallon is 4.54609 L.
+
+1 knot
+1.852 km/h
+One nautical mile per hour, so 1 knot = 0.514444 m/s.
+
+1 calorie
+4.184 J
+A food “calorie” is a kilocalorie: 4,184 J, or 4.184 kJ.
+
+1 pyeong (평)
+400/121 m²
+3.305785 m², the unit used for Korean floor areas.
+
+Temperature is not a multiplication
+
+Every other category here is a ratio: twice the metres, twice the feet. Temperature is not, because the scales disagree about where zero is. Celsius puts 0 at the freezing point of water, Fahrenheit puts 32 there, and Kelvin starts at absolute zero, the coldest temperature that can exist.
+
+The conversion is therefore a shift and a scale: °F = °C × 9/5 + 32 and K = °C + 273.15 . The offset is the part people forget: every converter that multiplies alone is off by 32 degrees at the freezing point and by more further down. Two consequences are worth remembering. First, −40 is the one place the two scales meet, because −40 × 9/5 + 32 = −40. Second, a temperature difference does convert by multiplication alone, with no offset: a 10 °C rise is an 18 °F rise. Weather forecasts, oven settings and fever readings all use the absolute version with the offset in it.
+
+Data size: GB, GiB and the missing 69 GB
+
+Storage is sold in decimal units and reported by some operating systems in binary ones, using the same three letters for both. One gigabyte is 1,000,000,000 bytes; one gibibyte is 1,073,741,824 bytes, which is 1024³. A drive advertised as 1 TB therefore contains 1,000,000,000,000 bytes, which is 0.9095 TiB, or 931 GiB — and Windows labels that number “GB”. Nothing is missing; the label is doing the lying.
+
+This page lists kB, MB, GB, TB and PB as powers of 1000 and KiB, MiB, GiB, TiB and PiB as powers of 1024, so the two can never be confused. Network speeds are a third case again: a “100 Mb/s” connection moves 100 megabits per second, which is 12.5 megabytes per second, an eighth of the number on the box.
+
+How much of the answer is real
+
+A converter will happily print ten digits for any input, and most of them are noise. The rule from measurement is that an answer cannot be more precise than the least precise input. “3.2 m” has two significant figures, so its imperial equivalent is 10 ft, not 10.4987 ft; “3.20 m” has three, so 10.5 ft is fair. Cooks have the same problem with cups and grams, where a US cup of flour is anywhere between 120 g and 150 g depending on how it was scooped.
+
+The precision selector cuts the display to 4, 6, 8 or 10 significant digits. Keep ten while you are doing arithmetic and drop to four when you copy an answer into a document a person will read.
+
+Everything happens in your browser
+
+The page is one static HTML file with no upload and no server storage. The factors are in the file, the arithmetic runs in your tab, and a value you type disappears with the tab. There is no account and no history.
+
+Frequently asked questions
+
+Why does a 1 TB drive show up as 931 GB on my computer?
+Two prefixes, one word. Drive makers sell decimal terabytes of 1,000,000,000,000 bytes; Windows reports binary tebibytes (1024⁴ bytes) but still labels them “TB”. 1 TB divided by 1 TiB is 1,000,000,000,000 ÷ 1,099,511,627,776 = 0.9095, and with the smaller gigabyte figure it becomes 931 GB. The bytes never changed, only the name of the unit. This page lists both, so you can see which side of the gap you are on.
+
+Is a kilogram a unit of weight or of mass?
+Mass. A kilogram measures how much matter there is; weight is a force, measured in newtons, and it changes with gravity — the same 70 kg weighs about 685 N at the equator and 688 N at the pole, because gravity is stronger nearer the poles. Bathroom scales are calibrated for Earth's surface, so in everyday use the two words are interchangeable, and this page converts kilograms, pounds and ounces as mass exactly as the definitions state.
+
+Why is 0 °C not 0 °F, and can I convert temperature by multiplying?
+Because the scales do not share a zero. Celsius puts 0 at the freezing point of water at standard pressure, Fahrenheit puts 32 there and 212 at boiling, while Kelvin starts at absolute zero. Converting means scaling and shifting: °F = °C × 9/5 + 32, and K = °C + 273.15. A multiplication alone would be wrong for every value except by coincidence, which is why temperature is handled separately here.
+
+How many digits should I trust in a converted value?
+Only as many as the value you started with. A measurement written as 3.2 m has two significant figures, so the answer in feet (10.4987) should be quoted as 10 ft, not 10.4987 ft. The page shows up to ten digits so the arithmetic is visible, and the precision selector lets you cut that down to four when you want a realistic answer.
+
+Is a US gallon the same as an imperial gallon?
+No, and the difference is large: a US gallon is exactly 3.785411784 L and an imperial gallon is exactly 4.54609 L, about 20% more. The US fluid ounce, cup, pint and quart are all smaller than their imperial namesakes, so a British recipe converted with US measures comes out underfilled. Both gallons are listed in the volume category.
+
+Which box do I type into?
+Either. Type in the left box and read the answer on the right, or type in the right box to convert the other way round.
+
+What does the comma in 1,5 mean?
+A comma grouping three digits is a thousands separator, so 1,234.5 is one thousand two hundred. Any other comma is a decimal comma — 1,5 is one and a half — and the line under the result says which one it read.
+
+What does the green number in the table mean?
+It is the category's base unit, the one every other unit in that table is converted through.
+
+More free tools
+
+Date Calculator Days between dates, a date shifted by N days, and exact age.
+Percentage Calculator Percent of a number, change, discounts and tax in both directions.
+Timestamp Converter Unix time to a readable date, in every timezone.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: date calculator · percentage calculator · word counter · timestamp converter.
+
+⚡ Fast Trade & Snipe
+
+The job is done in your tab — these are the four desks Solana traders use next.
+
+Referral
+
+🛡️
+Trojan Bot 10% Fee Off
+↗
+
+🧠
+GMGN.AI Smart Money & Chart
+↗
+
+🪙
+OKX Web3 5% Fee Off
+↗
+
+🏦
+Bybit $100 Welcome Gift
+↗
+
+Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
+
+🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
+
+Open the AutoCat bot ↗
+➕ Add to a group ↗
+
+---
+## Percentage Calculator
+
+URL: https://autocatsol.com/dev/percentage-calculator
+Description: Five answers on one screen: a percent of a number, a share of a total, the change from X to Y, a discount and the price before it, and tax added or removed.
+
+: a field, a picker, or the button that runs it. */
+function inTool(t) {
+return !!t && !!t.closest && !!t.closest("main") &&
+!!t.closest("input,textarea,select,button,[role=button],summary");
+}
+document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
+document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
+})();
+
+AutoCat
+
+AutoCat › Free tools › Percentage Calculator
+
+Free maths tool · no signup
+
+Percentage Calculator
+
+Five questions that arrive with a bill, a price tag or a spreadsheet, answered on one screen: a percent of a number, a share of a total, the change between two numbers, a discount and its original price, and tax added or taken back out.
+
+Five cards Every common percentage question
+
+Live No button to press
+
+Both directions Discount and tax reverse too
+
+Shows the working Formula under each answer
+
+Currency
+
+none
+$ dollar
+€ euro
+£ pound
+₩ won
+¥ yen
+₹ rupee
+R$ real
+
+Copy all results
+
+What is X% of Y?
+
+A tip, a deposit, a fee, a raise — the everyday one.
+
+Percent
+
+Of value
+
+25% of 80 20
+
+Change from X to Y
+
+A price rise, a drop in sales, a weight change. The sign shows the direction.
+
+From
+
+To
+
+from 80 to 100 25%
+
+Discount
+
+What you pay, what you save — or the price before the sale started.
+
+Price → final
+Final → original
+
+Price
+
+Discount %
+
+20% off 49.99 39.99
+
+Tax / VAT
+
+Add tax to a net amount, or take it back out of a gross one.
+
+Net → gross
+Gross → net
+
+Amount before tax
+
+Rate %
+
+100 + 10% 110.00
+
+X is what percent of Y?
+
+The share of a total: a score, a category in a budget, one month of a year.
+
+Part
+
+Total
+
+45 of 180 25%
+
+📤 Share result
+📋 Copy result
+
+Ready
+Amounts are rounded once, at the end, to two decimals.
+
+How to use the percentage calculator
+
+Pick the card that matches your question. “What is X% of Y” multiplies, “Change from X to Y” compares, “Discount” applies a reduction, “Tax / VAT” adds or removes a rate, and the last card turns a part into a share.
+
+Type into any field. Every answer recalculates as you type; there is no calculate button and nothing to submit.
+
+Choose a currency symbol at the top when the answer is money. The arithmetic never changes — the symbol is only a label — and percentages are never given a currency.
+
+Use both directions. The discount card works backwards from a sale price to the price before the sale, and the tax card works backwards from a gross invoice to the net amount. Those are the two questions people get wrong by hand.
+
+Read the small line under each answer. It shows the formula with your numbers in it, so you can check the result against a receipt, a spreadsheet or a colleague's arithmetic.
+
+Seven everyday questions, worked out on this page
+
+Each example names the card to use and the direction, so you can follow it with your own numbers. Set the currency symbol at the top to ₩ when the amounts are won; the arithmetic is the same either way. Nothing is sent anywhere — the fields are filled on your device, and the buttons below only type the example into the card above so you can watch it calculate.
+
+1 · 30% off 49,900
+2 · 25,500 before 15% off
+3 · VAT inside 110,000
+4 · 45,000 of 180,000
+5 · 100,000 → 130,000
+6 · 967,000 after 3.3%
+7 · 15% of 84,500
+
+"30% off" on a 49,900 won jacket — what do I pay? Discount card, Price → final , 30%. 49,900 × 0.70 = 34,930 , so the saving is 14,970 . If the tag already shows 34,930 and you want to check the shop's claim, switch the same card to Final → original : 34,930 ÷ 0.70 returns 49,900.
+
+Was 25,500 really 15% off 30,000? Discount card, Final → original , 15%. 25,500 ÷ 0.85 = 30,000 — the claim holds. The mistake to avoid is dividing by the discount (25,500 ÷ 0.15 = 170,000, nonsense) or multiplying by 1.15. Divide by the fraction you kept.
+
+This receipt says 110,000 won "VAT included" — what is the tax? Tax / VAT card, Gross → net , 10%. 110,000 ÷ 1.10 = 100,000 net and 10,000 tax. Subtracting 10% of 110,000 gives 99,000, which is wrong by 1,000 — the tax was charged on the smaller amount, so the way back is a division, never a subtraction.
+
+45,000 out of 180,000 is what share? X is what percent of Y : 45,000 ÷ 180,000 × 100 = 25% . This is the card for a score, a rent share, one category of a budget, one month of a year.
+
+100,000 went to 130,000 — and then back down 30%. Am I even? Change from X to Y : 100,000 → 130,000 is +30% . Then 130,000 → 91,000 is −30% , and 91,000 is 9% below where you started. A 30% gain needs only a 23.1% fall to be wiped out (130,000 → 100,000 is −23.08%). Gains and losses are calculated from different starting points, which is why "+30% then −30%" is not break-even.
+
+The invoice was 1,000,000 but 967,000 arrived — what was withheld? A 3.3% withholding (3% income tax + 0.3% local tax). Discount card, Final → original , 3.3%: 967,000 ÷ 0.967 = 1,000,000 , so 33,000 was taken. The same shape covers a platform commission: 90,000 received at a 10% fee means a 100,000 sale (90,000 ÷ 0.90).
+
+Splitting a bill, with a tip. What is X% of Y gives the tip: 15% of 84,500 = 12,675 , total 97,175 . The split itself is a different page — the bill splitter at /dev/tip-split-calculator.html divides 87,000 between four people ( 21,750 each) and lets you say whether tax is already inside.
+
+Two readings that cause most of the arguments. A rate moving from 4% to 6% has risen 2 percentage points but 50 percent ; this page's change card reports the relative change, so subtract the two rates yourself when a headline means points. And "20% off, then another 20% off" is 36% off , not 40% — stacked discounts multiply what remains (0.8 × 0.8 = 0.64), which is why a shop can advertise two sales and still charge 64%.
+
+A calculator here does one thing well. It does not know your tax rate, your bank's fees or your contract; the numbers above are arithmetic, not advice. The two that go wrong on paper — removing tax and reversing a discount — are the two the page does for you in the reverse direction.
+
+The five formulas, written out
+
+A percentage is only ever a fraction with a hundred underneath: 25% is 25/100, which is 0.25. Everything below follows from that one idea, and each card prints the version it just used.
+
+Question
+Formula
+Worked example
+
+What is X% of Y?
+Y × X ÷ 100
+25% of 80 = 80 × 0.25 = 20
+
+X is what percent of Y?
+X ÷ Y × 100
+45 of 180 = 45 ÷ 180 × 100 = 25%
+
+Change from X to Y
+(Y − X) ÷ |X| × 100
+80 → 100 = 20 ÷ 80 × 100 = +25%
+
+Discount off a price
+price × (1 − r ÷ 100)
+20% off 49.99 = 49.99 × 0.8 = 39.99 , saving 10.00
+
+Price before a discount
+final ÷ (1 − r ÷ 100)
+39.99 after 20% off = 39.99 ÷ 0.8 = 49.99
+
+Add tax
+net × (1 + r ÷ 100)
+100 + 10% = 110.00 , tax 10.00
+
+Remove tax
+gross ÷ (1 + r ÷ 100)
+110.00 with 10% = 110 ÷ 1.1 = 100.00 , tax 10.00
+
+Percentage points are not percent
+
+An interest rate that moves from 4% to 6% has risen by 2 percentage points , and by 50 percent . Both sentences are true and they sound wildly different, which is exactly why the distinction is worth holding on to. The point figure is a subtraction of two percentages; the percent figure is a relative change, so it divides by the starting value. News about inflation, election polls, battery life and loan rates mixes the two constantly, and the larger-sounding version is usually the one in the headline.
+
+The change card reports the relative change, with the sign in front, because that is the number a spreadsheet formula and a bank both use. If you want the point difference, subtract the two figures yourself — it is the plain difference between the two inputs.
+
+Discounts, stacked discounts and the price before a sale
+
+A single discount is easy: 20% off 49.99 is 39.99. Two discounts are where people go wrong. “20% off, then another 20% off” is not 40% off; it is 36% off, because the second discount applies to the already-reduced price. Multiply the fractions that remain: 0.8 × 0.8 = 0.64, so you pay 64% and save 36%. Three 20% cuts leave 51.2% of the price, which is 48.8% off. Shop promotions that stack “member discount” on top of a sale rely on this gap.
+
+Going the other way is the useful party trick. A jacket marked 39.99 “20% off” had an original price of 39.99 ÷ 0.8 = 49.99. Divide by the fraction you kept, not by the discount: dividing 39.99 by 0.2 gives 199.95, which is nonsense, and multiplying by 1.2 gives 47.99, which is a different and wrong number. The discount card's second mode does this division for you and also shows how much the discount was worth.
+
+Tax and VAT, added and removed
+
+Sales tax and VAT are quoted as a rate on the net amount, so adding them is a multiplication: 100 plus 10% is 110. Removing them is a division, and this is the direction that catches everyone. Subtracting 10% of 110 gives 99, not 100, because 10% of 110 is 11. The tax was charged on 100, so the way back is 110 ÷ 1.1 = 100. The same trap appears in reverse-VAT receipts, in freelancer invoices and in any “price includes tax” label.
+
+The card shows all three numbers — net, tax and gross — whichever direction you start from. Common rates to type in: 10% for Korea's VAT, 20% for the UK, 19% for Germany, 21% for Spain and the Netherlands, 25% for Denmark and Sweden, and US state rates from 0% in Oregon to over 10% in parts of California and Louisiana, where the local rate is added to the state one.
+
+Margin is not markup
+
+Two numbers that sound the same and are not. Markup is the profit divided by the cost; margin is the profit divided by the selling price. Buy at 60 and sell at 100: the profit is 40, the markup is 40/60 = 66.7%, and the gross margin is 40/100 = 40%. They are the same only when the price equals the cost, which is no business at all. A “50% margin” target means price = cost × 2 (markup 100%), not cost × 1.5 — a mistake that quietly erodes profit on every sale. The relationship is worth memorising: margin = markup ÷ (1 + markup), and markup = margin ÷ (1 − margin).
+
+Rounding, and why a receipt differs by a cent
+
+This page keeps the exact value through every step and rounds once, at the end, to two decimals for money and four for percentages. A till rounds each line — the discount, the tax, the total — and each rounding can go a different way, so a cent or two of difference on a receipt is normal rather than a sign of an error. Where it matters is bulk: a thousand invoices each off by half a cent is five dollars a month, which is why accounting systems round to the cent on every line by law and then add the lines.
+
+Percentages get four decimals because two is often not enough: a 2.5% fee on a 7.99 item is 0.19975, and rounding that to 0.19 before adding it to a total is how a total ends up short. The page shows the extra digits and lets you cut them when you quote the answer.
+
+Nothing you type leaves the page
+
+This is one static file with no upload and no server storage. The arithmetic runs in your tab, so a salary, a price or a tax figure you are checking stays where you typed it and disappears when the tab closes. No account, no history.
+
+Frequently asked questions
+
+What is the difference between a percentage point and a percent?
+A percentage point is the arithmetic difference between two percentages; a percent is a relative change. An interest rate going from 4% to 6% has risen by 2 percentage points, which is a 50% increase. Politicians and advertisers prefer the point figure when it is larger and the percent figure when it is smaller, so it is worth knowing which one a sentence used.
+
+Why is removing 20% tax not the same as subtracting 20%?
+Because the tax was calculated on the smaller amount before it was added. Take 100 plus 20% tax: 120. Subtracting 20% of 120 gives 96, not 100, because 20% of 120 is 24. The correct reverse is 120 ÷ 1.20 = 100. In general, remove a rate by dividing by (1 + rate), never by multiplying by (1 − rate).
+
+Is a 20% discount followed by another 20% off the same as 40% off?
+No — it is 36% off. A 100 price becomes 80, then 80% of 80 is 64. Stacked discounts multiply the remaining fractions (0.8 × 0.8 = 0.64), they do not add. Three 20% cuts take a price to 51.2, which is 48.8% off, and the gap grows with each extra cut.
+
+Why does the shop's total differ from mine by a cent?
+Rounding. This page keeps the exact value and rounds once, at the end, to two decimals, while a till may round the tax line, the discount line and the total separately, and each rounding can push in a different direction. A cent or two of difference on a receipt is normal; a larger difference usually means tax was applied to the discounted price rather than the original.
+
+How do I work out a percentage without a calculator?
+Build it from ten and one. Ten percent is the number with the decimal point moved one place left: 10% of 84 is 8.4. One percent is two places left: 0.84. Then 15% is 8.4 plus 4.2, which is 12.6. Halves and quarters are easy too: 5% is half of 10%, and 25% is a quarter, so 25% of 84 is 21. For a tip on a restaurant bill, 10% plus half of that gives 15% in two steps.
+
+Where do I put the numbers to find the price before a discount?
+Use the Discount card backwards: type the sale price and the discount you were given, and the card shows the price before the sale and how much came off.
+
+Does the answer need a currency symbol to be right?
+No. The symbol only labels a money answer; the arithmetic is the same either way, and a percentage never takes one.
+
+How can I check the answer against my own numbers?
+Read the small line under the answer. It repeats the formula with your numbers in it, so you can follow each step by hand.
+
+More free tools
+
+Date Calculator Days between dates, a date shifted by N days, and exact age.
+Unit Converter Length, weight, temperature and data size in both directions.
+Timestamp Converter Unix time to a readable date, in every timezone.
+All free tools Every converter and checker on the site, in one list.
+
+Also in this pack: date calculator · unit converter · word counter · timestamp converter.
 
 ⚡ Fast Trade & Snipe
 
@@ -1471,1353 +3249,6 @@ All Tools Every converter and calculator on the site, in one list.
 Free tools The full index of what runs on this site without an account.
 
 Also in this pack: pomodoro timer · compound interest calculator.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## Base58 ⇄ Hex ⇄ Byte Array Converter
-
-URL: https://autocatsol.com/dev/base58
-Description: Convert Base58 to hex and to a byte array ([u8; 32] or [u8; 64]) in your browser: mint and wallet addresses both ways, no upload, and a bad character pointed out where it is.
-
-: a field, a picker, or the button that runs it. */
-function inTool(t) {
-return !!t && !!t.closest && !!t.closest("main") &&
-!!t.closest("input,textarea,select,button,[role=button],summary");
-}
-document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
-})();
-
-AutoCat
-
-AutoCat › Free tools › Base58 ⇄ Hex ⇄ Byte Array Converter
-
-Free developer tool · no wallet, no signup
-
-Base58 ⇄ Hex ⇄ Byte Array Converter
-
-An address looks different depending on where you read it: a Base58 string in a wallet, an explorer or an RPC call; hex in a log or a debugging tool; and a plain list of numbers in a Rust or Anchor program that needs [u8; 32] . Paste it in any of the three and read the other two, with the byte length and the exact position of a character that cannot be in a Base58 string.
-
-Three forms Base58, hex, bytes
-
-Both ways Any input, all outputs
-
-32 and 64 Keys, mints and signatures
-
-Nothing uploaded Converted in your tab
-
-Base58
-Hex
-Byte array
-
-Sample address
-Clear
-
-The value to convert
-
-A Base58 address is 32 to 44 characters; hex needs an even number of digits; a byte array takes numbers 0 to 255.
-
-Ready
-
-Base58 Copy
-
-—
-
-Hex (lower case) Copy
-
-—
-
-Hex with 0x Copy
-
-—
-
-Byte array — [u8; 32] / [u8; 64] Copy
-
-—
-
-Rust — for a program or a test Copy
-
-—
-
-Base58 — what a wallet, explorer or RPC shows
-Bytes — what a program takes
-Hex — what a log or a debugger prints
-
-System program
-Token program
-Token account program
-USDC mint
-
-What the length says
-
-Base58 carries no type, so the byte count is the only hint about what the value is.
-
-Bytes
-Base58 length
-Usually
-
-32
-32 – 44
-A public key: a wallet, a mint, a program, a PDA — all the same 32 bytes
-
-64
-64 – 88
-An ed25519 signature, or a keypair's secret key (32-byte seed + 32-byte public key)
-
-other
-varies
-Not an address or a key — the page still converts it honestly and says so
-
-Thirty-two '1' characters are not a bug: each leading zero byte is written as one '1'.
-
-How to use the converter
-
-Pick the format you have. Base58 is what a wallet, an explorer and every RPC method returns. Hex is what a log line, a debugger or a database column often holds. Byte array is what a Rust program, an Anchor account struct or a JSON fixture wants.
-
-Paste, do not retype. A single mistyped character changes the value completely and Base58 has no checksum to catch it — there is nothing on the other side that will say "that address does not exist".
-
-Read the status line first. It states the byte length and whether that length is what a public key or a keypair normally is, or whether the string could not be decoded at all.
-
-Copy the form you need. Each box has its own copy button: Base58 for a wallet or an RPC call, hex for a log, the byte array for a program, and the Rust line when you want to paste a constant into code.
-
-Work in the other direction. Paste hex or a byte array and the Base58 line fills in — that is the usual direction when a program logs bytes and you want the address a person recognises.
-
-Check the byte count against the job. A 32-byte value is an address; a 64-byte value is a signature or a secret key, and the two are not interchangeable even though both convert cleanly.
-
-What Base58 actually is
-
-Base58 is one number written in base fifty-eight. The alphabet is 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz : the digits 1 to 9, the upper-case letters with O and I removed, and the lower-case letters with l removed. Fifty-eight symbols, chosen so that the four characters people confuse — zero, capital O, capital I, lower-case l — can never appear. It is the same alphabet Bitcoin uses, so it is case-sensitive and there is no "ignore the case" version.
-
-The conversion is ordinary positional arithmetic with a base that is not a power of two: take the bytes as one big integer, divide by 58 repeatedly, and read the remainders backwards. Every byte is 256 possible values and every character is 58 possible values, which is why a string grows by about a third rather than by exactly some fraction. Nothing is compressed and nothing is secret: Base58 is an encoding, not encryption, and anyone holding the string has the value.
-
-The three forms, and where each one shows up
-
-Form
-Looks like
-Where you meet it
-
-Base58
-EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
-A wallet, an explorer, a token's page, any RPC method's arguments and results
-
-Hex
-c6fa7af3bedbad3a…452f5d61
-Logs, a debugger, a database column, a hash, a comparison between two builds
-
-Bytes
-[198, 250, 122, 243, …]
-A Rust or Anchor program ( [u8; 32] ), an instruction argument, a JSON fixture, a test vector
-
-All three are the same 32 bytes. A mint address, a wallet address, a program id and a program-derived address are not different kinds of value at this level — they are 32-byte arrays, and what makes a wallet a wallet is that its bytes are a valid ed25519 public key, while a program-derived address is deliberately off that curve. This page converts the bytes; it does not decide which kind of key they are.
-
-Leading zeros, and why an address can start with 1
-
-A number does not record how many zeroes sat in front of it, so Base58 handles that separately: each leading zero byte is written as a single 1 character, and the rest of the value follows. That is why the System program — thirty-two zero bytes — is exactly thirty-two 1 s, and why a 32-byte key can be 32, 33 or up to 44 characters depending on how many of its first bytes are zero. Decoding reverses it: each leading 1 becomes a zero byte before the arithmetic begins.
-
-encode = ('1' × leading zero bytes) + base58(value of the rest)
-
-decode = (leading zero bytes for each '1') + bytes of the base58 number
-
-length ≈ 256 bits ÷ log₂(58) ≈ 43.7 characters for 32 bytes
-
-A 64-byte value is a different thing
-
-If the status line says 64 bytes, the value is either a signature or a keypair's secret key. A Solana keypair's secret form is the 32-byte seed followed by the same key's 32-byte public key, which is why it is exactly twice the length of an address and why its first 32 bytes encode to the address itself. This page converts a 64-byte value because it is a legitimate thing to convert — a signature to hex for a bug report, a test keypair's array into a fixture — but a secret key is the one value on this page that must never be pasted anywhere you do not control. It converts in your tab and is not sent anywhere; that protects you from this page, not from the next one.
-
-What this page does not do
-
-It does not verify a checksum, because Solana's Base58 has none — a mistyped address decodes perfectly and is simply a different address. It does not check whether 32 bytes are a valid ed25519 point, so it cannot tell you whether a string is a usable on-curve wallet address or an off-curve program-derived address. It does not decode a transaction, read an account, or look anything up on chain: no address you paste is sent anywhere. And it does not convert Base58Check, the Bitcoin variant with four checksum bytes, or any other alphabet such as Ripple's — the fifty-eight characters above are the only input it accepts.
-
-Nothing you paste leaves the page
-
-The page is one HTML file. The conversion runs in the tab with the browser's own arithmetic, the output boxes are filled there, and there is no upload, no wallet connection and no server-side record of the value you pasted. Close the tab and it is gone.
-
-Frequently asked questions
-
-Why do Solana addresses never contain 0, O, I or l?
-Because Base58 is the characters 1 to 9, then the upper-case letters without O and I, then the lower-case letters without l: fifty-eight in all. The four that are left out are the ones a person misreads or mistypes most often — zero against capital O, capital I against lower-case l. The alphabet is the same one Bitcoin uses, so an address is case-sensitive and cannot be normalised by changing case.
-
-Is Base58 the same as Base64?
-No. Base64 uses sixty-four symbols and pads with equals signs, which is fine between machines but puts O, 0, I, l and the plus and slash signs into a string a person may have to read or type. Base58 drops those four characters and the padding, which makes a string about a third longer than the raw bytes rather than a quarter, and much harder to mistype. Base64 has a URL-safe variant for the same reason; Base58 solves it differently, by removing the ambiguous characters rather than swapping two of them.
-
-Why is a 32-byte key 43 or 44 characters in Base58?
-Because each Base58 character carries log2(58) ≈ 5.858 bits, and 256 bits divided by that is about 43.7. A 32-byte value therefore needs 44 characters, and 43 when the leading part is small enough to fit in fewer digits. Leading zero bytes are a special case: they carry no value, so they are written as leading '1' characters — one per zero byte — and every 32-byte all-zero key is exactly thirty-two '1's.
-
-Can I convert a 64-byte value with this page?
-Yes, and the page will say it is 64 bytes rather than 32. A 64-byte value is either an ed25519 signature or the secret key of a keypair, which is the 32-byte seed followed by the 32-byte public key. If it is a secret key it controls funds: this page converts it inside your tab and sends nothing, but a page you did not write is still not the place to paste one, and neither is a chat window.
-
-Does Base58 have a checksum?
-Solana's Base58 does not. Bitcoin's Base58Check appends four checksum bytes before encoding, which is why a mistyped Bitcoin address is rejected outright; a Solana address is just the 32 bytes, so a typo produces a different valid-looking address and nothing rejects it. That is why the habit on this network is to compare the first and last four characters, and to paste an address rather than retype it.
-
-More free tools
-
-Priority Fee & Compute Unit Calculator Compute unit limit and price in, the fee in lamports, SOL and dollars out.
-Lamports & Rent Calculator Lamports to SOL, and the rent-exempt balance an account needs.
-UUID & Hash Tool Generate a UUID, or hash a string with SHA-256 and friends.
-All Tools Every converter and calculator on the site, in one list.
-
-Also in this pack: priority fee calculator · lamports and rent calculator · UUID and hash tool.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## FDV, Market Cap & Dilution Calculator
-
-URL: https://autocatsol.com/dev/fdv-calculator
-Description: Market cap, FDV, the dilution multiple and the price that dilution implies: price and supply in, plus what an unlock schedule does to the token you hold.
-
-: a field, a picker, or the button that runs it. */
-function inTool(t) {
-return !!t && !!t.closest && !!t.closest("main") &&
-!!t.closest("input,textarea,select,button,[role=button],summary");
-}
-document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
-})();
-
-AutoCat
-
-AutoCat › Free tools › FDV & Dilution Calculator
-
-Free valuation math · no wallet, no signup
-
-FDV, Market Cap & Dilution Calculator
-
-Market cap prices the tokens that exist. FDV prices all of them. On a launch where a tenth of the supply is trading, those two numbers can differ by a factor of eight — and the chart headline quotes the smaller one. Put the price and both supplies in and read the gap, the price that dilution implies, and what an unlock schedule does to the position you are holding.
-
-FDV ÷ MC The dilution multiple
-
-Implied price If market cap held still
-
-Unlock scenario New float, monthly emission
-
-Any asset Token, stock, private company
-
-Price per token (USD)
-
-Circulating supply
-
-Total supply
-
-Unlocking later (tokens)
-
-Unlock over (months)
-
-Your position (USD, optional)
-
-Unlocking later is the supply still to come out beyond what circulates today; leave it at 0 to price the full supply as if it were all out now.
-
-—
-Market cap
-
-—
-FDV
-
-—
-FDV ÷ market cap
-
-—
-Supply circulating
-
-—
-Price at full dilution
-
-—
-
-Circulating 12%
-Unlocking 24%
-Locked 64%
-
-The valuation, line by line
-
-Every figure computed from the price and supplies you entered.
-
-Price per token
-—
-
-Circulating supply
-—
-
-Market cap
-—
-
-Total supply
-—
-
-FDV
-—
-
-Supply still to come
-—
-
-Price with the market cap unchanged
-—
-
-FDV ÷ market cap
-—
-
-Copy summary
-Reset
-
-If the float grew to…
-
-The same total supply and market cap, at six levels of circulation.
-
-Circulating
-Price held
-FDV ÷ MC
-Change
-
-“Price held” is the price that keeps the market cap at today's figure as more supply becomes tradeable.
-
-The unlock, and what it does to you
-
-Circulating after the unlock
-—
-—
-
-Price if market cap holds
-—
-—
-
-Monthly emission
-—
-—
-
-Your position after dilution
-—
-—
-
-—
-
-Ready
-FDV is arithmetic, not a forecast — and it says nothing about whether the market will pay it.
-
-How to use the calculator
-
-Enter the price you would pay, not the one in the tweet. Any price works — the ratios are what matter — but the market cap and FDV come out in dollars, so use the price on the pair you would actually trade.
-
-Enter the circulating supply. This is the figure the team or a data provider publishes, and it is a claim rather than an on-chain fact. If two sites disagree, enter both and see how far apart the market caps land.
-
-Enter the total supply. On Solana this is the supply field of the mint account, readable in any explorer. If the mint authority has been revoked, the total is fixed; if it is still live, FDV is a floor rather than a ceiling, because the supply can grow.
-
-Say how much is still to come and over how long. Leave the amount at 0 to price the full supply as if it were out now. Fill it in to see the unlock: the new float, the price the same market cap would pay for it, and the tokens arriving each month.
-
-Add your position if you want the personal number. A $1,000 position at today's price holds a fixed number of tokens; the unlock does not take them away, it changes what they are worth if the money in the market does not grow.
-
-Read the verdict, then look at the float ladder. If the multiple is eight, the market has to grow eightfold in dollars just to hold the price as the supply comes out. That is the whole question FDV asks, and it is a question, not a prediction.
-
-The arithmetic
-
-market cap = price × circulating supply
-
-FDV = price × total supply
-
-dilution multiple = FDV ÷ market cap = total ÷ circulating
-
-price at full dilution, market cap held = market cap ÷ total supply
-
-after an unlock of U tokens = price × circulating ÷ (circulating + U)
-
-With the default figures — $0.85, 120,000,000 circulating, 1,000,000,000 total — the market cap is $102,000,000 and the FDV is $850,000,000, a multiple of 8.33. Holding the market cap at $102,000,000 while all 1,000,000,000 tokens circulate gives a price of $0.102, which is why the multiple is also the size of the fall a holder takes if no outside money arrives. An unlock of 240,000,000 tokens over 18 months raises the float to 360,000,000 (36% of supply) and cuts that same price to $0.283: a 66.7% fall against today, with the market cap unchanged, and 13,333,333 tokens a month arriving on the sell side.
-
-The formula is deliberately simple, and the simplicity is the point: it assumes the only thing that changes is the supply, and it holds the market's total dollars fixed. Everything the calculator does not know — new buyers, a product that ships, a treasury that buys back, a team that sells faster than promised — lives in that held-fixed assumption. Read the output as “what the supply has to be paid for”, not as a price target.
-
-The same idea in stocks, private companies and SaaS
-
-Asset
-“Market cap”
-“FDV”
-What the gap is
-
-Token
-Price × circulating supply
-Price × total supply
-Team, investor and treasury allocations; emissions; a live mint
-
-Public stock
-Price × shares outstanding
-Price × fully diluted shares
-Options, restricted stock units, warrants, convertibles
-
-Private company
-Last round's price × shares outstanding
-Post-money valuation
-The option pool, and any shares the next round will issue
-
-SaaS business
-Enterprise value
-Enterprise value ÷ ARR is quoted instead
-Nothing intrinsic — the multiple replaces FDV as the yardstick, but the fully diluted share count still decides each share's worth
-
-The analogy is not perfect, and it is worth knowing where it breaks. A stock's fully diluted count rarely grows by a factor of eight, because a company that issues that much is punished by its own shareholders; a token launch can do it in a schedule. A stock also has earnings and a balance sheet, so its market cap can be compared against something real. A token's FDV has no numerator other than the price itself, which is why the question “what would have to be true for this FDV to be justified?” is more useful than any ratio.
-
-Where the supply numbers come from
-
-On Solana the total supply is on-chain and unambiguous: the mint account carries a supply field and a decimals field, and a read of it answers the question for every token. Circulating supply is not on-chain at all. No program knows which tokens are “in circulation”, so the number is published by the team or by a data provider applying its own definition: total minus treasury, minus team and investor allocations, minus liquidity that is locked. That definition is the single most contested number in any token's valuation, and this page takes whatever you type.
-
-Two checks worth doing before you trust a market cap: does the provider's circulating figure plus the announced locked allocations add up to the on-chain total, and is the mint authority revoked? The first catches a provider that has stopped updating; the second catches a supply that can change under the calculation entirely. An FDV built on a circulating supply that no longer matches the total is a number about a different token.
-
-What this page does not do
-
-It does not fetch a price, a supply or a schedule; every number is yours to enter, and nothing is stored. It does not model demand, so it cannot say whether an FDV is high or low for a particular project — that comparison needs revenue, competitors and the cost of the money, none of which this page has. It prices dilution with the market cap held constant, which is one assumption among many: the other extreme, where the FDV is held constant, gives a smaller fall and a market cap that grows with the float. And it ignores liquidity: the price a big position can actually be sold at is lower than the price on the chart, which is the subject of the slippage calculator . The glossary entries for FDV dilution and market cap versus FDV go into the definitions, and the dilution guide works one launch through end to end.
-
-Nothing you type leaves the page
-
-One static HTML file; the arithmetic runs in the tab. No wallet, no address, no position size is sent anywhere, and closing the tab ends it.
-
-Frequently asked questions
-
-What is the difference between market cap and FDV?
-Market cap is the price multiplied by the supply that exists and can be traded today. FDV, fully diluted valuation, is the price multiplied by the supply that will exist once every locked, vested and reserved token is out. On a token where 12% of supply circulates, the same price gives a market cap of 102 million and an FDV of 850 million — the gap is a statement about how much supply has not been sold yet.
-
-Which one should I use?
-Both, for different questions. Market cap tells you what the tradeable float is priced at now, and it is the number that moves when people buy. FDV tells you what the whole supply would be worth at that price, which is the number to compare against a project's revenue, its competitors and the money that would have to arrive to hold the price through the unlocks. If you plan to hold past an unlock, FDV is the one that describes the supply competing with your exit.
-
-Does a high FDV mean the price will fall?
-Not by itself. A high FDV with a long lock, a funded treasury and real demand can hold, and some tokens have. What tends to fall is a high FDV whose supply is held by the team and early buyers, whose schedule is short and whose float was priced by buyers who never saw the number. The page cannot tell you which case you are in; it can tell you how much supply is coming and when.
-
-Where do I get the circulating supply for a Solana token?
-Total supply and the mint's decimals come from the chain — the supply field of the mint account, which you can read in any explorer or with getTokenSupply . Circulating supply is not on-chain: it is a figure the team or a data provider publishes, usually as total supply minus treasury, team, investor and liquidity allocations. Treat it as a claim, and check whether the provider's number matches the project's own disclosure; the two disagree more often than not.
-
-How does this apply to a stock or a private company?
-The same shape with different names. A public company's market cap is price times shares outstanding; its fully diluted figure adds options, restricted stock units, warrants and convertibles, which is the same dilution idea. A private company's post-money valuation is the FDV analogue, and a venture term sheet quotes price per share on a fully diluted basis for exactly this reason. A SaaS company is usually compared on enterprise value divided by annual recurring revenue rather than either number, but the fully diluted share count still decides what each share is worth.
-
-More free tools
-
-Slippage & Price Impact Calculator What a buy or sell costs in a pool, before you sign it.
-Lamports & Rent Calculator Lamports to SOL, and the deposit an account needs at today's rate.
-Compound Interest Calculator What a lump sum and monthly deposits become, year by year.
-All Tools Every converter and calculator on the site, in one list.
-
-Also in this pack: slippage calculator · lamports and rent calculator · compound interest calculator.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## Lamports, SOL & Rent-Exempt Balance Calculator
-
-URL: https://autocatsol.com/dev/lamports-rent
-Description: Convert lamports to SOL and back, then work out the rent-exempt deposit an account needs: (128 + bytes) x lamports per byte, at today's mainnet rate and the rate history.
-
-: a field, a picker, or the button that runs it. */
-function inTool(t) {
-return !!t && !!t.closest && !!t.closest("main") &&
-!!t.closest("input,textarea,select,button,[role=button],summary");
-}
-document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
-})();
-
-AutoCat
-
-AutoCat › Free tools › Lamports, SOL & Rent-Exempt Calculator
-
-Free Solana math · no wallet, no signup
-
-Lamports, SOL & Rent-Exempt Balance Calculator
-
-Solana counts in lamports and people talk in SOL, and every account has to hold a deposit that depends on how many bytes it stores. This page does both jobs: convert in either direction, and work out exactly how much an account of a given size must hold at the rate the network is charging — a rate that has fallen twice in 2026 and is due to fall three more times.
-
-1 SOL = 10⁹ Lamports, nine decimals
-
-2,575 / byte Mainnet rate, read 2026-12-10
-
-128 bytes Overhead every account pays
-
-Rate history 6,960 down to 696
-
-Mainnet rate today: 2,575 lamports per byte
-
-1. Convert lamports and SOL
-
-Type in any field and the others follow. The dollar line uses whatever SOL price you enter — it is not fetched.
-
-Lamports
-
-SOL
-
-USD (optional)
-
-SOL price in USD
-
-Lamports
-—
-
-SOL
-—
-
-USD
-—
-
-—
-
-2. Rent-exempt deposit by data size
-
-The formula is (128 + data bytes) × lamports per byte. The 128 bytes are account metadata that every account pays for, which is why an empty wallet still has a minimum.
-
-Account data size (bytes)
-
-Lamports per byte
-
-Token account · 165 B
-Mint · 82 B
-Wallet · 0 B
-Nonce · 80 B
-Stake · 200 B
-Multisig · 355 B
-
-2,575 live
-5,080
-6,333
-6,960 legacy
-1,322 planned
-696 planned
-
-2,575 is what mainnet and devnet returned for a 165-byte account on 10 December 2026 (754,475 lamports).
-
-—
-Rent-exempt minimum
-
-—
-In SOL
-
-—
-Bytes charged
-
-—
-In USD
-
-The same size at every rate
-
-One account size, the whole SIMD-0437 schedule, so you can see what a change would do.
-
-Lamports / byte
-When
-Deposit
-
-Dates are activation dates; the last two steps have no scheduled date.
-
-Common accounts at this rate
-
-Data sizes fixed by each program; the deposit moves with the rate above.
-
-Copy summary
-Reset
-
-Ready
-A deposit, not a fee — closing the account returns it.
-
-How to use the page
-
-Convert first, then read the deposit. One SOL is 1,000,000,000 lamports. Both boxes are live: typing lamports fills SOL, typing SOL fills lamports, and the dollar line appears once you give a SOL price. Nothing is fetched, so the price is yours to type — the number you care about is usually the one in your wallet, not the one on a chart.
-
-Enter the account's data size in bytes. Not the size of the key, the size of the data the account stores: 0 for a system account (a plain wallet), 165 for an SPL token account or an associated token account, 82 for a mint, 80 for a nonce, 200 for a stake account, 355 for a Token program multisig. The six buttons put those in for you.
-
-Leave the rate at 2,575 unless you have a reason. That is what mainnet returned on 10 December 2026. Use 5,080 or 6,333 to reproduce a guide written in the autumn, 6,960 for a local test validator or a number from before September 2026, and 1,322 or 696 to see where the schedule is headed.
-
-Read the deposit, not just the lamports. The page shows lamports, SOL and dollars for the same figure. 754,475 lamports and 0.000754475 SOL are one number in two notations, and the dollar column is what most people actually need when they are deciding whether to open a hundred accounts or ten.
-
-The rate is not a constant any more
-
-Until September 2026 the figure every tutorial printed was 6,960 lamports per byte. SIMD-0437 then set out five staged cuts to 696, each behind its own feature gate, each released only after the previous one was measured. The rate mainnet and devnet returned on 10 December 2026 was 2,575 lamports per byte — the third step — which makes a 165-byte token account 754,475 lamports (0.000754475 SOL) rather than the 2,039,280 lamports (0.00203928 SOL) that older guides give.
-
-The official documentation still prints 5,080 in places, because it was written in October 2026 and a third step landed after it. That is not a reason to distrust the documentation; it is the reason the documentation tells you not to hard-code the number and to ask the cluster instead:
-
-curl https://api.mainnet-beta.solana.com -X POST -H 'Content-Type: application/json' \
--d '{"jsonrpc":"2.0","id":1,"method":"getMinimumBalanceForRentExemption","params":[ 165 ]}'
-{"jsonrpc":"2.0","result":754475,"id":1}
-# 754475 / (128 + 165) = 2575 lamports per byte
-
-Run that for any size and divide by (128 + size) to recover the rate in force. If it comes back as 6,960 per byte, you are talking to a local validator rather than mainnet — solana-test-validator still uses the legacy value, which is why a number from your own machine and a number from a block explorer will not agree.
-
-What the deposit is, and how it comes back
-
-Solana used to charge rent over time to accounts that did not hold enough SOL. That collection is switched off: an account either holds the minimum balance and is left alone, or it cannot be created. The runtime and the RPC still call the figure the rent-exempt minimum, and the rent_epoch field that once tracked rent is deprecated, so the honest description is a refundable storage deposit.
-
-Closing an account returns the whole balance to the destination you name. Nothing else returns it automatically: when the rate falls, the extra lamports in an older account simply sit there, and only the WithdrawExcessLamports instruction (on token accounts and mints) or a close gives them back. A wallet funded to the minimum at 6,960 holds 890,880 lamports against a 329,600 minimum today; those 561,280 lamports are still yours, and still doing nothing.
-
-Two more deposits sit beside the rent on a normal transaction: the base fee of 5,000 lamports per signature, which is spent rather than deposited, and an optional priority fee that goes to the validator. Neither is refundable, and neither is part of the balance an account has to hold.
-
-What this page does not do
-
-It does not query the network — the rate is the measured value from 10 December 2026 and a preset, not a live read, so check with getMinimumBalanceForRentExemption before you build a transfer you cannot easily undo. It does not know about Token-2022 extensions, which add their own bytes to a mint or an account and therefore their own deposit. It does not price a token, size a swap or estimate a fee; the swap side of the maths lives on the slippage calculator , and valuation on the FDV calculator .
-
-Nothing you type leaves the page
-
-One static file, arithmetic in the tab. No wallet, no address, no amount is sent anywhere, and there is no record kept of what you converted.
-
-Frequently asked questions
-
-How many lamports are in one SOL?
-One SOL is 1,000,000,000 lamports — a billion, not a million. One lamport is 0.000000001 SOL. That is why figures on Solana explorers are usually printed in both: 754,475 lamports and 0.000754475 SOL are the same number, and mistaking the nine decimal places for six is the most common conversion error on the network.
-
-How much SOL does a token account need to hold?
-The rent-exempt minimum for a 165-byte SPL token account is (128 + 165) × the network's lamports-per-byte rate. At the rate mainnet charged on 10 December 2026, 2,575, that is 754,475 lamports, or 0.000754475 SOL. The figure is a deposit, not a fee: closing the account returns it to the owner's wallet.
-
-Why do older guides say 6,960 lamports per byte when mainnet is on 2,575?
-Because the rate is being cut in five stages by SIMD-0437 and the guides are describing different stages. 6,960 was the rate until 3 September 2026; 6,333 followed that day, 5,080 on 11 September, and 2,575 is what mainnet and devnet returned on 10 December 2026. Two more steps, 1,322 and 696, are planned without a date. Local test validators such as solana-test-validator still use the legacy 6,960, so a local number and a mainnet number will not agree.
-
-Is rent charged over time on Solana?
-No. Ongoing rent collection is disabled and the rent_epoch field that tracked it is deprecated. An account must hold the minimum balance to exist, which is why the runtime and the RPC still call it the rent-exempt minimum, but nothing is deducted each epoch and the full balance comes back when the account is closed.
-
-Why does my token account hold more than the minimum?
-Because anyone can send lamports to any address, and because the rate has fallen since the account was opened — an account created at 6,960 keeps the extra it was funded with. Nothing refunds that excess on its own. A token account or mint can give it back with the WithdrawExcessLamports instruction, or you close the account and the whole balance goes to the destination you name. Neither happens automatically.
-
-More free tools
-
-Slippage & Price Impact Calculator What a buy or sell costs in a pool, before you sign it.
-FDV & Dilution Calculator Market cap, FDV and what an unlock does to the price.
-Unit Converter Nine categories, both directions, exact definitions.
-All Tools Every converter and calculator on the site, in one list.
-
-Also in this pack: slippage calculator · FDV calculator · unit converter.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## Merge PDF files, or take pages out of one
-
-URL: https://autocatsol.com/dev/pdf-merge
-Description: Merge several PDFs in the order you choose, or pull a page range out of one file. Everything runs inside your browser tab, so no PDF is uploaded to a server.
-
-AutoCat › Free tools › PDF Merge & Split
-
-Free PDF tool · nothing uploaded
-
-Merge PDF files, or take pages out of one
-
-Two jobs that online PDF sites put behind a sign-up, a watermark or an upload: join several documents into one file in the order you want, and pull a page range out of a single PDF. Here both happen inside this tab. Your files are read by the browser, joined in memory and handed back as a download — the page never sends them anywhere, and it keeps working with the network switched off once it has loaded.
-
-Stays in your tab No upload, no server job
-
-Order by arrows Any sequence you like
-
-Page ranges 1-3, 5, 8- and so on
-
-No limit, no sign-up No email, no watermark
-
-1. Add your PDFs
-
-Choose two or more files, or drop them on the box. Each one shows its page count and size before anything is joined.
-
-📄
-Drop PDFs here, or tap to choose
-Several files at once · PDF only · nothing is uploaded
-
-No files yet. The list will show each PDF's page count, and you can move any of them up or down before merging.
-
-Merge & download PDF
-Clear all
-
-Waiting for a file
-
-2. Take pages out of one PDF
-
-Pick a file from the list above, type the pages you want (for example 1-3, 5, 8- ), and download them as a new PDF — or split every page into its own file.
-
-File
-Add a PDF first
-
-Pages
-
-Extract pages
-Split every page (ZIP)
-
-Add a PDF to begin
-
-한국어 3줄 팁
-
-파일은 서버로 올라가지 않습니다 . 브라우저가 파일을 읽어 이 탭의 메모리에서 합치고, 결과만 다운로드합니다. 페이지를 연 뒤에는 인터넷을 꺼도 합치기가 됩니다.
-
-합치기 전에 ↑ ↓ 화살표로 순서 를 바꾸세요. 목록의 숫자가 곧 결과 파일의 페이지 순서이고, 파일마다 A4·Letter가 섞여 있어도 원래 크기 그대로 들어갑니다.
-
-페이지를 뽑을 때는 1-3, 5, 8- 처럼 쉼표로 구분해 적습니다. 뒤가 열린 8- 은 “8페이지부터 끝까지”라는 뜻이고, 스캔 도서처럼 큰 파일 은 한 번에 나누지 말고 몇 개씩 나눠 합치는 편이 안전합니다.
-
-How to merge PDFs without uploading them
-
-Add the files. Tap the drop box or drag PDFs onto it. They are read once, in this tab, and listed with their page count and size — that list is your merge order, top to bottom.
-
-Set the order. Each row has ↑ and ↓ buttons and a ✕. The order on screen is the order in the merged document, so a cover letter can go in front of a résumé without renaming anything.
-
-Merge. One button joins every page of every file, in that order, and downloads a single PDF. The status line says how many pages went in and what came out, so you can check the number before you open the file.
-
-Or take pages out. Choose one file in the second step, type a range such as 1-3, 5, 8- , and extract just those pages. “Split every page” produces one PDF per page inside a single ZIP.
-
-What the PDF engine does with your document
-
-Pages are copied with their text, images, vector drawing and annotations, and each page keeps its own dimensions and rotation, so a mixed A4-and-Letter packet comes out as it went in. What is not carried across is document-level structure: bookmarks and the outline, an AcroForm with fillable fields, JavaScript actions and named destinations stay behind in the original. A form you need to fill in afterwards should be filled before merging, or kept as its own file.
-
-The merged file is written fresh, not assembled from the original bytes, which is why page counts and page sizes are exact and why the result opens in every reader that follows the PDF 1.7 specification. Nothing is watermarked, nothing is compressed into an unreadable scan, and the tool does not re-render pages as images — the text stays selectable.
-
-What it does not do
-
-It does not ask for a password and it does not remove one. An encrypted PDF — even one that opens in your reader without a prompt because the owner password is empty — stops at the file row with a message, because its page tree cannot be read without unlocking. Save an unlocked copy from your reader first, then add that copy. It also does not compress or shrink a file, does not OCR a scan, and does not edit the words on a page: it moves and joins whole pages, and nothing else.
-
-Why the work happens in the browser
-
-Most “free PDF” sites upload your document to a server, hold it in a queue, and mail you a link — which means a contract, a payslip or a medical record sits on someone else's disk while you wait. This page has no upload step at all. The file is read through the browser's File API, the page tree is rebuilt in the tab's memory by a PDF library served from this site, and the result becomes a blob your browser saves. The only requests this page makes are the same ones every page on the site makes: the analytics tag and the advertisement. Neither one receives a file.
-
-Where the limits come from
-
-The ceiling is your device, not a plan. A phone with a few hundred megabytes free can merge a couple of hundred ordinary pages in a second or two; a 600-page scanned book can exhaust the tab and be closed by the browser. If that happens, split the job: merge in blocks, then merge the blocks. Keep one copy of the download before closing the tab, because nothing is saved anywhere else.
-
-Questions this page gets asked
-
-Are my PDF files uploaded to a server?
-No. The page reads each file with the browser's own File API, merges or splits it in memory, and hands the result back as a download. There is no upload request, no storage bucket and no server-side job: if you switch the network off after the page has loaded, the tool still works.
-
-Is there a file size or page limit?
-No fixed limit is set by the tool, but the work happens in your own device's memory, so the real ceiling is the browser tab. A few hundred pages of ordinary office documents merge in a second or two; a scanned book of several hundred megabytes can make a phone struggle or run out of memory. Close other heavy tabs, and merge in smaller batches if a large file stalls.
-
-Does merging keep links, form fields and bookmarks?
-Pages arrive with their text, images, vectors and annotations, and every page keeps its own size, including a mix of A4 and Letter. Document-level features do not survive: bookmarks and the outline, an AcroForm with fillable fields, JavaScript actions and named destinations are not carried into the merged file. Print it or read it — do not expect an interactive form afterwards.
-
-Why does it say my PDF is password-protected?
-A PDF that is encrypted, even with an empty owner password, has to be unlocked before its pages can be read. This page does not ask for a password and does not try to break the encryption. Open the file in your PDF reader, save or export a copy without the password, and add that copy here.
-
-What does splitting a PDF produce?
-Two things. Extract pages makes one new document holding only the pages you named, in the order you typed them. Split every page makes one PDF per page and packs them into a single ZIP, which your browser downloads as one file and your file manager opens as a folder.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## Priority Fee & Compute Unit Calculator
-
-URL: https://autocatsol.com/dev/priority-fee
-Description: What a transaction pays before you sign it: compute unit limit × price in microlamports, the 5,000-lamport base fee per signature, and the total in lamports, SOL and dollars.
-
-: a field, a picker, or the button that runs it. */
-function inTool(t) {
-return !!t && !!t.closest && !!t.closest("main") &&
-!!t.closest("input,textarea,select,button,[role=button],summary");
-}
-document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
-})();
-
-AutoCat
-
-AutoCat › Free tools › Priority Fee & Compute Unit Calculator
-
-Free developer tool · no wallet, no signup
-
-Priority Fee & Compute Unit Calculator
-
-A transaction fee on Solana is two numbers added together: a flat base fee for the signature, and an optional priority fee that is the compute unit limit multiplied by the price you pay per unit. Put both in and read what the transaction will cost — in lamports, in SOL, and in dollars — before you sign it rather than after the balance moves.
-
-Two fees Base and priority, apart
-
-CU presets 450 to 1,400,000
-
-Budget back-solve The price that fits a fee
-
-Unused units What a loose limit costs
-
-Compute unit limit
-
-Units the transaction requests, not units it uses
-
-Compute unit price (micro-lamports)
-
-SetComputeUnitPrice: 1,000,000 of these is 1 lamport
-
-Signatures
-
-5,000 lamports each, whether or not a priority fee is set
-
-SOL price (USD, your own number)
-
-Typed, never fetched — the dollar line is only as good as this
-
-450 simple transfer
-20,000 token transfer
-200,000 default, 1 instruction
-400,000 a swap
-1,400,000 transaction maximum
-
-1 micro-lamport
-1,000 200 lamports per 200k
-10,000 2,000 per 200k
-100,000 20,000 per 200k
-1,000,000 1 lamport per unit
-
-—
-Total fee (lamports)
-
-—
-Priority fee
-
-—
-Base fee
-
-—
-Total in SOL
-
-—
-Total in USD
-
-—
-lamports
-
-—
-
-The fee, line by line
-
-Every figure below comes from the four numbers above; nothing is fetched or looked up.
-
-Effective compute unit limit
-—
-
-Micro-lamports to pay
-—
-
-Priority fee
-—
-
-Base fee (signatures × 5,000)
-—
-
-Total fee
-—
-
-Total in SOL
-—
-
-Total in USD
-—
-
-Price per compute unit
-—
-
-Copy summary
-Reset
-
-What does a fee budget buy?
-
-Turn the sum around: the highest compute unit price that keeps the total under a number you name.
-
-Target total fee (lamports)
-
-—
-
-10,000 lamports is 0.00001 SOL — a common ceiling when a transaction only has to land, not to win.
-
-What the same price costs at other limits
-
-One price, the five limits that show up every day. The row that matches your limit is highlighted; the dollar column is hidden on a narrow screen and the figures above still carry it.
-
-Trade
-CU
-Priority
-Total
-USD
-
-Measuring the limit you actually need
-
-Paste the unitsConsumed a simulation returned and see what the loose part of your limit is paying for.
-
-Measured compute units used (simulation)
-
-Units you use
-Units you pay for and do not use
-
-Ready
-The fee is charged whether the transaction succeeds or fails.
-
-How to use the calculator
-
-Enter the compute unit limit your transaction requests. If the transaction carries a SetComputeUnitLimit instruction, this is its argument. If it does not, the runtime works one out from the instructions: 200,000 for each ordinary program instruction and 3,000 for each builtin, added up and capped at 1,400,000.
-
-Enter the price in micro-lamports per unit. That is the number in SetComputeUnitPrice . One million micro-lamports is one lamport, so 1,000 micro-lamports per unit is 0.001 lamports per unit — small on its own, which is why it is multiplied by tens or hundreds of thousands of units.
-
-Count the signatures. One for a normal wallet transaction, more for a multisig or a transaction that carries a separate signed message. Each one adds 5,000 lamports and nothing you set on the compute budget changes that.
-
-Type a SOL price if you want a dollar figure. The page never fetches a rate; the USD line is arithmetic on the number in that field and nothing else.
-
-Read the total, then try the ladder. The table below shows the same price at 450, 20,000, 200,000, 400,000 and 1,400,000 units. If the limit is the largest thing in your fee, the fix is a tighter limit, not a smaller price.
-
-Use the budget card when the fee is the constraint. Give it the most you are willing to pay and it returns the highest price per unit that fits, so the choice becomes a number rather than a guess.
-
-The arithmetic, written out
-
-The priority fee is linear in two things and rounded up:
-
-priority fee = ceil( price × limit ÷ 1,000,000 ) lamports
-
-base fee = 5,000 × signatures lamports
-
-total = base fee + priority fee
-
-With the defaults on this page: 200,000 units at 1,000 micro-lamports is 200,000,000 micro-lamports, which is 200 lamports of priority fee. One signature adds 5,000, so the transaction pays 5,200 lamports — 0.0000052 SOL, about eight hundredths of a cent at the rate typed above. The priority fee is 3.8% of that total, which is the first thing worth noticing about fees on this network: the flat part usually dominates until the price rises.
-
-Push the price to 1,000,000 micro-lamports per unit, which is a full lamport per unit, and the same 200,000-unit transaction pays 200,000 lamports of priority fee and 205,000 in total — forty times more, at the same size. The rounding only matters at the bottom: 1,400,000 units at 1 micro-lamport is 1.4 lamports by the formula and 2 lamports by the runtime, because the division rounds up.
-
-Where the fee goes
-
-Part
-Who receives it
-Charged when
-
-Priority fee
-The validator that produces the block — all of it, not a share
-Always, success or failure
-
-Base fee
-Half burned, half to the validator
-Always, success or failure
-
-Nothing
-A transaction with no SetComputeUnitPrice pays the base fee only
-The priority fee defaults to zero
-
-That difference is worth holding on to: a priority fee is not a tip that is shared, and it is not refunded when a transaction fails. A transaction that reverts still pays both parts, which is why a failing loop with a high price is an expensive way to learn that the instruction was wrong.
-
-Compute units, in one screen
-
-Number
-Value
-What it means
-
-Default per instruction
-200,000 CU
-What one ordinary program instruction is given when the transaction sets no limit
-
-Default per builtin
-3,000 CU
-System, vote and compute budget instructions
-
-Maximum per transaction
-1,400,000 CU
-The runtime clamps a larger SetComputeUnitLimit to this
-
-Compute units per block
-50,000,000 CU
-The scheduler's ceiling for a block at the current slot time
-
-Micro-lamports per lamport
-1,000,000
-The divisor in the fee formula
-
-The numbers in the presets are observations, not protocol constants. A 450-unit transfer is what the current official optimisation guide shows a simulated SOL transfer consuming with its two compute budget instructions; a token transfer runs in the low tens of thousands depending on the program; a swap through an aggregator is usually somewhere between 150,000 and 400,000 and can exceed it when the route hops. Treat the preset as a starting point for a simulation, never as a substitute for one.
-
-What this page does not do
-
-It does not tell you what price to pay. A priority fee estimate is a market reading — RPC providers publish one, and recent blocks hold the real answer — and it changes slot by slot; this page does the other half, turning a price into the lamports it costs. It does not read your transaction or simulate it: the limit is a number you type, and the "units used" field is a number you paste back from your own simulation. It does not model the v1 transaction format, where the priority fee is an absolute lamport total in the message config rather than a price multiplied by a limit, and where an unset limit defaults to zero instead of 200,000 per instruction. And it says nothing about whether the transaction will land: a higher fee buys a better place in the queue, never a promise of one.
-
-Nothing you type leaves the page
-
-The page is one HTML file. The fee arithmetic runs in the tab, the ladder is built there, and there is no upload, no wallet connection and no server-side record of the numbers you typed. Close the tab and they are gone.
-
-Frequently asked questions
-
-How is the priority fee calculated?
-The runtime multiplies the compute unit price you set in SetComputeUnitPrice, which is in micro-lamports per compute unit, by the compute unit limit the transaction requests, and divides by one million: priority fee = ceil(price × limit ÷ 1,000,000) lamports. 200,000 units at 1,000 micro-lamports is 200,000,000 micro-lamports, which is 200 lamports. The division rounds up, so a fee smaller than one lamport becomes one lamport: 1,400,000 units at 1 micro-lamport is 2 lamports, not 1.4.
-
-Do I pay for compute units the transaction does not use?
-Yes. The fee is charged on the limit you request, not on the units the program actually consumes. A transaction that simulates at 450 units and asks for 200,000 pays the price for 200,000. That is why the routine is simulate, take unitsConsumed, add about 10% and set that number with SetComputeUnitLimit — the same margin the official optimisation guide uses.
-
-Why does a transaction cost 5,000 lamports with no priority fee at all?
-Because the base fee is separate. Every signature in the transaction costs 5,000 lamports, so a normal one-signer transaction pays 5,000 whatever the priority fee is, and half of that base fee is burned while half goes to the validator. The priority fee is added on top and goes entirely to the validator, so a transaction with a 200-lamport priority fee pays 5,200 lamports in total.
-
-What compute unit price should I set?
-The price is a market number, not a constant: it is what the current congestion is worth to the next block, and it moves every slot. The honest way to pick it is to ask a priority fee estimate API, or to look at what recent blocks paid, and then decide how much the transaction is worth to you. This page does not fetch an estimate; it tells you exactly what a price you type will cost, which is the other half of the decision. 1,000 micro-lamports per unit over a 400,000-unit swap is 400,000 lamports, 0.0004 SOL.
-
-Is there a maximum priority fee?
-Two limits, in different places. The compute unit limit is capped by the runtime at 1,400,000 per transaction, and SetComputeUnitLimit values above that are accepted and then clamped, so this page clamps the same way and says so. The price is a u64 of micro-lamports per unit with no network maximum, which means a large number multiplied by 1,400,000 units can cost more SOL than the transaction is worth — the ceiling that matters in practice is your own budget field.
-
-More free tools
-
-Base58 ⇄ Hex ⇄ Byte Array An address in every form the tooling asks for, with the invalid character pointed out.
-Lamports & Rent Calculator Lamports to SOL, and the rent-exempt balance an account needs at today's rate.
-Slippage & Price Impact Calculator What a swap costs in the pool before you sign it.
-All Tools Every converter and calculator on the site, in one list.
-
-Also in this pack: base58 and byte converter · slippage calculator · lamports and rent calculator.
-
-⚡ Fast Trade & Snipe
-
-The job is done in your tab — these are the four desks Solana traders use next.
-
-Referral
-
-🛡️
-Trojan Bot 10% Fee Off
-↗
-
-🧠
-GMGN.AI Smart Money & Chart
-↗
-
-🪙
-OKX Web3 5% Fee Off
-↗
-
-🏦
-Bybit $100 Welcome Gift
-↗
-
-Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.
-
-🤖 This shelf from a chat. 30 commands in Telegram, and /tools lists every tool on this site — with price, market and news cards in one answer. Free, no sign-up, no account.
-
-Open the AutoCat bot ↗
-➕ Add to a group ↗
-
----
-## Slippage & Price Impact Calculator
-
-URL: https://autocatsol.com/dev/slippage-calculator
-Description: Work out the price impact of a buy or sell before you sign it: pool liquidity and trade size in, the percentage the curve takes, the tokens you receive and the dollars lost.
-
-: a field, a picker, or the button that runs it. */
-function inTool(t) {
-return !!t && !!t.closest && !!t.closest("main") &&
-!!t.closest("input,textarea,select,button,[role=button],summary");
-}
-document.addEventListener("input", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("change", function (ev) { if (inTool(ev.target)) arm(); }, true);
-document.addEventListener("click", function (ev) { if (inTool(ev.target)) arm(); }, true);
-})();
-
-AutoCat
-
-AutoCat › Free tools › Slippage & Price Impact Calculator
-
-Free trading math · no wallet, no signup
-
-Slippage & Price Impact Calculator
-
-A trade moves the price of the pool it goes through, and the bigger the trade against the pool, the worse the price you get. Put the pool's liquidity, your size and the pool fee in, and read what the curve takes before you sign: the price impact, the amount you actually receive, the effective price per token and the dollars the trade costs.
-
-Both sides Buy and sell on one curve
-
-Fee first 0.25% default, any number
-
-Size ladder Six sizes on the same pool
-
-Tolerance check The largest trade inside your rule
-
-Buy — dollars to tokens
-Sell — tokens to dollars
-
-You pay a dollar amount and the pool pays the tokens.
-
-Pool liquidity, both sides (USD)
-
-Trade size (USD)
-
-Pool fee %
-
-Spot price (USD per token)
-
-Your slippage tolerance %
-
-The guide's example: $20,000 into $200,000
-
-Liquidity is the whole pool counted both sides, the way a screener prints it; the price is made against the quote half, which is half of that figure.
-
-—
-Price impact
-
-—
-Value received at spot
-
-—
-Pool fee
-
-—
-Total cost
-
-—
-Loss in dollars
-
-—
-
-Value kept 80%
-Pool fee 0.25%
-Impact 19%
-
-The trade, line by line
-
-Every figure below is computed from the pool you entered, not from a table.
-
-Quote-side reserve
-—
-
-Size after the fee
-—
-
-Received
-—
-
-Tokens received
-—
-
-Effective price
-—
-
-Spot price
-—
-
-Loss vs. spot
-—
-
-Total cost
-—
-
-Copy summary
-Reset
-
-Size ladder on this pool
-
-The same pool, six trade sizes — the shape of the cost as the order grows.
-
-Trade
-Impact
-Total
-Loss
-
-Ready
-A tolerance is a ceiling for the whole route, not a target for the curve alone.
-
-How to use the calculator
-
-Pick the direction. A buy spends a dollar amount and receives tokens; a sell hands over tokens worth a dollar amount and receives dollars. The curve treats them the same, so the impact is the same — the difference is which quantity the page prints.
-
-Enter the pool liquidity as your screener prints it. DexScreener, GeckoTerminal and most dashboards show the whole pool, both sides added together. That is the number this field wants. A $200,000 pool means about $100,000 of quote currency, usually SOL or USDC, and $100,000 of the token — only the quote half takes your order.
-
-Enter the size you would really click. Not the size you would like to trade: the size you would sign. The difference between $500 and $5,000 on a thin pool is the whole decision.
-
-Set the pool fee. 0.25% covers Raydium's CPMM pools and PumpSwap; 0.30% covers the standard Orca Whirlpool tier; a dynamic-fee pool moves between tiers and can be entered as whatever it is charging now. The fee is taken before the curve, so it is reported as its own line and folded into the total.
-
-Add the spot price if you want a token count. The impact, the received value and the loss do not need it; only the tokens-received and effective-price lines do.
-
-Set your tolerance and read the last line. The verdict says whether this trade fits inside your rule and, if it does not, the largest size that would. Then check the ladder: if the number at your size is three times the number at half your size, splitting the order is not a detail, it is the trade.
-
-The arithmetic, written out
-
-An automated market maker does not look up a price. It holds two reserves and moves them along a curve, and the price falls out of the ratio. The most common curve on Solana is the constant product, x × y = k , where x is the quote reserve and y the token reserve. When you put a dollars in, the pool keeps the product constant, so it hands you
-
-quote-side reserve R = L ÷ 2
-
-after the fee net = S × (1 − f)
-
-received = R × net ÷ (R + net)
-
-price impact = 1 − received ÷ net = net ÷ (R + net)
-
-total cost = 1 − received ÷ S (impact and fee together)
-
-With a $200,000 pool, a $2,000 trade and a 0.25% fee: R is $100,000, net is $1,995, so the pool returns $1,995 × 100,000 ÷ 101,995 = $1,955.98. That is 1.96% of the trade gone to the curve and 0.25% to the fee — a total cost of 2.20%, or $44.02 on a $2,000 order. Drop the fee to zero and the same trade costs 1.96%, the figure our slippage guide works through by hand.
-
-The same order at $20,000 into the same pool: net is $19,950, the pool returns $16,631.93, and the cost is 16.84%. Ten times the size is not ten times the cost — it is eight and a half times the percentage, which is why the ladder above is the part of this page worth looking at twice.
-
-Where the money goes
-
-Cost
-Who gets it
-Fixed by
-In this calculator
-
-Price impact
-Nobody — it is the pool repricing itself, and it is why the next seller gets less
-Pool depth and your size
-Yes, the first number
-
-Pool fee
-Liquidity providers, in proportion to their share
-The pool's fee tier
-Yes, its own line
-
-Priority fee and tip
-Validators and the leader, to land the transaction
-Network conditions; a few thousand to a few hundred thousand lamports
-No — flat, and small next to a large impact
-
-Route splitting
-Nobody, or the other pool's providers
-How the aggregator splits and hops
-No — the page models one pool
-
-Transfer tax
-The token's own program, if it charges one
-Token-2022 transfer fee, or a custom hook
-No — check the token first
-
-What this page does not model
-
-A calculator that hid its assumptions would be worse than no calculator, so: this is one constant-product pool, one order, no hops. A real swap on Solana usually goes through an aggregator that splits the order across several pools and sometimes several hops, each with its own fee and depth — that can be better than the single-pool number (more depth to draw on) or worse (a thin second pool at the end of the route). The pool also moves while your transaction is in flight: other traders buy and sell in the same slot, and your quote is a snapshot. Tokens with a transfer fee or a transfer hook take their cut on top, and a token whose mint authority is still live can change supply between your quote and your exit. Finally, the price you see on a chart is usually the last trade, not the midpoint of the pool, so a spot price typed in here is an approximation before the arithmetic even starts.
-
-Nothing you type leaves the page
-
-The page is one HTML file. The arithmetic runs in the tab, the ladder is built there, and there is no upload, no wallet connection and no server-side record of the numbers you typed. Close the tab and the figures are gone.
-
-Frequently asked questions
-
-What is price impact, and how is it different from slippage tolerance?
-Price impact is what the pool does to the price because of your own order: on a constant-product curve it is the share of the quote-side reserve your trade consumes, about size ÷ (size + liquidity ÷ 2). Slippage tolerance is the limit your wallet or router allows for the whole route, so it has to cover price impact plus the pool fee, any hop through a second pool, and the change other traders make between quote and landing. The calculator gives you the first number; the second is a setting you choose.
-
-Is a $2,000 trade into a $200,000 pool 1.96% or 2%?
-Both, and they measure slightly different things. A 2% figure is the spot-price deviation: your $2,000 is 2% of the $100,000 on the quote side. The 1.96% figure is the value you actually lose, because the 2,000 ÷ 102,000 of the pool you receive is smaller than 2% of the pool. This page reports the value loss, which is the number that takes money out of your pocket. With a 0.25% pool fee added the total cost of that trade is 2.20%.
-
-Does a buy cost the same as a sell?
-On the curve, yes: the constant-product formula does not care which direction the trade goes, so the same dollar size costs the same impact. In practice an exit is often worse, because the sell is the trade everyone makes at once, the pool is thinner when volume spikes, and the token side of the pool grows as the price falls. A calculator is a floor, not a promise.
-
-Why is a $20,000 order worse than this page says?
-Five things the curve alone does not model: a router splitting the order across pools and hops with different fees, the pool moving while your transaction is in flight, a token that takes a transfer tax on the way in or out, priority fee and tips paid to land the transaction, and other traders buying or selling in the same slot. On a $20,000 order into a $200,000 pool the curve takes 16.63% after the fee; treat anything within a point or two of that as the honest range.
-
-What is the largest trade that stays inside my tolerance?
-The page solves it for you: with a 1% tolerance on a $200,000 pool and a 0.25% fee, the largest trade that keeps the total cost under 1% is about $759. Everything above that pays more than your rule allows. The figure moves with the pool, so check it again right before the trade rather than memorising a number.
-
-More free tools
-
-FDV & Dilution Calculator Market cap, FDV, the dilution multiple and what an unlock does to the price.
-Lamports & Rent Calculator Lamports to SOL, and the rent-exempt balance an account needs at today's rate.
-Percentage Calculator Percent of a number, the change between two, and a discount both ways.
-All Tools Every converter and calculator on the site, in one list.
-
-Also in this pack: FDV & dilution calculator · lamports and rent calculator · percentage calculator.
 
 ⚡ Fast Trade & Snipe
 

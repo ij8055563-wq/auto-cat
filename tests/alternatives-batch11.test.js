@@ -75,16 +75,16 @@ const BATCH11 = [
 /* The tool each page must send the reader to, restated so the builder and
    this file cannot drift apart unnoticed. */
 const TOOL = {
-  "keyword-density-checker": "/dev/word-counter.html",
-  "email-regex-tester": "/dev/regex-tester.html",
-  "uuid-validator": "/dev/uuid-hash.html",
-  "png-to-jpg-converter": "/dev/image-compressor.html",
-  "sms-qr-code-generator": "/dev/qr-generator.html",
-  "solana-address-validator": "/dev/base58.html",
-  "solana-private-key-bytes": "/dev/base58.html",
-  "pyeong-to-square-meters": "/dev/unit-converter.html",
-  "unified-diff-patch": "/dev/diff-checker.html",
-  "current-unix-timestamp": "/dev/timestamp-converter.html"
+  "keyword-density-checker": "/dev/word-counter",
+  "email-regex-tester": "/dev/regex-tester",
+  "uuid-validator": "/dev/uuid-hash",
+  "png-to-jpg-converter": "/dev/image-compressor",
+  "sms-qr-code-generator": "/dev/qr-generator",
+  "solana-address-validator": "/dev/base58",
+  "solana-private-key-bytes": "/dev/base58",
+  "pyeong-to-square-meters": "/dev/unit-converter",
+  "unified-diff-patch": "/dev/diff-checker",
+  "current-unix-timestamp": "/dev/timestamp-converter"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
@@ -206,7 +206,7 @@ ok("eleven tools serve three jobs",
   Object.values(jobsPerTool).filter(n => n === 3).length === 11,
   Object.entries(jobsPerTool).filter(e => e[1] === 3).map(e => e[0]));
 ok("the base58 tool served one job and now serves three",
-  jobsPerTool["/dev/base58.html"] === 3, jobsPerTool["/dev/base58.html"]);
+  jobsPerTool["/dev/base58"] === 3, jobsPerTool["/dev/base58"]);
 
 /* ---------- 7. the hub's matrix is the cluster ---------- */
 console.log("\n== the hub matrix carries every one of the ninety-five");

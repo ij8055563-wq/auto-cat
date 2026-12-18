@@ -36,6 +36,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { serves } = require("./helpers/site-files.js");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
@@ -148,7 +149,7 @@ GUIDES.forEach(s => {
   const crumb = (page.match(/<nav class="crumb" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/) || [])[1] || "";
   ok(s + " crumb points at /ko/guides/", crumb.indexOf('<a href="/ko/guides/">가이드</a>') !== -1, crumb.slice(0, 160));
   ok(s + " crumb no longer points at the English hub", crumb.indexOf('<a href="/guides/">') === -1);
-  ok(s + " is linked from its own door", html.indexOf('href="/ko/guides/' + s + '.html"') !== -1);
+  ok(s + " is linked from its own door", html.indexOf('href="/ko/guides/' + s + '"') !== -1);
 });
 
 /* ---------- 4. the live counts ---------- */
@@ -166,10 +167,8 @@ ALL.forEach(rel => {
   BANNED.forEach(([w, re]) => ok(rel + " has no \"" + w + "\"", !re.test(page)));
   ok(rel + " has no /errors/ link with a trailing slash", !/href="\/errors\/[^"]*\/"/.test(page));
   const hrefs = Array.from(page.matchAll(/href="(\/[^"#?]*)/g)).map(m => m[1]);
-  const missing = hrefs.filter(h => {
-    if (h.endsWith("/")) return !fs.existsSync(path.join(ROOT, h.slice(1), "index.html"));
-    return !fs.existsSync(path.join(ROOT, h.slice(1)));
-  });
+  /* canonical, extension-free addresses resolve the way Cloudflare Pages does */
+  const missing = hrefs.filter(h => !serves(h));
   ok(rel + " has every internal link resolving to a file", missing.length === 0, Array.from(new Set(missing)).slice(0, 6));
 });
 

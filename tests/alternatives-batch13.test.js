@@ -77,16 +77,16 @@ const BATCH13 = [
 /* The tool each page must send the reader to, and how many jobs that tool
    carried before this batch and after it. */
 const TOOL = {
-  "calorie-deficit-calculator": ["/dev/bmi-calorie-calculator.html", 2, 3],
-  "cron-timezone": ["/dev/cron-parser.html", 2, 3],
-  "car-payment-calculator": ["/dev/loan-calculator.html", 3, 4],
-  "tsv-to-json": ["/dev/csv-json-converter.html", 3, 4],
-  "jwt-bearer-token": ["/dev/jwt-decoder.html", 2, 3],
-  "pool-fee-tier-calculator": ["/dev/slippage-calculator.html", 2, 3],
-  "fully-diluted-market-cap-stock": ["/dev/fdv-calculator.html", 2, 3],
-  "tip-before-or-after-tax": ["/dev/tip-split-calculator.html", 2, 3],
-  "lamports-to-dollars": ["/dev/lamports-rent.html", 2, 3],
-  "markdown-cheat-sheet": ["/dev/markdown-preview.html", 3, 4]
+  "calorie-deficit-calculator": ["/dev/bmi-calorie-calculator", 2, 3],
+  "cron-timezone": ["/dev/cron-parser", 2, 3],
+  "car-payment-calculator": ["/dev/loan-calculator", 3, 4],
+  "tsv-to-json": ["/dev/csv-json-converter", 3, 4],
+  "jwt-bearer-token": ["/dev/jwt-decoder", 2, 3],
+  "pool-fee-tier-calculator": ["/dev/slippage-calculator", 2, 3],
+  "fully-diluted-market-cap-stock": ["/dev/fdv-calculator", 2, 3],
+  "tip-before-or-after-tax": ["/dev/tip-split-calculator", 2, 3],
+  "lamports-to-dollars": ["/dev/lamports-rent", 2, 3],
+  "markdown-cheat-sheet": ["/dev/markdown-preview", 3, 4]
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

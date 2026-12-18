@@ -82,16 +82,16 @@ const BATCH14 = [
 /* The tool each page must send the reader to, and how many jobs that tool
    carried before this batch and after it. */
 const TOOL = {
-  "extract-pages-from-pdf": ["/dev/pdf-merge.html", 3, 4],
-  "iso-8601-date-format": ["/dev/timestamp-converter.html", 3, 4],
-  "phone-number-regex": ["/dev/regex-tester.html", 3, 4],
-  "cron-every-5-minutes": ["/dev/cron-parser.html", 3, 4],
-  "healthy-weight-for-height": ["/dev/bmi-calorie-calculator.html", 3, 4],
-  "utm-parameters-list": ["/dev/utm-builder.html", 3, 4],
-  "token-unlock-calculator": ["/dev/fdv-calculator.html", 3, 4],
-  "five-minute-timer": ["/dev/pomodoro-timer.html", 3, 4],
-  "utc-to-kst-converter": ["/dev/timezone-converter.html", 2, 3],
-  "solana-transaction-fee": ["/dev/priority-fee.html", 2, 3]
+  "extract-pages-from-pdf": ["/dev/pdf-merge", 3, 4],
+  "iso-8601-date-format": ["/dev/timestamp-converter", 3, 4],
+  "phone-number-regex": ["/dev/regex-tester", 3, 4],
+  "cron-every-5-minutes": ["/dev/cron-parser", 3, 4],
+  "healthy-weight-for-height": ["/dev/bmi-calorie-calculator", 3, 4],
+  "utm-parameters-list": ["/dev/utm-builder", 3, 4],
+  "token-unlock-calculator": ["/dev/fdv-calculator", 3, 4],
+  "five-minute-timer": ["/dev/pomodoro-timer", 3, 4],
+  "utc-to-kst-converter": ["/dev/timezone-converter", 2, 3],
+  "solana-transaction-fee": ["/dev/priority-fee", 2, 3]
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

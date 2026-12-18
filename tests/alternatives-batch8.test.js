@@ -75,16 +75,16 @@ const BATCH8 = [
    this file cannot drift apart unnoticed. Every one of these tools served
    one or two jobs before this batch. */
 const TOOL = {
-  "regex-replace-online": "/dev/regex-tester.html",
-  "sql-minifier-oneline": "/dev/sql-formatter.html",
-  "utm-link-decoder": "/dev/utm-builder.html",
-  "current-time-in-city": "/dev/timezone-converter.html",
-  "loan-payoff-calculator": "/dev/loan-calculator.html",
-  "date-to-unix-timestamp": "/dev/timestamp-converter.html",
-  "url-encoder-online": "/dev/base64-url.html",
-  "text-sha256-hash": "/dev/uuid-hash.html",
-  "resize-image-online": "/dev/image-compressor.html",
-  "random-string-generator": "/dev/password-generator.html"
+  "regex-replace-online": "/dev/regex-tester",
+  "sql-minifier-oneline": "/dev/sql-formatter",
+  "utm-link-decoder": "/dev/utm-builder",
+  "current-time-in-city": "/dev/timezone-converter",
+  "loan-payoff-calculator": "/dev/loan-calculator",
+  "date-to-unix-timestamp": "/dev/timestamp-converter",
+  "url-encoder-online": "/dev/base64-url",
+  "text-sha256-hash": "/dev/uuid-hash",
+  "resize-image-online": "/dev/image-compressor",
+  "random-string-generator": "/dev/password-generator"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

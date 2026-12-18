@@ -330,10 +330,10 @@ const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "ut
    only the fee calculator stays out of that hand-curated list; the card
    count and the exclusion are held by tests/dev-tools-page.test.js. */
 ok("the developer-only page still keeps the fee calculator off",
-  devTools.indexOf('href="/dev/priority-fee.html"') === -1);
+  devTools.indexOf('href="/dev/priority-fee"') === -1);
 const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");
 ok("the Hindi hub links the two new tools",
-  ["base58", "priority-fee"].every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '.html"') !== -1));
+  ["base58", "priority-fee"].every(s => hiDev.indexOf('href="' + SITE + "/dev/" + s + '"') !== -1));
 ok("the Hindi hub counts thirty-two tools", /32 ब्राउज़र टूल/.test(hiDev) && /"numberOfItems": 32,/.test(hiDev));
 
 /* ---------- 4. the copy keeps the promises ---------- */

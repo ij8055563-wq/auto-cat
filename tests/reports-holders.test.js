@@ -152,7 +152,7 @@ if (html.report) {
   ok("it says the 38 are not 38 scams", /not the number of scams/i.test(h));
   ok("every percentage carries a denominator or a note", /of 273/.test(h));
 
-  ok("the report links the methodology page", h.indexOf('href="/reports/methodology.html"') !== -1);
+  ok("the report links the methodology page", h.indexOf('href="/reports/methodology"') !== -1);
   ok("the report links the holder page", h.indexOf('href="/holders/"') !== -1);
   ok("the report cites CC BY 4.0", /CC BY 4\.0/.test(h));
   ok("the report offers a correction route", /issues/.test(h) && /autocat_ai/.test(h));
@@ -169,7 +169,7 @@ if (html.method) {
   ok("the methodology refuses a survival rate", /survival/i.test(h) && /do not publish|not publish|never/i.test(h));
   ok("the methodology says it does not publish the score value", /score/i.test(h));
   ok("the methodology has a CC BY 4.0 citation block", /CC BY 4\.0/.test(h));
-  ok("the methodology links the report", h.indexOf('href="/reports/2026-w50.html"') !== -1);
+  ok("the methodology links the report", h.indexOf('href="/reports/2026-w50"') !== -1);
   ok("the methodology links the public repository", h.indexOf("github.com/ij8055563-wq/auto-cat") !== -1);
 }
 
@@ -177,8 +177,8 @@ if (html.method) {
 if (html.hub) {
   const h = html.hub;
   ok("the hub links issue 0, the method and the JSON",
-    h.indexOf('href="/reports/2026-w50.html"') !== -1 &&
-    h.indexOf('href="/reports/methodology.html"') !== -1 &&
+    h.indexOf('href="/reports/2026-w50"') !== -1 &&
+    h.indexOf('href="/reports/methodology"') !== -1 &&
     h.indexOf('href="/reports/2026-W50.json"') !== -1);
   ok("the hub names the current issue", /2026-W50/.test(h) && /Issue 0/.test(h));
   ok("the hub repeats the sample rule", /our scan list, not the market/i.test(h));
@@ -200,7 +200,7 @@ if (html.holders) {
   ok("the holder page marks itself as not live yet", /not switched on yet|in development/i.test(h));
   ok("the holder page lists the tier quantities", /100,000/.test(h) && /1,000,000/.test(h) && /10,000,000/.test(h));
   ok("the holder page states its tiers are planned", /planned/i.test(h));
-  ok("the holder page links the weekly report", h.indexOf('href="/reports/2026-w50.html"') !== -1);
+  ok("the holder page links the weekly report", h.indexOf('href="/reports/2026-w50"') !== -1);
 
   /* no promise of money, price or a payment */
   const PROMISE = /(guaranteed|risk-free|passive income|\bAPY\b|\byield\b|\bprofit\b|price target|will rise|to the moon|100x)/i;
@@ -214,8 +214,8 @@ if (html.holders) {
   const h = read(f);
   const nav = h.slice(0, h.indexOf("</header>"));
   const foot = h.slice(h.lastIndexOf("<footer"));
-  ok(f + " nav links the Week 50 report", nav.indexOf('<a href="/reports/2026-w50.html">Week 50 report</a>') !== -1);
-  ok(f + " footer links the Week 50 report", foot.indexOf('<a href="/reports/2026-w50.html">Week 50 report</a>') !== -1);
+  ok(f + " nav links the Week 50 report", nav.indexOf('<a href="/reports/2026-w50">Week 50 report</a>') !== -1);
+  ok(f + " footer links the Week 50 report", foot.indexOf('<a href="/reports/2026-w50">Week 50 report</a>') !== -1);
 });
 ["bot.html", "mcp.html", "cli.html"].forEach(f => {
   const h = read(f);

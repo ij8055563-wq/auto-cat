@@ -250,7 +250,7 @@ if (pdf) {
     fs.readdirSync(path.join(ROOT, "dev")).filter(f => f.endsWith(".html")).length === 33);
 
   const devTools = fs.readFileSync(path.join(ROOT, "dev-tools", "index.html"), "utf8");
-  ok("the developer-only page does not link the PDF tool", devTools.indexOf('href="/dev/pdf-merge.html"') === -1);
+  ok("the developer-only page does not link the PDF tool", devTools.indexOf('href="/dev/pdf-merge"') === -1);
   ok("its note still counts the whole shelf", /thirty-two tools: these twelve and twenty others/.test(devTools));
 
   const hiDev = fs.readFileSync(path.join(ROOT, "hi", "dev", "index.html"), "utf8");

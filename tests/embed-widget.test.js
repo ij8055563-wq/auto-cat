@@ -151,7 +151,7 @@ if (process.env.EMBED_LIVE) {
     } catch (e) { return "ERR"; }
   }
   ok("live /embed.html answers 200", code(SITE + "/embed") === "200", code(SITE + "/embed"));
-  ok("live /cli.html answers 200", code(SITE + "/cli.html") === "200", code(SITE + "/cli.html"));
+  ok("live /cli.html answers 200", code(SITE + "/cli") === "200", code(SITE + "/cli"));
 }
 
 if (failures) {

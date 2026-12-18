@@ -32,8 +32,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const OUT = path.join(ROOT, "alternatives");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
@@ -859,7 +874,7 @@ function updateSitemap() {
   const missing = sitemapEntries().filter(e => xml.indexOf("<loc>" + e.loc + "</loc>") === -1);
   if (!missing.length) {
     if (!CHECK_ONLY && xml !== fs.readFileSync(file, "utf8")) {
-      fs.writeFileSync(file, xml);
+      writeCanonical(file, xml);
       console.log("  ~ sitemap.xml (alternatives block comment count)");
     } else console.log("  = sitemap already lists the alternatives cluster");
     return;
@@ -880,7 +895,7 @@ function updateSitemap() {
   const dt = dtComment !== -1 ? dtComment : xml.indexOf('\n  <url>\n    <loc>' + SITE + "/dev-tools/</loc>");
   if (dt !== -1) xml = xml.slice(0, dt) + "\n" + block + xml.slice(dt);
   else xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " alternatives URLs)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (" + missing.length + " alternatives URLs)"); }
 }
 
 /* ---------------- llms.txt: one hub line and one direct link per page ---------------- */
@@ -943,7 +958,7 @@ function updateLlms() {
   }
   txt = lines.join("\n");
   if (txt === before) { console.log("  = llms.txt already carries the alternatives cluster"); return; }
-  if (!CHECK_ONLY) { fs.writeFileSync(file, txt); console.log("  ~ llms.txt (hub line + a line of " + COUNT + " page paths)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, txt); console.log("  ~ llms.txt (hub line + a line of " + COUNT + " page paths)"); }
 }
 
 /* ---------------- index.html: one chip in the existing footer row ---------------- */
@@ -955,29 +970,24 @@ function updateIndexFooter() {
     /* the chip exists: keep its count true instead of leaving an old number */
     const fixed = html.replace(/<a href="alternatives\/">\d+ no-upload alternatives<\/a>/, chip);
     if (fixed !== html) {
-      if (!CHECK_ONLY) { fs.writeFileSync(file, fixed); console.log("  ~ index.html footer chip count"); }
+      if (!CHECK_ONLY) { writeCanonical(file, fixed); console.log("  ~ index.html footer chip count"); }
     } else console.log("  = index.html already links the alternatives hub");
     return;
   }
   const anchor = '      <a href="dev-tools/">12 developer tools (nothing uploaded)</a>';
   if (html.indexOf(anchor) === -1) { bad("index.html footer chip row anchor not found"); return; }
   html = html.replace(anchor, anchor + '\n      ' + chip);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html footer chip"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + index.html footer chip"); }
 }
 
-/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
-   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
-   form spends a round trip on every click and splits the link graph over two
-   URLs for one page. The page files keep their own names; only the href
-   attributes a visitor clicks are rewritten here, and external hosts are left
-   alone. The guard in tests/internal-link-audit.test.js still proves the result
-   resolves. */
-function canonicalHrefs(html) {
-  return html.replace(
-    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
-    'href="$1$2"'
-  );
-}
+/* Every link this builder writes is the canonical one (2026-12-18): the
+   rule lives in tools/canonical-hrefs.js, and the deploy folder is checked by
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js).
+   What it does here: /qa/x.html -> /qa/x, /dev/index.html -> /dev/, and
+   /guides.html -> /guides/, because Cloudflare Pages answers the .html form
+   with a 308 and the sitemap has never carried the extension. Was hub-only
+   until 2026-12-18, when the audit counted 154,595 .html links on 1,014 of
+   1,023 pages. */
 
 /* ---------------- run ---------------- */
 if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
@@ -986,10 +996,10 @@ console.log("data ok: " + PAGES.length + " alternative pages");
 if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   PAGES.forEach(p => {
-    fs.writeFileSync(path.join(OUT, p.slug + ".html"), page(p));
+    writeCanonical(path.join(OUT, p.slug + ".html"), canonicalHrefs(page(p)));
     console.log("  + alternatives/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), canonicalHrefs(hub()));
+  writeCanonical(path.join(OUT, "index.html"), canonicalHrefs(hub()));
   console.log("  + alternatives/index.html");
 }
 updateSitemap();

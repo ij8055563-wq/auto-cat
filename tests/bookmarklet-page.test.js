@@ -34,7 +34,7 @@ var cp = require("child_process");
 
 var ROOT = path.join(__dirname, "..");
 var SITE = "https://autocatsol.com";
-var URL_SELF = SITE + "/bookmarklet.html";
+var URL_SELF = SITE + "/bookmarklet";
 var FILE = path.join(ROOT, "bookmarklet.html");
 var failures = 0;
 
@@ -65,7 +65,7 @@ ok("carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== 
 ok("loads legal.css and its own stylesheet",
   head.indexOf('href="legal.css"') !== -1 && head.indexOf('href="bookmarklet.css"') !== -1);
 ok("has exactly one <h1>", (html.match(/<h1[\s>]/g) || []).length === 1);
-ok("marks itself current in the nav", html.indexOf('<a href="/bookmarklet.html" aria-current="page">Bookmarklet</a>') !== -1);
+ok("marks itself current in the nav", html.indexOf('<a href="/bookmarklet" aria-current="page">Bookmarklet</a>') !== -1);
 
 /* ---------- 2. the bookmarklet ---------- */
 var hrefRaw = attr(html, /<a class="bm-drag" id="bmLink" href="([^"]*)"/);
@@ -145,7 +145,7 @@ ok("the terminal accepts the ?mint= deep link the bookmarklet opens",
   home.indexOf('params.get("ca") || params.get("mint")') !== -1);
 
 /* the footer the brief asks for, plus the trust pages every page carries */
-["/about.html", "/contact.html", "/privacy.html", "/terms.html", "/whitepaper.html"].forEach(function (h) {
+["/about", "/contact", "/privacy", "/terms", "/whitepaper"].forEach(function (h) {
   ok("footer links " + h, html.indexOf('href="' + h + '"') !== -1);
 });
 

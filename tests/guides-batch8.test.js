@@ -40,16 +40,16 @@ function count(hay, needle) { return hay.split(needle).length - 1; }
 
 /* ---------- 1. the ten pages and their tool ---------- */
 const NEW = [
-  ["review-a-diff-before-you-commit", "/dev/diff-checker.html"],
-  ["format-sql-without-rewriting-it", "/dev/sql-formatter.html"],
-  ["wcag-contrast-and-alpha-blending", "/dev/color-converter.html"],
-  ["password-entropy-and-passphrases", "/dev/password-generator.html"],
-  ["verify-a-checksum-before-you-run-a-file", "/dev/uuid-hash.html"],
-  ["preview-a-readme-before-you-publish-it", "/dev/markdown-preview.html"],
-  ["test-a-regex-before-it-ships", "/dev/regex-tester.html"],
-  ["uuid-v4-or-v7-for-a-new-table", "/dev/uuid-hash.html"],
-  ["compress-a-photo-without-losing-its-context", "/dev/image-compressor.html"],
-  ["unit-conversion-factors-that-stay-exact", "/dev/unit-converter.html"]
+  ["review-a-diff-before-you-commit", "/dev/diff-checker"],
+  ["format-sql-without-rewriting-it", "/dev/sql-formatter"],
+  ["wcag-contrast-and-alpha-blending", "/dev/color-converter"],
+  ["password-entropy-and-passphrases", "/dev/password-generator"],
+  ["verify-a-checksum-before-you-run-a-file", "/dev/uuid-hash"],
+  ["preview-a-readme-before-you-publish-it", "/dev/markdown-preview"],
+  ["test-a-regex-before-it-ships", "/dev/regex-tester"],
+  ["uuid-v4-or-v7-for-a-new-table", "/dev/uuid-hash"],
+  ["compress-a-photo-without-losing-its-context", "/dev/image-compressor"],
+  ["unit-conversion-factors-that-stay-exact", "/dev/unit-converter"]
 ];
 
 const DATA = require("../tools/guides-pages.data.js");
@@ -77,8 +77,8 @@ NEW.forEach(([slug, tool]) => {
     sm.indexOf("<loc>" + SITE + "/guides/" + slug + "</loc>") !== -1);
   /* the hub cards the canonical URL (2026-12-17, playbook "next ten" #6) */
   ok(slug + " is carded on the hub", hub.indexOf('href="' + slug + '"') !== -1);
-  ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '.html"') !== -1);
-  ok(slug + " is in the home footer row", home.indexOf('href="guides/' + slug + '.html"') !== -1);
+  ok(slug + " is listed on /guides.html", lib.indexOf('href="guides/' + slug + '"') !== -1);
+  ok(slug + " is in the home footer row", home.indexOf('href="guides/' + slug + '"') !== -1);
   ok(slug + " says what its tool cannot do", /cannot|not a |does not|no diff can|not prove/i.test(html));
   ok(slug + " carries the A-ADS unit once",
     count(html, 'data-sponsor="aads-2464504"') === 1);

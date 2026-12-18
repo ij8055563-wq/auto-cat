@@ -25,6 +25,7 @@
 
 var fs = require("fs");
 var path = require("path");
+var { serves } = require("./helpers/site-files.js");
 var cp = require("child_process");
 
 var ROOT = path.join(__dirname, "..");
@@ -103,7 +104,7 @@ items.forEach(function (item) {
   if (link.indexOf(SITE + "/dev/") === 0) tools++;
   if (link.indexOf(SITE + "/guides/") === 0) guides++;
   /* a feed may not carry a link this repository does not serve */
-  if (link.indexOf(SITE + "/") !== 0 || !fs.existsSync(path.join(ROOT, link.slice((SITE + "/").length)))) {
+  if (link.indexOf(SITE + "/") !== 0 || !serves(link.slice(SITE.length))) {
     badLink.push(link);
   }
   ok("guid is the permalink of " + link.replace(SITE, ""),

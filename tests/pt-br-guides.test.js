@@ -115,7 +115,7 @@ ok("no localized guide declares a bare hreflang pt", bare.length === 0, bare.sli
 const hub = fs.readFileSync(path.join(ROOT, "guides", "index.html"), "utf8");
 ok("the English hub cards say pt-BR", hub.indexOf('hreflang="pt-BR"') !== -1 && hub.indexOf('hreflang="pt"') === -1);
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-ok("the home page switcher says pt-BR", home.indexOf('href="pt/guides/solana-rugpull-check.html" hreflang="pt-BR"') !== -1);
+ok("the home page switcher says pt-BR", home.indexOf('href="pt/guides/solana-rugpull-check" hreflang="pt-BR"') !== -1);
 const guidesPage = fs.readFileSync(path.join(ROOT, "guides.html"), "utf8");
 ok("guides.html says pt-BR", guidesPage.indexOf('hreflang="pt-BR"') !== -1 && guidesPage.indexOf('hreflang="pt"') === -1);
 

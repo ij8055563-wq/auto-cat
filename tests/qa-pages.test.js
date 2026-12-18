@@ -51,6 +51,7 @@ const path = require("path");
 const cp = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
+const { serves } = require("./helpers/site-files.js");
 const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const QA = path.join(ROOT, "qa");
 const SITE = "https://autocatsol.com";
@@ -297,137 +298,137 @@ ok("qa/ holds one stylesheet and nothing else",
 
 /* each answer points at the free tool or guide the brief paired it with */
 const TARGET = {
-  "why-json-parse-breaks-18-digit-ids": "/dev/json-formatter.html",
-  "jwt-decode-vs-verify-security": "/dev/jwt-decoder.html",
-  "cron-day-of-month-day-of-week-or-rule": "/dev/cron-parser.html",
-  "solana-mint-authority-revoked-check": "/guides/how-to-check-solana-token-honeypot.html",
-  "solana-bundle-wallets-vs-organic-buyers": "/guides/how-to-spot-solana-bundler.html",
-  "base64-vs-base64url-jwt-padding": "/dev/base64-url.html",
-  "unix-timestamp-seconds-vs-milliseconds-bug": "/dev/timestamp-converter.html",
-  "uuid-v4-collision-and-crypto-randomuuid": "/dev/uuid-hash.html",
-  "solana-freeze-authority-honeypot-risk": "/guides/how-to-check-solana-token-honeypot.html",
-  "solana-token-2022-transfer-fee-extension": "/guides/token-2022-freeze-authority-risks.html",
-  "jwt-exp-nbf-timezone-utc-bug": "/dev/jwt-decoder.html",
-  "json-bigint-precision-loss-javascript": "/dev/json-formatter.html",
-  "cors-preflight-options-403-404-fix": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "solana-priority-fee-cu-limit-explained": "/guides/solana-priority-fee-and-jito-tip.html",
-  "url-encode-percent20-vs-plus-query": "/dev/base64-url.html",
-  "http-429-retry-after-header-handling": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "http-502-bad-gateway-vs-504-timeout": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "utf8-bom-excel-garbled-korean-csv": "/dev/csv-json-converter.html",
-  "semver-caret-vs-tilde-0x-versions": "/cheatsheets/semver-versioning-cheatsheet.html",
+  "why-json-parse-breaks-18-digit-ids": "/dev/json-formatter",
+  "jwt-decode-vs-verify-security": "/dev/jwt-decoder",
+  "cron-day-of-month-day-of-week-or-rule": "/dev/cron-parser",
+  "solana-mint-authority-revoked-check": "/guides/how-to-check-solana-token-honeypot",
+  "solana-bundle-wallets-vs-organic-buyers": "/guides/how-to-spot-solana-bundler",
+  "base64-vs-base64url-jwt-padding": "/dev/base64-url",
+  "unix-timestamp-seconds-vs-milliseconds-bug": "/dev/timestamp-converter",
+  "uuid-v4-collision-and-crypto-randomuuid": "/dev/uuid-hash",
+  "solana-freeze-authority-honeypot-risk": "/guides/how-to-check-solana-token-honeypot",
+  "solana-token-2022-transfer-fee-extension": "/guides/token-2022-freeze-authority-risks",
+  "jwt-exp-nbf-timezone-utc-bug": "/dev/jwt-decoder",
+  "json-bigint-precision-loss-javascript": "/dev/json-formatter",
+  "cors-preflight-options-403-404-fix": "/cheatsheets/http-status-codes-cheatsheet",
+  "solana-priority-fee-cu-limit-explained": "/guides/solana-priority-fee-and-jito-tip",
+  "url-encode-percent20-vs-plus-query": "/dev/base64-url",
+  "http-429-retry-after-header-handling": "/cheatsheets/http-status-codes-cheatsheet",
+  "http-502-bad-gateway-vs-504-timeout": "/cheatsheets/http-status-codes-cheatsheet",
+  "utf8-bom-excel-garbled-korean-csv": "/dev/csv-json-converter",
+  "semver-caret-vs-tilde-0x-versions": "/cheatsheets/semver-versioning-cheatsheet",
   "solana-rpc-429-rate-limit-backoff": "/scan/",
-  "cron-every-5-minutes-vs-at-minute-5": "/dev/cron-parser.html",
-  "http-401-vs-403-api-auth": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "json-stringify-undefined-nan-null": "/dev/json-formatter.html",
-  "curl-data-implies-post-vs-get": "/cheatsheets/curl-cheat-sheet.html",
-  "regex-greedy-vs-lazy-matching": "/dev/regex-tester.html",
-  "solana-priority-fee-to-validator-simd-0096": "/dev/priority-fee.html",
-  "solana-base58-no-checksum-pitfalls": "/dev/base58.html",
-  "solana-rent-2575-lamports-simd-0437": "/dev/lamports-rent.html",
-  "solana-setauthority-drainer-signature-check": "/guides/solana-wallet-drainer-signatures.html",
-  "run-solana-mcp-deno-zero-install": "/mcp.html",
-  "solana-versioned-transaction-v0-address-lookup-table": "/glossary/address-lookup-table.html",
-  "solana-blockhash-not-found-150-blocks": "/errors/blockhash-not-found-expired.html",
-  "solana-commitment-processed-confirmed-finalized": "/errors/transaction-not-confirmed.html",
-  "solana-associated-token-account-derivation": "/glossary/associated-token-account.html",
-  "solana-token-2022-vs-spl-token-swap-fails": "/errors/token-2022-transfer-hook-failed.html",
-  "solana-jito-tip-vs-priority-fee": "/guides/solana-jito-mev-protection-guide.html",
-  "solana-simulate-transaction-passes-onchain-fails": "/errors/transaction-simulation-failed.html",
-  "solana-getprogramaccounts-dataslice-memcmp": "/errors/json-rpc-invalid-params-32602.html",
-  "jwt-alg-none-verification-bypass": "/dev/jwt-decoder.html",
-  "cron-five-vs-six-fields-seconds": "/dev/cron-parser.html",
-  "sql-left-join-filter-where-becomes-inner": "/dev/sql-formatter.html",
-  "csv-quoting-comma-quote-linebreak": "/dev/csv-json-converter.html",
-  "btoa-throws-utf8-base64": "/dev/base64-url.html",
-  "uuid-v4-vs-v7-index-locality": "/dev/uuid-hash.html",
-  "http-304-no-body-conditional-request": "/cheatsheets/http-status-codes-cheatsheet.html"
+  "cron-every-5-minutes-vs-at-minute-5": "/dev/cron-parser",
+  "http-401-vs-403-api-auth": "/cheatsheets/http-status-codes-cheatsheet",
+  "json-stringify-undefined-nan-null": "/dev/json-formatter",
+  "curl-data-implies-post-vs-get": "/cheatsheets/curl-cheat-sheet",
+  "regex-greedy-vs-lazy-matching": "/dev/regex-tester",
+  "solana-priority-fee-to-validator-simd-0096": "/dev/priority-fee",
+  "solana-base58-no-checksum-pitfalls": "/dev/base58",
+  "solana-rent-2575-lamports-simd-0437": "/dev/lamports-rent",
+  "solana-setauthority-drainer-signature-check": "/guides/solana-wallet-drainer-signatures",
+  "run-solana-mcp-deno-zero-install": "/mcp",
+  "solana-versioned-transaction-v0-address-lookup-table": "/glossary/address-lookup-table",
+  "solana-blockhash-not-found-150-blocks": "/errors/blockhash-not-found-expired",
+  "solana-commitment-processed-confirmed-finalized": "/errors/transaction-not-confirmed",
+  "solana-associated-token-account-derivation": "/glossary/associated-token-account",
+  "solana-token-2022-vs-spl-token-swap-fails": "/errors/token-2022-transfer-hook-failed",
+  "solana-jito-tip-vs-priority-fee": "/guides/solana-jito-mev-protection-guide",
+  "solana-simulate-transaction-passes-onchain-fails": "/errors/transaction-simulation-failed",
+  "solana-getprogramaccounts-dataslice-memcmp": "/errors/json-rpc-invalid-params-32602",
+  "jwt-alg-none-verification-bypass": "/dev/jwt-decoder",
+  "cron-five-vs-six-fields-seconds": "/dev/cron-parser",
+  "sql-left-join-filter-where-becomes-inner": "/dev/sql-formatter",
+  "csv-quoting-comma-quote-linebreak": "/dev/csv-json-converter",
+  "btoa-throws-utf8-base64": "/dev/base64-url",
+  "uuid-v4-vs-v7-index-locality": "/dev/uuid-hash",
+  "http-304-no-body-conditional-request": "/cheatsheets/http-status-codes-cheatsheet"
 ,
-  "solana-gettransaction-null-status-confirmed": "/errors/unsupported-transaction-version-32015.html",
-  "solana-instruction-error-index": "/errors/slippage-tolerance-exceeded-6001.html",
-  "solana-two-calls-token-accounts-both-programs": "/glossary/token-2022.html",
-  "solana-durable-nonce-first-instruction": "/errors/transaction-expired-nonce.html",
-  "solana-getmultipleaccounts-100-limit": "/errors/json-rpc-invalid-params-32602.html",
-  "solana-getbalance-mint-lamports-not-supply": "/dev/lamports-rent.html",
-  "solana-token-amount-decimals-uiamount": "/glossary/token-decimals.html",
-  "javascript-date-only-string-parsed-as-utc": "/dev/date-calculator.html",
-  "sql-count-star-vs-count-column-null": "/cheatsheets/sql-cheat-sheet.html",
-  "shell-unquoted-variable-word-splitting": "/cheatsheets/shell-quoting-bash-cheatsheet.html",
-  "git-rebase-rewrites-commit-hashes": "/cheatsheets/git-cheat-sheet.html",
-  "javascript-sort-default-string-order": "/dev/word-counter.html",
-  "javascript-await-inside-foreach": "/dev/pomodoro-timer.html",
-  "javascript-tofixed-rounding-1-005": "/dev/percentage-calculator.html",
-  "javascript-regex-global-lastindex": "/dev/regex-tester.html",
-  "solana-mint-account-82-byte-layout": "/glossary/token-decimals.html",
-  "solana-getsignaturesforaddress-before-until": "/cheatsheets/curl-cheat-sheet.html",
-  "solana-getaccountinfo-base64-zstd-vs-jsonparsed": "/dev/base58.html",
-  "solana-v0-loaded-addresses-index-mapping": "/glossary/address-lookup-table.html",
-  "solana-system-transfer-12-byte-instruction-data": "/dev/lamports-rent.html",
-  "solana-memo-utf8-bytes-1232-limit": "/errors/transaction-too-large.html",
-  "solana-getslot-vs-getblockheight-skipped-slots": "/errors/block-not-available-for-slot-32004.html",
-  "solana-getblocktime-null-vs-skipped-slot": "/cheatsheets/unix-timestamp-epoch-cheatsheet.html",
-  "solana-token-2022-account-type-byte-165": "/glossary/token-2022.html",
-  "solana-epochinfo-slotindex-432000": "/dev/timestamp-converter.html",
-  "javascript-object-keys-integer-order": "/dev/json-formatter.html",
-  "javascript-promise-all-vs-allsettled": "/qa/javascript-await-inside-foreach.html",
-  "javascript-structuredclone-vs-json-roundtrip": "/dev/json-formatter.html",
-  "python-dict-insertion-order-defaultdict": "/cheatsheets/python-cheat-sheet.html",
-  "sql-order-by-nulls-first-last": "/cheatsheets/sql-cheat-sheet.html",
-  "sql-limit-without-order-by": "/dev/sql-formatter.html",
-  "http-301-302-vs-307-308-post-body": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "http-content-length-vs-chunked-transfer": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "git-detached-head-commit-recovery": "/cheatsheets/git-cheat-sheet.html",
-  "shell-set-e-does-not-exit": "/cheatsheets/bash-cheat-sheet.html",
-  "solana-computebudget-instruction-tags": "/dev/priority-fee.html",
-  "solana-base-fee-5000-lamports-signature": "/dev/lamports-rent.html",
-  "solana-message-header-3-bytes": "/qa/solana-v0-loaded-addresses-index-mapping.html",
-  "solana-token-account-165-byte-layout": "/glossary/associated-token-account.html",
-  "solana-transferchecked-4-accounts": "/glossary/token-decimals.html",
-  "solana-anchor-instruction-discriminator-8-bytes": "/errors/anchor-instruction-fallback-not-found-101.html",
-  "solana-getleaderschedule-432000-assignments": "/qa/solana-epochinfo-slotindex-432000.html",
-  "solana-getrecentprioritizationfees-zero-median": "/dev/priority-fee.html",
-  "solana-version1-transaction-config": "/errors/unsupported-transaction-version-32015.html",
-  "solana-failed-transaction-census": "/errors/slippage-tolerance-exceeded-6001.html",
-  "node-readfile-vs-createreadstream": "/cheatsheets/linux-cheat-sheet.html",
-  "node-fetch-timeout-abortsignal": "/cheatsheets/curl-cheat-sheet.html",
-  "python-mutable-default-argument": "/cheatsheets/python-cheat-sheet.html",
-  "bash-double-bracket-vs-single-bracket": "/cheatsheets/bash-cheat-sheet.html",
-  "curl-silent-vs-fail-flags": "/cheatsheets/curl-cheat-sheet.html",
-  "git-revert-vs-reset-soft": "/cheatsheets/git-cheat-sheet.html",
-  "sql-join-fanout-double-count": "/cheatsheets/sql-cheat-sheet.html",
-  "node-event-loop-microtask-timer-order": "/qa/javascript-await-inside-foreach.html",
-  "regex-catastrophic-backtracking": "/dev/regex-tester.html",
-  "sql-union-vs-union-all": "/dev/sql-formatter.html",
-  "node-readfile-eisdir-no-path": "/qa/node-readfile-vs-createreadstream.html",
-  "bash-kill-sigquit-background-ignored": "/cheatsheets/bash-cheat-sheet.html",
-  "linux-timeout-kill-signal-exit-code": "/cheatsheets/bash-cheat-sheet.html",
-  "http-206-content-range-vs-416": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "execve-arg-max-single-argument-limit": "/cheatsheets/linux-cheat-sheet.html",
-  "javascript-array-at-negative-index": "/qa/javascript-regex-global-lastindex.html",
-  "git-cherry-pick-new-commit-hash": "/cheatsheets/git-cheat-sheet.html",
-  "sql-not-in-null-subquery": "/cheatsheets/sql-cheat-sheet.html",
-  "python-round-half-even": "/cheatsheets/python-cheat-sheet.html",
-  "linux-chmod-x-directory-traversal": "/errors/enoent-no-such-file-or-directory.html",
-  "node-json-parse-prototype-pollution-proto": "/dev/json-formatter.html",
-  "node-buffer-alloc-vs-allocunsafe": "/dev/base64-url.html",
-  "node-path-join-vs-resolve": "/cheatsheets/linux-cheat-sheet.html",
-  "bash-subshell-pipe-variable-lost": "/cheatsheets/bash-cheat-sheet.html",
-  "git-reset-soft-mixed-hard-reflog": "/cheatsheets/git-cheat-sheet.html",
-  "sqlite-wal-checkpoint-concurrent-reader": "/cheatsheets/sql-cheat-sheet.html",
-  "python-dict-iteration-runtimeerror-changed-size": "/cheatsheets/python-cheat-sheet.html",
-  "python-json-dumps-ensure-ascii-korean": "/dev/csv-json-converter.html",
-  "linux-symlink-relative-target-resolution": "/cheatsheets/linux-cheat-sheet.html",
-  "sql-having-vs-where-grouping": "/dev/sql-formatter.html",
-  "javascript-object-freeze-shallow-nested": "/dev/json-formatter.html",
-  "node-require-cache-module-reload": "/errors/module-not-found-cant-resolve.html",
-  "python-shallow-copy-nested-list": "/cheatsheets/python-cheat-sheet.html",
-  "bash-empty-array-set-u-quoting": "/cheatsheets/bash-cheat-sheet.html",
-  "git-stash-untracked-files": "/cheatsheets/git-cheat-sheet.html",
-  "sqlite-unique-null-multiple-rows": "/cheatsheets/sql-cheat-sheet.html",
-  "http-expect-100-continue-delay": "/cheatsheets/http-status-codes-cheatsheet.html",
-  "linux-hardlink-vs-symlink-delete": "/cheatsheets/linux-cheat-sheet.html",
-  "node-writable-write-false-drain": "/qa/node-readfile-vs-createreadstream.html",
-  "python-int-interning-256": "/cheatsheets/python-cheat-sheet.html"
+  "solana-gettransaction-null-status-confirmed": "/errors/unsupported-transaction-version-32015",
+  "solana-instruction-error-index": "/errors/slippage-tolerance-exceeded-6001",
+  "solana-two-calls-token-accounts-both-programs": "/glossary/token-2022",
+  "solana-durable-nonce-first-instruction": "/errors/transaction-expired-nonce",
+  "solana-getmultipleaccounts-100-limit": "/errors/json-rpc-invalid-params-32602",
+  "solana-getbalance-mint-lamports-not-supply": "/dev/lamports-rent",
+  "solana-token-amount-decimals-uiamount": "/glossary/token-decimals",
+  "javascript-date-only-string-parsed-as-utc": "/dev/date-calculator",
+  "sql-count-star-vs-count-column-null": "/cheatsheets/sql-cheat-sheet",
+  "shell-unquoted-variable-word-splitting": "/cheatsheets/shell-quoting-bash-cheatsheet",
+  "git-rebase-rewrites-commit-hashes": "/cheatsheets/git-cheat-sheet",
+  "javascript-sort-default-string-order": "/dev/word-counter",
+  "javascript-await-inside-foreach": "/dev/pomodoro-timer",
+  "javascript-tofixed-rounding-1-005": "/dev/percentage-calculator",
+  "javascript-regex-global-lastindex": "/dev/regex-tester",
+  "solana-mint-account-82-byte-layout": "/glossary/token-decimals",
+  "solana-getsignaturesforaddress-before-until": "/cheatsheets/curl-cheat-sheet",
+  "solana-getaccountinfo-base64-zstd-vs-jsonparsed": "/dev/base58",
+  "solana-v0-loaded-addresses-index-mapping": "/glossary/address-lookup-table",
+  "solana-system-transfer-12-byte-instruction-data": "/dev/lamports-rent",
+  "solana-memo-utf8-bytes-1232-limit": "/errors/transaction-too-large",
+  "solana-getslot-vs-getblockheight-skipped-slots": "/errors/block-not-available-for-slot-32004",
+  "solana-getblocktime-null-vs-skipped-slot": "/cheatsheets/unix-timestamp-epoch-cheatsheet",
+  "solana-token-2022-account-type-byte-165": "/glossary/token-2022",
+  "solana-epochinfo-slotindex-432000": "/dev/timestamp-converter",
+  "javascript-object-keys-integer-order": "/dev/json-formatter",
+  "javascript-promise-all-vs-allsettled": "/qa/javascript-await-inside-foreach",
+  "javascript-structuredclone-vs-json-roundtrip": "/dev/json-formatter",
+  "python-dict-insertion-order-defaultdict": "/cheatsheets/python-cheat-sheet",
+  "sql-order-by-nulls-first-last": "/cheatsheets/sql-cheat-sheet",
+  "sql-limit-without-order-by": "/dev/sql-formatter",
+  "http-301-302-vs-307-308-post-body": "/cheatsheets/http-status-codes-cheatsheet",
+  "http-content-length-vs-chunked-transfer": "/cheatsheets/http-status-codes-cheatsheet",
+  "git-detached-head-commit-recovery": "/cheatsheets/git-cheat-sheet",
+  "shell-set-e-does-not-exit": "/cheatsheets/bash-cheat-sheet",
+  "solana-computebudget-instruction-tags": "/dev/priority-fee",
+  "solana-base-fee-5000-lamports-signature": "/dev/lamports-rent",
+  "solana-message-header-3-bytes": "/qa/solana-v0-loaded-addresses-index-mapping",
+  "solana-token-account-165-byte-layout": "/glossary/associated-token-account",
+  "solana-transferchecked-4-accounts": "/glossary/token-decimals",
+  "solana-anchor-instruction-discriminator-8-bytes": "/errors/anchor-instruction-fallback-not-found-101",
+  "solana-getleaderschedule-432000-assignments": "/qa/solana-epochinfo-slotindex-432000",
+  "solana-getrecentprioritizationfees-zero-median": "/dev/priority-fee",
+  "solana-version1-transaction-config": "/errors/unsupported-transaction-version-32015",
+  "solana-failed-transaction-census": "/errors/slippage-tolerance-exceeded-6001",
+  "node-readfile-vs-createreadstream": "/cheatsheets/linux-cheat-sheet",
+  "node-fetch-timeout-abortsignal": "/cheatsheets/curl-cheat-sheet",
+  "python-mutable-default-argument": "/cheatsheets/python-cheat-sheet",
+  "bash-double-bracket-vs-single-bracket": "/cheatsheets/bash-cheat-sheet",
+  "curl-silent-vs-fail-flags": "/cheatsheets/curl-cheat-sheet",
+  "git-revert-vs-reset-soft": "/cheatsheets/git-cheat-sheet",
+  "sql-join-fanout-double-count": "/cheatsheets/sql-cheat-sheet",
+  "node-event-loop-microtask-timer-order": "/qa/javascript-await-inside-foreach",
+  "regex-catastrophic-backtracking": "/dev/regex-tester",
+  "sql-union-vs-union-all": "/dev/sql-formatter",
+  "node-readfile-eisdir-no-path": "/qa/node-readfile-vs-createreadstream",
+  "bash-kill-sigquit-background-ignored": "/cheatsheets/bash-cheat-sheet",
+  "linux-timeout-kill-signal-exit-code": "/cheatsheets/bash-cheat-sheet",
+  "http-206-content-range-vs-416": "/cheatsheets/http-status-codes-cheatsheet",
+  "execve-arg-max-single-argument-limit": "/cheatsheets/linux-cheat-sheet",
+  "javascript-array-at-negative-index": "/qa/javascript-regex-global-lastindex",
+  "git-cherry-pick-new-commit-hash": "/cheatsheets/git-cheat-sheet",
+  "sql-not-in-null-subquery": "/cheatsheets/sql-cheat-sheet",
+  "python-round-half-even": "/cheatsheets/python-cheat-sheet",
+  "linux-chmod-x-directory-traversal": "/errors/enoent-no-such-file-or-directory",
+  "node-json-parse-prototype-pollution-proto": "/dev/json-formatter",
+  "node-buffer-alloc-vs-allocunsafe": "/dev/base64-url",
+  "node-path-join-vs-resolve": "/cheatsheets/linux-cheat-sheet",
+  "bash-subshell-pipe-variable-lost": "/cheatsheets/bash-cheat-sheet",
+  "git-reset-soft-mixed-hard-reflog": "/cheatsheets/git-cheat-sheet",
+  "sqlite-wal-checkpoint-concurrent-reader": "/cheatsheets/sql-cheat-sheet",
+  "python-dict-iteration-runtimeerror-changed-size": "/cheatsheets/python-cheat-sheet",
+  "python-json-dumps-ensure-ascii-korean": "/dev/csv-json-converter",
+  "linux-symlink-relative-target-resolution": "/cheatsheets/linux-cheat-sheet",
+  "sql-having-vs-where-grouping": "/dev/sql-formatter",
+  "javascript-object-freeze-shallow-nested": "/dev/json-formatter",
+  "node-require-cache-module-reload": "/errors/module-not-found-cant-resolve",
+  "python-shallow-copy-nested-list": "/cheatsheets/python-cheat-sheet",
+  "bash-empty-array-set-u-quoting": "/cheatsheets/bash-cheat-sheet",
+  "git-stash-untracked-files": "/cheatsheets/git-cheat-sheet",
+  "sqlite-unique-null-multiple-rows": "/cheatsheets/sql-cheat-sheet",
+  "http-expect-100-continue-delay": "/cheatsheets/http-status-codes-cheatsheet",
+  "linux-hardlink-vs-symlink-delete": "/cheatsheets/linux-cheat-sheet",
+  "node-writable-write-false-drain": "/qa/node-readfile-vs-createreadstream",
+  "python-int-interning-256": "/cheatsheets/python-cheat-sheet"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -447,7 +448,7 @@ SLUGS.forEach(slug => {
   const rel = slug + ".html";
   const html = readHtml(rel);
   const head = headOf(html);
-  const url = SITE + "/qa/" + rel;
+  const url = SITE + "/qa/" + slug;
 
   /* ---------- 1. the head ---------- */
   const title = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
@@ -584,11 +585,9 @@ SLUGS.forEach(slug => {
 
   /* ---------- 5. the links resolve ---------- */
   const hrefs = Array.from(html.matchAll(/href="(\/[^"#?]*)"/g)).map(m => m[1]);
-  const dead = hrefs.filter(h => {
-    const p = h.replace(/^\//, "");
-    return h.endsWith("/") ? !fs.existsSync(path.join(ROOT, p, "index.html"))
-      : !fs.existsSync(path.join(ROOT, p));
-  });
+  /* 2026-12-18: a link is canonical and extension-free, so the check resolves
+     it the way Cloudflare Pages does (/qa/x -> qa/x.html), not by joining ROOT. */
+  const dead = hrefs.filter(h => !serves(h));
   ok(slug + ": every internal link resolves to a file", dead.length === 0, dead.slice(0, 6));
   ok(slug + ": the answer links the tool the brief paired it with (" + TARGET[slug] + ")",
     html.indexOf('href="' + TARGET[slug] + '"') !== -1);
@@ -596,10 +595,10 @@ SLUGS.forEach(slug => {
   /* ---------- 6. circulation ---------- */
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
-    .filter(s => html.indexOf('href="/qa/' + s + '.html"') !== -1);
+    .filter(s => html.indexOf('href="/qa/' + s + '"') !== -1);
   ok(slug + ": the page links the other one hundred and twenty-nine answers", sisters.length === 129, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
-    ["/about.html", "/contact.html", "/privacy.html", "/terms.html"].every(h => html.indexOf('href="' + h + '"') !== -1));
+    ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
 });
 
@@ -629,7 +628,7 @@ const list = hubNodes.find(n => n["@type"] === "ItemList");
 ok("the hub's ItemList counts one hundred and thirty", !!list && list.numberOfItems === 130, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
-  JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s + ".html").sort()), list && list.itemListElement.map(i => i.url));
+  JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
 ok("the hub is described as a CollectionPage", hubNodes.some(n => n["@type"] === "CollectionPage"));
 ok("the hub carries the same card and chip row as the answers",
   count(hub, 'class="fasttrade"') === 1 && count(hub, 'class="ft-foot"') === 1,
@@ -650,7 +649,7 @@ const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
 ok("the sitemap lists the one hundred and thirty-one /qa/ URLs", qaUrls.length === 131, qaUrls);
 ok("each /qa/ URL is listed once", new Set(qaUrls).size === 131, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
-SLUGS.forEach(s => ok("sitemap lists /qa/" + s + ".html", qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
+SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
    (tests/helpers/lastmod.js reads it from the repository). The answers used to
    fall into two groups by the day they were written — the first hundred at

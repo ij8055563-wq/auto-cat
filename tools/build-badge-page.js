@@ -27,8 +27,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const OUT = path.join(ROOT, "badge");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
@@ -671,7 +686,7 @@ function updateSitemap() {
     <priority>0.6</priority>
   </url>`;
   xml = xml.replace(/(\s*)<\/urlset>/, "\n" + block + "\n</urlset>");
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (/badge/)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (/badge/)"); }
 }
 
 /* ---------------- index.html footer row ---------------- */
@@ -699,7 +714,7 @@ function updateIndexFooter() {
     const next = footerRow().replace(/\n\n$/, "");
     if (current === next) { console.log("  = index.html badge footer row is current"); return; }
     html = html.slice(0, at) + next + html.slice(close + 6);
-    if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  ~ index.html badge footer row"); }
+    if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  ~ index.html badge footer row"); }
     return;
   }
   /* sit it above the glossary row: both builders rewrite their own blocks in
@@ -707,7 +722,7 @@ function updateIndexFooter() {
   const anchor = '    <div class="foot-scans" aria-label="Solana glossary">';
   if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
   html = html.replace(anchor, footerRow() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html badge footer row"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + index.html badge footer row"); }
 }
 
 /* ---------------- guides.html card ---------------- */
@@ -740,13 +755,13 @@ function updateGuidesCard() {
     const next = guidesCard().replace(/\n\n$/, "\n");
     if (current === next) { console.log("  = guides.html badge card is current"); return; }
     html = html.slice(0, at) + next + html.slice(endAt + G_END.length + 1);
-    if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  ~ guides.html badge card"); }
+    if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  ~ guides.html badge card"); }
     return;
   }
   const anchor = "<!-- errors-card:start -->";
   if (html.indexOf(anchor) === -1) { bad("guides.html badge anchor not found"); return; }
   html = html.replace(anchor, guidesCard() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + guides.html badge card"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + guides.html badge card"); }
 }
 
 /* ---------------- validate ---------------- */
@@ -764,12 +779,12 @@ if (problems) { console.log("\n" + problems + " problem(s); nothing written."); 
 
 if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
-  fs.writeFileSync(path.join(OUT, "index.html"), page());
+  writeCanonical(path.join(OUT, "index.html"), page());
   console.log("  + badge/index.html");
-  fs.writeFileSync(path.join(OUT, "badge.css"), css());
+  writeCanonical(path.join(OUT, "badge.css"), css());
   console.log("  + badge/badge.css");
   VARIANTS.forEach(v => {
-    fs.writeFileSync(path.join(OUT, v.file), svg(v));
+    writeCanonical(path.join(OUT, v.file), svg(v));
     console.log("  + badge/" + v.file);
   });
 }

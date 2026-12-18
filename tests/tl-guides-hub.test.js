@@ -193,7 +193,7 @@ ok("the line links all seven doors", TARGETS.every(x => line.indexOf('href="' + 
   TARGETS.filter(x => line.indexOf('href="' + x[0] + '"') === -1).map(x => x[0]));
 ok("the line sits inside the footer",
   html.slice(html.indexOf('<footer class="lg-foot">')).indexOf(line) !== -1);
-ok("the footer links the privacy page", html.indexOf('href="/privacy.html"') !== -1);
+ok("the footer links the privacy page", html.indexOf('href="/privacy"') !== -1);
 ok("a localized not-financial-advice box",
   html.indexOf('class="disclaimer-box"') !== -1 && /hindi ito payo sa pamumuhunan/i.test(body));
 
@@ -219,7 +219,7 @@ ok("the English hub links the Filipino door", enHub.indexOf('href="/tl/guides/"'
 ok("the English hub names the twelve languages", /twelve other languages/.test(enHub));
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 ok("the home footer carries the Filipino chip",
-  home.indexOf('href="tl/guides/solana-rugpull-check.html" hreflang="tl" lang="tl"') !== -1);
+  home.indexOf('href="tl/guides/solana-rugpull-check" hreflang="tl" lang="tl"') !== -1);
 const llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt stays under 24 KB", Buffer.byteLength(llms, "utf8") < 24576, Buffer.byteLength(llms, "utf8"));
 ok("llms.txt names the Filipino hub", llms.indexOf("https://autocatsol.com/tl/guides/") !== -1);

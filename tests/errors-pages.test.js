@@ -232,7 +232,7 @@ ERRORS.forEach(function (p) {
 
   var html = fs.readFileSync(file, "utf8");
   var head = html.slice(0, html.indexOf("</head>") + 7);
-  var url = SITE + "/errors/" + p.slug + ".html";
+  var url = SITE + "/errors/" + p.slug;
 
   /* ---------- meta ---------- */
   var title = attr(head, /<title>([^<]+)<\/title>/);
@@ -327,15 +327,15 @@ ERRORS.forEach(function (p) {
   ok(p.slug + " shows the plain-words card", html.indexOf('class="er-def"') !== -1);
   ok(p.slug + " links the other nine errors",
     ERRORS.filter(function (x) { return x.slug !== p.slug; })
-      .every(function (x) { return html.indexOf('href="' + x.slug + '.html"') !== -1; }));
+      .every(function (x) { return html.indexOf('href="' + x.slug + '"') !== -1; }));
   ok(p.slug + " links its three related errors",
-    p.related.every(function (s) { return html.indexOf('href="' + s + '.html"') !== -1; }));
+    p.related.every(function (s) { return html.indexOf('href="' + s + '"') !== -1; }));
   ok(p.slug + " links the error hub", html.indexOf('href="/errors/"') !== -1);
   ok(p.slug + " is linked from the home page footer",
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="errors/' + p.slug + '.html"') !== -1 ||
     fs.readFileSync(path.join(ROOT, "index.html"), "utf8").indexOf('href="errors/"') !== -1);
   ok(p.slug + " is linked from guides.html",
-    fs.readFileSync(path.join(ROOT, "guides.html"), "utf8").indexOf('href="errors/' + p.slug + '.html"') !== -1);
+    fs.readFileSync(path.join(ROOT, "guides.html"), "utf8").indexOf('href="errors/' + p.slug + '"') !== -1);
 });
 
 /* ---------- the hub ---------- */

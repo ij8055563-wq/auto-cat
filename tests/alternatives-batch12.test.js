@@ -70,16 +70,16 @@ const BATCH12 = [
 /* The tool each page must send the reader to, and how many jobs that tool
    carried before this batch and after it. */
 const TOOL = {
-  "split-pdf-into-separate-pages": ["/dev/pdf-merge.html", 2, 3],
-  "vat-calculator-add-or-remove": ["/dev/percentage-calculator.html", 3, 4],
-  "due-date-calculator-from-lmp": ["/dev/date-calculator.html", 3, 4],
-  "excel-to-json-paste-cells": ["/dev/csv-json-converter.html", 2, 3],
-  "apy-calculator-apr-to-apy": ["/dev/compound-interest-calculator.html", 2, 3],
-  "diff-checker-ignore-whitespace": ["/dev/diff-checker.html", 3, 4],
-  "ten-minute-timer": ["/dev/pomodoro-timer.html", 2, 3],
-  "utm-qr-code-generator": ["/dev/utm-builder.html", 2, 3],
-  "sort-json-keys": ["/dev/json-formatter.html", 2, 3],
-  "six-digit-pin-generator": ["/dev/password-generator.html", 3, 4]
+  "split-pdf-into-separate-pages": ["/dev/pdf-merge", 2, 3],
+  "vat-calculator-add-or-remove": ["/dev/percentage-calculator", 3, 4],
+  "due-date-calculator-from-lmp": ["/dev/date-calculator", 3, 4],
+  "excel-to-json-paste-cells": ["/dev/csv-json-converter", 2, 3],
+  "apy-calculator-apr-to-apy": ["/dev/compound-interest-calculator", 2, 3],
+  "diff-checker-ignore-whitespace": ["/dev/diff-checker", 3, 4],
+  "ten-minute-timer": ["/dev/pomodoro-timer", 2, 3],
+  "utm-qr-code-generator": ["/dev/utm-builder", 2, 3],
+  "sort-json-keys": ["/dev/json-formatter", 2, 3],
+  "six-digit-pin-generator": ["/dev/password-generator", 3, 4]
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */

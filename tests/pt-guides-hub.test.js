@@ -147,7 +147,7 @@ ok("the line links all seven doors", TARGETS.every(t => line.indexOf('href="' + 
   TARGETS.filter(t => line.indexOf('href="' + t[0] + '"') === -1).map(t => t[0]));
 ok("the line sits inside the footer",
   html.slice(html.indexOf('<footer class="lg-foot">')).indexOf(line) !== -1);
-ok("the footer links the privacy page", html.indexOf('href="/privacy.html"') !== -1);
+ok("the footer links the privacy page", html.indexOf('href="/privacy"') !== -1);
 
 /* ---------- 4. the sitemap ---------- */
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");

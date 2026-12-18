@@ -73,16 +73,16 @@ const BATCH10 = [
    this file cannot drift apart unnoticed. The first two carried one job
    before this batch; the other eight carried two. */
 const TOOL = {
-  "json-to-csv-converter": "/dev/csv-json-converter.html",
-  "percentage-change-calculator": "/dev/percentage-calculator.html",
-  "cm-to-feet-height-converter": "/dev/unit-converter.html",
-  "reading-time-calculator": "/dev/word-counter.html",
-  "business-days-calculator": "/dev/date-calculator.html",
-  "passphrase-generator": "/dev/password-generator.html",
-  "wifi-qr-code-generator": "/dev/qr-generator.html",
-  "markdown-table-generator": "/dev/markdown-preview.html",
-  "wcag-contrast-checker": "/dev/color-converter.html",
-  "amortization-schedule-calculator": "/dev/loan-calculator.html"
+  "json-to-csv-converter": "/dev/csv-json-converter",
+  "percentage-change-calculator": "/dev/percentage-calculator",
+  "cm-to-feet-height-converter": "/dev/unit-converter",
+  "reading-time-calculator": "/dev/word-counter",
+  "business-days-calculator": "/dev/date-calculator",
+  "passphrase-generator": "/dev/password-generator",
+  "wifi-qr-code-generator": "/dev/qr-generator",
+  "markdown-table-generator": "/dev/markdown-preview",
+  "wcag-contrast-checker": "/dev/color-converter",
+  "amortization-schedule-calculator": "/dev/loan-calculator"
 };
 
 /* ---------- 1. the ten pages are in the data and on disk ---------- */
@@ -196,8 +196,8 @@ BATCH10.forEach(slug => {
 ok("no tool serves more than four jobs",
   Object.values(jobsPerTool).every(n => n <= 4), Object.entries(jobsPerTool).filter(e => e[1] > 4));
 ok("the CSV tool carries four jobs after batch thirteen",
-  jobsPerTool["/dev/csv-json-converter.html"] === 4,
-  jobsPerTool["/dev/csv-json-converter.html"]);
+  jobsPerTool["/dev/csv-json-converter"] === 4,
+  jobsPerTool["/dev/csv-json-converter"]);
 ok("eleven tools carry three jobs and twenty carry four",
   Object.values(jobsPerTool).filter(n => n === 3).length === 11 &&
   Object.values(jobsPerTool).filter(n => n === 4).length === 20,

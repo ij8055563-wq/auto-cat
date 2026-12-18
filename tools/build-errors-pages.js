@@ -34,8 +34,23 @@
 
 const fs = require("fs");
 const path = require("path");
+const { canonicalHrefs, canonicalText } = require("./canonical-hrefs.js");
 
 const ROOT = path.join(__dirname, "..");
+/* Every file this builder writes goes through the one link rule
+   (tools/canonical-hrefs.js, 2026-12-18): a page address is printed without
+   .html, a directory as /dir/, and /guides.html as the /guides/ hub. The old
+   hub-only pass could not reach the page bodies, the footer rows and the
+   patches this builder writes into other pages — 154,595 links in all.
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js)
+   reads the tree afterwards, so a rebuild that skips this cannot ship. */
+function writeCanonical(file, content) {
+  const text = typeof content === "string" ? content : String(content);
+  /* href/JSON-LD first, then any bare address in the prose or in a line of
+     llms.txt — both name the same page, and both should name it once. */
+  fs.writeFileSync(file, canonicalText(canonicalHrefs(text)));
+}
+
 const OUT = path.join(ROOT, "errors");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 
@@ -871,7 +886,7 @@ function updateSitemap() {
   } else {
     xml = xml.slice(0, at) + "\n" + block + xml.slice(at);
   }
-  if (!CHECK_ONLY) { fs.writeFileSync(file, xml); console.log("  + sitemap.xml (" + missing.length + " error URLs)"); }
+  if (!CHECK_ONLY) { writeCanonical(file, xml); console.log("  + sitemap.xml (" + missing.length + " error URLs)"); }
 }
 
 /* ---------------- index.html footer row ---------------- */
@@ -899,7 +914,7 @@ function updateIndexFooter() {
     if (re.test(html) && html.replace(re, block) === html) { console.log("  = index.html already has the error footer row"); return; }
     const next = html.replace(re, block);
     if (next === html) { bad("index.html error footer row could not be refreshed"); return; }
-    if (!CHECK_ONLY) { fs.writeFileSync(file, next); console.log("  ~ index.html error footer row"); }
+    if (!CHECK_ONLY) { writeCanonical(file, next); console.log("  ~ index.html error footer row"); }
     return;
   }
   /* sit it after the glossary row and above the token-scan rows: the scan
@@ -908,7 +923,7 @@ function updateIndexFooter() {
   const anchor = '    <div class="foot-scans" aria-label="Popular Solana token scans">';
   if (html.indexOf(anchor) === -1) { bad("index.html footer anchor not found"); return; }
   html = html.replace(anchor, footerRow() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + index.html error footer row"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + index.html error footer row"); }
 }
 
 /* ---------------- guides.html card ---------------- */
@@ -939,7 +954,7 @@ function updateGuides() {
     const next = guidesCard().replace(/^\s+/, "").replace(/\s+$/, "");
     if (current === next) { console.log("  = guides.html already links the error hub"); return; }
         if (!CHECK_ONLY) {
-      fs.writeFileSync(file, html.slice(0, start) + next + html.slice(end + endMark.length));
+      writeCanonical(file, html.slice(0, start) + next + html.slice(end + endMark.length));
       console.log("  ~ guides.html error card");
     }
     return;
@@ -951,7 +966,7 @@ function updateGuides() {
     if (close === -1) { bad("guides.html error card is not closed"); return; }
     const next = guidesCard().replace(/^\s+/, "").replace(/\s+$/, "");
     if (!CHECK_ONLY) {
-      fs.writeFileSync(file, html.slice(0, at) + next + html.slice(close + "</section>".length));
+      writeCanonical(file, html.slice(0, at) + next + html.slice(close + "</section>".length));
       console.log("  ~ guides.html error card");
     }
     return;
@@ -961,22 +976,17 @@ function updateGuides() {
   const anchor = '    <!-- ============================ GUIDE 1 ============================ -->';
   if (html.indexOf(anchor) === -1) { bad("guides.html anchor not found"); return; }
   html = html.replace(anchor, guidesCard() + anchor);
-  if (!CHECK_ONLY) { fs.writeFileSync(file, html); console.log("  + guides.html error card"); }
+  if (!CHECK_ONLY) { writeCanonical(file, html); console.log("  + guides.html error card"); }
 }
 
-/* Hub links land on the canonical URL (2026-12-17, playbook "next ten" #6).
-   GitHub Pages answers /x.html with a 308 to /x, so a hub that links the .html
-   form spends a round trip on every click and splits the link graph over two
-   URLs for one page. The page files keep their own names; only the href
-   attributes a visitor clicks are rewritten here, and external hosts are left
-   alone. The guard in tests/internal-link-audit.test.js still proves the result
-   resolves. */
-function canonicalHrefs(html) {
-  return html.replace(
-    /href="(?!https?:\/\/(?!autocatsol\.com\/))((?:https:\/\/autocatsol\.com)?\/?[^"#?]*?)\.html((?:[#?][^"]*)?)"/g,
-    'href="$1$2"'
-  );
-}
+/* Every link this builder writes is the canonical one (2026-12-18): the
+   rule lives in tools/canonical-hrefs.js, and the deploy folder is checked by
+   tools/normalize-canonical-links.js --check (tests/canonical-links.test.js).
+   What it does here: /qa/x.html -> /qa/x, /dev/index.html -> /dev/, and
+   /guides.html -> /guides/, because Cloudflare Pages answers the .html form
+   with a 308 and the sitemap has never carried the extension. Was hub-only
+   until 2026-12-18, when the audit counted 154,595 .html links on 1,014 of
+   1,023 pages. */
 
 /* ---------------- run ---------------- */
 if (problems) { console.log("\n" + problems + " problem(s); nothing written."); process.exit(1); }
@@ -985,12 +995,12 @@ console.log("data ok: " + ERRORS.length + " errors");
 if (!CHECK_ONLY) {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT, { recursive: true });
   ERRORS.forEach(p => {
-    fs.writeFileSync(path.join(OUT, p.slug + ".html"), fillScans(page(p)));
+    writeCanonical(path.join(OUT, p.slug + ".html"), canonicalHrefs(fillScans(page(p))));
     console.log("  + errors/" + p.slug + ".html");
   });
-  fs.writeFileSync(path.join(OUT, "index.html"), canonicalHrefs(fillScans(hub())));
+  writeCanonical(path.join(OUT, "index.html"), canonicalHrefs(fillScans(hub())));
   console.log("  + errors/index.html");
-  fs.writeFileSync(path.join(OUT, "errors.css"), css());
+  writeCanonical(path.join(OUT, "errors.css"), css());
   console.log("  + errors/errors.css");
 }
 updateSitemap();
