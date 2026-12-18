@@ -1107,7 +1107,7 @@ const PAGES = [
     question: "Why do token amounts and cents drift in JavaScript?",
     shortQ: "Why token amounts drift in JavaScript",
     title: "JSON and Token Amount Precision Loss in JavaScript | AutoCat",
-    desc: "A JavaScript number holds 15 to 17 significant digits, so an 18-decimal token amount or a u64 supply drifts once it is added or multiplied.",
+    desc: "A JavaScript number holds 15 to 17 significant digits, so an 18-decimal token amount or a u64 supply drifts once it is added or multiplied. Keep integer units.",
     keywords: "javascript precision loss, json bigint, 0.1+0.2, token decimals, lamports number, big integer json parse, float money javascript, json-bigint storeAsString",
     lede: "The API sent the exact amount and the screen shows a different one. A JavaScript <code>Number</code> is a 64-bit float with 15 to 17 significant decimal digits, so anything longer — an 18-decimal token amount, a u64 supply, a price with cents — loses its last digits the moment it is parsed or multiplied, and the wrong value still looks plausible.",
     short: [
