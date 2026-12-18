@@ -427,7 +427,7 @@ console.log("\n== the eight pages still load ==");
   ok("the sponsor card is in the page body", (md.match(/class="fasttrade"/g) || []).length === 1 &&
     md.indexOf('<p class="next">Also in this pack: UTM builder · color converter.</p>') !== -1, (md.match(/class="fasttrade"/g) || []).length);
   ok("its stylesheet is in the body, so the footer chips are styled",
-    (md.match(/\.ft-chip\{/g) || []).length === 1 && (md.match(/\.fasttrade\{/g) || []).length === 1);
+    (md.match(/\.ft-chip\{font-family:var\(--mono\)/g) || []).length === 1 && (md.match(/\.fasttrade\{/g) || []).length === 1);
   ok("the card still carries the four desks, once each",
     ["t.me/solana_trojanbot", "gmgn.ai/?ref=", "web3.okx.com/join/AUTOCAT", "bybit.com/invite?ref="]
       .every(href => (md.match(new RegExp(href.replace(/[.?]/g, "\\$&"), "g")) || []).length === 2), "card + chips");
