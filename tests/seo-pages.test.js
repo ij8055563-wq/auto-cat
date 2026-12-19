@@ -321,8 +321,9 @@ TOKENS.forEach(function (r) {
   ok("index.html footer links scan/" + r[0] + ".html", index.indexOf('href="scan/' + r[0] + '"') !== -1);
 });
 ok("index.html footer links the hub", index.indexOf('href="scan/"') !== -1);
-ok("the Dang.ai badge is gone from index.html", index.indexOf("dang.ai") === -1);
-ok("the Dang.ai listing card is gone", index.indexOf(">Dang<") === -1);
+ok("the Dang.ai badge image is gone from index.html", index.indexOf("dang-verified-dark") === -1 && index.indexOf("assets.dang.ai/badges") === -1);
+ok("the old Dang.ai badge card is gone", index.indexOf(">Dang<") === -1);
+ok("the Dang.ai listings link stays for the approved free listing", /<a class="listing" href="https:\/\/dang\.ai"[^>]*>/.test(index));
 ok("A-ADS unit 2464501 survives", index.indexOf("aads-unit-2464501") !== -1 &&
   index.indexOf("data-aa='2464501'") !== -1);
 ok("A-ADS unit 2464504 survives", index.indexOf("aads-unit-2464504") !== -1 &&

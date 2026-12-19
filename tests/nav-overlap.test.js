@@ -136,7 +136,7 @@ var OFF_PAGE = ["Glama", "PromoteIndex", "CurlShip", "NeoApp"];
 var LIVE_PAGES = LIVE_GROUP + OFF_PAGE.length;
 
 ok("#listings shows 13 live rows", LIVE_GROUP === 13, LIVE_GROUP);
-ok("#listings shows 22 queued submissions", REVIEW_GROUP === 22, REVIEW_GROUP);
+ok("#listings shows 23 queued submissions", REVIEW_GROUP === 23, REVIEW_GROUP);
 ok("#listings shows 7 vote boards", BOARD_GROUP === 7, BOARD_GROUP);
 ok("17 live directory pages + 7 boards is the 24 in the cell",
   LIVE_PAGES + BOARD_GROUP === Number(boardsCell), LIVE_PAGES + BOARD_GROUP);
