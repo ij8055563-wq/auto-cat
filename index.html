@@ -5704,6 +5704,8 @@
 .l19-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);
   font:inherit;font-size:14px;padding:12px 0}
 .l19-search button{background:transparent;border:0;color:var(--muted-2);font-size:14px;cursor:pointer;padding:4px}
+.l19-search .l19-askbtn{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;color:#04160e;background:linear-gradient(160deg,#8bffc6,#14F195);border:0;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.l19-search .l19-askbtn:hover{filter:brightness(1.08)}
 .l19-load{display:flex;gap:8px;min-width:0}
 .l19-load input{flex:1;min-width:0;border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.03);
   color:var(--text);font:inherit;font-size:13px;padding:11px 12px;outline:0}
@@ -5749,6 +5751,26 @@
 .l19-rmain em{display:block;font-style:normal;font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l19-rtag{flex:0 0 auto;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);border:1px solid var(--line-soft);border-radius:999px;padding:2px 6px}
 .l19-nores{color:var(--muted-2);font-size:12px;padding:6px 0}
+.l19-airow{margin:0 0 10px}
+.l19-ai-go{font:inherit;font-size:11.5px;font-weight:800;color:var(--text);border:1px solid rgba(153,69,255,.45);
+  background:linear-gradient(90deg,rgba(153,69,255,.16),rgba(20,241,149,.08));border-radius:999px;padding:6px 12px;cursor:pointer}
+.l19-ai-go:hover{border-color:rgba(20,241,149,.55)}
+.l19-ai{padding:14px 22px 0}
+.l19-ai[hidden]{display:none}
+.l19-ai-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.l19-ai-head b{font-size:12px;letter-spacing:.02em;color:var(--text)}
+.l19-ai-badge{font-size:9px;font-weight:800;letter-spacing:.02em;color:#04160e;background:linear-gradient(160deg,#8bffc6,#14F195);border-radius:999px;padding:2px 7px}
+.l19-ai-body{margin:0;font-size:13px;line-height:1.55;color:var(--text);word-break:break-word}
+.l19-ai-q{color:var(--muted-2)}
+.l19-ai.is-loading .l19-ai-body{color:var(--muted)}
+.l19-ai.is-loading .l19-ai-badge{opacity:.65}
+.l19-ai.is-fallback .l19-ai-body{color:var(--muted)}
+.l19-ai-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.l19-ai-lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-right:2px}
+.l19-ai-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text);text-decoration:none;
+  border:1px solid var(--line-soft);border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.03)}
+.l19-ai-link:hover{border-color:rgba(20,241,149,.5);background:rgba(20,241,149,.08)}
+.l19-ai-note{margin:8px 0 0;font-size:10.5px;color:var(--muted-2)}
 .l19-sugg{display:flex;align-items:center;gap:6px;padding:10px 22px 0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;min-width:0}
 .l19-sugg::-webkit-scrollbar{display:none}
 .l19-sugg[hidden]{display:none}
@@ -5767,6 +5789,8 @@
   .l19-sugg{padding:8px 14px 0;gap:5px}
   .l19-sg{font-size:10px;padding:4px 8px}
   .l19-why{font-size:9.5px}
+  .l19-ai{padding:12px 14px 0}
+  .l19-search .l19-askbtn{font-size:10px;padding:4px 8px}
 }
 
 /* --- suites & cards --- */
@@ -5858,6 +5882,7 @@
           <div class="l19-search">
             <span aria-hidden="true">⌕</span>
             <input id="l19Search" type="search" autocomplete="off" spellcheck="false" placeholder="Ask anything — e.g. &quot;combine pdf&quot;, &quot;check whale&quot; or /command" data-i18n-placeholder="l19.searchPh" aria-label="Search all tools" data-i18n-aria="l19.searchPh">
+            <button id="l19Ask" type="button" class="l19-askbtn" data-i18n-key="l19.ai.btn" aria-label="Ask Gemini AI">✨ Ask AI</button>
             <button id="l19Clear" type="button" aria-label="Clear search">✕</button>
           </div>
           <form class="l19-load" id="l19Form" autocomplete="off">
@@ -5874,6 +5899,7 @@
         <div class="l19-tabs" id="l19Tabs" role="tablist" aria-label="Tool suites"></div>
         <p class="scan-msg" id="l19Msg" aria-live="polite">DexScreener + RugCheck + GeckoTerminal + Solana RPC · read-only, nothing leaves your browser.</p>
 
+        <div class="l19-ai" id="l19Ai" hidden aria-live="polite"></div>
         <div class="l19-results" id="l19Results" hidden></div>
 
         <div class="l19-panels" id="l19Panels">
@@ -14844,6 +14870,13 @@ window.AutoCatSurvive = (function () {
     "l19.h2b": "All free, all read-only.",
     "l19.lede": "Ten labs that usually sit behind a paid terminal: token forensics, pool depth, momentum, whale behaviour, contract security, execution math, valuation targets, Solana microstructure, portfolio risk and one-tap exports. Load any Solana CA once and all 100 cards read it — each with an S-to-F grade, a gauge, a traffic light and a one-line desk comment. Search all 176 tools, bookmark what you use, and come back to your recent scans.",
     "l19.searchPh": "Ask anything — e.g. \"combine pdf\", \"check whale\" or /command",
+    "l19.ai.btn": "✨ Ask AI",
+    "l19.ai.title": "Gemini AI answer",
+    "l19.ai.thinking": "Gemini is thinking…",
+    "l19.ai.fallback": "The AI answer is unavailable right now — here are the closest matches from this site.",
+    "l19.ai.related": "Related pages",
+    "l19.ai.note": "AI-generated answer — check on-chain before acting.",
+    "l19.ai.ask": "Ask Gemini AI",
     "l19.best": "✨ Best match",
     "l19.top": "✨ Top pick",
     "l19.matchWhy": "Matches \"{terms}\"",

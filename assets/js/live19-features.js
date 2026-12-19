@@ -1990,6 +1990,505 @@ function smartRank(query, items) {
 }
 /* <<< live19-smart-search engine */
 
+/* >>> live19-ai-ask */
+/* Gemini AI Q&A for the #l19Search "Ask anything" box (2026-12-20).
+   The browser posts { question, lang } to the same-origin Pages Function
+   /api/ask, a Cloudflare Pages Function that holds any shared secret
+   server-side and calls the AI relay. No token lives in this script.
+   When the proxy or the relay is slow (6 s), unavailable, not configured,
+   or answers with something that is not an answer, the card falls back to
+   the local smart-search matches rendered right under it, so the box never
+   shows an empty error. */
+var L19_ASK_PATH = "/api/ask";
+var L19_ASK_FALLBACK_PATH = "https://autocat-site.pages.dev/api/ask";
+var L19_ASK_TIMEOUT_MS = 6000;
+var L19_ASK_MAX_Q = 400;
+var L19_ASK_STOP = {};
+("a an the is are was were be been being am do does did can could should would will shall may might must have has had " +
+ "what why how when where which who whom whose this that these those it its in on at to for of from with and or not no " +
+ "my your our their me you we they i he she his her them as by about if then than so just please tell show give find get " +
+ "use using know need want any some there here also very does too back more most much many one two really " +
+ "error errors fix code message exception problem issue failing fails failed happen happens happening " +
+ "알려줘 알려주세요 뭐야 뭐지 뭔가요 뭐예요 무엇 왜 어떻게 어케 어떤 방법 차이 있는 있어 하나요 인가요 맞나요 되나요 할까요 " +
+ "해줘 해주세요 좀 제발 하는법 방법 설명 알려 설명해 추천해 언제 어디서 누가").split(/\s+/).forEach(function (w) { if (w) L19_ASK_STOP[w] = 1; });
+
+/* [/qa/ 140 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
+   Each row: [kind, path, title]. Paths are the canonical extensionless URLs. */
+var L19_ASK_PAGES = [
+  ["qa", "/qa/why-json-parse-breaks-18-digit-ids", "Why does JSON.parse() corrupt 18-digit IDs?"],
+  ["qa", "/qa/jwt-decode-vs-verify-security", "Is decoding a JWT in the browser safe, and why is decode not verify?"],
+  ["qa", "/qa/cron-day-of-month-day-of-week-or-rule", "Why does cron run when either day-of-month or day-of-week matches?"],
+  ["qa", "/qa/solana-mint-authority-revoked-check", "How do I verify a Solana mint authority is revoked without connecting a wallet?"],
+  ["qa", "/qa/solana-bundle-wallets-vs-organic-buyers", "How can you tell 40 bundled wallets from real buyers on Solana?"],
+  ["qa", "/qa/base64-vs-base64url-jwt-padding", "Why do JWTs use Base64URL without padding instead of standard Base64?"],
+  ["qa", "/qa/unix-timestamp-seconds-vs-milliseconds-bug", "Why does Date.now() break an API that expects a 10-digit Unix timestamp?"],
+  ["qa", "/qa/uuid-v4-collision-and-crypto-randomuuid", "Is Math.random() safe for generating UUIDs, and what does crypto.randomUUID() do differently?"],
+  ["qa", "/qa/solana-freeze-authority-honeypot-risk", "What happens when a Solana token keeps its freeze authority enabled?"],
+  ["qa", "/qa/solana-token-2022-transfer-fee-extension", "How does a Token-2022 transfer fee take a cut out of every swap?"],
+  ["qa", "/qa/jwt-exp-nbf-timezone-utc-bug", "Why does a JWT expire the instant it is issued?"],
+  ["qa", "/qa/json-bigint-precision-loss-javascript", "Why do token amounts and cents drift in JavaScript?"],
+  ["qa", "/qa/cors-preflight-options-403-404-fix", "Why does a CORS preflight come back 404 or 403?"],
+  ["qa", "/qa/solana-priority-fee-cu-limit-explained", "How is a Solana priority fee calculated, and why does a high CU limit overpay?"],
+  ["qa", "/qa/url-encode-percent20-vs-plus-query", "Why does a signature break when %20 becomes +?"],
+  ["qa", "/qa/http-429-retry-after-header-handling", "How should a client read a 429 Retry-After header?"],
+  ["qa", "/qa/http-502-bad-gateway-vs-504-timeout", "When a gateway returns 502 or 504, what actually failed?"],
+  ["qa", "/qa/utf8-bom-excel-garbled-korean-csv", "Why does Excel garble a UTF-8 CSV that has no BOM?"],
+  ["qa", "/qa/semver-caret-vs-tilde-0x-versions", "Why do ^ and ~ give the same range on 0.2.3 but not on 0.0.3?"],
+  ["qa", "/qa/solana-rpc-429-rate-limit-backoff", "How do you batch Solana account reads without hitting 429?"],
+  ["qa", "/qa/cron-every-5-minutes-vs-at-minute-5", "Does */5 in the minute field mean every five minutes, or five past the hour?"],
+  ["qa", "/qa/http-401-vs-403-api-auth", "Should an API answer a bad token with 401 or with 403?"],
+  ["qa", "/qa/json-stringify-undefined-nan-null", "Why does JSON.stringify drop undefined keys but turn NaN into null?"],
+  ["qa", "/qa/curl-data-implies-post-vs-get", "Why does curl send a POST as soon as I add -d?"],
+  ["qa", "/qa/regex-greedy-vs-lazy-matching", "Why does a greedy .* swallow the whole line while a lazy .*? stops at the first tag?"],
+  ["qa", "/qa/solana-priority-fee-to-validator-simd-0096", "Who receives the Solana priority fee, and is any of it burned any more?"],
+  ["qa", "/qa/solana-base58-no-checksum-pitfalls", "Why do Solana Base58 addresses have no checksum, and what happens when one character is wrong?"],
+  ["qa", "/qa/solana-rent-2575-lamports-simd-0437", "Why is a Solana token account's rent 754,475 lamports today when guides say 2,039,280?"],
+  ["qa", "/qa/solana-setauthority-drainer-signature-check", "How does one SetAuthority signature empty a Solana wallet?"],
+  ["qa", "/qa/run-solana-mcp-deno-zero-install", "How do I run a Solana MCP server with one Deno URL and no install?"],
+  ["qa", "/qa/solana-versioned-transaction-v0-address-lookup-table", "Why does a v0 transaction need an address lookup table to fit?"],
+  ["qa", "/qa/solana-blockhash-not-found-150-blocks", "Why does a transaction fail with BlockhashNotFound after a minute?"],
+  ["qa", "/qa/solana-commitment-processed-confirmed-finalized", "What is the difference between processed, confirmed and finalized?"],
+  ["qa", "/qa/solana-associated-token-account-derivation", "How is an associated token account address derived, and why do two exist?"],
+  ["qa", "/qa/solana-token-2022-vs-spl-token-swap-fails", "Why does a Token-2022 token show a balance but fail to swap?"],
+  ["qa", "/qa/solana-jito-tip-vs-priority-fee", "Do I need a Jito tip, a priority fee, or both?"],
+  ["qa", "/qa/solana-simulate-transaction-passes-onchain-fails", "Why does a simulation pass when the same transaction fails on-chain?"],
+  ["qa", "/qa/solana-getprogramaccounts-dataslice-memcmp", "Why does getProgramAccounts return half a gigabyte?"],
+  ["qa", "/qa/jwt-alg-none-verification-bypass", "Why does a token with alg:none pass verification?"],
+  ["qa", "/qa/cron-five-vs-six-fields-seconds", "Why does a six-field cron expression fire at the wrong time?"],
+  ["qa", "/qa/sql-left-join-filter-where-becomes-inner", "Why does a LEFT JOIN drop rows as soon as I filter in WHERE?"],
+  ["qa", "/qa/csv-quoting-comma-quote-linebreak", "Why does one comma or quote break a CSV import?"],
+  ["qa", "/qa/btoa-throws-utf8-base64", "Why does btoa() throw on a non-ASCII string?"],
+  ["qa", "/qa/uuid-v4-vs-v7-index-locality", "Why do random UUID primary keys slow down inserts?"],
+  ["qa", "/qa/http-304-no-body-conditional-request", "Why does a 304 response have no body?"],
+  ["qa", "/qa/solana-gettransaction-null-status-confirmed", "Why is my transaction confirmed but getTransaction returns null?"],
+  ["qa", "/qa/solana-instruction-error-index", "In InstructionError: [4, { Custom: 95 }], which instruction failed?"],
+  ["qa", "/qa/solana-two-calls-token-accounts-both-programs", "Why do I need two calls to list a wallet's token accounts?"],
+  ["qa", "/qa/solana-durable-nonce-first-instruction", "Why must AdvanceNonceAccount be the first instruction?"],
+  ["qa", "/qa/solana-getmultipleaccounts-100-limit", "Why does getMultipleAccounts reject 101 addresses?"],
+  ["qa", "/qa/solana-getbalance-mint-lamports-not-supply", "Why does getBalance() on a token mint return SOL instead of its supply?"],
+  ["qa", "/qa/solana-token-amount-decimals-uiamount", "Why does a token balance come back as a huge integer?"],
+  ["qa", "/qa/javascript-date-only-string-parsed-as-utc", "Why is new Date('2026-12-10') a different moment from new Date('2026-12-10T00:00')?"],
+  ["qa", "/qa/sql-count-star-vs-count-column-null", "Why does COUNT(column) return fewer rows than COUNT(*)?"],
+  ["qa", "/qa/shell-unquoted-variable-word-splitting", "Why does an unquoted $VAR lose its spaces?"],
+  ["qa", "/qa/git-rebase-rewrites-commit-hashes", "Why does git rebase change every commit hash?"],
+  ["qa", "/qa/javascript-sort-default-string-order", "Why does [10, 9, 100].sort() return [1, 10, 100, 9]?"],
+  ["qa", "/qa/javascript-await-inside-foreach", "Why doesn't await inside forEach wait?"],
+  ["qa", "/qa/javascript-tofixed-rounding-1-005", "Why does (1.005).toFixed(2) return \"1.00\"?"],
+  ["qa", "/qa/javascript-regex-global-lastindex", "Why does the same regex test() return true and then false?"],
+  ["qa", "/qa/solana-mint-account-82-byte-layout", "Where do supply and decimals live in a Solana mint account?"],
+  ["qa", "/qa/solana-getsignaturesforaddress-before-until", "How do I page through getSignaturesForAddress without missing rows?"],
+  ["qa", "/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed", "base64+zstd or jsonParsed: which getAccountInfo encoding should I ask for?"],
+  ["qa", "/qa/solana-v0-loaded-addresses-index-mapping", "Which account does index 44 mean in a v0 transaction?"],
+  ["qa", "/qa/solana-system-transfer-12-byte-instruction-data", "What are the 12 bytes in a SystemProgram transfer instruction?"],
+  ["qa", "/qa/solana-memo-utf8-bytes-1232-limit", "How many Korean characters fit in a Solana Memo instruction?"],
+  ["qa", "/qa/solana-getslot-vs-getblockheight-skipped-slots", "Why is getSlot always ahead of getBlockHeight by millions?"],
+  ["qa", "/qa/solana-getblocktime-null-vs-skipped-slot", "Why does getBlockTime return null or -32007 for a slot?"],
+  ["qa", "/qa/solana-token-2022-account-type-byte-165", "Why is a Token-2022 account 187 bytes when the layout is 165?"],
+  ["qa", "/qa/solana-epochinfo-slotindex-432000", "How far into an epoch are we, from getEpochInfo?"],
+  ["qa", "/qa/javascript-object-keys-integer-order", "Why does my object's key order change when I add a number?"],
+  ["qa", "/qa/javascript-promise-all-vs-allsettled", "Does Promise.all stop the other promises when one fails?"],
+  ["qa", "/qa/javascript-structuredclone-vs-json-roundtrip", "Is JSON.parse(JSON.stringify(x)) a safe deep copy?"],
+  ["qa", "/qa/python-dict-insertion-order-defaultdict", "When does a Python dict read change the dict?"],
+  ["qa", "/qa/sql-order-by-nulls-first-last", "Where do NULLs sort, and why does it differ between databases?"],
+  ["qa", "/qa/sql-limit-without-order-by", "Why does LIMIT 1 return a different row after a delete?"],
+  ["qa", "/qa/http-301-302-vs-307-308-post-body", "Why does my POST arrive as a GET after a redirect?"],
+  ["qa", "/qa/http-content-length-vs-chunked-transfer", "Why does a response have Transfer-Encoding and no Content-Length?"],
+  ["qa", "/qa/git-detached-head-commit-recovery", "I committed on a detached HEAD — where did the commit go?"],
+  ["qa", "/qa/shell-set-e-does-not-exit", "Why does set -e not stop my script when a command fails?"],
+  ["qa", "/qa/solana-computebudget-instruction-tags", "What do the four ComputeBudget instruction tags mean?"],
+  ["qa", "/qa/solana-base-fee-5000-lamports-signature", "Why is every Solana fee a multiple of 5,000 lamports?"],
+  ["qa", "/qa/solana-message-header-3-bytes", "What do the three header bytes of a Solana message mean?"],
+  ["qa", "/qa/solana-token-account-165-byte-layout", "Where does a token account keep its owner and its balance?"],
+  ["qa", "/qa/solana-transferchecked-4-accounts", "Why does TransferChecked take four accounts and Transfer three?"],
+  ["qa", "/qa/solana-anchor-instruction-discriminator-8-bytes", "How does an Anchor program know which instruction was called?"],
+  ["qa", "/qa/solana-getleaderschedule-432000-assignments", "Why does getLeaderSchedule return 432,000 slot entries?"],
+  ["qa", "/qa/solana-getrecentprioritizationfees-zero-median", "Why does getRecentPrioritizationFees return mostly zero?"],
+  ["qa", "/qa/solana-version1-transaction-config", "What is a version 1 Solana transaction?"],
+  ["qa", "/qa/solana-failed-transaction-census", "How many Solana transactions in a block actually fail?"],
+  ["qa", "/qa/node-readfile-vs-createreadstream", "Why does fs.readFileSync run out of memory on a large file?"],
+  ["qa", "/qa/node-fetch-timeout-abortsignal", "Why does fetch never time out?"],
+  ["qa", "/qa/python-mutable-default-argument", "Why does a Python default argument keep its value between calls?"],
+  ["qa", "/qa/bash-double-bracket-vs-single-bracket", "Why does [ $x = \"a b\" ] fail while [[ works?"],
+  ["qa", "/qa/curl-silent-vs-fail-flags", "Why does curl -sf print nothing when the request fails?"],
+  ["qa", "/qa/git-revert-vs-reset-soft", "Does git revert delete a commit?"],
+  ["qa", "/qa/sql-join-fanout-double-count", "Why does a JOIN make my SUM too large?"],
+  ["qa", "/qa/node-event-loop-microtask-timer-order", "Why does my 0 ms timer fire after 25 ms?"],
+  ["qa", "/qa/regex-catastrophic-backtracking", "Why does this regex take 840 ms on 28 characters?"],
+  ["qa", "/qa/sql-union-vs-union-all", "Why is UNION slower than UNION ALL?"],
+  ["qa", "/qa/node-readfile-eisdir-no-path", "Why does fs.readFile on a directory say EISDIR with no path?"],
+  ["qa", "/qa/bash-kill-sigquit-background-ignored", "Why is kill -QUIT silently ignored on a bash background job?"],
+  ["qa", "/qa/linux-timeout-kill-signal-exit-code", "Why does timeout -s KILL return 137 instead of 124?"],
+  ["qa", "/qa/http-206-content-range-vs-416", "When should a server answer 206 and when 416?"],
+  ["qa", "/qa/execve-arg-max-single-argument-limit", "Why does one long argument fail with E2BIG below ARG_MAX?"],
+  ["qa", "/qa/javascript-array-at-negative-index", "Why does arr[-1] return undefined when arr.at(-1) works?"],
+  ["qa", "/qa/git-cherry-pick-new-commit-hash", "Does git cherry-pick keep the original commit hash?"],
+  ["qa", "/qa/sql-not-in-null-subquery", "Why does NOT IN with a subquery return no rows?"],
+  ["qa", "/qa/python-round-half-even", "Why does Python round(2.5) give 2 and not 3?"],
+  ["qa", "/qa/linux-chmod-x-directory-traversal", "Why can I list a directory I cannot open a file from?"],
+  ["qa", "/qa/node-json-parse-prototype-pollution-proto", "Does JSON.parse() keep a __proto__ key, or does it pollute the prototype?"],
+  ["qa", "/qa/node-buffer-alloc-vs-allocunsafe", "What is the difference between Buffer.alloc and Buffer.allocUnsafe?"],
+  ["qa", "/qa/node-path-join-vs-resolve", "Why does path.join('/a', '/b') give '/a/b' when path.resolve gives '/b'?"],
+  ["qa", "/qa/bash-subshell-pipe-variable-lost", "Why is a variable set inside 'cmd | while read' empty afterwards?"],
+  ["qa", "/qa/git-reset-soft-mixed-hard-reflog", "What do git reset --soft, --mixed and --hard each change?"],
+  ["qa", "/qa/sqlite-wal-checkpoint-concurrent-reader", "Why does PRAGMA wal_checkpoint(TRUNCATE) return busy=1 and leave the WAL huge?"],
+  ["qa", "/qa/python-dict-iteration-runtimeerror-changed-size", "Why does deleting from a dict in a for loop raise RuntimeError: dictionary changed size?"],
+  ["qa", "/qa/python-json-dumps-ensure-ascii-korean", "Why does json.dumps turn Korean into \\uc548 escapes, and should I stop it?"],
+  ["qa", "/qa/linux-symlink-relative-target-resolution", "Is the target of ln -s ../a b/c resolved from my shell's directory or from b?"],
+  ["qa", "/qa/sql-having-vs-where-grouping", "Why can't COUNT(*) go in WHERE, and what does HAVING do instead?"],
+  ["qa", "/qa/javascript-object-freeze-shallow-nested", "Does Object.freeze() stop a nested object from changing?"],
+  ["qa", "/qa/node-require-cache-module-reload", "Why does editing a required module change nothing until I restart Node?"],
+  ["qa", "/qa/python-shallow-copy-nested-list", "Why does a copied Python list of lists still change when I edit the copy?"],
+  ["qa", "/qa/bash-empty-array-set-u-quoting", "Why does an empty array under set -u print one blank line and still fail on ${arr[0]}?"],
+  ["qa", "/qa/git-stash-untracked-files", "Why does git stash leave my new files behind?"],
+  ["qa", "/qa/sqlite-unique-null-multiple-rows", "Why does a UNIQUE column accept more than one NULL in SQLite?"],
+  ["qa", "/qa/http-expect-100-continue-delay", "Why does a POST wait one second before its body is sent?"],
+  ["qa", "/qa/linux-hardlink-vs-symlink-delete", "What happens to a hard link and a symlink when the original file is deleted?"],
+  ["qa", "/qa/node-writable-write-false-drain", "Why does stream.write() return false, and what must happen before the next write?"],
+  ["qa", "/qa/python-int-interning-256", "Why is 256 the same object as 256 but 257 is not?"],
+  ["qa", "/qa/solana-keypair-json-64-bytes-vs-32-seed", "Why does my Solana keypair JSON have 64 numbers when the seed is 32 bytes?"],
+  ["qa", "/qa/solana-wrapped-sol-wsol-unwrap-syncnative", "What is wrapped SOL (wSOL), and why does a swap ask for a token account?"],
+  ["qa", "/qa/solana-account-loaded-twice-duplicate-account-keys", "Why does Solana reject my transaction with \"Account loaded twice\"?"],
+  ["qa", "/qa/solana-cannot-send-full-sol-balance-rent-exempt", "Why can't I send my whole SOL balance from Phantom or another wallet?"],
+  ["qa", "/qa/solana-token-metadata-missing-phantom-metaplex", "Why does my Solana token show as \"Unknown\" with no name or logo in Phantom?"],
+  ["qa", "/qa/solana-phantom-transaction-dropped-unconfirmed", "Why did Phantom say my transaction may have been dropped, and did my money move?"],
+  ["qa", "/qa/crypto-usdt-sent-wrong-network-recovery", "I sent USDT on the wrong network — can I get it back?"],
+  ["qa", "/qa/crypto-exchange-deposit-memo-tag-missing", "I forgot the memo or tag on an exchange deposit — is my crypto lost?"],
+  ["qa", "/qa/crypto-metamask-nonce-too-low-stuck-transaction", "Why does MetaMask say \"nonce too low\" or \"replacement transaction underpriced\"?"],
+  ["qa", "/qa/crypto-bip39-mnemonic-checksum-invalid-word", "Why does my wallet say my 12-word recovery phrase is invalid?"],
+  ["er", "/errors/custom-program-error-0x1", "0x1 — Custom Program Error 0x1 on Solana: Insufficient Funds Fix"],
+  ["er", "/errors/slippage-tolerance-exceeded-6001", "6001 — Slippage Tolerance Exceeded (0x1771 / 6001): Solana Swap Fix"],
+  ["er", "/errors/blockhash-not-found-expired", "Blockhash — Blockhash Not Found or Transaction Expired: Solana Fix"],
+  ["er", "/errors/account-not-initialized", "3012 — AccountNotInitialized on Solana: Cause and Fix (3012)"],
+  ["er", "/errors/account-owned-by-wrong-program", "Owner — AccountOwnedByWrongProgram: Token vs Token-2022 on Solana"],
+  ["er", "/errors/compute-budget-exceeded", "CU — Compute Budget Exceeded on Solana: CU Limits and Fees"],
+  ["er", "/errors/insufficient-lamports-for-rent", "Rent — Insufficient Lamports for Rent: Solana Simulation Failed"],
+  ["er", "/errors/transaction-too-large", "1232 B — Transaction Too Large: 1232 Bytes and Lookup Tables"],
+  ["er", "/errors/account-frozen-error", "17 — Account Frozen on Solana: Freeze Authority and the Fix"],
+  ["er", "/errors/rpc-429-rate-limit", "429 — Solana RPC 429 Too Many Requests: Free Endpoint Limits"],
+  ["er", "/errors/transaction-simulation-failed", "SIM — Transaction Simulation Failed: Read the Inner Error"],
+  ["er", "/errors/token-account-not-found", "TANF — TokenAccountNotFoundError: Create the Token Account"],
+  ["er", "/errors/invalid-account-data", "IAD — InvalidAccountData on Solana: The Account Is the Wrong Type"],
+  ["er", "/errors/program-failed-to-complete", "PFC — Program Failed to Complete on Solana: Compute and Panics"],
+  ["er", "/errors/no-record-of-prior-credit", "NRC — No Record of a Prior Credit: Solana's Empty Wallet Error"],
+  ["er", "/errors/transaction-not-confirmed", "NCF — Transaction Not Confirmed in 30 Seconds: What to Check"],
+  ["er", "/errors/signature-verification-failed", "SVF — Signature Verification Failed: Why the Bytes Did Not Match"],
+  ["er", "/errors/address-lookup-table-not-found", "ALT — Address Lookup Table Not Found: Fix a Versioned Transaction"],
+  ["er", "/errors/incorrect-program-id", "IPI — IncorrectProgramId: Token vs Token-2022 and Other Mix-Ups"],
+  ["er", "/errors/anchor-constraint-seeds-2006", "2006 — AnchorError 2006 ConstraintSeeds: The PDA and Seed Mismatch"],
+  ["er", "/errors/wallet-sign-transaction-error", "WS — WalletSignTransactionError: Rejected or Signing Failed"],
+  ["er", "/errors/send-transaction-error", "STE — SendTransactionError in web3.js: Read the Logs It Throws"],
+  ["er", "/errors/anchor-constraint-mut-2000", "2000 — AnchorError 2000 ConstraintMut: The Account Was Not Writable"],
+  ["er", "/errors/anchor-constraint-signer-2002", "2002 — AnchorError 2002 ConstraintSigner: The Account Did Not Sign"],
+  ["er", "/errors/anchor-account-discriminator-mismatch-3002", "3002 — AnchorError 3002: AccountDiscriminatorMismatch Explained"],
+  ["er", "/errors/jito-bundle-not-landed", "JITO — Jito Bundle Not Landed: Expired, Underpaid or Failed Sim"],
+  ["er", "/errors/insufficient-funds-for-fee", "FEE — Insufficient Funds for Fee: the Payer Is Short of SOL"],
+  ["er", "/errors/account-already-in-use", "0x0 — Account Already in Use (Custom 0): Create a Fresh Keypair"],
+  ["er", "/errors/wallet-not-connected-error", "WNC — WalletNotConnectedError: No Account Was Connected to Sign"],
+  ["er", "/errors/solana-rpc-504-gateway-timeout", "504 — Solana RPC 504 Gateway Timeout: Did My Transaction Land?"],
+  ["er", "/errors/invalid-instruction-data", "IID — Invalid instruction data: the program rejected your bytes"],
+  ["er", "/errors/missing-required-signature", "MRS — MissingRequiredSignature: the signer was never sent"],
+  ["er", "/errors/not-enough-account-keys", "NEAK — NotEnoughAccountKeys: an account you did not send"],
+  ["er", "/errors/unbalanced-instruction", "UNB — UnbalancedInstruction: lamports that appeared or vanished"],
+  ["er", "/errors/account-borrow-failed", "ABF — AccountBorrowFailed: one account borrowed twice in a call"],
+  ["er", "/errors/invalid-seeds", "ISD — InvalidSeeds: a PDA seed that cannot derive an address"],
+  ["er", "/errors/token-2022-non-transferable", "T22N — Token-2022 non-transferable: the token that cannot be sold"],
+  ["er", "/errors/token-2022-transfer-fee-withheld", "T22F — Token-2022 transfer fee: the balance you receive is smaller"],
+  ["er", "/errors/token-2022-transfer-hook-failed", "T22H — Token-2022 transfer hook failed: the token's program said no"],
+  ["er", "/errors/token-mint-mismatch", "MINT — Mint mismatch: the token account is not the mint"],
+  ["er", "/errors/pumpfun-transaction-failed", "PUMP — pump.fun transaction failed: six causes behind one toast"],
+  ["er", "/errors/jupiter-no-route-found", "JUP — Jupiter: could not find any route — what that means"],
+  ["er", "/errors/network-request-failed", "NET — Network request failed: Failed to fetch, explained"],
+  ["er", "/errors/node-is-behind", "BEHIND — Node is behind: when the RPC you trust is the stale one"],
+  ["er", "/errors/rpc-403-forbidden", "403 — 403 Forbidden from a Solana RPC: key, domain or block"],
+  ["er", "/errors/transaction-expired-nonce", "NONCE — Nonce has already been used: durable nonces are one-shot"],
+  ["er", "/errors/wallet-not-ready-error", "WNR — WalletNotReadyError: the wallet is not installed here"],
+  ["er", "/errors/anchor-error-account-space-2019", "2019 — AnchorError 2019 ConstraintSpace: Wrong Account Size"],
+  ["er", "/errors/call-depth-exceeded", "CPI — Exceeded max call depth: the CPI limit is four levels deep"],
+  ["er", "/errors/privilege-escalation-error", "PRIV — PrivilegeEscalation: an instruction widened account rights"],
+  ["er", "/errors/custom-program-error-0x1770", "0x1770 — Custom Program Error 0x1770 (6000): Which Program Said No"],
+  ["er", "/errors/anchor-account-did-not-deserialize-3003", "3003 — AnchorError 3003 AccountDidNotDeserialize: Layout Fix"],
+  ["er", "/errors/token-error-0x4-owner-mismatch", "0x4 — Custom Program Error 0x4: SPL Token OwnerMismatch Fix"],
+  ["er", "/errors/program-does-not-exist", "PRG — Attempt to Load a Program That Does Not Exist: Solana Fix"],
+  ["er", "/errors/unknown-signer-error", "SIGN — Solana unknown signer: the keypair has no signature slot"],
+  ["er", "/errors/already-processed", "Processed — Already processed: why a resend of the transaction fails"],
+  ["er", "/errors/anchor-instruction-fallback-not-found-101", "101 — AnchorError 101: the instruction matched no handler"],
+  ["er", "/errors/instruction-error-arithmetic-overflow", "Arith — ArithmeticOverflow: the program's sum did not fit its type"],
+  ["er", "/errors/instruction-error-reentrancy-not-allowed", "Reentry — Reentrancy not allowed: A cannot call B that calls A back"],
+  ["er", "/errors/instruction-error-account-not-executable", "NotExec — Account not executable: the CPI target holds no code"],
+  ["er", "/errors/json-rpc-method-not-found-32601", "-32601 — Method not found: the endpoint does not serve that call"],
+  ["er", "/errors/json-rpc-invalid-params-32602", "-32602 — Invalid params: the call arrived, the values did not fit"],
+  ["er", "/errors/block-not-available-for-slot-32004", "-32004 — Block not available for slot: asking for a block too early"],
+  ["er", "/errors/unsupported-transaction-version-32015", "-32015 — Transaction version (0) is not supported by this client"],
+  ["er", "/errors/transaction-history-not-available-32011", "-32011 — Transaction history is not available from this node"],
+  ["er", "/errors/sanitize-failure", "Sanitize — Sanitize failure: the message points at an account it lacks"],
+  ["er", "/errors/max-loaded-accounts-data-size-exceeded", "MLA — Max loaded accounts data exceeded: the 64 MiB read cap"],
+  ["er", "/errors/anchor-constraint-raw-2003", "2003 — Anchor 2003 ConstraintRaw: a constraint returned false"],
+  ["er", "/errors/json-rpc-internal-error-32603", "-32603 — -32603 Internal error: the server broke on a valid call"],
+  ["er", "/errors/external-account-data-modified", "EADM — ExternalAccountDataModified: Data Written by Another Program"],
+  ["er", "/errors/btoa-latin1-invalidcharactererror", "btoa — btoa InvalidCharacterError: Characters Outside of Latin1"],
+  ["er", "/errors/json-unexpected-token-lt", "JSON — Unexpected Token '<' in JSON: You Parsed an HTML Page"],
+  ["er", "/errors/jwt-malformed-invalid-signature", "JWT — jwt malformed or invalid signature: Which Part Is Wrong"],
+  ["er", "/errors/base58-non-base58-character", "base58 — Non-base58 Character: 0, O, I and l Are Not in Base58"],
+  ["er", "/errors/pdf-header-not-found", "%PDF — PDF Header Not Found: The Bytes Do Not Start With %PDF"],
+  ["er", "/errors/cron-invalid-field", "cron — crontab: bad minute and Invalid Cron Expression Fixes"],
+  ["er", "/errors/failed-to-fetch", "fetch — TypeError: Failed to fetch: What fetch Will Not Tell You"],
+  ["er", "/errors/module-not-found-cant-resolve", "module — Module Not Found: Path, Case or Alias to Check | AutoCat"],
+  ["er", "/errors/hydration-failed-text-content", "hydrate — Hydration Failed: Server HTML Did Not Match the Client"],
+  ["er", "/errors/eaddrinuse-address-already-in-use", "EADDRINUSE — EADDRINUSE on Port 3000: Who Holds the Port | AutoCat"],
+  ["er", "/errors/json-unexpected-end-of-input", "JSON.parse — Unexpected End of JSON Input: The Body Was Empty or Cut"],
+  ["er", "/errors/err-connection-refused", "Conn refused — net::ERR_CONNECTION_REFUSED: Nothing Accepted the Connection"],
+  ["er", "/errors/cors-missing-allow-origin", "CORS — CORS Policy: No 'Access-Control-Allow-Origin' Header"],
+  ["er", "/errors/maximum-call-stack-size-exceeded", "RangeError — Maximum Call Stack Size Exceeded: Three Causes | AutoCat"],
+  ["er", "/errors/cannot-read-properties-of-undefined", "TypeError — Cannot Read Properties of Undefined: Find It | AutoCat"],
+  ["er", "/errors/enoent-no-such-file-or-directory", "ENOENT — ENOENT: No Such File or Directory — Which Path Actually Ran?"],
+  ["er", "/errors/rangeerror-invalid-time-value", "Invalid Date — RangeError: Invalid Time Value — The Date Holds NaN"],
+  ["er", "/errors/err-ossl-evp-unsupported", "OpenSSL 3 — error:0308010C:digital envelope routines::unsupported"],
+  ["er", "/errors/javascript-heap-out-of-memory", "Heap OOM — JavaScript Heap Out of Memory: Where the Allocation Went"],
+  ["er", "/errors/chunk-load-error", "ChunkLoad — ChunkLoadError: Loading Chunk Failed After a Deploy"],
+  ["er", "/errors/err-module-not-found-esm", "ERR_MODULE_NOT_FOUND — ERR_MODULE_NOT_FOUND: the Path Node Actually Resolved"],
+  ["er", "/errors/econnreset", "ECONNRESET — read ECONNRESET and socket hang up: Which Side Reset It"],
+  ["er", "/errors/etimedout", "ETIMEDOUT — connect ETIMEDOUT: the 133 Seconds Behind a Silent Connect"],
+  ["er", "/errors/http-413-payload-too-large", "413 — 413 Payload Too Large or Content Too Large: Which Limit"],
+  ["er", "/errors/http-405-method-not-allowed", "405 — 405 Method Not Allowed: the Allow Header Is the Answer"],
+  ["er", "/errors/window-is-not-defined", "window — ReferenceError: window is not defined — Where It Ran"],
+  ["er", "/errors/assignment-to-constant-variable", "const — Assignment to Constant Variable: Which const Moved"],
+  ["er", "/errors/domexception-the-operation-was-aborted", "AbortError — The Operation Was Aborted: AbortError vs Timeout"],
+  ["er", "/errors/json-unexpected-string-in-json", "Unexpected string — SyntaxError: Unexpected string in JSON at Position N"],
+  ["er", "/errors/err-cert-date-invalid", "ERR_CERT_DATE_INVALID — net::ERR_CERT_DATE_INVALID: Expired Cert or Wrong Clock"],
+  ["er", "/errors/enoexec-exec-format-error", "ENOEXEC — ENOEXEC: Exec Format Error — When a File Is Not a Program"],
+  ["er", "/errors/enotdir-not-a-directory", "ENOTDIR — ENOTDIR: Not a Directory — Which Part of the Path Is a File"],
+  ["er", "/errors/erofs-read-only-file-system", "EROFS — EROFS: Read-Only File System — the Mount Said No"],
+  ["er", "/errors/exdev-cross-device-link", "EXDEV — EXDEV: Cross-Device Link — Hard Links and Renames"],
+  ["er", "/errors/eaddrnotavail-cannot-assign-requested-address", "EADDRNOTAVAIL — EADDRNOTAVAIL: Cannot Assign Requested Address, and the Fix"],
+  ["er", "/errors/enetunreach-network-is-unreachable", "ENETUNREACH — ENETUNREACH: Network Is Unreachable — No Route From Here"],
+  ["er", "/errors/sqlite-busy-database-is-locked", "SQLITE_BUSY — SQLITE_BUSY: database is locked — Who Holds the Write Lock"],
+  ["er", "/errors/enospc-no-space-left-on-device", "ENOSPC — ENOSPC: No Space Left on Device, Failing on write | AutoCat"],
+  ["er", "/errors/epipe-broken-pipe", "EPIPE — EPIPE: Broken Pipe — The Reader Left Before the Write"],
+  ["er", "/errors/emfile-too-many-open-files", "EMFILE — EMFILE: Too Many Open Files — Find the Leaked Descriptor"],
+  ["er", "/errors/eexist-file-exists", "EEXIST — EEXIST: File exists — the Path Already Has Something There"],
+  ["er", "/errors/eacces-permission-denied", "EACCES — EACCES: Permission Denied and Which Bit Refused | AutoCat"],
+  ["er", "/errors/esrch-no-such-process", "ESRCH — ESRCH: No such process — the PID Was Already Gone"],
+  ["er", "/errors/efbig-file-too-large", "EFBIG — EFBIG: File Too Large — the Limit Is the Process"],
+  ["er", "/errors/espipe-illegal-seek", "ESPIPE — ESPIPE: Illegal seek — a Pipe Has No Offset to Seek"],
+  ["er", "/errors/enametoolong-file-name-too-long", "ENAMETOOLONG — ENAMETOOLONG: File name too long — 255 Bytes, Then 4096"],
+  ["er", "/errors/python-unicodedecodeerror", "UnicodeDecodeError — UnicodeDecodeError: The Byte, Position and Reason | AutoCat"],
+  ["er", "/errors/python-keyerror", "KeyError — KeyError in Python: Which Lookup Failed, Quotes | AutoCat"],
+  ["er", "/errors/sqlite-constraint-unique", "UNIQUE — UNIQUE Constraint Failed: Which Column, and Which Code"],
+  ["er", "/errors/http-431-request-header-fields-too-large", "431 — HTTP 431: Request Header Fields Too Large — Where the Cap Is"]
+];
+
+var aiState = null;
+var aiSeq = 0;
+
+function askIsQuestion(q) {
+  var s = String(q || "").trim();
+  if (!s) return false;
+  if (/[?？]/.test(s)) return true;
+  if (/^(how|what|why|when|where|which|who|whom|whose|can|could|do|does|did|is|are|am|was|were|should|would|will|may|might|must|have|has)\b/i.test(s)) return true;
+  if (/(알려\s*줘|알려\s*주|뭐야|뭐지|뭔가요|뭐예요|무엇|왜|어떻게|어케|어떤|차이|방법|있나요|인가요|하나요|할까요|되나요|맞나요|하는\s*법|쓰는\s*법|사용법|설명해|추천해)/.test(s)) return true;
+  return false;
+}
+
+function askTokens(s) {
+  s = String(s || "").toLowerCase();
+  if (s.normalize) { try { s = s.normalize("NFKC"); } catch (e) {} }
+  s = s.replace(/[^a-z0-9가-힣]+/g, " ").trim();
+  if (!s) return [];
+  var parts = s.split(/\s+/), out = [];
+  for (var i = 0; i < parts.length; i += 1) {
+    var w = parts[i];
+    if (!w || L19_ASK_STOP[w]) continue;
+    if (w.length < 2 && !/[가-힣]/.test(w)) continue;
+    if (/^[0-9]+$/.test(w) && w.length < 3) continue;
+    if (out.indexOf(w) === -1) out.push(w);
+  }
+  return out;
+}
+
+function askPageMatches(q, limit) {
+  var toks = askTokens(q);
+  if (!toks.length) return [];
+  var scored = [];
+  for (var i = 0; i < L19_ASK_PAGES.length; i += 1) {
+    var row = L19_ASK_PAGES[i];
+    var title = String(row[2] || "").toLowerCase(), slug = String(row[1] || "").toLowerCase();
+    var score = 0;
+    for (var j = 0; j < toks.length; j += 1) {
+      var w = toks[j];
+      var hitT = title.indexOf(w) !== -1, hitS = slug.indexOf(w) !== -1;
+      if (!hitT && !hitS) continue;
+      var weight = w.length >= 6 ? 4 : w.length >= 4 ? 3 : /[가-힣]/.test(w) ? 2 : 1;
+      score += weight + (hitT ? 1 : 0);
+    }
+    if (score >= 3) scored.push({ score: score, row: row });
+  }
+  scored.sort(function (a, b) { return b.score - a.score || (a.row[1] < b.row[1] ? -1 : 1); });
+  var out = [], seen = {};
+  for (var k = 0; k < scored.length && out.length < (limit || 2); k += 1) {
+    var r = scored[k].row;
+    if (seen[r[1]]) continue;
+    seen[r[1]] = 1;
+    out.push({ title: r[2], url: r[1], kind: r[0] });
+  }
+  return out;
+}
+
+function askLinkFor(it) {
+  if (!it) return null;
+  var at = String(it.at || "");
+  if (it.kind === "tool") return { title: it.name, url: "/" + (at || "#live19Kit"), open: it.id };
+  if (it.kind === "cmd") return { title: it.name, url: "/" + (at || "#tools") };
+  if (at.charAt(0) === "/") return { title: it.name, url: at };
+  if (at.charAt(0) === "#") return { title: it.name, url: "/" + at };
+  return null;
+}
+
+function askLinksFor(q) {
+  var out = [], seen = {};
+  function push(l) { if (!l || !l.url || seen[l.url]) return; seen[l.url] = 1; out.push(l); }
+  try {
+    var ranked = smartRank(String(q || ""), index.concat(extraIndex));
+    for (var i = 0; i < ranked.length && out.length < 3; i += 1) push(askLinkFor(ranked[i].item));
+  } catch (e) { /* link hints never block the ask */ }
+  try {
+    var pages = askPageMatches(q, 2);
+    for (var j = 0; j < pages.length && out.length < 5; j += 1) push(pages[j]);
+  } catch (e) {}
+  return out;
+}
+
+function askFallbackLinks(links) {
+  if (links && links.length) return links;
+  return [
+    { title: "FAQ", url: "/#faqSection" },
+    { title: "@autocat_sol_ai_bot", url: "https://t.me/autocat_sol_ai_bot?start=web_scan" }
+  ];
+}
+
+function askLang() {
+  try {
+    var l = window.AutoCatI18n ? window.AutoCatI18n.lang : "";
+    return l === "ko" ? "ko" : "auto";
+  } catch (e) { return "auto"; }
+}
+
+function askHttp(url, init) {
+  try {
+    if (window && typeof window.fetch === "function") return window.fetch(url, init);
+    if (typeof fetch === "function") return fetch(url, init);
+  } catch (e) { /* falls through to the rejected promise */ }
+  return Promise.reject(new Error("fetch unavailable"));
+}
+
+function askNewController() {
+  try {
+    if (window && typeof window.AbortController === "function") return new window.AbortController();
+    if (typeof AbortController === "function") return new AbortController();
+  } catch (e) {}
+  return null;
+}
+
+function askRender() {
+  var box = $("l19Ai");
+  if (!box) return;
+  var st = aiState;
+  if (!st || !st.q) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  var links = st.status === "fallback" ? askFallbackLinks(st.links) : (st.links || []);
+  var linkHtml = links.length
+    ? '<div class="l19-ai-links"><span class="l19-ai-lbl">' + esc(t("l19.ai.related")) + "</span>" +
+      links.map(function (l) {
+        return '<a class="l19-ai-link" href="' + esc(l.url) + '"' +
+          (l.open ? ' data-open="' + esc(l.open) + '"' : "") + ">" + esc(l.title) + "</a>";
+      }).join("") + "</div>"
+    : "";
+  var head = '<div class="l19-ai-head"><span class="l19-ai-badge">✨ Gemini AI</span><b>' + esc(t("l19.ai.title")) + "</b></div>";
+  if (st.status === "loading") {
+    box.className = "l19-ai is-loading";
+    box.innerHTML = head + '<p class="l19-ai-body">' + esc(t("l19.ai.thinking")) +
+      ' <span class="l19-ai-q">“' + esc(st.q) + "”</span></p>";
+    return;
+  }
+  if (st.status === "done") {
+    box.className = "l19-ai is-done";
+    var body = esc(String(st.answer || "").slice(0, 2400)).replace(/\r?\n/g, "<br>");
+    box.innerHTML = head + '<p class="l19-ai-body">' + body + "</p>" + linkHtml +
+      '<p class="l19-ai-note">' + esc(t("l19.ai.note")) + "</p>";
+    return;
+  }
+  box.className = "l19-ai is-fallback";
+  box.innerHTML = head + '<p class="l19-ai-body">' + esc(t("l19.ai.fallback")) + "</p>" + linkHtml;
+}
+
+function askHide() {
+  if (aiState) { aiSeq += 1; aiState = null; }
+  askRender();
+}
+
+function askAi(q, opts) {
+  q = String(q == null ? "" : q).trim().slice(0, L19_ASK_MAX_Q);
+  if (!q) return Promise.resolve(null);
+  opts = opts || {};
+  var timeoutMs = typeof opts.timeoutMs === "number" && opts.timeoutMs > 0 ? opts.timeoutMs : L19_ASK_TIMEOUT_MS;
+  var endpoints = opts.endpoints || [L19_ASK_PATH, L19_ASK_FALLBACK_PATH];
+  var lang = opts.lang || askLang();
+  var seq = ++aiSeq;
+  var links = askLinksFor(q);
+  aiState = { seq: seq, q: q, status: "loading", answer: "", model: "", links: links };
+  var search = $("l19Search");
+  if (search && search.value !== q) search.value = q;
+  renderResults(q);
+  askRender();
+  var deadline = Date.now() + timeoutMs;
+
+  function attempt(i) {
+    if (seq !== aiSeq) return Promise.resolve(null);
+    if (i >= endpoints.length) return Promise.resolve(null);
+    var left = deadline - Date.now();
+    if (left <= 0) return Promise.resolve(null);
+    if (i > 0 && left < 250) return Promise.resolve(null);
+    var ctl = askNewController();
+    var timer = null, timedOut = false;
+    var timerP = new Promise(function (resolve) {
+      timer = setTimeout(function () { timedOut = true; if (ctl) { try { ctl.abort(); } catch (e) {} } resolve(null); }, left);
+    });
+    var reqP = Promise.resolve().then(function () {
+      return askHttp(endpoints[i], {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q, lang: lang }),
+        signal: ctl ? ctl.signal : undefined
+      });
+    }).then(function (res) {
+      if (!res || !res.ok) return null;
+      var parse = typeof res.json === "function" ? res.json() : Promise.resolve(null);
+      return Promise.resolve(parse).then(function (data) {
+        return data && data.ok === true && typeof data.answer === "string" && data.answer.trim() ? data : null;
+      }, function () { return null; });
+    }).catch(function () { return null; });
+    return Promise.race([reqP, timerP]).then(function (data) {
+      if (timer) clearTimeout(timer);
+      if (seq !== aiSeq) return null;
+      if (data) return data;
+      if (timedOut) return null;
+      return attempt(i + 1);
+    });
+  }
+
+  return attempt(0).then(function (data) {
+    if (seq !== aiSeq) return aiState;
+    if (data) {
+      aiState = { seq: seq, q: q, status: "done", answer: String(data.answer).trim().slice(0, 4000), model: data.model ? String(data.model) : "", links: links };
+    } else {
+      aiState = { seq: seq, q: q, status: "fallback", answer: "", model: "", links: links };
+    }
+    askRender();
+    return aiState;
+  });
+}
+/* <<< live19-ai-ask */
+
+
   /* ---------- index of all 176 tools ---------- */
   var CLASSIC = [
     ["🔔", "Whale & Price Alert Radar", "#alertRadar"],
@@ -2261,6 +2760,8 @@ function smartRank(query, items) {
     if (panels) panels.hidden = open;
     var sugg = $("l19Sugg");
     if (sugg) sugg.hidden = open;
+    /* a different query (or an empty box) drops the stale AI answer */
+    if (aiState && aiState.q !== raw) askHide();
     if (!open) { lastRanked = []; return; }
     var list;
     if (!query) {
@@ -2270,12 +2771,15 @@ function smartRank(query, items) {
       list = smartRank(raw, pool);
     }
     lastRanked = list;
+    var askRow = query && !(aiState && aiState.q === raw)
+      ? '<div class="l19-airow"><button type="button" class="l19-ai-go" data-ask="' + esc(raw) + '">✨ ' + esc(t("l19.ai.ask")) + "</button></div>"
+      : "";
     if (!list.length) {
-      box.innerHTML = '<p class="l19-nores">' + esc(t("l19.searchEmpty")) + "</p>";
+      box.innerHTML = askRow + '<p class="l19-nores">' + esc(t("l19.searchEmpty")) + "</p>";
       return;
     }
     var shown = list.slice(0, 60);
-    box.innerHTML = '<div class="l19-rhead"><b>' + list.length + "</b> " + esc(t("l19.results")) + "</div>" +
+    box.innerHTML = askRow + '<div class="l19-rhead"><b>' + list.length + "</b> " + esc(t("l19.results")) + "</div>" +
       '<div class="l19-rlist">' + shown.map(function (r, idx) {
         var it = r.item || r;
         var top = query ? idx : -1;
@@ -2817,6 +3321,21 @@ function smartRank(query, items) {
   function onClick(e) {
     var target = e.target && e.target.closest ? e.target : null;
     if (!target) return;
+    var askGo = target.closest("[data-ask]");
+    if (askGo) {
+      e.preventDefault();
+      askAi(askGo.getAttribute("data-ask"));
+      return;
+    }
+    var askBtn = target.closest("#l19Ask");
+    if (askBtn) {
+      e.preventDefault();
+      var aq = $("l19Search");
+      var aqv = aq ? String(aq.value || "").trim() : "";
+      if (aqv) askAi(aqv);
+      else if (aq && aq.focus) aq.focus();
+      return;
+    }
     var ex = target.closest("[data-example]");
     if (ex) {
       e.preventDefault();
@@ -2896,7 +3415,10 @@ function smartRank(query, items) {
         var key = e.key || "";
         var code = e.keyCode || e.which || 0;
         if (key === "Enter" || code === 13) {
-          if (lastRanked && lastRanked.length) { e.preventDefault(); activateResult(lastRanked[0]); }
+          var aq = String(search.value || "").trim();
+          if (aq && askIsQuestion(aq)) { e.preventDefault(); askAi(aq); }
+          else if (lastRanked && lastRanked.length) { e.preventDefault(); activateResult(lastRanked[0]); }
+          else if (aq) { e.preventDefault(); askAi(aq); }
         } else if (key === "Escape" || code === 27) {
           if (search.value) { search.value = ""; filter = "all"; syncFilters(); renderResults(""); }
         }
@@ -2954,6 +3476,15 @@ function smartRank(query, items) {
     };
   }
   window.AutoCatLive19Fetch = function (u) { return getJson(u, 10000); };
+  window.AutoCatL19Ask = {
+    ask: askAi,
+    isQuestion: askIsQuestion,
+    linksFor: askLinksFor,
+    pageMatches: askPageMatches,
+    state: function () { return aiState; },
+    endpoints: [L19_ASK_PATH, L19_ASK_FALLBACK_PATH],
+    timeoutMs: L19_ASK_TIMEOUT_MS
+  };
   window.AutoCatL19Search = {
     tokenize: smartTokenize,
     distance: smartDamerau,
