@@ -43,7 +43,10 @@ var CLEAN = [
   /* 2026-12-18 (playbook #034): /search/ is a door that leaves for /easy/ in
      the same second. A tag on it would be unloaded before gtag loads, so the
      visit is measured once, on the page the reader actually lands on. */
-  "search/index.html"
+  "search/index.html",
+  /* 2026-12-20: the StartUp Ranking ownership verification token is one line
+     of text, not a page — no tag belongs on it. */
+  "startupranking1372381722193010.html"
 ];
 
 var failures = 0;

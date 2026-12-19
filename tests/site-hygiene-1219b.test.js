@@ -119,7 +119,8 @@ ok("llms.txt still keeps its gzip budget",
 var pages = walk(ROOT, "", ".html", []);
 var noNews = [];
 pages.forEach(function (rel) {
-  if (rel === "ai.html" || rel === "embed.html" || rel === "search/index.html") return;
+  if (rel === "ai.html" || rel === "embed.html" || rel === "search/index.html" ||
+      rel === "startupranking1372381722193010.html") return; /* the 1219d verification token */
   if (read(rel).indexOf(NEWS_URL) === -1) noNews.push(rel);
 });
 ok("every served page except the three deliberate exceptions carries the news channel link (" + pages.length + " scanned)",
@@ -148,7 +149,7 @@ ok("every served page keeps balanced HTML comment markers",
   unbalanced.length === 0, unbalanced.slice(0, 10));
 ok("every page that still holds an A-ADS unit wraps it in the " + MARK + " comment",
   unmarked.length === 0, unmarked.slice(0, 10));
-ok("the temp-hidden marker appears on 545 pages (542 sponsor rows + 2 home units + cli)", markers === 545, markers);
+ok("the temp-hidden marker appears on 555 pages (552 sponsor rows + 2 home units + cli)", markers === 555, markers);
 
 var indexVis = stripComments(home);
 ok("home page paints no A-ADS box or iframe (both units hidden)",

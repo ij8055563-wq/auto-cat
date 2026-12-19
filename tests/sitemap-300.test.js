@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1025 URLs", locs.length === 1025, locs.length);
+ok("sitemap has exactly 1035 URLs", locs.length === 1035, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -140,7 +140,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1025
+   None of them may ever be added to the sitemap, which now holds 1035
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -156,7 +156,7 @@ except the number.
    noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
    of their own; that day both hubs were written, every language had its
    /xx/guides/ hub, and the 12 roots became index,follow and listed in
-   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1025 URLs). */
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1035 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
@@ -164,7 +164,11 @@ const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", 
    immediate location.replace and a real button, all to /easy/, which is where
    the search bar lives. It is noindex,follow and canonicalises to /easy/, so
    it must stay out of the sitemap. */
-const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html", "search/index.html"]);
+/* 2026-12-20: the StartUp Ranking ownership verification file added on 12-20
+   (1219d) is a one-line token, not a page — it belongs outside the index and
+   the sitemap like 404.html. */
+const NON_INDEXED = new Set(["holders/index.html", "404.html", "guides.html", "search/index.html",
+  "startupranking1372381722193010.html"]);
 const notListed = htmlFiles.filter(f => !listed.has(f) && !NON_INDEXED.has(f));
 ok("every HTML page except the deliberately unlisted ones is in the sitemap", notListed.length === 0, notListed.slice(0, 6));
 /* the twelve language roots exist, are index,follow since 2026-12-18, and
@@ -301,11 +305,12 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The one hundred and thirty long-tail answers and their hub, written by
+/* The one hundred and forty long-tail answers and their hub, written by
    tools/build-qa-pages.js — one hundred on 2026-12-10, ten more on 2026-12-12,
-   ten more that day, and ten more for one hundred and thirty. The folder is read
-   by tools/build-scan-pages.js at build time, so these one hundred and
-   thirty-one rows survive any rebuild of the scan cluster;
+   ten more that day, ten more for one hundred and thirty, and ten more for one
+   hundred and forty on 2026-12-20. The folder is read by
+   tools/build-scan-pages.js at build time, so these one hundred and
+   forty-one rows survive any rebuild of the scan cluster;
    tests/qa-pages.test.js holds the pages themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
@@ -320,6 +325,10 @@ const QA_EXPECT = [
   "cron-day-of-month-day-of-week-or-rule.html",
   "cron-every-5-minutes-vs-at-minute-5.html",
   "cron-five-vs-six-fields-seconds.html",
+  "crypto-bip39-mnemonic-checksum-invalid-word.html",
+  "crypto-exchange-deposit-memo-tag-missing.html",
+  "crypto-metamask-nonce-too-low-stuck-transaction.html",
+  "crypto-usdt-sent-wrong-network-recovery.html",
   "csv-quoting-comma-quote-linebreak.html",
   "curl-data-implies-post-vs-get.html",
   "curl-silent-vs-fail-flags.html",
@@ -380,12 +389,14 @@ const QA_EXPECT = [
   "semver-caret-vs-tilde-0x-versions.html",
   "shell-set-e-does-not-exit.html",
   "shell-unquoted-variable-word-splitting.html",
+  "solana-account-loaded-twice-duplicate-account-keys.html",
   "solana-anchor-instruction-discriminator-8-bytes.html",
   "solana-associated-token-account-derivation.html",
   "solana-base-fee-5000-lamports-signature.html",
   "solana-base58-no-checksum-pitfalls.html",
   "solana-blockhash-not-found-150-blocks.html",
   "solana-bundle-wallets-vs-organic-buyers.html",
+  "solana-cannot-send-full-sol-balance-rent-exempt.html",
   "solana-commitment-processed-confirmed-finalized.html",
   "solana-computebudget-instruction-tags.html",
   "solana-durable-nonce-first-instruction.html",
@@ -404,10 +415,12 @@ const QA_EXPECT = [
   "solana-gettransaction-null-status-confirmed.html",
   "solana-instruction-error-index.html",
   "solana-jito-tip-vs-priority-fee.html",
+  "solana-keypair-json-64-bytes-vs-32-seed.html",
   "solana-memo-utf8-bytes-1232-limit.html",
   "solana-message-header-3-bytes.html",
   "solana-mint-account-82-byte-layout.html",
   "solana-mint-authority-revoked-check.html",
+  "solana-phantom-transaction-dropped-unconfirmed.html",
   "solana-priority-fee-cu-limit-explained.html",
   "solana-priority-fee-to-validator-simd-0096.html",
   "solana-rent-2575-lamports-simd-0437.html",
@@ -420,11 +433,13 @@ const QA_EXPECT = [
   "solana-token-2022-vs-spl-token-swap-fails.html",
   "solana-token-account-165-byte-layout.html",
   "solana-token-amount-decimals-uiamount.html",
+  "solana-token-metadata-missing-phantom-metaplex.html",
   "solana-transferchecked-4-accounts.html",
   "solana-two-calls-token-accounts-both-programs.html",
   "solana-v0-loaded-addresses-index-mapping.html",
   "solana-version1-transaction-config.html",
   "solana-versioned-transaction-v0-address-lookup-table.html",
+  "solana-wrapped-sol-wsol-unwrap-syncnative.html",
   "sql-count-star-vs-count-column-null.html",
   "sql-having-vs-where-grouping.html",
   "sql-join-fanout-double-count.html",
@@ -442,9 +457,9 @@ const QA_EXPECT = [
   "uuid-v4-vs-v7-index-locality.html",
   "why-json-parse-breaks-18-digit-ids.html"
 ];
-ok("the /qa/ cluster is the hub and one hundred and thirty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and one hundred and forty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds one hundred and thirty-one URLs", count("/qa/") === 131, count("/qa/"));
+ok("the /qa/ cluster holds one hundred and forty-one URLs", count("/qa/") === 141, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
@@ -625,4 +640,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1025 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1035 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

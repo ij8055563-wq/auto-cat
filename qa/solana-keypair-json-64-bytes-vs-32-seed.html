@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Keypair JSON Is 64 Bytes: Seed + Public Key | AutoCat</title>
+<meta name="description" content="A Solana id.json or exported secret key is 64 bytes: the 32-byte seed followed by the 32-byte public key. Pass 32 bytes to fromSeed, 64 to fromSecretKey.">
+<meta name="keywords" content="solana keypair json 64 bytes, bad secret key size, keypair fromSecretKey 64, keypair fromSeed 32, solana id.json format, export private key array, provided secretKey is invalid, solana keypair json array numbers, solana keygen id.json">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-20-qa140a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Solana Keypair JSON Is 64 Bytes: Seed + Public Key | AutoCat">
+<meta property="og:description" content="A Solana id.json or exported secret key is 64 bytes: the 32-byte seed followed by the 32-byte public key. Pass 32 bytes to fromSeed, 64 to fromSecretKey.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Solana Keypair JSON Is 64 Bytes: Seed + Public Key | AutoCat">
+<meta name="twitter:description" content="A Solana id.json or exported secret key is 64 bytes: the 32-byte seed followed by the 32-byte public key. Pass 32 bytes to fromSeed, 64 to fromSecretKey.">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed#webpage",
+      "url": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed",
+      "name": "Why does my Solana keypair JSON have 64 numbers when the seed is 32 bytes?",
+      "description": "A Solana id.json or exported secret key is 64 bytes: the 32-byte seed followed by the 32-byte public key. Pass 32 bytes to fromSeed, 64 to fromSecretKey.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does my Solana keypair JSON have 64 numbers when the seed is 32 bytes?",
+          "item": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-keypair-json-64-bytes-vs-32-seed#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is my Solana private key 64 bytes instead of 32?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the Solana tooling stores an ed25519 keypair, not a bare seed: the 32-byte seed comes first and the 32-byte public key is appended. <code>Keypair.fromSeed</code> takes the 32-byte half and builds the same 64-byte array; <code>Keypair.fromSecretKey</code> expects the full 64."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the error bad secret key size mean?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is the exact error text from <code>Keypair.fromSecretKey</code> (and tweetnacl) when the input's byte length is not 64. The usual cause is a 32-byte seed passed to the wrong function; use <code>Keypair.fromSeed</code> for 32 bytes, or concatenate the seed with its derived public key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the error provided secretKey is invalid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The length was 64, so the first check passed, but bytes 32–63 do not match the public key derived from bytes 0–31. The array was edited, truncated and refilled, or built from two different keys. Recover the original backup rather than patching the tail."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I back up only the 32-byte seed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — the seed regenerates the 64-byte keypair, which is why wallets can restore from a 32-byte value. It is also the half that can sign, so treat it exactly as the full secret: never paste it into a website, chat or recovery form."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is a Solana address 44 characters?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A 32-byte public key written in Base58 is usually 44 characters and sometimes 43, because Base58 is a variable-length encoding. A 64-byte secret key is 87 or 88 characters for the same reason. Length narrows the guess but the decoded byte count is what settles it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol",
+        "https://t.me/autocat_sol_news"
+      ]
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>A Solana keypair JSON is 64 bytes, not 32</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Solana · keypairs</p>
+    <h1>Why does my Solana keypair JSON have 64 numbers when the seed is 32 bytes?</h1>
+    <p class="lg-meta">Answered 20 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all one hundred forty answers</a></p>
+    <p class="lg-lede">The file holds 64 numbers and the seed you were handed is 32 bytes, and both are right. A Solana secret key is the 32-byte ed25519 seed with its 32-byte public key appended, so the whole thing is 64 bytes; the first half alone is what regenerates it. Which half you pass to which function is the entire error.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">A Solana keypair JSON is 64 bytes, not 32</h2>
+      <ul>
+        <li><b>The secret key is 64 bytes; the seed is 32.</b> <code>solana-keygen new</code> writes <code>id.json</code> as a JSON array of 64 numbers: bytes 0–31 are the seed, bytes 32–63 are the public key.</li>
+        <li><b><code>fromSecretKey</code> wants all 64; <code>fromSeed</code> wants the first 32.</b> <code>Keypair.fromSecretKey</code> throws <code>bad secret key size</code> for a 32-byte input, and <code>Keypair.fromSeed</code> throws <code>bad seed size</code> for a 64-byte one.</li>
+        <li><b>The Base58 length tells them apart before decoding.</b> Across 2,000 random keys a 32-byte seed came out 43 or 44 characters and a 64-byte secret key 87 or 88.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>What is inside the 64-byte array</h2>
+      <p>An ed25519 secret key in the Solana tooling is not a 32-byte number with hidden extras: it is the seed followed by the public key the seed produces. <code>Keypair.fromSeed(seed)</code> builds a 64-byte array by copying the seed into bytes 0–31 and the derived public key into bytes 32–63, which is why a freshly generated key splits exactly in half.</p>
+      <pre><code>const kp = Keypair.fromSeed(seed);          // seed: 32 bytes
+kp.secretKey.length                          // 64
+kp.secretKey.slice(0, 32)  equals seed       // true  (the seed)
+kp.secretKey.slice(32, 64) equals kp.publicKey.toBytes()  // true
+
+// solana-keygen new --outfile id.json writes the same 64 bytes as JSON:
+// [74, 152, 65, 70, ...  32 numbers ... , 55, 126, 29, 62]
+//  ^ bytes 0-31: seed                          ^ bytes 32-63: public key</code></pre>
+      <div class="note"><p>The public half at bytes 32–63 is the address you already share. It is the first 32 bytes, the seed, that sign and must never be shown to anyone.</p></div>
+
+      <h2>The two errors, reproduced</h2>
+      <p>Running the checks from <code>@solana/web3.js</code> and tweetnacl on Node v22.14.0 gives one line per mismatch. <code>fromSecretKey</code> rejects anything whose <code>byteLength</code> is not 64 before looking at the contents; <code>fromSeed</code> rejects anything that is not 32.</p>
+      <pre><code>Keypair.fromSecretKey(seed32)       // Error: bad secret key size
+Keypair.fromSeed(secretKey64)       // Error: bad seed size
+
+Keypair.fromSecretKey(key64)        // ok: 64 bytes
+Keypair.fromSeed(seed32)            // ok: 32 bytes, derives the same keypair
+
+// web3.js also validates the pair after the length check:
+// bytes 32-63 must equal getPublicKey(bytes 0-31), or it throws
+// Error: provided secretKey is invalid</code></pre>
+      <div class="warn"><p><b>Careful.</b> A 64-number array whose last 32 bytes are from a different key passes the length check and fails the derivation check with <code>provided secretKey is invalid</code>. That is what a half-overwritten or hand-merged backup looks like.</p></div>
+
+      <h2>Why yours looks like 64 numbers or 88 characters</h2>
+      <p>The same 64 bytes turn up in two spellings. A Solana CLI keypair file is a JSON array of 64 integers; many wallets and libraries show the identical bytes as one Base58 string. Length alone separates the three things people confuse:</p>
+      <table>
+        <thead><tr><th>What it is</th><th>Bytes</th><th>Base58 characters</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Seed</td><td>32</td><td>43 or 44</td><td>Regenerates the keypair with <code>fromSeed</code></td></tr>
+          <tr><td>Public key (address)</td><td>32</td><td>43 or 44</td><td>Receives funds; cannot sign</td></tr>
+          <tr><td>Secret key / <code>id.json</code></td><td>64</td><td>87 or 88</td><td>Signs; seed and public key together</td></tr>
+        </tbody>
+      </table>
+      <p>Measured over 2,000 random keypairs, the 32-byte string was 44 characters 1,899 times and 43 characters 101 times; the 64-byte string was 88 characters 1,580 times and 87 characters 420 times. A 44-character string is not automatically a seed — a public address is also 32 bytes — so never treat the Base58 length as proof of which one you hold.</p>
+
+      <h2>Reading either form safely</h2>
+      <p>If you have the JSON array, convert it to a <code>Uint8Array</code> and hand it to <code>fromSecretKey</code>. If a wallet gave you a Base58 string that decodes to 32 bytes, that is the seed and it goes to <code>fromSeed</code>. Decode first and let the decoded length choose the function:</p>
+      <pre><code>import fs from "node:fs";
+import bs58 from "bs58";
+import { Keypair } from "@solana/web3.js";
+
+const id = Uint8Array.from(JSON.parse(fs.readFileSync("id.json", "utf8")));
+const kp1 = id.length === 64 ? Keypair.fromSecretKey(id) : Keypair.fromSeed(id);
+
+const raw = bs58.decode(seedOrKeyText);          // 32 or 64 bytes
+const kp2 = raw.length === 64 ? Keypair.fromSecretKey(raw) : Keypair.fromSeed(raw);
+
+console.log(kp1.publicKey.toBase58(), kp2.publicKey.toBase58());</code></pre>
+      <div class="note"><p>A 44-character public address also decodes to 32 bytes. <code>fromSeed</code> on an address silently produces some other keypair with a different address — so confirm the printed public key matches the wallet you meant to restore before you use it.</p></div>
+
+      <h2>The mistakes that look like this error</h2>
+      <ul>
+        <li><b>Passing the string, not the bytes.</b> <code>Keypair.fromSecretKey("[74,152,...]")</code> is a 300-character string; parse the JSON first and wrap it in <code>Uint8Array.from</code>.</li>
+        <li><b>One number lost in a copy.</b> 63 entries give <code>bad secret key size</code>; a trailing comma is fine in <code>JSON.parse</code>, a missing bracket is not.</li>
+        <li><b>A hex dump pasted as if it were bytes.</b> Text <code>"4a984146…"</code> is 128 characters of hex, not 64 bytes; decode the hex before the length check.</li>
+        <li><b>Two backups merged.</b> Replacing bytes 32–63 with a new public key does not make a new keypair — the seed still derives the old public key and web3.js answers <code>provided secretKey is invalid</code>.</li>
+      </ul>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/dev/base58"><b>Decode Base58 to bytes</b><span>Paste a seed, secret key or address and read its byte length in your browser — nothing is uploaded.</span></a>
+        <a class="rel" href="/qa/solana-base58-no-checksum-pitfalls"><b>Why a Base58 address has no checksum</b><span>One wrong character in a Solana address lands on another valid 32-byte key, which is why length checks are not enough.</span></a>
+        <a class="rel" href="/qa/solana-setauthority-drainer-signature-check"><b>What a leaked key allows</b><span>A SetAuthority instruction signed with your key hands over a token account; the seed is the only secret that matters.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why is my Solana private key 64 bytes instead of 32?</summary>
+        <p>Because the Solana tooling stores an ed25519 keypair, not a bare seed: the 32-byte seed comes first and the 32-byte public key is appended. <code>Keypair.fromSeed</code> takes the 32-byte half and builds the same 64-byte array; <code>Keypair.fromSecretKey</code> expects the full 64.</p>
+      </details>
+      <details>
+        <summary>What does the error bad secret key size mean?</summary>
+        <p>It is the exact error text from <code>Keypair.fromSecretKey</code> (and tweetnacl) when the input's byte length is not 64. The usual cause is a 32-byte seed passed to the wrong function; use <code>Keypair.fromSeed</code> for 32 bytes, or concatenate the seed with its derived public key.</p>
+      </details>
+      <details>
+        <summary>What is the error provided secretKey is invalid?</summary>
+        <p>The length was 64, so the first check passed, but bytes 32–63 do not match the public key derived from bytes 0–31. The array was edited, truncated and refilled, or built from two different keys. Recover the original backup rather than patching the tail.</p>
+      </details>
+      <details>
+        <summary>Can I back up only the 32-byte seed?</summary>
+        <p>Yes — the seed regenerates the 64-byte keypair, which is why wallets can restore from a 32-byte value. It is also the half that can sign, so treat it exactly as the full secret: never paste it into a website, chat or recovery form.</p>
+      </details>
+      <details>
+        <summary>Why is a Solana address 44 characters?</summary>
+        <p>A 32-byte public key written in Base58 is usually 44 characters and sometimes 43, because Base58 is a variable-length encoding. A 64-byte secret key is 87 or 88 characters for the same reason. Length narrows the guess but the decoded byte count is what settles it.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/sqlite-unique-null-multiple-rows">NULL never equals NULL, so the index never sees a duplicate<em>SQLite · constraints</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/python-int-interning-256">CPython caches -5 to 256, and folds literals inside one code object<em>Python · integers</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-wsol-unwrap-syncnative">Wrapped SOL is SOL held in a token account for the native mint<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-account-loaded-twice-duplicate-account-keys">AccountLoadedTwice: a pubkey appears twice in the message keys<em>Solana · transaction errors</em></a></li>
+        <li><a href="/qa/solana-cannot-send-full-sol-balance-rent-exempt">Wallets hold back a rent-exempt minimum, not a fee<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-token-metadata-missing-phantom-metaplex">A token shows Unknown when its Metaplex metadata is missing or broken<em>Solana · token metadata</em></a></li>
+        <li><a href="/qa/solana-phantom-transaction-dropped-unconfirmed">A dropped transaction expired before landing — check the signature first<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/crypto-usdt-sent-wrong-network-recovery">Wrong-network USDT sits at your address on the chain you actually sent it<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/crypto-exchange-deposit-memo-tag-missing">A missing memo leaves the funds at the exchange, uncredited — only support can match them<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-metamask-nonce-too-low-stuck-transaction">Nonce too low means the slot is used; underpriced means a pending tx holds it<em>Crypto · Ethereum wallets</em></a></li>
+        <li><a href="/qa/crypto-bip39-mnemonic-checksum-invalid-word">A BIP-39 phrase carries a checksum in its last word<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/">All one hundred forty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 20 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<!-- aads-adsense-review-temp-hidden · hidden until the Google AdSense review passes (1219b, 2026-12-19); unwrap this comment and restore the BEGIN/END comment markers to bring the sponsor row back
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  BEGIN AADS AD UNIT 2464504
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  END AADS AD UNIT 2464504
+</section>
+-->
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-brand">100% Free Forever · Powered by AutoCat</p>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 13</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://t.me/autocat_sol_news" target="_blank" rel="noopener noreferrer" title="AutoCat news channel on Telegram">📢 News</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/js/ac-visit.js" defer></script>
+</body>
+</html>

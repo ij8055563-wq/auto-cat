@@ -65,7 +65,10 @@ const EXCEPTIONS = {
   /* 2026-12-18 (playbook #034): /search/ is a door, not a page — it answers
      with a meta refresh and leaves for /easy/ in the same second, so the four
      desks belong on the page that stays. */
-  "search/index.html": "the /search/ door: it leaves for /easy/ in the same second and prints no card of its own"
+  "search/index.html": "the /search/ door: it leaves for /easy/ in the same second and prints no card of its own",
+  /* 2026-12-20: the StartUp Ranking ownership verification file (1219d) is a
+     one-line token, not a page — it carries no desks and no footer. */
+  "startupranking1372381722193010.html": "a search-engine ownership verification token, not a page"
 };
 
 function walk(dir, out) {
@@ -143,9 +146,9 @@ ok("the block is styled wherever it prints (legal.css, the cluster CSS or inline
 
 /* ---------- 2. the numbers this round moved ---------- */
 console.log("\n== the coverage numbers ==");
-ok("the tree still serves 1029 pages", pages.length === 1029, pages.length);
-ok("1024 of them carry the four desks", pages.length - missing.length === 1024, pages.length - missing.length);
-ok("the four exceptions are exactly the missing ones",
+ok("the tree still serves 1040 pages", pages.length === 1040, pages.length);
+ok("1034 of them carry the four desks", pages.length - missing.length === 1034, pages.length - missing.length);
+ok("the exceptions are exactly the missing ones",
   JSON.stringify(missing.slice().sort()) === JSON.stringify(Object.keys(EXCEPTIONS).sort()), missing);
 ok("the card (not just chips) is on the shelves that gained it: 180 pages", withCard >= 180, withCard);
 

@@ -6,8 +6,8 @@
    from the file tree alone (GitHub Pages serves this repository as-is
    under .nojekyll, so the tree IS the deployment) and found 0 broken
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
-   #fragments, 0 missing; 5,188 asset references, 0 broken; 1025 sitemap
-   URLs, all served. (The sitemap is 1025 URLs since 2026-12-17, when the old
+   #fragments, 0 missing; 5,188 asset references, 0 broken; 1035 sitemap
+   URLs, all served. (The sitemap is 1035 URLs since 2026-12-17, when the old
    /guides row was dropped: guides.html is the research-library page, kept as a
    200 for its deep links, and its canonical now names the /guides/ hub — see
    the exceptions below.) That result is worth nothing tomorrow unless
@@ -49,7 +49,7 @@
         manifest, alternate) resolves; an <img> whose src is a same-site
         file is an image file, not an HTML page behind an image tag.
 
-     7. sitemap.xml. 1025 <loc> entries, no duplicates, every one served
+     7. sitemap.xml. 1035 <loc> entries, no duplicates, every one served
         here, every one agreeing with its page's canonical and none of
         them noindex; and every indexable page on disk is listed.
 
@@ -105,13 +105,17 @@ const assert = require("node:assert/strict");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const HOST = "autocatsol.com";
-const SITEMAP_SIZE = 1025;
+const SITEMAP_SIZE = 1035;
 
 /* Directories that hold HTML but publish no page: the test suite, the
    builders, the MCP server, the CLI, the GitHub Action and packed asset
    folders. Every file in the tree — these included — stays available as a
    link target, because Pages serves it all. */
 const PAGE_SKIP_DIRS = new Set(["node_modules", ".git", ".github", "tests", "tools", "assets", "mcp", "cli", "action"]);
+/* Files that hold HTML but publish no page: the StartUp Ranking ownership
+   verification token added on 2026-12-20 (1219d) is one line of text, not a
+   page — it has no canonical, no og:image and no sitemap row, like 404.html. */
+const PAGE_SKIP_FILES = new Set(["startupranking1372381722193010.html"]);
 
 /* Documented exceptions — see the header. Keyed by repository path. */
 const NO_CANONICAL = new Set(["404.html", "embed.html"]);
@@ -135,7 +139,7 @@ function walkPages(dir, out) {
     if (entry.isDirectory()) {
       if (PAGE_SKIP_DIRS.has(entry.name)) continue;
       walkPages(full, out);
-    } else if (entry.name.endsWith(".html")) {
+    } else if (entry.name.endsWith(".html") && !PAGE_SKIP_FILES.has(entry.name)) {
       out.push(full);
     }
   }
@@ -621,7 +625,7 @@ test("an <img> pointing at this site points at an image", async () => {
   nothing(a.notAnImage, "img src is not an image file");
 });
 
-test("sitemap.xml lists 1025 URLs, all served, all canonical, none noindex", async () => {
+test("sitemap.xml lists 1035 URLs, all served, all canonical, none noindex", async () => {
   const a = await audit();
   assert.equal(a.locs.length, SITEMAP_SIZE, "sitemap.xml holds " + a.locs.length + " URLs, not " + SITEMAP_SIZE);
   nothing(a.duplicateLocs.map(loc => ({ loc })), "sitemap entries are duplicated");
