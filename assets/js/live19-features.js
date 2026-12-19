@@ -1444,6 +1444,552 @@ window.AutoCatLive19 = (function () {
   }
   var FAMILY = ["forensics", "liquidity", "momentum", "whale", "security", "math", "value", "network", "portfolio", "export"];
 
+/* >>> live19-smart-search data */
+var L19_SMART_STOP = {};
+("is this a an the to for of in on at my me i can do does how what where which that it please pls need want wanna with and or from any some there are be been being tool tools website site page online free best find get use using help tell show " +
+ "해줘 해주세요 알려줘 찾아줘 부탁 좀 제발 하는법 하는 방법 어떻게 뭐 뭔가 있는 있어 이거 저거 그거 나 내 나의 제 우리 그리고 또는 혹은 때 위한 할 수 건 거 것 게").split(/\s+/).forEach(function (w) { if (w) L19_SMART_STOP[w] = 1; });
+
+var L19_SMART_SYN = {
+  combine: "merge join pdf", merge: "combine join pdf", join: "merge combine",
+  "합치기": "merge combine", "합병": "merge combine", "병합": "merge combine", "합쳐": "merge combine", "합본": "merge combine", "합쳐줘": "merge combine",
+  "pdf합치기": "pdf merge", "pdf병합": "pdf merge",
+  photo: "image picture photo compress", image: "photo picture compress", picture: "image photo",
+  "사진": "image photo picture", "이미지": "image photo picture", "짤": "image photo",
+  compress: "shrink reduce smaller compress", shrink: "compress reduce smaller",
+  "용량": "compress size shrink reduce", "줄이기": "compress shrink reduce smaller", "줄여": "compress shrink reduce", "압축": "compress shrink", "작게": "compress shrink smaller",
+  resize: "compress image size",
+  scam: "scam rug honeypot fake", "사기": "scam rug honeypot fake", rug: "rug scam", "러그": "rug scam",
+  "디엠": "dm message scam telegram", dm: "dm message scam", message: "dm message", "메시지": "message dm",
+  phishing: "scam phishing dm", "피싱": "phishing scam dm", "사칭": "clone impersonator fake scam",
+  wallet: "wallet", "지갑": "wallet", "고래": "whale", whale: "whale",
+  "솔라나": "solana sol", solana: "solana sol", sol: "sol solana",
+  "주소": "address ca wallet", address: "address ca wallet", ca: "ca contract address",
+  "토큰": "token coin", token: "token coin", coin: "token coin", "코인": "token coin",
+  check: "check audit scan verify", "확인": "check audit verify scan", "검사": "check audit scan", "점검": "check audit", "분석": "analyze audit check",
+  scan: "scan check audit", audit: "audit check scan",
+  "수수료": "fee priority gas", fee: "fee priority gas", fees: "fee priority gas",
+  "손절": "stop stop-loss", "익절": "take-profit ladder", "목표가": "target take-profit",
+  "유동성": "liquidity liq pool depth", liquidity: "liquidity liq pool depth", liq: "liquidity pool depth",
+  "시총": "mcap market cap valuation", "시가총액": "mcap market cap valuation", mcap: "mcap market cap valuation",
+  "거래량": "volume turnover", volume: "volume turnover",
+  "보유": "holder holdings wallet", holders: "holder holders", "홀더": "holder holders",
+  "가격": "price", price: "price", "시세": "price",
+  "알림": "alert", alert: "alert", "경고": "alert warning",
+  "비교": "compare duel", compare: "compare duel",
+  "계산": "calculator calc", calculator: "calculator calc", calc: "calculator calc",
+  "변환": "converter convert", convert: "converter convert", converter: "converter convert",
+  "생성": "generator generate", generator: "generator generate",
+  "비밀번호": "password", password: "password", "패스워드": "password",
+  "타이머": "timer pomodoro", timer: "timer pomodoro",
+  "정규식": "regex regexp", regex: "regex regexp tester", regexp: "regex tester",
+  "날짜": "date", "시간": "time timestamp timezone", "시간대": "timezone time zone",
+  "단위": "unit", unit: "unit converter", "글자": "word character counter", "글자수": "word counter",
+  "이자": "interest loan", "대출": "loan", "복리": "compound interest", "적금": "compound interest savings",
+  "퍼센트": "percent percentage", "할인": "percent discount", "세금": "tax",
+  "색상": "color colour", "색": "color colour", "대비": "contrast wcag",
+  "마크다운": "markdown", "타임스탬프": "timestamp unix epoch", "유닉스": "unix timestamp",
+  "인코딩": "encode base64 url", "디코딩": "decode base64 url jwt",
+  "해시": "hash sha uuid", "고유": "uuid", "아이디": "uuid",
+  "더치페이": "tip split bill", "팁": "tip", "나누기": "split",
+  "스캔": "scan check", "안전": "safe safety gate",
+  "번들": "bundler bundle", "스나이퍼": "sniper", "개발자": "dev deployer creator",
+  "볼륨": "volume", "추세": "trend momentum", "모멘텀": "momentum",
+  "변동성": "volatility atr", "포트폴리오": "portfolio", "리스크": "risk", "위험": "risk danger",
+  "신호": "signal", "시그널": "signal", "공포": "fear", "탐욕": "greed",
+  "질문": "ask question", "뉴스": "news", "링크": "links", "카드": "card share",
+  "밈": "meme", "레이드": "raid reply", "예측": "predict", "손익": "pnl profit loss",
+  "가스": "gas fee", "지연": "latency rpc", "네트워크": "network tps slot",
+  "희석": "dilution fdv unlock", "언락": "unlock dilution", "락": "lock lp", "소각": "burn",
+  "권한": "authority mint freeze", "민트": "mint", "프리즈": "freeze", "동결": "freeze frozen",
+  "허니팟": "honeypot", "슬리피지": "slippage impact", "임팩트": "impact slippage",
+  "테마": "narrative meta theme", "내러티브": "narrative theme", "트렌드": "trending hot",
+  "신규": "new fresh", "졸업": "graduation bonding", "본딩": "bonding graduation",
+  "렌트": "rent lamports", "임대": "rent", "회수": "rent recover",
+  "점수": "score grade", "등급": "grade score"
+};
+
+var L19_SMART_TYPO = { scamm: "scam", wlaet: "whale wallet", pdff: "pdf", regx: "regex", whlae: "whale", wallett: "wallet", solna: "solana", pfd: "pdf", merg: "merge", scma: "scam" };
+
+var L19_SMART_TOOL_KW = {
+  age: "age old new launched created 신규 나이 오래",
+  gini: "gini concentration inequality 집중 지니",
+  ratios: "top holders ratio concentration 상위 비중 집중",
+  mint: "mint authority risk 안전 민트 권한",
+  freeze: "freeze authority frozen 동결 프리즈 권한",
+  meta: "metadata mutable update 메타데이터 변경",
+  update: "update authority metadata 업데이트 권한",
+  burn: "burn supply burned 소각 공급",
+  decimals: "decimals precision 소수 정밀",
+  symbol: "symbol ticker collision copycat 심볼 티커 사칭",
+  lm: "liquidity mcap ratio 유동성 시총 비율",
+  impact: "slippage price impact order size 슬리피지 가격충격",
+  reserve: "pool reserve balance 준비금 풀",
+  cushion: "lp fdv cushion fdv 완충",
+  virtual: "virtual real reserve 가상 실물",
+  quote: "quote asset share 견적 자산",
+  pools: "pool count fragmentation pools 풀 분산",
+  thin: "thin pool alert low liquidity 얇은 풀 유동성 경고",
+  depth: "depth recovery score 깊이 회복",
+  exitcap: "exit capacity sell exit 출구 용량 매도",
+  velocity: "velocity speed momentum 속도 가속",
+  turnover: "volume mcap turnover 회전율 거래량",
+  txratio: "buy sell ratio txns 매수 매도 비율",
+  dollardelta: "buy sell dollar delta 매수 매도 금액",
+  avgsize: "average trade size 평균 체결 크기",
+  micro: "micro tx small trade 초소액 소액 체결",
+  accel: "momentum acceleration 모멘텀 가속",
+  exhaust: "exhaustion index 소진 지수",
+  breakout: "breakout confirmation 돌파 확인",
+  pullback: "pullback depth 조정 깊이",
+  wentry: "whale entry size 고래 진입",
+  wexit: "whale exit pace 고래 이탈 매도",
+  wnet: "whale net flow netflow 고래 순유입",
+  split: "retail whale split 소액 고래 분포",
+  concdelta: "wallet concentration delta 지갑 집중도",
+  fresh: "fresh wallet new wallet 신규 지갑",
+  dormant: "dormant reactivation 휴면 지갑",
+  repeat: "repeat buyer 재매수",
+  flip: "flip duration hold time 보유 시간",
+  conviction: "conviction index 확신",
+  t22: "token-2022 token2022 extension 토큰2022 확장",
+  tfee: "transfer fee tax bps 전송 수수료 세금",
+  pdelegate: "permanent delegate 영구 대리인 위임",
+  nontransfer: "non transferable 양도 불가",
+  frozen: "default frozen 동결",
+  closeauth: "close authority 닫기 권한",
+  honeypot: "honeypot scam can't sell sell path rug 사기 허니팟 매도",
+  slippage: "slippage trap risk 슬리피지 함정",
+  rugscore: "rug scam risk score 러그 사기 종합 점수",
+  gate: "safe entry gate check 매수 전 안전 게이트",
+  kelly: "kelly position size 켈리 포지션",
+  rr: "risk reward ratio 손익비",
+  stop: "stop loss 손절가",
+  ladder: "take profit ladder 익절 사다리 목표",
+  breakeven: "breakeven fees 본전 수수료",
+  il: "impermanent loss 비영구 손실",
+  dca: "dca average entry 분할 매수 평균",
+  partial: "partial exit 익절 잔량",
+  maxorder: "max safe order 최대 주문",
+  priority: "priority fee gpu fee 우선 수수료",
+  fdv: "fdv mcap market cap dilution 시총 시가총액 격차",
+  targets: "target multiple 2x 5x 10x 50x 100x 목표가 배수",
+  vsbonk: "bonk target 벤치마크",
+  vswif: "wif target",
+  vspopcat: "popcat target",
+  bonding: "bonding progress pump.fun 본딩 진행",
+  gradgap: "graduation mcap 졸업 시총",
+  per100: "supply per 100 수량",
+  dilution: "dilution unlock emission 희석 언락",
+  fair: "fair value band 적정가 밸류",
+  tps: "tps transactions per second 실시간 처리량",
+  slot: "slot time solana 슬롯",
+  pfee: "priority fee normal fast turbo 우선 수수료",
+  cu: "compute unit cost cu 컴퓨트 유닛",
+  congestion: "congestion network 혼잡",
+  jito: "jito tip bundle 팁",
+  density: "block density block 밀도",
+  rpc: "rpc latency lag 지연",
+  confirm: "confirm window finality 확정 시간",
+  load: "network load grade 네트워크 부하",
+  drawdown: "drawdown loss 낙폭",
+  heat: "portfolio heat exposure 히트",
+  corr: "correlation sol 상관계수",
+  beta: "beta volatility sol 베타",
+  atr: "atr volatility band 변동성",
+  sharpe: "sharpe ratio 샤프",
+  var: "var value at risk 위험",
+  exposure: "exposure cap limit 한도 노출",
+  rebalance: "rebalance delta 리밸런스",
+  emergency: "emergency exit cost 긴급 출구",
+  json: "json snapshot export 내보내기",
+  markdown: "markdown brief report 리포트",
+  csv: "csv row export 내보내기",
+  card: "share card image summary 공유 카드",
+  alertprice: "price alert threshold 가격 알림",
+  alertvol: "volume spike trigger 거래량 급증",
+  alertwhale: "whale dump trigger 고래 매도",
+  alertliq: "liquidity drop trigger 유동성 하락",
+  percentile: "percentile peer rank 백분위 순위",
+  grade: "desk grade overall score 종합 등급 점수"
+};
+
+var L19_SMART_CLASSIC_KO = [
+  "고래 가격 알림 레이더 경보",
+  "전략 백테스트 익절 손절 실험실",
+  "스마트머니 카피 트레이더 따라하기 지갑",
+  "토큰 희석 FDV 언락 레이더",
+  "슬리피지 가격충격 시뮬레이터",
+  "상관관계 리스크 매트릭스",
+  "매매 일지 손익 리뷰",
+  "번들러 신규 지갑 포렌식",
+  "토큰 권한 LP 락 감사",
+  "MEV 샌드위치 취약성 스캐너",
+  "멀티덱스 유동성 차익거래 레이더",
+  "고래 출구 충격 손익분기 시뮬레이터",
+  "실유통량 홀더 구성",
+  "고래 진입가 평단 추적",
+  "주문 크기 슬리피지 곡선",
+  "코인 간 고래 중복",
+  "실시간 러그 조기경보 레이더 사기",
+  "개발자 신규 지갑 자금 출처 추적",
+  "고래 매집 분산 점수",
+  "오가닉 워시 거래량 비율",
+  "맞춤 알림 규칙 빌더",
+  "토큰 1:1 비교 대결",
+  "솔라나 내러티브 테마 히트맵",
+  "개발자 dev deployer 이력 연속 러그 점검",
+  "LP 락 소각 검증",
+  "지지선 유동성 벽 스캐너",
+  "목표 시총 익절 수익 계산기",
+  "솔라나 우선 수수료 혼잡",
+  "시빌 에어드랍 클러스터 탐지",
+  "선물 펀딩 과열 게이지",
+  "멀티덱스 풀 점유율 차익거래",
+  "Token-2022 확장 감사",
+  "바이럴 거래 속도",
+  "다이아몬드핸즈 페이퍼핸즈 지수",
+  "변동성 분할매수 DCA 플래너",
+  "SOL 대비 베타",
+  "원클릭 리서치 리포트",
+  "멀티 타임프레임 신호 일치 매트릭스",
+  "공급 락업 희석 모니터",
+  "대형 매도 압력 레이더",
+  "풀 깊이 슬리피지 건강",
+  "사칭 클론 감지기 복제",
+  "가격 거래량 다이버전스",
+  "봇 MEV 점유율 추정",
+  "동급 시총 벤치마크",
+  "수수료 슬리피지 차감 순수익",
+  "매수 전 8항목 안전 게이트",
+  "스마트머니 진입 시그널",
+  "멀티 타임프레임 모멘텀",
+  "유동성 러그 경고",
+  "돌파 거래량 급증",
+  "익절 리스크 존 손절"
+];
+
+
+var L19_SMART_DEV = [
+  ["🔢", "Base58 to Hex Converter", "/dev/base58", "base58 hex converter solana address bytes 주소 변환 16진수 솔라나"],
+  ["🔐", "Base64 and URL Encoder / Decoder", "/dev/base64-url", "base64 url encode decode encoder decoder 인코딩 디코딩 변환"],
+  ["⚖️", "BMI & Calorie Calculator", "/dev/bmi-calorie-calculator", "bmi calorie calories bmr tdee diet weight 칼로리 체중 다이어트 비만 기초대사량 easy"],
+  ["🎨", "Color Converter & WCAG Contrast", "/dev/color-converter", "color colour hex rgb hsl wcag contrast 색상 색 변환 대비"],
+  ["💰", "Compound Interest Calculator", "/dev/compound-interest-calculator", "compound interest growth monthly deposit savings invest 복리 이자 계산기 저축 적금 easy"],
+  ["⏰", "Cron Expression Parser", "/dev/cron-parser", "cron crontab schedule parser next run 크론 스케줄 주기 시간"],
+  ["📄", "CSV to JSON Converter", "/dev/csv-json-converter", "csv json converter table 변환 표"],
+  ["📅", "Date Calculator", "/dev/date-calculator", "date days between add age 날짜 디데이 나이 기간 계산 easy"],
+  ["🔍", "Diff Checker", "/dev/diff-checker", "diff compare text patch 차이 비교 텍스트 변경"],
+  ["📊", "FDV & Market Cap Calculator", "/dev/fdv-calculator", "fdv market cap mcap dilution unlock 시총 시가총액 희석 언락 계산기"],
+  ["🖼️", "Image Compressor", "/dev/image-compressor", "image photo picture compress compressor shrink jpg png webp jpeg resize reduce smaller 사진 이미지 용량 줄이기 압축 줄여 작게 화질 easy"],
+  ["🧩", "JSON Formatter and Validator", "/dev/json-formatter", "json format formatter validate validator minify sort pretty 정렬 포맷 검증"],
+  ["🎫", "JWT Decoder", "/dev/jwt-decoder", "jwt token decode decoder header payload exp nbf 디코딩 토큰"],
+  ["🪙", "Lamports to SOL Converter & Rent", "/dev/lamports-rent", "lamports sol rent rent-exempt converter 램포트 렌트 임대 솔 면제"],
+  ["🏦", "Loan Calculator", "/dev/loan-calculator", "loan monthly payment amortization mortgage interest 대출 이자 상환 월납입 계산기 easy"],
+  ["📝", "Markdown Preview", "/dev/markdown-preview", "markdown preview editor html md 마크다운 미리보기 편집"],
+  ["🔑", "Random Password Generator", "/dev/password-generator", "password passphrase random generator entropy secure 비밀번호 패스워드 랜덤 생성 보안 easy"],
+  ["📑", "Merge & Split PDF Files", "/dev/pdf-merge", "pdf merge split combine join page pages 합치기 병합 합본 합쳐 나누기 분할 문서 easy"],
+  ["％", "Percentage Calculator", "/dev/percentage-calculator", "percentage percent change tax 퍼센트 비율 할인 세금 계산 easy"],
+  ["🍅", "Pomodoro Timer", "/dev/pomodoro-timer", "pomodoro timer focus clock 25 minute task 뽀모도로 타이머 집중 시계 시간 공부 easy"],
+  ["⚡", "Solana Priority Fee Calculator", "/dev/priority-fee", "priority fee solana compute unit cu 우선수수료 수수료 계산 컴퓨트"],
+  ["📱", "QR Code Generator", "/dev/qr-generator", "qr qr code generator wifi url png svg 큐알 코드 생성 와이파이 easy"],
+  ["🧪", "Regex Tester", "/dev/regex-tester", "regex regexp tester test match pattern 정규식 정규표현식 패턴 테스트"],
+  ["💧", "Slippage & Price Impact Calculator", "/dev/slippage-calculator", "slippage price impact pool depth dex 슬리피지 가격충격 유동성 풀 계산"],
+  ["🗄️", "SQL Formatter", "/dev/sql-formatter", "sql query format formatter minify 쿼리 포맷 정리"],
+  ["🕰️", "Unix Timestamp Converter", "/dev/timestamp-converter", "timestamp unix epoch date converter 타임스탬프 시간변환 날짜 유닉스"],
+  ["🌍", "Time Zone Converter", "/dev/timezone-converter", "timezone time zone world clock meeting utc kst 시간대 시차 세계시간 회의 변환 easy"],
+  ["💵", "Tip & Bill Split Calculator", "/dev/tip-split-calculator", "tip bill split calculator tax per person 팁 더치페이 n분의1 계산 나누기 세금 easy"],
+  ["📏", "Unit Converter", "/dev/unit-converter", "unit converter length weight temperature data cm inch kg lb 단위 변환 길이 무게 온도 센티미터 인치 킬로그램 파운드 화씨 섭씨 easy"],
+  ["🔗", "UTM Builder & QR Code", "/dev/utm-builder", "utm campaign link builder tracking url qr 마케팅 링크 캠페인 추적"],
+  ["🆔", "UUID & SHA Hash Tool", "/dev/uuid-hash", "uuid guid v4 v7 sha sha256 hash generator 아이디 해시 생성 고유"],
+  ["🔤", "Word Counter", "/dev/word-counter", "word character count counter reading time text 글자 단어 글자수 단어수 세기 카운트 원고지 easy"]
+];
+var L19_SMART_EXTRA = [
+  ["🛡️", "Wallet Scam Audit", "#auditPanel", "wallet audit scam frozen bags live mint dust 사기 디엠 dm message 메시지 지갑 감사 동결 민트 더스트 피싱 phishing 텔레그램 telegram 확인 검사", "quick"],
+  ["🧰", "Dev Tools — 32 browser tools", "/dev/", "dev developer tools free 개발 개발자 도구 32 도구모음", "dev"],
+  ["🧰", "Easy Free Tools — 13 everyday tools", "/easy/", "easy everyday beginner simple tools 쉬운 초보 일상 생활 도구", "easy"]
+];
+
+var L19_SMART_CMD_KW = {"/price": "가격 시총 유동성 시세 마켓 오토캣", "/whale": "고래 지갑 확인 check 매수 매도 큰지갑 스마트머니", "/meta": "테마 내러티브 메타 트렌드", "/new": "신규 새풀 런칭", "/rent": "렌트 임대 빈계정 빈 토큰계정 회수", "/call": "콜 픽 기록 추천", "/check": "검사 확인 러그 안전 사기 rug", "/analyze": "분석 점수", "/signal": "시그널 신호 상승 하락", "/graduating": "졸업 본딩 pumpfun", "/trending": "트렌드 인기 급등", "/compare": "비교 대결", "/ask": "질문 물어보기", "/fear": "공포 탐욕 지수", "/card": "카드 공유", "/raid": "레이드 댓글 답글", "/meme": "밈 캡션 이미지", "/wallet": "지갑 보유 잔고 솔라나 월렛", "/calc": "계산 수익 배수", "/alert": "알림 목표 시총", "/predict": "예측 맞추기", "/pnl": "손익 승률 기록", "/news": "뉴스 헤드라인", "/links": "링크 공식 주소"};
+var L19_SMART_EXAMPLES = ["pdf merge", "scam DM", "check whale", "QR code"];
+var L19_SMART_TOOL_NAMES = {
+  age: ["Token Age Decay", "토큰 나이 감쇠"],
+  gini: ["Holder Gini Coeff", "홀더 지니 계수"],
+  ratios: ["Top-1/5/20 Ratio", "상위 1/5/20 비중"],
+  mint: ["Mint Authority Risk", "민트 권한 리스크"],
+  freeze: ["Freeze Authority Risk", "프리즈 권한 리스크"],
+  meta: ["Metadata Mutability", "메타데이터 변경성"],
+  update: ["Update Authority Check", "업데이트 권한 점검"],
+  burn: ["Supply Burn %", "공급 소각 %"],
+  decimals: ["Decimal Precision Check", "소수 정밀도 점검"],
+  symbol: ["Symbol Collision Risk", "심볼 충돌 리스크"],
+  lm: ["Liq / MCAP Ratio", "유동성/시총 비율"],
+  impact: ["$250 / $1k / $2.5k / $10k Impact", "임팩트 $250~$10k"],
+  reserve: ["Pool Reserve Balance", "풀 준비금 균형"],
+  cushion: ["LP / FDV Cushion", "LP/FDV 완충"],
+  virtual: ["Virtual vs Real Reserve", "가상 vs 실물 준비금"],
+  quote: ["Quote Asset Share", "견적 자산 비중"],
+  pools: ["Pool Count Fragmentation", "풀 분산도"],
+  thin: ["Thin Pool Alert", "얇은 풀 경보"],
+  depth: ["Depth Recovery Score", "깊이 회복 점수"],
+  exitcap: ["Exit Capacity $", "출구 용량 $"],
+  velocity: ["5m / 1h / 6h / 24h Velocity", "5m~24h 속도"],
+  turnover: ["Volume / MCAP Turnover", "거래량/시총 회전"],
+  txratio: ["Buy / Sell Tx Ratio", "매수/매도 건수비"],
+  dollardelta: ["Buy / Sell Dollar Delta", "매수/매도 금액 차"],
+  avgsize: ["Avg Trade Size", "평균 체결 크기"],
+  micro: ["Micro-Tx Ratio", "초소액 체결 비율"],
+  accel: ["Momentum Acceleration", "모멘텀 가속"],
+  exhaust: ["Exhaustion Index", "소진 지수"],
+  breakout: ["Breakout Confirmation", "돌파 확인"],
+  pullback: ["Pullback Depth", "조정 깊이"],
+  wentry: ["Whale Entry Size", "고래 진입 규모"],
+  wexit: ["Whale Exit Pace", "고래 이탈 속도"],
+  wnet: ["Net Whale Flow", "고래 순유입"],
+  split: ["Retail vs Whale Split", "소액 vs 고래 분포"],
+  concdelta: ["Wallet Concentration Delta", "지갑 집중도 변화"],
+  fresh: ["Fresh Wallet Share", "신규 지갑 비중"],
+  dormant: ["Dormant Reactivation", "휴면 지갑 재활성"],
+  repeat: ["Repeat Buyer Ratio", "재매수 비율"],
+  flip: ["Flip Duration Est", "보유 시간 추정"],
+  conviction: ["Conviction Index", "확신 지수"],
+  t22: ["Token-2022 Flag", "Token-2022 플래그"],
+  tfee: ["Transfer Fee Bps", "전송 수수료 bps"],
+  pdelegate: ["Permanent Delegate", "영구 대리인"],
+  nontransfer: ["Non-Transferable", "양도 불가"],
+  frozen: ["Default Frozen", "기본 동결"],
+  closeauth: ["Close Authority", "닫기 권한"],
+  honeypot: ["Honeypot Sell-Path", "허니팟 매도 경로"],
+  slippage: ["Slippage Trap Risk", "슬리피지 함정 리스크"],
+  rugscore: ["Rug Composite Score", "러그 종합 점수"],
+  gate: ["Safe-Entry Gate", "안전 진입 게이트"],
+  kelly: ["Kelly Position Size", "켈리 포지션 크기"],
+  rr: ["Risk-Reward Ratio", "손익비"],
+  stop: ["Stop-Loss Price", "손절가"],
+  ladder: ["Take-Profit Ladder", "익절 사다리"],
+  breakeven: ["Breakeven After Fees", "수수료 후 본전"],
+  il: ["Impermanent Loss Est", "비영구손실 추정"],
+  dca: ["DCA Avg Entry", "DCA 평균 진입"],
+  partial: ["Partial Exit Remaining", "부분 익절 잔량"],
+  maxorder: ["Max Safe Order $", "최대 안전 주문 $"],
+  priority: ["Priority Fee Impact %", "우선 수수료 영향 %"],
+  fdv: ["FDV vs MCAP Gap", "FDV vs 시총 격차"],
+  targets: ["2x/5x/10x/50x/100x Targets", "2~100배 목표가"],
+  vsbonk: ["Target vs BONK %", "BONK 대비"],
+  vswif: ["Target vs WIF %", "WIF 대비"],
+  vspopcat: ["Target vs POPCAT %", "POPCAT 대비"],
+  bonding: ["Bonding Progress %", "본딩 진행률"],
+  gradgap: ["Graduation MCAP Gap", "졸업 시총 격차"],
+  per100: ["Supply Per $100", "$100당 수량"],
+  dilution: ["Dilution Per Year", "연간 희석"],
+  fair: ["Fair Value Band", "적정가 밴드"],
+  tps: ["Live TPS Gauge", "실시간 TPS"],
+  slot: ["Slot Time Health", "슬롯 시간 상태"],
+  pfee: ["Priority Fee Normal/Fast/Turbo", "우선 수수료 3단계"],
+  cu: ["200k CU Cost $", "200k CU 비용"],
+  congestion: ["Congestion Multiplier", "혼잡 배수"],
+  jito: ["Jito Tip Benchmark", "Jito 팁 기준"],
+  density: ["Block Density Score", "블록 밀도 점수"],
+  rpc: ["RPC Latency Check", "RPC 지연 점검"],
+  confirm: ["Confirm Window Est", "확정 시간 추정"],
+  load: ["Network Load Grade", "네트워크 부하 등급"],
+  drawdown: ["Max Drawdown Budget", "최대 낙폭 예산"],
+  heat: ["Portfolio Heat %", "포트폴리오 히트 %"],
+  corr: ["Correlation to SOL", "SOL 상관계수"],
+  beta: ["Beta-Adjusted Size", "베타 조정 크기"],
+  atr: ["Volatility Band (ATR%)", "변동성 밴드 (ATR%)"],
+  sharpe: ["Sharpe Proxy", "샤프 대용"],
+  var: ["VaR 95% Est", "VaR 95% 추정"],
+  exposure: ["Exposure Cap Check", "노출 한도 점검"],
+  rebalance: ["Rebalance Delta", "리밸런스 차이"],
+  emergency: ["Emergency Exit Cost", "긴급 출구 비용"],
+  json: ["JSON Snapshot", "JSON 스냅샷"],
+  markdown: ["Markdown Brief", "마크다운 브리프"],
+  csv: ["CSV Metrics Row", "CSV 지표 행"],
+  card: ["Shareable Summary Card", "공유 요약 카드"],
+  alertprice: ["Price Alert Threshold", "가격 알림 기준"],
+  alertvol: ["Volume Spike Trigger", "거래량 급증 트리거"],
+  alertwhale: ["Whale Dump Trigger", "고래 매도 트리거"],
+  alertliq: ["Liq Drop Trigger", "유동성 하락 트리거"],
+  percentile: ["Peer Percentile Rank", "동종 백분위"],
+  grade: ["Overall Desk Grade (A–F)", "종합 데스크 등급"],
+};
+var L19_SMART_SUITES = [["Token Forensics Lab", "토큰 포렌식 랩"], ["Liquidity & Pool Depth Lab", "유동성·풀 깊이 랩"], ["Momentum & Volume Lab", "모멘텀·거래량 랩"], ["Whale & Wallet Behaviour Lab", "고래·지갑 행동 랩"], ["Security & Contract Guard", "보안·컨트랙트 가드"], ["Trading & Execution Math", "트레이딩·실행 수학"], ["Valuation & MCAP Targets", "밸류에이션·시총 목표"], ["Solana Network & Microstructure", "솔라나 네트워크·미시구조"], ["Portfolio & Risk Control", "포트폴리오·리스크 관리"], ["Export, Alerts & Benchmarks", "내보내기·알림·벤치마크"]];
+/* <<< live19-smart-search data */
+
+/* >>> live19-smart-search engine */
+function smartNorm(s) {
+  s = String(s == null ? "" : s);
+  if (s.normalize) { try { s = s.normalize("NFKC"); } catch (e) {} }
+  return s.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function smartStripKo(w) {
+  if (!/^[가-힣]+$/.test(w)) return w;
+  var parts = ["에서는","에게서","으로는","으로","에서","에게","한테","까지","부터","처럼","보다","이나","해줘","해주세요","알려줘","하는법","하는","방법","은","는","이","가","을","를","의","에","로","도","만","과","와"];
+  for (var i = 0; i < parts.length; i++) {
+    var p = parts[i];
+    if (w.length - p.length >= 2 && w.slice(-p.length) === p) return w.slice(0, -p.length);
+  }
+  return w;
+}
+function smartWordsOf(str, out) {
+  var n = smartNorm(str);
+  if (!n) return out;
+  var arr = n.split(" ");
+  for (var i = 0; i < arr.length; i++) if (arr[i] && out.indexOf(arr[i]) === -1) out.push(arr[i]);
+  return out;
+}
+function smartTokenize(q) {
+  var s = String(q == null ? "" : q);
+  if (s.normalize) { try { s = s.normalize("NFKC"); } catch (e) {} }
+  s = s.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ").trim();
+  if (!s) return [];
+  var parts = s.split(/\s+/), out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var p = smartStripKo(parts[i].replace(/^\/+|\/+$/g, ""));
+    if (!p || L19_SMART_STOP[p]) continue;
+    if (out.indexOf(p) === -1) out.push(p);
+  }
+  return out;
+}
+function smartDamerau(a, b) {
+  var la = a.length, lb = b.length;
+  if (!la) return lb; if (!lb) return la;
+  var d = [], i, j;
+  for (i = 0; i <= la; i++) { d.push([]); for (j = 0; j <= lb; j++) d[i].push(i === 0 ? j : j === 0 ? i : 0); }
+  for (i = 1; i <= la; i++) for (j = 1; j <= lb; j++) {
+    var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+    var v = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + cost);
+    if (i > 1 && j > 1 && a.charAt(i-1) === b.charAt(j-2) && a.charAt(i-2) === b.charAt(j-1)) v = Math.min(v, d[i-2][j-2] + 1);
+    d[i][j] = v;
+  }
+  return d[la][lb];
+}
+
+
+function smartMakeItem(kind, icon, label, sub, at, kw, id, strongNames, subExtra) {
+  var words = [], nw = [];
+  smartWordsOf(label, words); smartWordsOf(strongNames || "", words); smartWordsOf(sub, words); smartWordsOf(subExtra || "", words); smartWordsOf(id || "", words); smartWordsOf(kw || "", words);
+  smartWordsOf(label, nw); smartWordsOf(strongNames || "", nw);
+  var set = {}; for (var i = 0; i < words.length; i++) set[words[i]] = 1;
+  var nset = {}; for (var j = 0; j < nw.length; j++) nset[nw[j]] = 1;
+  var idset = {}; var iw = []; smartWordsOf(id || "", iw); for (var k = 0; k < iw.length; k++) idset[iw[k]] = 1;
+  return { kind: kind, id: id, icon: icon, name: label, sub: sub, at: at, words: words, wordSet: set, nameSet: nset, idSet: idset,
+    keys: " " + words.join(" ") + " ", nameNorm: smartNorm(label), strongNorm: smartNorm(strongNames || "") };
+}
+
+function smartBuildCore(cmds) {
+  var items = [];
+  var i;
+  for (i = 0; i < cmds.length; i++) {
+    var c = cmds[i];
+    var ck = L19_SMART_CMD_KW[c.cmd] || "";
+    items.push(smartMakeItem("cmd", "🤖", c.cmd, c.what, c.at || "#tools", "명령 command " + ck, c.cmd.replace(/^\//, ""), ck, ""));
+  }
+  for (i = 0; i < CLASSIC.length; i++) {
+    var ck2 = L19_SMART_CLASSIC_KO[i] || "";
+    items.push(smartMakeItem("classic", CLASSIC[i][0], CLASSIC[i][1], t("l19.classic"), CLASSIC[i][2], ck2, CLASSIC[i][2].replace(/^#/, ""), ck2, ""));
+  }
+  for (i = 0; i < L19.TOOLS.length; i++) {
+    var tool = L19.TOOLS[i];
+    var pair = L19_SMART_TOOL_NAMES[tool.id] || ["", ""];
+    var nm = t(tool.name);
+    if (nm === tool.name) nm = pair[0] || tool.id;
+    var sp = L19_SMART_SUITES[tool.s] || ["", ""];
+    var sub = t(L19.SUITES[tool.s].name);
+    if (sub === L19.SUITES[tool.s].name) sub = sp[0] || sub;
+    items.push(smartMakeItem("tool", L19.SUITES[tool.s].icon, nm, sub, "#live19Suite" + (tool.s + 1),
+      (L19_SMART_TOOL_KW[tool.id] || "") + " " + tool.id, tool.id, pair[0] + " " + pair[1], sp[0] + " " + sp[1]));
+  }
+  return items;
+}
+
+function smartBuildExtra() {
+  var items = [];
+  var i;
+  for (i = 0; i < L19_SMART_DEV.length; i++) {
+    var dv = L19_SMART_DEV[i];
+    items.push(smartMakeItem("dev", dv[0], dv[1], t("l19.dev"), dv[2], dv[3], dv[2].split("/").pop(), "", ""));
+  }
+  for (i = 0; i < L19_SMART_EXTRA.length; i++) {
+    var ex = L19_SMART_EXTRA[i];
+    var kind = ex[4];
+    var sub = t(kind === "quick" ? "l19.quick" : kind === "easy" ? "l19.easy" : "l19.dev");
+    items.push(smartMakeItem(kind, ex[0], ex[1], sub, ex[2], ex[3], ex[1], "", ""));
+  }
+  return items;
+}
+
+function smartQueryInfo(q) {
+  var toks = smartTokenize(q);
+  var out = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i], alts = [t], kinds = [0];
+    var addAlts = function (str, kind) { if (!str) return; var a = str.split(/\s+/); for (var j=0;j<a.length;j++) if (a[j] && alts.indexOf(a[j]) === -1) { alts.push(a[j]); kinds.push(kind); } };
+    if (L19_SMART_SYN[t]) addAlts(L19_SMART_SYN[t], 1);
+    if (L19_SMART_TYPO[t]) addAlts(L19_SMART_TYPO[t], 2);
+    out.push({ raw: t, alts: alts, kinds: kinds });
+  }
+  return { tokens: out, phrase: smartNorm(q) };
+}
+
+function smartMatchToken(item, qt) {
+  var best = 0, disp = null, corr = false;
+  for (var a = 0; a < qt.alts.length; a++) {
+    var alt = qt.alts[a], s = 0, dd = null, cc = false;
+    if (item.wordSet[alt]) {
+      s = item.nameSet[alt] ? 110 : item.idSet[alt] ? 95 : 70;
+      if (qt.kinds[a] === 2) { s -= 4; cc = true; }
+      dd = cc ? alt : qt.raw;
+    } else if (alt.length >= 4) {
+      var lim = qt.kinds[a] === 0 ? (alt.length <= 7 ? 1 : 2) : 0;
+      for (var k = 0; k < item.words.length; k++) {
+        var ww = item.words[k];
+        if (ww.length < 4 || Math.abs(ww.length - alt.length) > lim) continue;
+        if (ww.charAt(0) !== alt.charAt(0)) continue;
+        if (/^[0-9]+$/.test(ww)) continue;
+        var dist = smartDamerau(alt, ww);
+        if (dist > 0 && dist <= lim) {
+          var sc = 34 - dist * 10 - (alt.length <= 4 ? 4 : 0);
+          if (sc > s) { s = sc; dd = ww; cc = true; }
+        }
+      }
+      if (!s) {
+        for (var i = 0; i < item.words.length; i++) {
+          var w = item.words[i];
+          if (w.length < 3) continue;
+          if (w.indexOf(alt) === 0 || alt.indexOf(w) === 0) { if (50 > s) { s = 50; dd = qt.raw; cc = false; } }
+        }
+      }
+    }
+    if (s > best) { best = s; disp = dd; corr = cc; }
+  }
+  return best ? { score: best, disp: disp, corrected: corr } : null;
+}
+
+function smartRank(query, items) {
+  var qi = smartQueryInfo(query);
+  if (!qi.tokens.length) return [];
+  var out = [];
+  var qp = qi.tokens.map(function (x) { return x.raw; }).join(" ");
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i], score = 0, matched = [], distinct = 0;
+    for (var t = 0; t < qi.tokens.length; t++) {
+      var m = smartMatchToken(it, qi.tokens[t]);
+      if (m) { score += m.score; distinct++; var disp = m.disp || qi.tokens[t].raw; if (matched.indexOf(disp) === -1) matched.push(disp); }
+    }
+    if (!distinct) continue;
+    if (distinct === qi.tokens.length) score += 60;
+    if (distinct > 1) score += (distinct - 1) * 25;
+    if (qp.length >= 2 && it.keys.indexOf(" " + qp + " ") !== -1) score += 120;
+    if (qp && (it.nameNorm === qp || it.nameNorm.indexOf(qp + " ") === 0 || it.strongNorm === qp || it.strongNorm.indexOf(qp + " ") === 0)) score += 30;
+    if (it.kind === "quick" || it.kind === "dev" || it.kind === "easy") score -= 15;
+    out.push({ item: it, score: score, matched: matched });
+  }
+  out.sort(function (a, b) { return b.score - a.score || (a.item.name < b.item.name ? -1 : 1); });
+  return out;
+}
+/* <<< live19-smart-search engine */
+
   /* ---------- index of all 176 tools ---------- */
   var CLASSIC = [
     ["🔔", "Whale & Price Alert Radar", "#alertRadar"],
@@ -1513,16 +2059,10 @@ window.AutoCatLive19 = (function () {
     }
   }
 
-  var index = [];
+  var index = [], extraIndex = [], lastRanked = [];
   function buildIndex() {
-    index = [];
-    CMDS.forEach(function (c) { index.push({ kind: "cmd", name: c.cmd, sub: c.what, at: c.at, icon: "🤖", hay: (c.cmd + " " + c.what).toLowerCase() }); });
-    CLASSIC.forEach(function (c) { index.push({ kind: "classic", name: c[1], sub: t("l19.classic"), at: c[2], icon: c[0], hay: c[1].toLowerCase() }); });
-    L19.TOOLS.forEach(function (tool) {
-      var nm = t(tool.name);
-      index.push({ kind: "tool", id: tool.id, name: nm, sub: t(L19.SUITES[tool.s].name), at: "#live19Suite" + (tool.s + 1),
-        icon: L19.SUITES[tool.s].icon, hay: (nm + " " + t(L19.SUITES[tool.s].name) + " " + tool.id).toLowerCase() });
-    });
+    index = smartBuildCore(CMDS);
+    extraIndex = smartBuildExtra();
   }
 
   /* ---------- markup ---------- */
@@ -1686,35 +2226,112 @@ window.AutoCatLive19 = (function () {
 
   /* ---------- search ---------- */
   var filter = "all";
+  function passFilter(it) {
+    if (filter === "cmd") return it.kind === "cmd";
+    if (filter === "classic") return it.kind === "classic";
+    if (filter === "new") return it.kind === "tool";
+    return true;
+  }
+  function tagOf(it) {
+    if (it.kind === "cmd") return t("l19.commands");
+    if (it.kind === "classic") return t("l19.classic");
+    if (it.kind === "dev") return t("l19.dev");
+    if (it.kind === "easy") return t("l19.easy");
+    if (it.kind === "quick") return t("l19.quick");
+    if (it.kind === "tool") {
+      var tr = L19.BY[it.id];
+      return tr ? t(L19.SUITES[tr.s].name) : t("l19.new");
+    }
+    return "";
+  }
+  function renderExamples() {
+    var box = $("l19Sugg");
+    if (!box) return;
+    box.innerHTML = '<span class="l19-rlabel">' + esc(t("l19.try")) + "</span>" + L19_SMART_EXAMPLES.map(function (q) {
+      return '<button type="button" class="l19-sg" data-example="' + esc(q) + '">' + esc(q) + "</button>";
+    }).join("");
+  }
   function renderResults(q) {
     var box = $("l19Results"), panels = $("l19Panels");
     if (!box) return;
-    var query = String(q || "").trim().toLowerCase();
-    var list = index.filter(function (it) {
-      if (filter === "cmd" && it.kind !== "cmd") return false;
-      if (filter === "classic" && it.kind !== "classic") return false;
-      if (filter === "new" && it.kind !== "tool") return false;
-      if (query && it.hay.indexOf(query) === -1) return false;
-      return true;
-    });
+    var raw = String(q || "").trim();
+    var query = raw.toLowerCase();
     var open = !!query || filter !== "all";
     box.hidden = !open;
     if (panels) panels.hidden = open;
-    if (!open) return;
+    var sugg = $("l19Sugg");
+    if (sugg) sugg.hidden = open;
+    if (!open) { lastRanked = []; return; }
+    var list;
+    if (!query) {
+      list = index.filter(passFilter).map(function (it) { return { item: it, score: 0, matched: [] }; });
+    } else {
+      var pool = index.concat(filter === "all" ? extraIndex : []).filter(passFilter);
+      list = smartRank(raw, pool);
+    }
+    lastRanked = list;
     if (!list.length) {
       box.innerHTML = '<p class="l19-nores">' + esc(t("l19.searchEmpty")) + "</p>";
       return;
     }
     var shown = list.slice(0, 60);
     box.innerHTML = '<div class="l19-rhead"><b>' + list.length + "</b> " + esc(t("l19.results")) + "</div>" +
-      '<div class="l19-rlist">' + shown.map(function (it) {
-        var tag = it.kind === "cmd" ? t("l19.commands") : it.kind === "classic" ? t("l19.classic") : t(L19.SUITES[L19.BY[it.id].s].name);
-        return '<a class="l19-r" href="' + esc(it.at) + '"' + (it.kind === "tool" ? ' data-open="' + esc(it.id) + '"' : "") + ">" +
+      '<div class="l19-rlist">' + shown.map(function (r, idx) {
+        var it = r.item || r;
+        var top = query ? idx : -1;
+        var cls = "l19-r" + (top === 0 ? " is-best" : top > 0 && top < 3 ? " is-top" : "");
+        var why = "";
+        if (top >= 0 && top < 3) {
+          var terms = (r.matched || []).slice(0, 3).join(" · ");
+          why = '<em class="l19-why"><span class="l19-badge">' + esc(t(top === 0 ? "l19.best" : "l19.top")) + "</span>" +
+            (terms ? " " + esc(t("l19.matchWhy", { terms: terms })) : "") + "</em>";
+        }
+        return '<a class="' + cls + '" href="' + esc(it.at) + '"' +
+          (it.kind === "tool" ? ' data-open="' + esc(it.id) + '"' : "") +
+          (it.kind === "cmd" ? ' data-cmd="' + esc(it.name) + '"' : "") + ">" +
           '<span class="l19-ricon">' + it.icon + "</span>" +
-          '<span class="l19-rmain"><b>' + esc(it.name) + "</b><em>" + esc(it.sub || "") + "</em></span>" +
-          '<span class="l19-rtag">' + esc(tag) + "</span></a>";
+          '<span class="l19-rmain"><b>' + esc(it.name) + "</b>" + why + "<em>" + esc(it.sub || "") + "</em></span>" +
+          '<span class="l19-rtag">' + esc(tagOf(it)) + "</span></a>";
       }).join("") + "</div>" +
       (list.length > shown.length ? '<p class="l19-nores">+' + (list.length - shown.length) + " · " + esc(t("l19.refine")) + "</p>" : "");
+  }
+
+  function flashEl(el) {
+    if (!el) return;
+    if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (el.classList) {
+      el.classList.add("is-flash");
+      setTimeout(function () { el.classList.remove("is-flash"); }, 1600);
+    }
+  }
+  function jumpCmd(cmd) {
+    var cards = document.querySelectorAll("#tools .tool");
+    for (var i = 0; i < cards.length; i += 1) {
+      var c = cards[i].querySelector ? cards[i].querySelector(".cmd") : null;
+      if (c && String(c.textContent || "").replace(/\s+/g, " ").indexOf(cmd) !== -1) { flashEl(cards[i]); return; }
+    }
+    var sec = $("tools");
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function activateResult(r) {
+    if (!r) return;
+    var it = r.item || r;
+    if (it.kind === "tool") { openTool(it.id); return; }
+    var search = $("l19Search");
+    if (search) search.value = "";
+    filter = "all";
+    syncFilters();
+    renderResults("");
+    if (it.kind === "cmd") { jumpCmd(it.name); return; }
+    if (it.at && it.at.charAt(0) === "#") {
+      var el = document.getElementById ? document.getElementById(it.at.slice(1)) : null;
+      if (el) {
+        flashEl(el);
+        if (typeof history !== "undefined" && history.pushState) { try { history.pushState(null, "", it.at); } catch (e) {} }
+      } else if (window.location) window.location.hash = it.at;
+      return;
+    }
+    if (window.location) window.location.href = it.at;
   }
 
   function openTool(id) {
@@ -2200,6 +2817,13 @@ window.AutoCatLive19 = (function () {
   function onClick(e) {
     var target = e.target && e.target.closest ? e.target : null;
     if (!target) return;
+    var ex = target.closest("[data-example]");
+    if (ex) {
+      e.preventDefault();
+      var sq = $("l19Search");
+      if (sq) { sq.value = ex.getAttribute("data-example"); renderResults(sq.value); if (sq.focus) sq.focus(); }
+      return;
+    }
     var chip = target.closest("[data-ca]");
     if (chip && chip.classList.contains("l19-chip")) {
       e.preventDefault();
@@ -2266,7 +2890,19 @@ window.AutoCatLive19 = (function () {
     var form = $("l19Form");
     if (form) form.addEventListener("submit", function (e) { e.preventDefault(); load($("l19Ca") ? $("l19Ca").value : ""); });
     var search = $("l19Search");
-    if (search) search.addEventListener("input", function () { renderResults(search.value); });
+    if (search) {
+      search.addEventListener("input", function () { renderResults(search.value); });
+      search.addEventListener("keydown", function (e) {
+        var key = e.key || "";
+        var code = e.keyCode || e.which || 0;
+        if (key === "Enter" || code === 13) {
+          if (lastRanked && lastRanked.length) { e.preventDefault(); activateResult(lastRanked[0]); }
+        } else if (key === "Escape" || code === 27) {
+          if (search.value) { search.value = ""; filter = "all"; syncFilters(); renderResults(""); }
+        }
+      });
+    }
+    renderExamples();
     var clear = $("l19Clear");
     if (clear) clear.addEventListener("click", function () { if (search) search.value = ""; filter = "all"; syncFilters(); renderResults(""); });
     document.addEventListener("click", onClick);
@@ -2288,7 +2924,7 @@ window.AutoCatLive19 = (function () {
     if (window.AutoCatI18n && window.AutoCatI18n.onChange) {
       window.AutoCatI18n.onChange(function () {
         buildTabs(); buildFilters(); buildGrids(); renderPresets();
-        buildIndex(); renderResults($("l19Search") ? $("l19Search").value : "");
+        buildIndex(); renderExamples(); renderResults($("l19Search") ? $("l19Search").value : "");
         paintAll();
       });
     }
@@ -2318,6 +2954,15 @@ window.AutoCatLive19 = (function () {
     };
   }
   window.AutoCatLive19Fetch = function (u) { return getJson(u, 10000); };
+  window.AutoCatL19Search = {
+    tokenize: smartTokenize,
+    distance: smartDamerau,
+    rank: smartRank,
+    core: function (cmds) { return smartBuildCore(cmds || CMDS); },
+    extra: smartBuildExtra,
+    build: function (cmds) { return smartBuildCore(cmds || CMDS).concat(smartBuildExtra()); },
+    examples: L19_SMART_EXAMPLES
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
