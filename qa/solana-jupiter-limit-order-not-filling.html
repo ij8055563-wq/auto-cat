@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jupiter Limit Order Not Filling: Price, Keeper and Balance | AutoCat</title>
+<meta name="description" content="A Jupiter limit order sits on-chain until a keeper triggers it at your price. Wrong price direction, too small an amount or an unfunded taker account keeps it open.">
+<meta name="keywords" content="jupiter limit order not filling, jupiter limit order pending, jupiter limit order expired, solana limit order not executing, jupiter limit order cancelled, jupiter limit order keeper, limit order solana, jupiter dca limit">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-20-qa140a">
+<link rel="canonical" href="https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Jupiter Limit Order Not Filling: Price, Keeper and Balance | AutoCat">
+<meta property="og:description" content="A Jupiter limit order sits on-chain until a keeper triggers it at your price. Wrong price direction, too small an amount or an unfunded taker account keeps it open.">
+<meta property="og:url" content="https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Jupiter Limit Order Not Filling: Price, Keeper and Balance | AutoCat">
+<meta name="twitter:description" content="A Jupiter limit order sits on-chain until a keeper triggers it at your price. Wrong price direction, too small an amount or an unfunded taker account keeps it open.">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling#webpage",
+      "url": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling",
+      "name": "Why isn't my Jupiter limit order filling?",
+      "description": "A Jupiter limit order sits on-chain until a keeper triggers it at your price. Wrong price direction, too small an amount or an unfunded taker account keeps it open.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why isn't my Jupiter limit order filling?",
+          "item": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/solana-jupiter-limit-order-not-filling#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why is my Jupiter limit order still pending?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A limit order fills only when the market price reaches your trigger and the order has enough balance and a route. If the price has not crossed, the order is waiting; if it has crossed and nothing filled, check the order direction, its size and whether the order account is still funded."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Jupiter limit orders expire?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Orders can be cancelled or expire depending on the program version and the interface settings; a closed order returns the unfilled tokens to your wallet. Check the order's status rather than assuming funds are locked forever."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between a limit order and a DCA order on Jupiter?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A limit order waits for a price you set and fills when the market reaches it. A DCA order splits a swap into scheduled buys over time regardless of price. They are separate programs with separate order accounts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I cancel a Jupiter limit order?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, the maker can sign a cancel instruction. Any unfilled input tokens return to the maker's token account and the order account is closed, which also returns its rent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my limit order fill at a different price than my trigger?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The order fills at the oracle price the keeper sees when it executes, not at a fixed price. Slippage settings and the route at that moment decide the final amount, which can differ slightly from the trigger."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol",
+        "https://t.me/autocat_sol_news"
+      ]
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>A limit order fills only when a keeper sees the market cross your price and you have enough balance for the whole order</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Jupiter · limit orders</p>
+    <h1>Why isn't my Jupiter limit order filling?</h1>
+    <p class="lg-meta">Answered 20 December 2026 · free public data · no wallet, no sign-up · <a href="/qa/">all two hundred fifty answers</a></p>
+    <p class="lg-lede">A Jupiter limit order is an on-chain order account: you lock the input token and name the price you are willing to sell at (or buy at). A keeper watches the market and calls the order's fill instruction when the oracle price meets your trigger. An order that sits open is usually not a bug: the market has not touched the trigger, the trigger is on the wrong side, or the order cannot be filled with the balance it has.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">A limit order fills only when a keeper sees the market cross your price and you have enough balance for the whole order</h2>
+      <ul>
+        <li><b>Sell orders fill at or above the target.</b> For a sell order the market price has to reach the price you set; setting a sell price far above the current market means waiting, not failing.</li>
+        <li><b>The order must stay funded.</b> The input tokens are held by the order's taker account. Swapping or moving that balance can leave the order unable to fill, and the interface may cancel it.</li>
+        <li><b>Keepers pay the transaction fee.</b> Keepers are third parties; an order with tiny size or a fee larger than the gain may not be worth triggering, so very small orders can sit longer.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>How the order is stored</h2>
+      <p>The limit order program creates an order account holding the input tokens, the maker, the input and output mints, the trigger price and the order direction. The price is expressed in the input mint's terms per output unit (or the reverse depending on the interface) and is compared with an on-chain oracle feed. When the price condition is met, a keeper calls the fill instruction, the program swaps through the trade accounts to produce the output, and the proceeds go to the maker's output account. Before the trigger is met, nothing happens by design.</p>
+      <p>The order can also have a max taker fee and a maker fee, and the fill transaction needs the associated token accounts for input and output. A fill that would leave the maker with less than the target or lose the fee is rejected, and the keeper moves on.</p>
+      <pre><code>// the client side: create the order (simplified)
+// input: 1,000 USDC      output: SOL      trigger: 150 USDC per SOL or better
+const order = await jupLimit.createOrder({
+  maker: wallet.publicKey,
+  inputMint: USDC_MINT,
+  outputMint: NATIVE_MINT,
+  makingAmount: 1_000_000_000n,   // 1,000 USDC with 6 decimals
+  takingAmount: 6_666_666_666n,   // 1,000 / 150 SOL with 9 decimals
+});
+
+// orders are visible per owner; a pending order has an unfilled state
+// after a fill, the order account is closed and the proceeds are in the output ATA</code></pre>
+
+      <h2>Why an order does not fill</h2>
+      <table>
+        <thead><tr><th>Reason</th><th>What to look at</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Trigger not reached</td><td>Compare trigger with the live oracle price and chart</td><td>Wait, or cancel and set a reachable price</td></tr>
+          <tr><td>Wrong direction</td><td>A sell trigger above market is a take-profit, not a fill</td><td>Check whether you meant a buy or sell order</td></tr>
+          <tr><td>Insufficient balance in the taker account</td><td>Order account may be empty after a cancel or partial fill</td><td>Cancel and create a new order with funded tokens</td></tr>
+          <tr><td>Market illiquid at the trigger</td><td>No route or price impact too high</td><td>Use a larger slippage or a more liquid pair</td></tr>
+          <tr><td>Order expired or cancelled</td><td>The order account is closed</td><td>Create a new order; expired funds return to your wallet</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><p>A fill is a swap through the order's route. A price that is crossed only briefly can be missed if no keeper fills it in that slot.</p></div>
+
+      <h2>Keeper economics and very small orders</h2>
+      <p>Keepers are not the Jupiter team's dedicated servers alone; the program is permissionless and anyone can fill a profitable order. The keeper pays the Solana transaction fee and the priority fee to include the fill, so an order whose expected gain is smaller than that cost can remain untouched even when its price is met. The program's own tracking endpoints mark such orders as open. If you need a small order filled, using a more liquid pair, increasing the amount or closing it and swapping through the aggregator is usually faster.</p>
+      <p>The trigger time matters too: an order whose price is touched only in a brief spike may be sandwiched by faster bots and the keeper may not get a fill through at your limit. A limit order is not guaranteed to execute at exactly the trigger; it executes at the oracle price the keeper sees, which can be slightly better or worse within the order's slippage settings.</p>
+
+      <h2>Checking order status and getting funds back</h2>
+      <p>The Jupiter limit order API or the interface lists orders for a wallet with their status, remaining amount, trigger and created time. A closed order's input tokens that were not filled are returned to the maker's token account; check the wallet's input token balance as well as the order list. If a transaction to cancel fails, it is usually a blockhash or fee issue, not a locked order: the cancel instruction is signed by the maker and returns the remaining funds.</p>
+      <p>Do not confuse a limit order with a dollar-cost averaging (DCA) order. A DCA order is a separate program that splits a swap over time regardless of price; it fills on a schedule and has its own cancellation. If your order is not filling but it was set up as DCA, the schedule and the time between fills are what you should look at.</p>
+      <div class="warn"><p><b>Careful.</b> Anyone offering to 'fill' or 'unlock' your limit order through a website or a Telegram bot asking for your seed phrase is a scam. Cancelling or creating an order only requires a wallet signature.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">The free tool that does this</h2>
+      <div class="related">
+        <a class="rel" href="/glossary/limit-order-vs-market"><b>Limit order against market order</b><span>How a resting order differs from an immediate swap and what triggers a fill.</span></a>
+        <a class="rel" href="/glossary/jito-tip"><b>Jito tip and transaction landing</b><span>The fee a keeper or your own transaction may need to land during a busy slot.</span></a>
+        <a class="rel" href="/dev/slippage-calculator"><b>Slippage calculator</b><span>Check the minimum output a swap can accept at your limit price.</span></a>
+        <a class="rel" href="/qa/solana-jito-tip-not-landed"><b>Why a transaction with a fee does not land</b><span>The landing side of a fill, when the price is met but the transaction misses the slot.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>Why is my Jupiter limit order still pending?</summary>
+        <p>A limit order fills only when the market price reaches your trigger and the order has enough balance and a route. If the price has not crossed, the order is waiting; if it has crossed and nothing filled, check the order direction, its size and whether the order account is still funded.</p>
+      </details>
+      <details>
+        <summary>Do Jupiter limit orders expire?</summary>
+        <p>Orders can be cancelled or expire depending on the program version and the interface settings; a closed order returns the unfilled tokens to your wallet. Check the order's status rather than assuming funds are locked forever.</p>
+      </details>
+      <details>
+        <summary>What is the difference between a limit order and a DCA order on Jupiter?</summary>
+        <p>A limit order waits for a price you set and fills when the market reaches it. A DCA order splits a swap into scheduled buys over time regardless of price. They are separate programs with separate order accounts.</p>
+      </details>
+      <details>
+        <summary>Can I cancel a Jupiter limit order?</summary>
+        <p>Yes, the maker can sign a cancel instruction. Any unfilled input tokens return to the maker's token account and the order account is closed, which also returns its rent.</p>
+      </details>
+      <details>
+        <summary>Why did my limit order fill at a different price than my trigger?</summary>
+        <p>The order fills at the oracle price the keeper sees when it executes, not at a fixed price. Slippage settings and the route at that moment decide the final amount, which can differ slightly from the trigger.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/sqlite-unique-null-multiple-rows">NULL never equals NULL, so the index never sees a duplicate<em>SQLite · constraints</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/python-int-interning-256">CPython caches -5 to 256, and folds literals inside one code object<em>Python · integers</em></a></li>
+        <li><a href="/qa/solana-keypair-json-64-bytes-vs-32-seed">A Solana keypair JSON is 64 bytes, not 32<em>Solana · keypairs</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-wsol-unwrap-syncnative">Wrapped SOL is SOL held in a token account for the native mint<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-account-loaded-twice-duplicate-account-keys">AccountLoadedTwice: a pubkey appears twice in the message keys<em>Solana · transaction errors</em></a></li>
+        <li><a href="/qa/solana-cannot-send-full-sol-balance-rent-exempt">Wallets hold back a rent-exempt minimum, not a fee<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-token-metadata-missing-phantom-metaplex">A token shows Unknown when its Metaplex metadata is missing or broken<em>Solana · token metadata</em></a></li>
+        <li><a href="/qa/solana-phantom-transaction-dropped-unconfirmed">A dropped transaction expired before landing — check the signature first<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/crypto-usdt-sent-wrong-network-recovery">Wrong-network USDT sits at your address on the chain you actually sent it<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/crypto-exchange-deposit-memo-tag-missing">A missing memo leaves the funds at the exchange, uncredited — only support can match them<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-metamask-nonce-too-low-stuck-transaction">Nonce too low means the slot is used; underpriced means a pending tx holds it<em>Crypto · Ethereum wallets</em></a></li>
+        <li><a href="/qa/crypto-bip39-mnemonic-checksum-invalid-word">A BIP-39 phrase carries a checksum in its last word<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/chrome-err-connection-timed-out">What ERR_CONNECTION_TIMED_OUT means and how to fix it<em>Chrome · network</em></a></li>
+        <li><a href="/qa/chrome-err-ssl-protocol-error">Why ERR_SSL_PROTOCOL_ERROR happens and how to fix it<em>Chrome · HTTPS</em></a></li>
+        <li><a href="/qa/chrome-dns-probe-finished-nxdomain">Why DNS_PROBE_FINISHED_NXDOMAIN appears and how to fix it<em>Chrome · DNS</em></a></li>
+        <li><a href="/qa/chrome-status-access-violation">What STATUS_ACCESS_VIOLATION (0xC0000005) means in a browser<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-aw-snap-page-crash">Aw, Snap! page crashes: causes and fixes<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-your-connection-is-not-private">Your connection is not private: which certificate error you have<em>Chrome · certificates</em></a></li>
+        <li><a href="/qa/chrome-err-cache-miss-form-resubmission">ERR_CACHE_MISS and the Confirm Form Resubmission dialog<em>Chrome · forms</em></a></li>
+        <li><a href="/qa/chrome-err-too-many-redirects">ERR_TOO_MANY_REDIRECTS: the loop and its fixes<em>Chrome · redirects</em></a></li>
+        <li><a href="/qa/chrome-webgl-not-supported">WebGL not supported: why the GPU path is unavailable<em>Chrome · graphics</em></a></li>
+        <li><a href="/qa/chrome-microphone-camera-permission-blocked">Microphone or camera blocked: browser and Windows permissions<em>Chrome · permissions</em></a></li>
+        <li><a href="/qa/chrome-download-failed-network-error">Download failed - Network error: causes and fixes<em>Chrome · downloads</em></a></li>
+        <li><a href="/qa/chrome-extension-corrupted-could-not-load-manifest">Corrupted extension and manifest load errors in Chrome<em>Chrome · extensions</em></a></li>
+        <li><a href="/qa/localstorage-quota-exceeded">localStorage QuotaExceededError: the limit and the fix<em>Web · storage</em></a></li>
+        <li><a href="/qa/chrome-err-connection-reset">ERR_CONNECTION_RESET: the connection opened and was cut<em>Chrome · network</em></a></li>
+        <li><a href="/qa/windows-korean-ime-hangul-not-typing">한영 전환이 안 될 때: Windows Korean IME fixes<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-fullwidth-halfwidth-hangul-wake">Full-width letters like ｗａｋｅ: the IME width switch<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-ctrl-key-stuck-sticky-keys">A stuck Ctrl key, Sticky Keys and shortcuts misfiring<em>Windows · keyboard</em></a></li>
+        <li><a href="/qa/windows-0x80070005-access-is-denied">0x80070005 Access is denied: what it is and how to fix it<em>Windows · permissions</em></a></li>
+        <li><a href="/qa/windows-0x80070002-file-not-found">0x80070002: the system cannot find the file specified<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-0x800f0922-update-error">0x800f0922: the update error that is usually disk space<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-sfc-scannow-dism-restorehealth">SFC and DISM: what each repairs and the right order<em>Windows · repair</em></a></li>
+        <li><a href="/qa/the-file-is-too-large-for-the-destination-file-system">The file is too large for the destination file system: FAT32's 4 GB limit<em>Windows · files</em></a></li>
+        <li><a href="/qa/another-program-is-currently-using-this-file">Another program is using this file: find the process holding it<em>Windows · files</em></a></li>
+        <li><a href="/qa/windows-0xc000007b-application-unable-to-start">0xc000007b: invalid image format, usually a 32/64-bit DLL mix<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-0xc0000142-dll-initialization-failed">0xc0000142: a DLL was found but failed to initialize<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-smartscreen-protected-your-pc">Windows protected your PC: what SmartScreen blocks and when to run anyway<em>Windows · security</em></a></li>
+        <li><a href="/qa/windows-user-profile-service-failed-sign-in">The User Profile Service failed the sign-in: ProfileList and recovery<em>Windows · sign-in</em></a></li>
+        <li><a href="/qa/windows-printer-error-0x0000011b">Printer error 0x0000011b: the RPC printing security change<em>Windows · printers</em></a></li>
+        <li><a href="/qa/windows-network-folder-0x800704cf">0x800704cf: the network location cannot be reached<em>Windows · network</em></a></li>
+        <li><a href="/qa/windows-disk-write-protected">The disk is write-protected: switch, diskpart, registry and failing media<em>Windows · disks</em></a></li>
+        <li><a href="/qa/solana-account-does-not-exist-new-wallet">An unfunded Solana wallet has no account on-chain yet<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-phantom-balance-not-updating">The chain holds the balance; Phantom is a cache of it<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-connect-popup-not-opening">Phantom connects in its own browser on mobile and in a supported extension on desktop<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-token-hidden-missing">Phantom auto-hides tokens it flags as spam and puts them in Manage Tokens<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-no-quotes-available-swap">No quote means no route at that size, or the token cannot be traded<em>Solana · swaps</em></a></li>
+        <li><a href="/qa/solana-phantom-cant-send-or-sell-token">Invalid format, no fee, a frozen account or a blocked token stop a send<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-ledger-blind-signing-required">Ledger's Solana app needs Allow blind sign to sign smart-contract transactions<em>Solana · Ledger</em></a></li>
+        <li><a href="/qa/solana-ledger-transport-error-device-not-found">Close Ledger Live, use Chrome, unlock the right app, and decode the status word<em>Solana · Ledger</em></a></li>
+        <li><a href="/qa/solana-staking-unstake-deactivation-epoch">Unstaking finishes at the next epoch boundary, then you must press Withdraw Stake<em>Solana · staking</em></a></li>
+        <li><a href="/qa/solana-usdc-usdt-official-mint-address">USDC is EPjFWdd5…TDt1v and USDT is Es9vMFrza…BenwNYB on Solana<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-airdrop-claim-failed">Most claim failures are eligibility, SOL for rent, an expired blockhash or a fake site<em>Solana · airdrops</em></a></li>
+        <li><a href="/qa/solana-solscan-transaction-not-found">Not Found means the signature is not on that cluster yet — or it expired<em>Solana · explorers</em></a></li>
+        <li><a href="/qa/solana-devnet-airdrop-faucet-410">Public devnet no longer serves RPC airdrops; the 410 is reported as a rate limit<em>Solana · devnet</em></a></li>
+        <li><a href="/qa/solana-walletconnect-session-expired-qr">A QR pairing lives 5 minutes and a session 7 days, by default<em>Solana · WalletConnect</em></a></li>
+        <li><a href="/qa/solana-seed-phrase-restores-different-address">The same phrase on another derivation path produces another valid address<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/crypto-metamask-execution-reverted">The contract rejected the call; the reason is in the revert data<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-gas-estimation-failed">The transaction simulation failed, so MetaMask cannot size the gas limit<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-insufficient-funds-for-gas">The wallet needs the chain's native coin for the maximum fee plus the value sent<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-unrecognized-chain-id">The network is not added to MetaMask, or its chain ID does not match its RPC<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-token-not-showing-import">Switch to the token's network and import its contract in Manage Tokens<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-ethereum-transaction-out-of-gas">The gas limit was too low; the EVM reverted and charged all of it<em>Crypto · Ethereum</em></a></li>
+        <li><a href="/qa/crypto-uniswapv2router-expired-deadline">The swap's deadline timestamp passed before the transaction was mined<em>Crypto · Uniswap</em></a></li>
+        <li><a href="/qa/crypto-pancakeswap-insufficient-output-amount">The price moved or liquidity is thin; the output fell below your minimum<em>Crypto · PancakeSwap</em></a></li>
+        <li><a href="/qa/crypto-binance-withdrawal-network-congestion">Exchanges suspend a coin or network when the chain is busy, upgrading or short<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-exchange-minimum-deposit-not-credited">Deposits under the per-coin minimum are not credited, and usually cannot be refunded<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-coinbase-withdrawal-pending">Pending means not yet confirmed, held, or not broadcast for a Coinbase-side reason<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-transaction-stuck-unconfirmed">Its fee rate is below what miners are taking; use RBF or CPFP to raise it<em>Crypto · Bitcoin</em></a></li>
+        <li><a href="/qa/crypto-trc20-usdt-transfer-out-of-energy">A Tron contract call needs energy; when it runs short, TRX is burned or it fails<em>Crypto · Tron</em></a></li>
+        <li><a href="/qa/crypto-arbitrum-withdrawal-7-days-challenge-period">Optimistic rollups wait out a 45,818-block challenge period, then you must press Claim<em>Crypto · Arbitrum</em></a></li>
+        <li><a href="/qa/crypto-sent-wrong-address-recovery">It depends on who controls the address; a chain transaction itself cannot be reversed<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-too-low">A priority fee is a bid, not a guarantee, and it is priced per compute unit<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-compute-unit-limit-exceeded">The transaction or one instruction ran out of its compute budget<em>Solana · compute budget</em></a></li>
+        <li><a href="/qa/solana-jito-tip-not-landed">A Jito bundle lands whole in one slot or not at all, and the tip is paid only when it lands<em>Solana · Jito</em></a></li>
+        <li><a href="/qa/pumpfun-bonding-curve-migration-paused">Migration is automatic; it can pause when the launchpad or its DEX is handling a backlog<em>Solana · pump.fun</em></a></li>
+        <li><a href="/qa/raydium-lp-remove-liquidity-failed">Most failures are the wrong LP amount, a price that moved, or a CLMM position that must be closed first<em>Raydium · liquidity</em></a></li>
+        <li><a href="/qa/solflare-extension-locked-not-signing">A locked vault refuses to sign until it is unlocked in the right browser profile<em>Solflare · wallet</em></a></li>
+        <li><a href="/qa/solana-spl-token-burn-close-account-rent">Burn the exact base-unit balance, then close the empty account to reclaim its rent<em>Solana · SPL tokens</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-unwrap-stuck">Unwrapping is closing your wSOL token account; a stuck wrap usually means the account is not empty<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-program-failed-to-complete-out-of-compute">The program stopped because the compute budget ran out before it returned<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-signature-verification-failed">The signatures on the transaction do not match its message or its list of required signers<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-anchor-account-discriminator-mismatch">The account’s first eight bytes do not name the account type the program expected<em>Anchor · accounts</em></a></li>
+        <li><a href="/qa/solana-ata-already-exists-init-if-needed">An associated token account has one fixed address, so a second create collides with the first<em>Solana · token accounts</em></a></li>
+        <li><a href="/qa/solana-alt-lookup-table-not-found">A versioned transaction names a lookup table account that the runtime cannot load for that slot<em>Solana · lookup tables</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-legacy-wallet">A legacy-only wallet cannot parse the v0 message format, so it cannot sign it<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-nft-compressed-cnft-not-showing">A compressed NFT lives in a Merkle tree, not in an SPL token account, so only DAS-aware tools can list it<em>Solana · NFTs</em></a></li>
+        <li><a href="/qa/solana-token-freeze-authority-warning">The issuer can freeze your token account and stop you selling, so the token is a honeypot risk<em>Solana · token safety</em></a></li>
+        <li><a href="/qa/solana-rpc-node-behind-slots">The RPC endpoint you reached is lagging behind the cluster and its answers describe an older chain state<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-memo-program-invalid-utf8">The Memo program accepts only UTF-8 text, and an exchange memo may be an ASCII number or tag<em>Solana · memo</em></a></li>
+        <li><a href="/qa/solana-stake-pool-withdraw-delay">A stake pool can pay from its reserve instantly only up to the reserve; the rest waits for an epoch boundary<em>Solana · staking</em></a></li>
+        <li><a href="/qa/crypto-base-network-eth-not-showing">ETH on Base is a separate balance on chain ID 8453; the wallet has to be on the Base network to see it<em>Base · network</em></a></li>
+        <li><a href="/qa/crypto-polygon-matic-pol-migration-stuck">MATIC became POL one-to-one in 2024; the native token on Polygon PoS changed ticker, and bridged MATIC still needs the migration contract<em>Polygon · migration</em></a></li>
+        <li><a href="/qa/crypto-optimism-withdrawal-7-days">OP Stack withdrawals wait through the fault-proof challenge window before they can be finalized<em>Optimism · bridge</em></a></li>
+        <li><a href="/qa/crypto-usdc-erc20-vs-native-bridge">Native USDC is issued by Circle on that chain; USDC.e is bridged from Ethereum and has a different contract address<em>USDC · stablecoins</em></a></li>
+        <li><a href="/qa/crypto-approve-unlimited-token-allowance-revoke">An unlimited approval lets a spender move that token forever; revoke it to zero when the dApp no longer needs it<em>Security · approvals</em></a></li>
+        <li><a href="/qa/crypto-hardware-wallet-contract-data-disabled">The Ethereum app keeps clear-signing and blind-signing switches off until you enable them on the device<em>Hardware wallets</em></a></li>
+        <li><a href="/qa/crypto-okx-withdrawal-suspended-maintenance">OKX disables withdrawals for a chain while its wallet or a node is being maintained, and no customer action speeds it up<em>Exchanges · OKX</em></a></li>
+        <li><a href="/qa/crypto-bybit-2fa-lost-reset">Bybit resets 2FA only through its official identity-verification recovery flow and freezes withdrawals during the review<em>Exchanges · Bybit</em></a></li>
+        <li><a href="/qa/crypto-upbit-travel-rule-deposit-blocked">Korean exchanges only accept transfers from verified VASPs or travel-rule-compliant personal wallets<em>Exchanges · Upbit</em></a></li>
+        <li><a href="/qa/crypto-bithumb-external-wallet-whitelist">Bithumb requires an external withdrawal address to be registered and confirmed, with a waiting period before first use<em>Exchanges · Bithumb</em></a></li>
+        <li><a href="/qa/crypto-krw-exchange-memo-missing">A deposit to a shared exchange address without its memo may be recoverable only if the exchange's support can identify your transfer<em>Exchanges · deposits</em></a></li>
+        <li><a href="/qa/crypto-ton-tonkeeper-comment-missing">TON exchanges identify a deposit by a text comment in the transfer, and a plain transfer carries none<em>TON · Tonkeeper</em></a></li>
+        <li><a href="/qa/crypto-sui-gas-object-locked">Sui pays gas from an owned coin object; an object already used by a pending transaction cannot be used again until it is free<em>Sui · transactions</em></a></li>
+        <li><a href="/qa/crypto-aptos-sequence-number-too-old">Every Aptos account has a sequence number that must match its next transaction exactly, so a stale or duplicated submission is refused<em>Aptos · transactions</em></a></li>
+        <li><a href="/qa/crypto-tron-trc20-bandwidth-insufficient">Tron gives every account 600 free bandwidth a day; a TRC-20 transfer needs about 345 bytes and burns TRX when the free allowance is gone<em>Tron · bandwidth</em></a></li>
+        <li><a href="/qa/crypto-avalanche-c-chain-vs-x-chain">C-Chain is the EVM chain with 0x addresses; X-Chain is the exchange chain with X-avax addresses<em>Avalanche · networks</em></a></li>
+        <li><a href="/qa/crypto-cosmos-ibc-timeout-refund">An IBC packet has a timeout; if it is not relayed in time the sender's chain refunds the tokens when a relayer submits the timeout<em>Cosmos · IBC</em></a></li>
+        <li><a href="/qa/crypto-uniswap-permit2-signature-error">Permit2 uses a signed EIP-712 message with a nonce, deadline and chain-bound domain, so any mismatch makes the signature invalid<em>Uniswap · Permit2</em></a></li>
+        <li><a href="/qa/crypto-aave-health-factor-liquidation-threshold">Health factor is collateral value times the liquidation threshold divided by debt; below 1.0 the position can be liquidated<em>Aave · lending</em></a></li>
+        <li><a href="/qa/crypto-ens-domain-resolver-not-set">An ENS name needs a resolver contract recorded in the registry before it can hold an address record<em>ENS · domains</em></a></li>
+        <li><a href="/qa/crypto-ledger-live-synchronization-error">A sync error means Ledger Live cannot fetch your accounts from its blockchain explorers, not that your funds are gone<em>Ledger · Ledger Live</em></a></li>
+        <li><a href="/qa/crypto-trezor-passphrase-hidden-wallet">A passphrase opens a separate hidden wallet; the same seed with a different passphrase gives a different set of addresses<em>Trezor · passphrase</em></a></li>
+        <li><a href="/qa/crypto-metamask-pending-transaction-cancel-nonce">Replace it with a new transaction using the same nonce and a higher gas fee, or a 0-value transfer to yourself to cancel<em>MetaMask · transactions</em></a></li>
+        <li><a href="/qa/crypto-erc20-transfer-from-exceeds-allowance">A contract tried to move more of your token than you approved to it<em>Ethereum · ERC-20</em></a></li>
+        <li><a href="/qa/crypto-solidity-arithmetic-overflow-panic-0x11">Since Solidity 0.8, arithmetic is checked and an overflow or underflow reverts with Panic(0x11)<em>Solidity · errors</em></a></li>
+        <li><a href="/qa/crypto-wrapped-eth-weth-unwrap-gas">WETH is an ERC-20 wrapper around ETH; unwrapping calls withdraw() on the WETH contract and costs gas<em>Ethereum · WETH</em></a></li>
+        <li><a href="/qa/crypto-stablecoin-depeg-curve-slippage">A stable swap pool loses its balance when one coin depegs, and the exchange rate follows the pool rather than the $1 peg<em>Stablecoins · DEX</em></a></li>
+        <li><a href="/qa/crypto-dusting-attack-unknown-token-wallet">Unsolicited tokens or tiny amounts are sent to many wallets to track them or lure an interaction; the balance itself cannot take your funds<em>Security · wallet</em></a></li>
+        <li><a href="/qa/crypto-fake-airdrop-nft-burn-scam">Almost always yes: the burn request is a wallet signature that hands over your tokens or an approval to a drainer<em>Security · NFT</em></a></li>
+        <li><a href="/qa/crypto-seed-phrase-phishing-typed-on-site">Treat the wallet as already stolen: create a new wallet and move the remaining assets out before the attacker does<em>Security · recovery phrase</em></a></li>
+        <li><a href="/qa/">All two hundred fifty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of free public data about Solana accounts. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every mint address yourself before you swap. Figures quoted here were read on 20 December 2026 and public state changes; re-run the call before you rely on a number. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<!-- aads-adsense-review-temp-hidden · hidden until the Google AdSense review passes (1219b, 2026-12-19); unwrap this comment and restore the BEGIN/END comment markers to bring the sponsor row back
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  BEGIN AADS AD UNIT 2464504
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  END AADS AD UNIT 2464504
+</section>
+-->
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-brand">100% Free Forever · Powered by AutoCat</p>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 13</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://t.me/autocat_sol_news" target="_blank" rel="noopener noreferrer" title="AutoCat news channel on Telegram">📢 News</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/js/ac-visit.js" defer></script>
+</body>
+</html>
