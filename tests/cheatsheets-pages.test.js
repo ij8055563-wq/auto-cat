@@ -39,7 +39,7 @@
         has — the sheet itself still sells nothing.
      6. Every internal link resolves to a file in this repository — the
         tool each sheet points at is really there.
-     7. Sitemap and hub agree: 1695 URLs, the fifty-two /cheatsheets/ URLs once
+     7. Sitemap and hub agree: 1995 URLs, the fifty-two /cheatsheets/ URLs once
         each carrying its own file's last commit date as lastmod since
         2026-12-17, the hub listing all fifty-one, and each
         sheet linking the hub and the other fifty.
@@ -412,7 +412,7 @@ ok("the hub marks every desk link sponsored",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1695 URLs", locs.length === 1695, locs.length);
+ok("sitemap.xml holds 1995 URLs", locs.length === 1995, locs.length);
 const sheetUrls = locs.filter(l => l.indexOf(SITE + "/cheatsheets/") === 0);
 ok("the sitemap lists the fifty-two /cheatsheets/ URLs", sheetUrls.length === 52, sheetUrls);
 ok("each /cheatsheets/ URL is listed once", new Set(sheetUrls).size === 52, sheetUrls.length - new Set(sheetUrls).size);

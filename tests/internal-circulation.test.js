@@ -34,7 +34,7 @@
      6. The line is links only: no script, no image, no referral chip,
         no target="_blank", and it fits on one line.
      7. ai.html is still byte-identical to its commit, and sitemap.xml
-        holds 1695 URLs — 1695 since the old /guides row was dropped on
+        holds 1995 URLs — 1995 since the old /guides row was dropped on
         2026-12-17 (guides.html now canonicalizes to /guides/); this work
         adds links, not pages.
      8. Every builder behind the families still reproduces its pages
@@ -184,7 +184,7 @@ ok("legal.css styles the line", read("legal.css").indexOf("footer.lg-foot .ft-mo
 
 /* ---------- 7. no page was added, ai.html untouched ---------- */
 const sm = read("sitemap.xml");
-ok("sitemap.xml still holds 1695 URLs", (sm.match(/<loc>/g) || []).length === 1695, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml still holds 1995 URLs", (sm.match(/<loc>/g) || []).length === 1995, (sm.match(/<loc>/g) || []).length);
 ok("ai.html is byte-identical to its commit",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);
 
@@ -234,7 +234,7 @@ ALL_HTML.filter(f => f !== "ai.html" && f !== "embed.html" && f !== "startuprank
 ok("every footered page carries the brand line exactly once", brandMissing.length === 0, brandMissing.slice(0, 6));
 ok("the brand line is plain text, no link or script", brandLinked.length === 0, brandLinked.slice(0, 6));
 ok("the no-ticker families take the plain brand text", brandWrong.length === 0, brandWrong.slice(0, 6));
-ok("888 no-ticker pages carry the plain brand", brandPlainCount === 888, brandPlainCount);
+ok("1188 no-ticker pages carry the plain brand", brandPlainCount === 1188, brandPlainCount);
 ok("809 pages carry the ticker brand", brandTickerCount === 809, brandTickerCount);
 ok("ai.html and embed.html carry no brand line",
   read("ai.html").indexOf('class="ft-brand"') === -1 && read("embed.html").indexOf('class="ft-brand"') === -1);

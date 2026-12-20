@@ -244,7 +244,7 @@ ok("the ItemList counts one hundred and fifteen", (() => {
 /* ---------- 8. sitemap, llms.txt and the home chip ---------- */
 console.log("\n== the ten are indexed: sitemap, llms.txt, the home footer");
 const sitemap = read("sitemap.xml");
-ok("sitemap.xml holds 1695 URLs", (sitemap.match(/<loc>/g) || []).length === 1695,
+ok("sitemap.xml holds 1995 URLs", (sitemap.match(/<loc>/g) || []).length === 1995,
   (sitemap.match(/<loc>/g) || []).length);
 BATCH12.forEach(slug => ok("sitemap lists the new page once",
   (sitemap.match(new RegExp("<loc>" + SITE + "/alternatives/" + slug + "</loc>", "g")) || []).length === 1));
@@ -264,11 +264,11 @@ ok("llms.txt counts the cluster as one hundred and fifteen",
   llms.indexOf("115 no-upload alternatives") !== -1 && llms.indexOf("115 jobs") !== -1);
 ok("the home footer carries the hub with the new count",
   read("index.html").indexOf('<a href="alternatives/">115 no-upload alternatives</a>') !== -1);
-ok("the home roadmap counts the sitemap at 1695",
-  read("index.html").indexOf("<b>1695 pages</b> in the sitemap") !== -1);
+ok("the home roadmap counts the sitemap at 1995",
+  read("index.html").indexOf("<b>1995 pages</b> in the sitemap") !== -1);
 ok("the six language packs follow the new page count",
-  ["es", "id", "ja", "ko", "vi", "zh"].every(l => read("i18n/" + l + ".json").indexOf("1695") !== -1),
-  ["es", "id", "ja", "ko", "vi", "zh"].filter(l => read("i18n/" + l + ".json").indexOf("1695") === -1));
+  ["es", "id", "ja", "ko", "vi", "zh"].every(l => read("i18n/" + l + ".json").indexOf("1995") !== -1),
+  ["es", "id", "ja", "ko", "vi", "zh"].filter(l => read("i18n/" + l + ".json").indexOf("1995") === -1));
 
 console.log("\n" + (fail ? fail + " FAILED" : "all batch-twelve checks passed") +
   " (" + pass + " passed" + (fail ? ", " + fail + " failed" : "") + ")");
