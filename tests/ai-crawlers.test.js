@@ -187,10 +187,10 @@ ok("the direct links reach individual pages, not just hubs",
   (llms.match(/^- .*\]\(https:\/\/autocatsol\.com\/(dev|qa|errors|glossary|compare|guides|scan|cheatsheets)\//gm) || []).length);
 
 /* ------------------------------------------------------------------ */
-/* 3. the sitemap keeps its 1035 URLs and llms.txt out           */
+/* 3. the sitemap keeps its 1065 URLs and llms.txt out           */
 /* ------------------------------------------------------------------ */
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("sitemap still holds 1035 URLs", (sm.match(/<loc>/g) || []).length === 1035, (sm.match(/<loc>/g) || []).length);
+ok("sitemap still holds 1065 URLs", (sm.match(/<loc>/g) || []).length === 1065, (sm.match(/<loc>/g) || []).length);
 ok("no disallowed path is a sitemap URL",
   NON_PAGE.every(function (p) { return sm.indexOf("https://autocatsol.com" + p) === -1; }),
   NON_PAGE.filter(function (p) { return sm.indexOf("https://autocatsol.com" + p) !== -1; }));

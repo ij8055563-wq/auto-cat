@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Storage QuotaExceededError: Causes and Fix | AutoCat</title>
+<meta name="description" content="localStorage throws QuotaExceededError when an origin hits its storage limit — about 5 to 10 MiB, counted in UTF-16 code units. Measure it, catch it, and move big data to IndexedDB.">
+<meta name="keywords" content="quotaexceedederror localstorage, failed to execute setitem on storage exceeded the quota, localstorage limit chrome, domexception quotaexceedederror code 22, localstorage full, indexeddb vs localstorage quota, storage quota 5mb, localstorage 10mb utf-16">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-20-qa140a">
+<link rel="canonical" href="https://autocatsol.com/qa/localstorage-quota-exceeded">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Local Storage QuotaExceededError: Causes and Fix | AutoCat">
+<meta property="og:description" content="localStorage throws QuotaExceededError when an origin hits its storage limit — about 5 to 10 MiB, counted in UTF-16 code units. Measure it, catch it, and move big data to IndexedDB.">
+<meta property="og:url" content="https://autocatsol.com/qa/localstorage-quota-exceeded">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Local Storage QuotaExceededError: Causes and Fix | AutoCat">
+<meta name="twitter:description" content="localStorage throws QuotaExceededError when an origin hits its storage limit — about 5 to 10 MiB, counted in UTF-16 code units. Measure it, catch it, and move big data to IndexedDB.">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/localstorage-quota-exceeded#webpage",
+      "url": "https://autocatsol.com/qa/localstorage-quota-exceeded",
+      "name": "Why does Local Storage throw QuotaExceededError, and how do I fix it?",
+      "description": "localStorage throws QuotaExceededError when an origin hits its storage limit — about 5 to 10 MiB, counted in UTF-16 code units. Measure it, catch it, and move big data to IndexedDB.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/localstorage-quota-exceeded#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/localstorage-quota-exceeded#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does Local Storage throw QuotaExceededError, and how do I fix it?",
+          "item": "https://autocatsol.com/qa/localstorage-quota-exceeded"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/localstorage-quota-exceeded#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the localStorage limit in Chrome?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MDN documents 5 MiB of localStorage per origin plus 5 MiB of sessionStorage; a 2026 measurement of Chrome 152 accepted 10 MiB (5,242,880 UTF-16 code units) for localStorage alone. The HTML standard sets no number, so measure the browser you target."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is QuotaExceededError code 22?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The DOMException Chrome throws when setItem would exceed the origin's storage quota. The name is QuotaExceededError and the legacy code is 22; the message names the key that failed. Nothing from that write is stored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I calculate how much localStorage I have used?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sum key.length + value.length over localStorage.key(i) for every key. That is UTF-16 code units; multiply by 2 for bytes. JSON.stringify(localStorage).length adds escaping and punctuation, and navigator.storage.estimate() does not count localStorage at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does setItem throw when localStorage is empty?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually because the browser is blocking site data for that origin (Chrome's Don't allow sites to save data, or Safari private browsing in older versions), and the block surfaces as QuotaExceededError. Check the site data setting for the site."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I use IndexedDB instead of localStorage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For anything larger than a few hundred kilobytes — cached API responses, drafts with images, logs — yes. IndexedDB is asynchronous, measured in bytes, and its quota is a share of the disk. Keep localStorage for small preferences and flags."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol",
+        "https://t.me/autocat_sol_news"
+      ]
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>localStorage QuotaExceededError: the limit and the fix</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Web · storage</p>
+    <h1>Why does Local Storage throw QuotaExceededError, and how do I fix it?</h1>
+    <p class="lg-meta">Answered 20 December 2026 · every example run, not remembered · nothing uploaded · <a href="/qa/">all one hundred seventy answers</a></p>
+    <p class="lg-lede">Chrome throws Failed to execute 'setItem' on 'Storage': Setting the value of 'x' exceeded the quota when an origin tries to store more than its localStorage allowance. The allowance is small and is counted in characters, not bytes of English text: MDN documents 5 MiB of localStorage plus 5 MiB of sessionStorage per origin, while a 2026 measurement of Chrome stopped at 10 MiB for localStorage alone. A stored draft, a cached API response or a base64 image is what fills it.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">localStorage QuotaExceededError: the limit and the fix</h2>
+      <ul>
+        <li><b>Each origin has a small localStorage allowance.</b> The HTML standard sets no number; MDN documents 5 MiB of localStorage and 5 MiB of sessionStorage per origin, and a measured Chrome 152 accepted 10 MiB of localStorage on its own. Key names count too.</li>
+        <li><b>It is counted in UTF-16 code units.</b> Each character costs two bytes whatever the script: an emoji is two code units, a Korean syllable is one. 5,242,880 code units is 10,485,760 bytes — 10 MiB.</li>
+        <li><b>Catch it, or move big data to IndexedDB.</b> Wrap setItem in try/catch and remove old keys when it fails; put documents, images and long lists in IndexedDB or the Cache API, whose quota is a share of the disk.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>The error, exactly as Chrome throws it</h2>
+      <p>localStorage is synchronous: a write either succeeds or throws. Chrome throws a <code>DOMException</code> named <code>QuotaExceededError</code> with legacy code 22. The message names the key that failed, and the failed write stores nothing — earlier keys stay intact.</p>
+      <pre><code>try {
+  localStorage.setItem('draft', bigString);
+} catch (e) {
+  // e.name    = "QuotaExceededError"
+  // e.code    = 22
+  // e.message = "Failed to execute 'setItem' on 'Storage': Setting the value of 'draft' exceeded the quota."
+}
+
+// how much is this origin using? count key + value characters, then double for bytes
+let chars = 0;
+for (let i = 0; i &lt; localStorage.length; i++) {
+  const k = localStorage.key(i);
+  chars += k.length + localStorage.getItem(k).length;
+}
+console.log(chars, 'code units =', chars * 2, 'bytes');</code></pre>
+
+      <h2>The sizes, side by side</h2>
+      <table>
+        <thead><tr><th>Store</th><th>Documented limit</th><th>Counted in</th></tr></thead>
+        <tbody>
+          <tr><td><code>localStorage</code></td><td>5 MiB per origin (MDN); measured 10 MiB in Chrome 152</td><td>UTF-16 code units — key + value, 2 bytes each</td></tr>
+          <tr><td><code>sessionStorage</code></td><td>5 MiB per origin, separate from localStorage</td><td>same, cleared when the tab closes</td></tr>
+          <tr><td><code>document.cookie</code></td><td>about 4 KB per cookie, a few dozen per domain</td><td>bytes, sent to the server on every request</td></tr>
+          <tr><td><code>IndexedDB</code> / Cache API / OPFS</td><td>a share of the disk (Chromium allows up to 60% of disk)</td><td>bytes; asynchronous, no 5 MiB ceiling</td></tr>
+          <tr><td><code>navigator.storage.estimate()</code></td><td>reports IndexedDB/Cache quota, not localStorage</td><td>bytes</td></tr>
+          <tr><td><code>JSON.stringify(localStorage).length</code></td><td>not a valid measurement</td><td>adds quotes, braces and escaping</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Three ways to fix it in your code</h2>
+      <ol>
+        <li><b>Wrap every write and degrade gracefully.</b> try/catch around setItem: on QuotaExceededError, remove the oldest or least important keys and retry once; if it still fails, keep the data in memory for the session and tell the user it will not be saved.</li>
+        <li><b>Measure before you write.</b> Count the characters you are about to add against a budget (for example 4,500,000 code units) and prune before writing instead of after the exception.</li>
+        <li><b>Move anything large to IndexedDB.</b> Drafts, images as data URLs, cached JSON responses and long logs belong in IndexedDB or the Cache API. Those stores are asynchronous, counted in bytes, and can hold hundreds of megabytes on a desktop.</li>
+      </ol>
+      <pre><code>function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (e) {
+    if (e.name !== 'QuotaExceededError' &amp;&amp; e.code !== 22) throw e;
+    // drop the oldest keys we own and retry once
+    const keys = Object.keys(localStorage).filter(k =&gt; k.startsWith('cache:'));
+    keys.slice(0, Math.ceil(keys.length / 2)).forEach(k =&gt; localStorage.removeItem(k));
+    try { localStorage.setItem(key, value); return true; } catch (e2) { return false; }
+  }
+}</code></pre>
+
+      <h2>Why QuotaExceededError appears with almost nothing stored</h2>
+      <ul>
+        <li><b>Storage is blocked for the site.</b> Chrome settings → Cookies and site data → <i>Don't allow sites to save data</i> makes setItem throw QuotaExceededError even when the store is empty. Safari's private browsing behaved the same way in older versions.</li>
+        <li><b>The origin is shared.</b> Storage is per origin — scheme, host and port. Two apps under one domain (or a preview and production host that share a subdomain) share the same 5 to 10 MiB.</li>
+        <li><b>One key is huge.</b> A single base64 photo can be several megabytes. A data URL of a 3 MB JPEG is about 4 million characters = 8 MB of UTF-16 — over the whole limit at once.</li>
+        <li><b>An iframe or another tab filled it.</b> Same origin means same storage; a widget embedded on the page can have consumed the space.</li>
+      </ul>
+
+      <h2>Same-origin rules and what to store where</h2>
+      <p>localStorage survives tab closes and browser restarts and is never sent to the server, which is why it is the default for a draft or a theme preference. It is also synchronous on the main thread and has no indexes or queries, so it is the wrong place for anything more than a few hundred kilobytes. IndexedDB is the browser's database: object stores, indexes, transactions, large limits, and a quota manager that can request persistent storage with <code>navigator.storage.persist()</code>.</p>
+      <div class="note"><p>Do not store tokens or personal data in localStorage as a convenience. Any script on the same origin can read it, and it stays on the machine after the tab closes. A session cookie with HttpOnly is the safer place for a credential.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">Related answers and tools</h2>
+      <div class="related">
+        <a class="rel" href="/qa/javascript-structuredclone-vs-json-roundtrip"><b>structuredClone vs JSON round trip</b><span>What survives cloning and serializing — the same limits that decide what you can put in storage.</span></a>
+        <a class="rel" href="/errors/javascript-heap-out-of-memory"><b>JavaScript heap out of memory</b><span>When the data is not stored but held in memory, and the tab runs out of room.</span></a>
+        <a class="rel" href="/dev/json-formatter"><b>JSON Formatter & Validator</b><span>See how large a payload really is before putting it in localStorage.</span></a>
+        <a class="rel" href="/qa/chrome-aw-snap-page-crash"><b>Aw, Snap! page crashes</b><span>A page that keeps growing its memory can crash the renderer — the heap side of the same problem.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>What is the localStorage limit in Chrome?</summary>
+        <p>MDN documents 5 MiB of localStorage per origin plus 5 MiB of sessionStorage; a 2026 measurement of Chrome 152 accepted 10 MiB (5,242,880 UTF-16 code units) for localStorage alone. The HTML standard sets no number, so measure the browser you target.</p>
+      </details>
+      <details>
+        <summary>What is QuotaExceededError code 22?</summary>
+        <p>The DOMException Chrome throws when setItem would exceed the origin's storage quota. The name is QuotaExceededError and the legacy code is 22; the message names the key that failed. Nothing from that write is stored.</p>
+      </details>
+      <details>
+        <summary>How do I calculate how much localStorage I have used?</summary>
+        <p>Sum key.length + value.length over localStorage.key(i) for every key. That is UTF-16 code units; multiply by 2 for bytes. JSON.stringify(localStorage).length adds escaping and punctuation, and navigator.storage.estimate() does not count localStorage at all.</p>
+      </details>
+      <details>
+        <summary>Why does setItem throw when localStorage is empty?</summary>
+        <p>Usually because the browser is blocking site data for that origin (Chrome's Don't allow sites to save data, or Safari private browsing in older versions), and the block surfaces as QuotaExceededError. Check the site data setting for the site.</p>
+      </details>
+      <details>
+        <summary>Should I use IndexedDB instead of localStorage?</summary>
+        <p>For anything larger than a few hundred kilobytes — cached API responses, drafts with images, logs — yes. IndexedDB is asynchronous, measured in bytes, and its quota is a share of the disk. Keep localStorage for small preferences and flags.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/sqlite-unique-null-multiple-rows">NULL never equals NULL, so the index never sees a duplicate<em>SQLite · constraints</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/python-int-interning-256">CPython caches -5 to 256, and folds literals inside one code object<em>Python · integers</em></a></li>
+        <li><a href="/qa/solana-keypair-json-64-bytes-vs-32-seed">A Solana keypair JSON is 64 bytes, not 32<em>Solana · keypairs</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-wsol-unwrap-syncnative">Wrapped SOL is SOL held in a token account for the native mint<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-account-loaded-twice-duplicate-account-keys">AccountLoadedTwice: a pubkey appears twice in the message keys<em>Solana · transaction errors</em></a></li>
+        <li><a href="/qa/solana-cannot-send-full-sol-balance-rent-exempt">Wallets hold back a rent-exempt minimum, not a fee<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-token-metadata-missing-phantom-metaplex">A token shows Unknown when its Metaplex metadata is missing or broken<em>Solana · token metadata</em></a></li>
+        <li><a href="/qa/solana-phantom-transaction-dropped-unconfirmed">A dropped transaction expired before landing — check the signature first<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/crypto-usdt-sent-wrong-network-recovery">Wrong-network USDT sits at your address on the chain you actually sent it<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/crypto-exchange-deposit-memo-tag-missing">A missing memo leaves the funds at the exchange, uncredited — only support can match them<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-metamask-nonce-too-low-stuck-transaction">Nonce too low means the slot is used; underpriced means a pending tx holds it<em>Crypto · Ethereum wallets</em></a></li>
+        <li><a href="/qa/crypto-bip39-mnemonic-checksum-invalid-word">A BIP-39 phrase carries a checksum in its last word<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/chrome-err-connection-timed-out">What ERR_CONNECTION_TIMED_OUT means and how to fix it<em>Chrome · network</em></a></li>
+        <li><a href="/qa/chrome-err-ssl-protocol-error">Why ERR_SSL_PROTOCOL_ERROR happens and how to fix it<em>Chrome · HTTPS</em></a></li>
+        <li><a href="/qa/chrome-dns-probe-finished-nxdomain">Why DNS_PROBE_FINISHED_NXDOMAIN appears and how to fix it<em>Chrome · DNS</em></a></li>
+        <li><a href="/qa/chrome-status-access-violation">What STATUS_ACCESS_VIOLATION (0xC0000005) means in a browser<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-aw-snap-page-crash">Aw, Snap! page crashes: causes and fixes<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-your-connection-is-not-private">Your connection is not private: which certificate error you have<em>Chrome · certificates</em></a></li>
+        <li><a href="/qa/chrome-err-cache-miss-form-resubmission">ERR_CACHE_MISS and the Confirm Form Resubmission dialog<em>Chrome · forms</em></a></li>
+        <li><a href="/qa/chrome-err-too-many-redirects">ERR_TOO_MANY_REDIRECTS: the loop and its fixes<em>Chrome · redirects</em></a></li>
+        <li><a href="/qa/chrome-webgl-not-supported">WebGL not supported: why the GPU path is unavailable<em>Chrome · graphics</em></a></li>
+        <li><a href="/qa/chrome-microphone-camera-permission-blocked">Microphone or camera blocked: browser and Windows permissions<em>Chrome · permissions</em></a></li>
+        <li><a href="/qa/chrome-download-failed-network-error">Download failed - Network error: causes and fixes<em>Chrome · downloads</em></a></li>
+        <li><a href="/qa/chrome-extension-corrupted-could-not-load-manifest">Corrupted extension and manifest load errors in Chrome<em>Chrome · extensions</em></a></li>
+        <li><a href="/qa/chrome-err-connection-reset">ERR_CONNECTION_RESET: the connection opened and was cut<em>Chrome · network</em></a></li>
+        <li><a href="/qa/windows-korean-ime-hangul-not-typing">한영 전환이 안 될 때: Windows Korean IME fixes<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-fullwidth-halfwidth-hangul-wake">Full-width letters like ｗａｋｅ: the IME width switch<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-ctrl-key-stuck-sticky-keys">A stuck Ctrl key, Sticky Keys and shortcuts misfiring<em>Windows · keyboard</em></a></li>
+        <li><a href="/qa/windows-0x80070005-access-is-denied">0x80070005 Access is denied: what it is and how to fix it<em>Windows · permissions</em></a></li>
+        <li><a href="/qa/windows-0x80070002-file-not-found">0x80070002: the system cannot find the file specified<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-0x800f0922-update-error">0x800f0922: the update error that is usually disk space<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-sfc-scannow-dism-restorehealth">SFC and DISM: what each repairs and the right order<em>Windows · repair</em></a></li>
+        <li><a href="/qa/the-file-is-too-large-for-the-destination-file-system">The file is too large for the destination file system: FAT32's 4 GB limit<em>Windows · files</em></a></li>
+        <li><a href="/qa/another-program-is-currently-using-this-file">Another program is using this file: find the process holding it<em>Windows · files</em></a></li>
+        <li><a href="/qa/windows-0xc000007b-application-unable-to-start">0xc000007b: invalid image format, usually a 32/64-bit DLL mix<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-0xc0000142-dll-initialization-failed">0xc0000142: a DLL was found but failed to initialize<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-smartscreen-protected-your-pc">Windows protected your PC: what SmartScreen blocks and when to run anyway<em>Windows · security</em></a></li>
+        <li><a href="/qa/windows-user-profile-service-failed-sign-in">The User Profile Service failed the sign-in: ProfileList and recovery<em>Windows · sign-in</em></a></li>
+        <li><a href="/qa/windows-printer-error-0x0000011b">Printer error 0x0000011b: the RPC printing security change<em>Windows · printers</em></a></li>
+        <li><a href="/qa/windows-network-folder-0x800704cf">0x800704cf: the network location cannot be reached<em>Windows · network</em></a></li>
+        <li><a href="/qa/windows-disk-write-protected">The disk is write-protected: switch, diskpart, registry and failing media<em>Windows · disks</em></a></li>
+        <li><a href="/qa/">All one hundred seventy, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Scope.</b> This page explains how Windows, Chrome and Edge behave in the builds named, and the error codes, commands and settings were checked against Microsoft's and the Chromium project's documentation on 20 December 2026; another Windows build, policy or browser version can differ, so confirm the setting on your own machine. Nothing here asks you to send a password, a recovery phrase or a payment — the AutoCat tools linked are static HTML files that run in your tab. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<!-- aads-adsense-review-temp-hidden · hidden until the Google AdSense review passes (1219b, 2026-12-19); unwrap this comment and restore the BEGIN/END comment markers to bring the sponsor row back
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  BEGIN AADS AD UNIT 2464504
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  END AADS AD UNIT 2464504
+</section>
+-->
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-brand">100% Free Forever · Powered by AutoCat</p>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 13</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://t.me/autocat_sol_news" target="_blank" rel="noopener noreferrer" title="AutoCat news channel on Telegram">📢 News</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/js/ac-visit.js" defer></script>
+</body>
+</html>

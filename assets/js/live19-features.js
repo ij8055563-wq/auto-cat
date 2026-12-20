@@ -2012,7 +2012,7 @@ var L19_ASK_STOP = {};
  "알려줘 알려주세요 뭐야 뭐지 뭔가요 뭐예요 무엇 왜 어떻게 어케 어떤 방법 차이 있는 있어 하나요 인가요 맞나요 되나요 할까요 " +
  "해줘 해주세요 좀 제발 하는법 방법 설명 알려 설명해 추천해 언제 어디서 누가").split(/\s+/).forEach(function (w) { if (w) L19_ASK_STOP[w] = 1; });
 
-/* [/qa/ 140 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
+/* [/qa/ 170 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
    Each row: [kind, path, title]. Paths are the canonical extensionless URLs. */
 var L19_ASK_PAGES = [
   ["qa", "/qa/why-json-parse-breaks-18-digit-ids", "Why does JSON.parse() corrupt 18-digit IDs?"],
@@ -2155,6 +2155,36 @@ var L19_ASK_PAGES = [
   ["qa", "/qa/crypto-exchange-deposit-memo-tag-missing", "I forgot the memo or tag on an exchange deposit — is my crypto lost?"],
   ["qa", "/qa/crypto-metamask-nonce-too-low-stuck-transaction", "Why does MetaMask say \"nonce too low\" or \"replacement transaction underpriced\"?"],
   ["qa", "/qa/crypto-bip39-mnemonic-checksum-invalid-word", "Why does my wallet say my 12-word recovery phrase is invalid?"],
+  ["qa", "/qa/chrome-err-connection-timed-out", "How do I fix ERR_CONNECTION_TIMED_OUT in Chrome or Edge?"],
+  ["qa", "/qa/chrome-err-ssl-protocol-error", "How do I fix ERR_SSL_PROTOCOL_ERROR in Chrome?"],
+  ["qa", "/qa/chrome-dns-probe-finished-nxdomain", "How do I fix DNS_PROBE_FINISHED_NXDOMAIN in Chrome?"],
+  ["qa", "/qa/chrome-status-access-violation", "How do I fix STATUS_ACCESS_VIOLATION in Chrome or Edge?"],
+  ["qa", "/qa/chrome-aw-snap-page-crash", "What does Aw, Snap! mean and how do I fix it in Chrome?"],
+  ["qa", "/qa/chrome-your-connection-is-not-private", "How do I fix Your connection is not private in Chrome?"],
+  ["qa", "/qa/chrome-err-cache-miss-form-resubmission", "How do I fix ERR_CACHE_MISS and Confirm Form Resubmission?"],
+  ["qa", "/qa/chrome-err-too-many-redirects", "How do I fix ERR_TOO_MANY_REDIRECTS in Chrome?"],
+  ["qa", "/qa/chrome-webgl-not-supported", "Why does Chrome say WebGL is not supported, and how do I fix it?"],
+  ["qa", "/qa/chrome-microphone-camera-permission-blocked", "Why is my microphone or camera blocked in Chrome, and how do I allow it?"],
+  ["qa", "/qa/chrome-download-failed-network-error", "How do I fix Download failed - Network error in Chrome?"],
+  ["qa", "/qa/chrome-extension-corrupted-could-not-load-manifest", "How do I fix a corrupted Chrome extension or 'Could not load manifest'?"],
+  ["qa", "/qa/localstorage-quota-exceeded", "Why does Local Storage throw QuotaExceededError, and how do I fix it?"],
+  ["qa", "/qa/chrome-err-connection-reset", "How do I fix ERR_CONNECTION_RESET in Chrome or Edge?"],
+  ["qa", "/qa/windows-korean-ime-hangul-not-typing", "Why can't I type Korean or switch with the Hangul key on Windows 11?"],
+  ["qa", "/qa/windows-fullwidth-halfwidth-hangul-wake", "Why is my Korean keyboard typing full-width letters like ｗａｋｅ?"],
+  ["qa", "/qa/windows-ctrl-key-stuck-sticky-keys", "Why is my Ctrl key stuck or are my shortcuts misfiring on Windows?"],
+  ["qa", "/qa/windows-0x80070005-access-is-denied", "How do I fix Windows error 0x80070005 (Access is denied)?"],
+  ["qa", "/qa/windows-0x80070002-file-not-found", "How do I fix Windows error 0x80070002 (The system cannot find the file specified)?"],
+  ["qa", "/qa/windows-0x800f0922-update-error", "How do I fix Windows Update or .NET error 0x800f0922?"],
+  ["qa", "/qa/windows-sfc-scannow-dism-restorehealth", "How do I repair Windows with SFC and DISM (scannow / RestoreHealth)?"],
+  ["qa", "/qa/the-file-is-too-large-for-the-destination-file-system", "How do I fix 'The file is too large for the destination file system'?"],
+  ["qa", "/qa/another-program-is-currently-using-this-file", "How do I fix 'Another program is currently using this file' in Windows?"],
+  ["qa", "/qa/windows-0xc000007b-application-unable-to-start", "How do I fix 'The application was unable to start correctly (0xc000007b)'?"],
+  ["qa", "/qa/windows-0xc0000142-dll-initialization-failed", "How do I fix 'The application was unable to start correctly (0xc0000142)'?"],
+  ["qa", "/qa/windows-smartscreen-protected-your-pc", "How do I get past 'Windows protected your PC' SmartScreen?"],
+  ["qa", "/qa/windows-user-profile-service-failed-sign-in", "How do I fix 'The User Profile Service failed the sign-in'?"],
+  ["qa", "/qa/windows-printer-error-0x0000011b", "How do I fix printer error 0x0000011b when adding a network printer?"],
+  ["qa", "/qa/windows-network-folder-0x800704cf", "How do I fix error 0x800704cf when opening a shared network folder?"],
+  ["qa", "/qa/windows-disk-write-protected", "How do I remove write protection from a USB drive or disk on Windows?"],
   ["er", "/errors/custom-program-error-0x1", "0x1 — Custom Program Error 0x1 on Solana: Insufficient Funds Fix"],
   ["er", "/errors/slippage-tolerance-exceeded-6001", "6001 — Slippage Tolerance Exceeded (0x1771 / 6001): Solana Swap Fix"],
   ["er", "/errors/blockhash-not-found-expired", "Blockhash — Blockhash Not Found or Transaction Expired: Solana Fix"],

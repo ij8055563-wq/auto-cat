@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1035 URLs", locs.length === 1035, locs.length);
+ok("sitemap has exactly 1065 URLs", locs.length === 1065, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -140,7 +140,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1035
+   None of them may ever be added to the sitemap, which now holds 1065
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -156,7 +156,7 @@ except the number.
    noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
    of their own; that day both hubs were written, every language had its
    /xx/guides/ hub, and the 12 roots became index,follow and listed in
-   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1035 URLs). */
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1065 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
@@ -305,22 +305,37 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The one hundred and forty long-tail answers and their hub, written by
+/* The one hundred and seventy long-tail answers and their hub, written by
    tools/build-qa-pages.js — one hundred on 2026-12-10, ten more on 2026-12-12,
-   ten more that day, ten more for one hundred and thirty, and ten more for one
-   hundred and forty on 2026-12-20. The folder is read by
+   ten more that day, ten more for one hundred and thirty, ten more for one
+   hundred and forty, and thirty more — fourteen browser and sixteen Windows
+   answers — for one hundred and seventy on 2026-12-20. The folder is read by
    tools/build-scan-pages.js at build time, so these one hundred and
-   forty-one rows survive any rebuild of the scan cluster;
+   seventy-one rows survive any rebuild of the scan cluster;
    tests/qa-pages.test.js holds the pages themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
 const QA_EXPECT = [
+  "another-program-is-currently-using-this-file.html",
   "base64-vs-base64url-jwt-padding.html",
   "bash-double-bracket-vs-single-bracket.html",
   "bash-empty-array-set-u-quoting.html",
   "bash-kill-sigquit-background-ignored.html",
   "bash-subshell-pipe-variable-lost.html",
   "btoa-throws-utf8-base64.html",
+  "chrome-aw-snap-page-crash.html",
+  "chrome-dns-probe-finished-nxdomain.html",
+  "chrome-download-failed-network-error.html",
+  "chrome-err-cache-miss-form-resubmission.html",
+  "chrome-err-connection-reset.html",
+  "chrome-err-connection-timed-out.html",
+  "chrome-err-ssl-protocol-error.html",
+  "chrome-err-too-many-redirects.html",
+  "chrome-extension-corrupted-could-not-load-manifest.html",
+  "chrome-microphone-camera-permission-blocked.html",
+  "chrome-status-access-violation.html",
+  "chrome-webgl-not-supported.html",
+  "chrome-your-connection-is-not-private.html",
   "cors-preflight-options-403-404-fix.html",
   "cron-day-of-month-day-of-week-or-rule.html",
   "cron-every-5-minutes-vs-at-minute-5.html",
@@ -367,6 +382,7 @@ const QA_EXPECT = [
   "linux-hardlink-vs-symlink-delete.html",
   "linux-symlink-relative-target-resolution.html",
   "linux-timeout-kill-signal-exit-code.html",
+  "localstorage-quota-exceeded.html",
   "node-buffer-alloc-vs-allocunsafe.html",
   "node-event-loop-microtask-timer-order.html",
   "node-fetch-timeout-abortsignal.html",
@@ -450,16 +466,31 @@ const QA_EXPECT = [
   "sql-union-vs-union-all.html",
   "sqlite-unique-null-multiple-rows.html",
   "sqlite-wal-checkpoint-concurrent-reader.html",
+  "the-file-is-too-large-for-the-destination-file-system.html",
   "unix-timestamp-seconds-vs-milliseconds-bug.html",
   "url-encode-percent20-vs-plus-query.html",
   "utf8-bom-excel-garbled-korean-csv.html",
   "uuid-v4-collision-and-crypto-randomuuid.html",
   "uuid-v4-vs-v7-index-locality.html",
-  "why-json-parse-breaks-18-digit-ids.html"
+  "why-json-parse-breaks-18-digit-ids.html",
+  "windows-0x80070002-file-not-found.html",
+  "windows-0x80070005-access-is-denied.html",
+  "windows-0x800f0922-update-error.html",
+  "windows-0xc000007b-application-unable-to-start.html",
+  "windows-0xc0000142-dll-initialization-failed.html",
+  "windows-ctrl-key-stuck-sticky-keys.html",
+  "windows-disk-write-protected.html",
+  "windows-fullwidth-halfwidth-hangul-wake.html",
+  "windows-korean-ime-hangul-not-typing.html",
+  "windows-network-folder-0x800704cf.html",
+  "windows-printer-error-0x0000011b.html",
+  "windows-sfc-scannow-dism-restorehealth.html",
+  "windows-smartscreen-protected-your-pc.html",
+  "windows-user-profile-service-failed-sign-in.html"
 ];
-ok("the /qa/ cluster is the hub and one hundred and forty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and one hundred and seventy answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds one hundred and forty-one URLs", count("/qa/") === 141, count("/qa/"));
+ok("the /qa/ cluster holds one hundred and seventy-one URLs", count("/qa/") === 171, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
@@ -640,4 +671,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1035 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1065 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

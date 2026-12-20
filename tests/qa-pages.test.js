@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the one hundred and forty long-tail answer pages and their hub.
+   /qa/ — the one hundred and seventy long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 1035 URLs, the one hundred and forty-one /qa/ URLs
+     7. Sitemap and hub agree: 1065 URLs, the one hundred and seventy-one /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and thirty, and each answer linking the hub and the other hundred and
         twenty-nine.
@@ -116,7 +116,39 @@ const MODIFIED = {
   "crypto-usdt-sent-wrong-network-recovery": "2026-12-20",
   "crypto-exchange-deposit-memo-tag-missing": "2026-12-20",
   "crypto-metamask-nonce-too-low-stuck-transaction": "2026-12-20",
-  "crypto-bip39-mnemonic-checksum-invalid-word": "2026-12-20"
+  "crypto-bip39-mnemonic-checksum-invalid-word": "2026-12-20",
+  /* Batch 14 was written and read from the vendor documentation on 2026-12-20,
+     so these thirty carry that day as both datePublished and dateModified. */
+  "chrome-err-connection-timed-out": "2026-12-20",
+  "chrome-err-ssl-protocol-error": "2026-12-20",
+  "chrome-dns-probe-finished-nxdomain": "2026-12-20",
+  "chrome-status-access-violation": "2026-12-20",
+  "chrome-aw-snap-page-crash": "2026-12-20",
+  "chrome-your-connection-is-not-private": "2026-12-20",
+  "chrome-err-cache-miss-form-resubmission": "2026-12-20",
+  "chrome-err-too-many-redirects": "2026-12-20",
+  "chrome-webgl-not-supported": "2026-12-20",
+  "chrome-microphone-camera-permission-blocked": "2026-12-20",
+  "chrome-download-failed-network-error": "2026-12-20",
+  "chrome-extension-corrupted-could-not-load-manifest": "2026-12-20",
+  "localstorage-quota-exceeded": "2026-12-20",
+  "chrome-err-connection-reset": "2026-12-20",
+  "windows-korean-ime-hangul-not-typing": "2026-12-20",
+  "windows-fullwidth-halfwidth-hangul-wake": "2026-12-20",
+  "windows-ctrl-key-stuck-sticky-keys": "2026-12-20",
+  "windows-0x80070005-access-is-denied": "2026-12-20",
+  "windows-0x80070002-file-not-found": "2026-12-20",
+  "windows-0x800f0922-update-error": "2026-12-20",
+  "windows-sfc-scannow-dism-restorehealth": "2026-12-20",
+  "the-file-is-too-large-for-the-destination-file-system": "2026-12-20",
+  "another-program-is-currently-using-this-file": "2026-12-20",
+  "windows-0xc000007b-application-unable-to-start": "2026-12-20",
+  "windows-0xc0000142-dll-initialization-failed": "2026-12-20",
+  "windows-smartscreen-protected-your-pc": "2026-12-20",
+  "windows-user-profile-service-failed-sign-in": "2026-12-20",
+  "windows-printer-error-0x0000011b": "2026-12-20",
+  "windows-network-folder-0x800704cf": "2026-12-20",
+  "windows-disk-write-protected": "2026-12-20"
 };
 const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "solana-wrapped-sol-wsol-unwrap-syncnative",
@@ -128,6 +160,37 @@ const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "crypto-exchange-deposit-memo-tag-missing",
   "crypto-metamask-nonce-too-low-stuck-transaction",
   "crypto-bip39-mnemonic-checksum-invalid-word"];
+const BATCH14 = [
+  "chrome-err-connection-timed-out",
+  "chrome-err-ssl-protocol-error",
+  "chrome-dns-probe-finished-nxdomain",
+  "chrome-status-access-violation",
+  "chrome-aw-snap-page-crash",
+  "chrome-your-connection-is-not-private",
+  "chrome-err-cache-miss-form-resubmission",
+  "chrome-err-too-many-redirects",
+  "chrome-webgl-not-supported",
+  "chrome-microphone-camera-permission-blocked",
+  "chrome-download-failed-network-error",
+  "chrome-extension-corrupted-could-not-load-manifest",
+  "localstorage-quota-exceeded",
+  "chrome-err-connection-reset",
+  "windows-korean-ime-hangul-not-typing",
+  "windows-fullwidth-halfwidth-hangul-wake",
+  "windows-ctrl-key-stuck-sticky-keys",
+  "windows-0x80070005-access-is-denied",
+  "windows-0x80070002-file-not-found",
+  "windows-0x800f0922-update-error",
+  "windows-sfc-scannow-dism-restorehealth",
+  "the-file-is-too-large-for-the-destination-file-system",
+  "another-program-is-currently-using-this-file",
+  "windows-0xc000007b-application-unable-to-start",
+  "windows-0xc0000142-dll-initialization-failed",
+  "windows-smartscreen-protected-your-pc",
+  "windows-user-profile-service-failed-sign-in",
+  "windows-printer-error-0x0000011b",
+  "windows-network-folder-0x800704cf",
+  "windows-disk-write-protected"];
 const NEW20 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
   "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
   "execve-arg-max-single-argument-limit", "javascript-array-at-negative-index",
@@ -320,10 +383,41 @@ const SLUGS = [
   "crypto-usdt-sent-wrong-network-recovery",
   "crypto-exchange-deposit-memo-tag-missing",
   "crypto-metamask-nonce-too-low-stuck-transaction",
-  "crypto-bip39-mnemonic-checksum-invalid-word"
+  "crypto-bip39-mnemonic-checksum-invalid-word",
+  /* batch 14, 2026-12-20: the thirty that take the cluster to one hundred and seventy */
+  "chrome-err-connection-timed-out",
+  "chrome-err-ssl-protocol-error",
+  "chrome-dns-probe-finished-nxdomain",
+  "chrome-status-access-violation",
+  "chrome-aw-snap-page-crash",
+  "chrome-your-connection-is-not-private",
+  "chrome-err-cache-miss-form-resubmission",
+  "chrome-err-too-many-redirects",
+  "chrome-webgl-not-supported",
+  "chrome-microphone-camera-permission-blocked",
+  "chrome-download-failed-network-error",
+  "chrome-extension-corrupted-could-not-load-manifest",
+  "localstorage-quota-exceeded",
+  "chrome-err-connection-reset",
+  "windows-korean-ime-hangul-not-typing",
+  "windows-fullwidth-halfwidth-hangul-wake",
+  "windows-ctrl-key-stuck-sticky-keys",
+  "windows-0x80070005-access-is-denied",
+  "windows-0x80070002-file-not-found",
+  "windows-0x800f0922-update-error",
+  "windows-sfc-scannow-dism-restorehealth",
+  "the-file-is-too-large-for-the-destination-file-system",
+  "another-program-is-currently-using-this-file",
+  "windows-0xc000007b-application-unable-to-start",
+  "windows-0xc0000142-dll-initialization-failed",
+  "windows-smartscreen-protected-your-pc",
+  "windows-user-profile-service-failed-sign-in",
+  "windows-printer-error-0x0000011b",
+  "windows-network-folder-0x800704cf",
+  "windows-disk-write-protected"
 ];
-ok("qa/ holds the hub and one hundred and forty answer pages", htmls.length === 141, htmls);
-ok("the one hundred and forty answers are the ones the briefs named",
+ok("qa/ holds the hub and one hundred and seventy answer pages", htmls.length === 171, htmls);
+ok("the one hundred and seventy answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -471,7 +565,37 @@ const TARGET = {
   "crypto-usdt-sent-wrong-network-recovery": "/glossary/cross-chain-bridge",
   "crypto-exchange-deposit-memo-tag-missing": "/qa/solana-memo-utf8-bytes-1232-limit",
   "crypto-metamask-nonce-too-low-stuck-transaction": "/qa/crypto-usdt-sent-wrong-network-recovery",
-  "crypto-bip39-mnemonic-checksum-invalid-word": "/dev/uuid-hash"
+  "crypto-bip39-mnemonic-checksum-invalid-word": "/dev/uuid-hash",
+  "chrome-err-connection-timed-out": "/qa/http-502-bad-gateway-vs-504-timeout",
+  "chrome-err-ssl-protocol-error": "/qa/chrome-your-connection-is-not-private",
+  "chrome-dns-probe-finished-nxdomain": "/qa/chrome-err-connection-timed-out",
+  "chrome-status-access-violation": "/qa/chrome-aw-snap-page-crash",
+  "chrome-aw-snap-page-crash": "/errors/javascript-heap-out-of-memory",
+  "chrome-your-connection-is-not-private": "/errors/err-cert-date-invalid",
+  "chrome-err-cache-miss-form-resubmission": "/qa/http-304-no-body-conditional-request",
+  "chrome-err-too-many-redirects": "/qa/http-301-302-vs-307-308-post-body",
+  "chrome-webgl-not-supported": "/qa/chrome-status-access-violation",
+  "chrome-microphone-camera-permission-blocked": "/errors/domexception-the-operation-was-aborted",
+  "chrome-download-failed-network-error": "/errors/network-request-failed",
+  "chrome-extension-corrupted-could-not-load-manifest": "/errors/chunk-load-error",
+  "localstorage-quota-exceeded": "/qa/javascript-structuredclone-vs-json-roundtrip",
+  "chrome-err-connection-reset": "/errors/econnreset",
+  "windows-korean-ime-hangul-not-typing": "/qa/windows-fullwidth-halfwidth-hangul-wake",
+  "windows-fullwidth-halfwidth-hangul-wake": "/qa/windows-korean-ime-hangul-not-typing",
+  "windows-ctrl-key-stuck-sticky-keys": "/qa/windows-korean-ime-hangul-not-typing",
+  "windows-0x80070005-access-is-denied": "/errors/eacces-permission-denied",
+  "windows-0x80070002-file-not-found": "/qa/windows-0x80070005-access-is-denied",
+  "windows-0x800f0922-update-error": "/qa/windows-sfc-scannow-dism-restorehealth",
+  "windows-sfc-scannow-dism-restorehealth": "/qa/windows-0x800f0922-update-error",
+  "the-file-is-too-large-for-the-destination-file-system": "/errors/efbig-file-too-large",
+  "another-program-is-currently-using-this-file": "/errors/eacces-permission-denied",
+  "windows-0xc000007b-application-unable-to-start": "/qa/windows-0xc0000142-dll-initialization-failed",
+  "windows-0xc0000142-dll-initialization-failed": "/qa/windows-0xc000007b-application-unable-to-start",
+  "windows-smartscreen-protected-your-pc": "/qa/windows-0xc000007b-application-unable-to-start",
+  "windows-user-profile-service-failed-sign-in": "/qa/windows-0x80070002-file-not-found",
+  "windows-printer-error-0x0000011b": "/qa/windows-network-folder-0x800704cf",
+  "windows-network-folder-0x800704cf": "/qa/chrome-dns-probe-finished-nxdomain",
+  "windows-disk-write-protected": "/errors/erofs-read-only-file-system"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -557,7 +681,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : BATCH13.indexOf(slug) !== -1 ? "2026-12-20" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -652,7 +776,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '"') !== -1);
-  ok(slug + ": the page links the other one hundred and thirty-nine answers", sisters.length === 139, sisters);
+  ok(slug + ": the page links the other one hundred and sixty-nine answers", sisters.length === 169, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -668,12 +792,12 @@ ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,foll
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 /* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 140, hubCards);
-ok("the hub's cards are the one hundred and forty answers",
+ok("the hub carries one card per answer", hubCards.length === 170, hubCards);
+ok("the hub's cards are the one hundred and seventy answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 140 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 170 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -681,7 +805,7 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts one hundred and forty", !!list && list.numberOfItems === 140, list && list.numberOfItems);
+ok("the hub's ItemList counts one hundred and seventy", !!list && list.numberOfItems === 170, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
@@ -700,10 +824,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1035 URLs", locs.length === 1035, locs.length);
+ok("sitemap.xml holds 1065 URLs", locs.length === 1065, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the one hundred and forty-one /qa/ URLs", qaUrls.length === 141, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 141, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the one hundred and seventy-one /qa/ URLs", qaUrls.length === 171, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 171, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
@@ -713,7 +837,7 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s
    now, which is also what keeps this from breaking on the next edit. */
 const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
 ok("every /qa/ row carries its own page's last commit date",
-  qaRows.length === 141 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.length === 171 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
   qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
   lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
@@ -743,7 +867,7 @@ const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
 const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
 ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
-ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and forty") !== -1);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and seventy") !== -1);
 
 /* ---------- 9. the three claims corrected on 2026-12-18 ---------- */
 /* A verification pass had reported that the hex block and the table on the
@@ -806,4 +930,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 140 answers, FAQPage matches the page, 141 sitemap URLs, the A-ADS row on every page, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 170 answers, FAQPage matches the page, 171 sitemap URLs, the A-ADS row on every page, links resolve).");
