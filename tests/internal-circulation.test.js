@@ -234,7 +234,7 @@ ALL_HTML.filter(f => f !== "ai.html" && f !== "embed.html" && f !== "startuprank
 ok("every footered page carries the brand line exactly once", brandMissing.length === 0, brandMissing.slice(0, 6));
 ok("the brand line is plain text, no link or script", brandLinked.length === 0, brandLinked.slice(0, 6));
 ok("the no-ticker families take the plain brand text", brandWrong.length === 0, brandWrong.slice(0, 6));
-ok("438 no-ticker pages carry the plain brand", brandPlainCount === 488, brandPlainCount);
+ok("538 no-ticker pages carry the plain brand", brandPlainCount === 538, brandPlainCount);
 ok("809 pages carry the ticker brand", brandTickerCount === 809, brandTickerCount);
 ok("ai.html and embed.html carry no brand line",
   read("ai.html").indexOf('class="ft-brand"') === -1 && read("embed.html").indexOf('class="ft-brand"') === -1);
