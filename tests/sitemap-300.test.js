@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1065 URLs", locs.length === 1065, locs.length);
+ok("sitemap has exactly 1095 URLs", locs.length === 1095, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -140,7 +140,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1065
+   None of them may ever be added to the sitemap, which now holds 1095
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -156,7 +156,7 @@ except the number.
    noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
    of their own; that day both hubs were written, every language had its
    /xx/guides/ hub, and the 12 roots became index,follow and listed in
-   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1065 URLs). */
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1095 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
@@ -305,13 +305,14 @@ ok("the /dev-tools/ page allows indexing",
 ok("the dev cluster itself still holds 32 tools + hub", count("/dev/") === 33, count("/dev/"));
 
 /* ---------- /qa/ of the fifteenth, seventeenth and twenty-second waves ---------- */
-/* The one hundred and seventy long-tail answers and their hub, written by
+/* The two hundred long-tail answers and their hub, written by
    tools/build-qa-pages.js — one hundred on 2026-12-10, ten more on 2026-12-12,
    ten more that day, ten more for one hundred and thirty, ten more for one
-   hundred and forty, and thirty more — fourteen browser and sixteen Windows
-   answers — for one hundred and seventy on 2026-12-20. The folder is read by
-   tools/build-scan-pages.js at build time, so these one hundred and
-   seventy-one rows survive any rebuild of the scan cluster;
+   hundred and forty, thirty more for one hundred and seventy (fourteen browser
+   and sixteen Windows answers), and thirty more — fifteen Solana and fifteen
+   crypto, wallet, exchange and DEX answers — for two hundred on 2026-12-20.
+   The folder is read by tools/build-scan-pages.js at build time, so these two
+   hundred and one rows survive any rebuild of the scan cluster;
    tests/qa-pages.test.js holds the pages themselves. */
 const QA_DIR = path.join(ROOT, "qa");
 const qaOnDisk = fs.readdirSync(QA_DIR).filter(f => f.endsWith(".html")).sort();
@@ -340,9 +341,24 @@ const QA_EXPECT = [
   "cron-day-of-month-day-of-week-or-rule.html",
   "cron-every-5-minutes-vs-at-minute-5.html",
   "cron-five-vs-six-fields-seconds.html",
+  "crypto-arbitrum-withdrawal-7-days-challenge-period.html",
+  "crypto-binance-withdrawal-network-congestion.html",
   "crypto-bip39-mnemonic-checksum-invalid-word.html",
+  "crypto-bitcoin-transaction-stuck-unconfirmed.html",
+  "crypto-coinbase-withdrawal-pending.html",
+  "crypto-ethereum-transaction-out-of-gas.html",
   "crypto-exchange-deposit-memo-tag-missing.html",
+  "crypto-exchange-minimum-deposit-not-credited.html",
+  "crypto-metamask-execution-reverted.html",
+  "crypto-metamask-gas-estimation-failed.html",
+  "crypto-metamask-insufficient-funds-for-gas.html",
   "crypto-metamask-nonce-too-low-stuck-transaction.html",
+  "crypto-metamask-token-not-showing-import.html",
+  "crypto-metamask-unrecognized-chain-id.html",
+  "crypto-pancakeswap-insufficient-output-amount.html",
+  "crypto-sent-wrong-address-recovery.html",
+  "crypto-trc20-usdt-transfer-out-of-energy.html",
+  "crypto-uniswapv2router-expired-deadline.html",
   "crypto-usdt-sent-wrong-network-recovery.html",
   "csv-quoting-comma-quote-linebreak.html",
   "curl-data-implies-post-vs-get.html",
@@ -405,7 +421,9 @@ const QA_EXPECT = [
   "semver-caret-vs-tilde-0x-versions.html",
   "shell-set-e-does-not-exit.html",
   "shell-unquoted-variable-word-splitting.html",
+  "solana-account-does-not-exist-new-wallet.html",
   "solana-account-loaded-twice-duplicate-account-keys.html",
+  "solana-airdrop-claim-failed.html",
   "solana-anchor-instruction-discriminator-8-bytes.html",
   "solana-associated-token-account-derivation.html",
   "solana-base-fee-5000-lamports-signature.html",
@@ -415,6 +433,7 @@ const QA_EXPECT = [
   "solana-cannot-send-full-sol-balance-rent-exempt.html",
   "solana-commitment-processed-confirmed-finalized.html",
   "solana-computebudget-instruction-tags.html",
+  "solana-devnet-airdrop-faucet-410.html",
   "solana-durable-nonce-first-instruction.html",
   "solana-epochinfo-slotindex-432000.html",
   "solana-failed-transaction-census.html",
@@ -432,17 +451,27 @@ const QA_EXPECT = [
   "solana-instruction-error-index.html",
   "solana-jito-tip-vs-priority-fee.html",
   "solana-keypair-json-64-bytes-vs-32-seed.html",
+  "solana-ledger-blind-signing-required.html",
+  "solana-ledger-transport-error-device-not-found.html",
   "solana-memo-utf8-bytes-1232-limit.html",
   "solana-message-header-3-bytes.html",
   "solana-mint-account-82-byte-layout.html",
   "solana-mint-authority-revoked-check.html",
+  "solana-phantom-balance-not-updating.html",
+  "solana-phantom-cant-send-or-sell-token.html",
+  "solana-phantom-connect-popup-not-opening.html",
+  "solana-phantom-no-quotes-available-swap.html",
+  "solana-phantom-token-hidden-missing.html",
   "solana-phantom-transaction-dropped-unconfirmed.html",
   "solana-priority-fee-cu-limit-explained.html",
   "solana-priority-fee-to-validator-simd-0096.html",
   "solana-rent-2575-lamports-simd-0437.html",
   "solana-rpc-429-rate-limit-backoff.html",
+  "solana-seed-phrase-restores-different-address.html",
   "solana-setauthority-drainer-signature-check.html",
   "solana-simulate-transaction-passes-onchain-fails.html",
+  "solana-solscan-transaction-not-found.html",
+  "solana-staking-unstake-deactivation-epoch.html",
   "solana-system-transfer-12-byte-instruction-data.html",
   "solana-token-2022-account-type-byte-165.html",
   "solana-token-2022-transfer-fee-extension.html",
@@ -452,9 +481,11 @@ const QA_EXPECT = [
   "solana-token-metadata-missing-phantom-metaplex.html",
   "solana-transferchecked-4-accounts.html",
   "solana-two-calls-token-accounts-both-programs.html",
+  "solana-usdc-usdt-official-mint-address.html",
   "solana-v0-loaded-addresses-index-mapping.html",
   "solana-version1-transaction-config.html",
   "solana-versioned-transaction-v0-address-lookup-table.html",
+  "solana-walletconnect-session-expired-qr.html",
   "solana-wrapped-sol-wsol-unwrap-syncnative.html",
   "sql-count-star-vs-count-column-null.html",
   "sql-having-vs-where-grouping.html",
@@ -488,9 +519,9 @@ const QA_EXPECT = [
   "windows-smartscreen-protected-your-pc.html",
   "windows-user-profile-service-failed-sign-in.html"
 ];
-ok("the /qa/ cluster is the hub and one hundred and seventy answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and two hundred answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds one hundred and seventy-one URLs", count("/qa/") === 171, count("/qa/"));
+ok("the /qa/ cluster holds two hundred and one URLs", count("/qa/") === 201, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
@@ -671,4 +702,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1065 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1095 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

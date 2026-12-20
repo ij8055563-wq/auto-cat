@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the one hundred and seventy long-tail answer pages and their hub.
+   /qa/ — the two hundred long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 1065 URLs, the one hundred and seventy-one /qa/ URLs
+     7. Sitemap and hub agree: 1095 URLs, the two hundred and one /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and thirty, and each answer linking the hub and the other hundred and
         twenty-nine.
@@ -149,6 +149,40 @@ const MODIFIED = {
   "windows-printer-error-0x0000011b": "2026-12-20",
   "windows-network-folder-0x800704cf": "2026-12-20",
   "windows-disk-write-protected": "2026-12-20"
+,
+  /* Batch 15 was written and read from mainnet and public endpoints on
+     2026-12-20, so these thirty carry that day as both datePublished and
+     dateModified. */
+  "solana-account-does-not-exist-new-wallet": "2026-12-20",
+  "solana-phantom-balance-not-updating": "2026-12-20",
+  "solana-phantom-connect-popup-not-opening": "2026-12-20",
+  "solana-phantom-token-hidden-missing": "2026-12-20",
+  "solana-phantom-no-quotes-available-swap": "2026-12-20",
+  "solana-phantom-cant-send-or-sell-token": "2026-12-20",
+  "solana-ledger-blind-signing-required": "2026-12-20",
+  "solana-ledger-transport-error-device-not-found": "2026-12-20",
+  "solana-staking-unstake-deactivation-epoch": "2026-12-20",
+  "solana-usdc-usdt-official-mint-address": "2026-12-20",
+  "solana-airdrop-claim-failed": "2026-12-20",
+  "solana-solscan-transaction-not-found": "2026-12-20",
+  "solana-devnet-airdrop-faucet-410": "2026-12-20",
+  "solana-walletconnect-session-expired-qr": "2026-12-20",
+  "solana-seed-phrase-restores-different-address": "2026-12-20",
+  "crypto-metamask-execution-reverted": "2026-12-20",
+  "crypto-metamask-gas-estimation-failed": "2026-12-20",
+  "crypto-metamask-insufficient-funds-for-gas": "2026-12-20",
+  "crypto-metamask-unrecognized-chain-id": "2026-12-20",
+  "crypto-metamask-token-not-showing-import": "2026-12-20",
+  "crypto-ethereum-transaction-out-of-gas": "2026-12-20",
+  "crypto-uniswapv2router-expired-deadline": "2026-12-20",
+  "crypto-pancakeswap-insufficient-output-amount": "2026-12-20",
+  "crypto-binance-withdrawal-network-congestion": "2026-12-20",
+  "crypto-exchange-minimum-deposit-not-credited": "2026-12-20",
+  "crypto-coinbase-withdrawal-pending": "2026-12-20",
+  "crypto-bitcoin-transaction-stuck-unconfirmed": "2026-12-20",
+  "crypto-trc20-usdt-transfer-out-of-energy": "2026-12-20",
+  "crypto-arbitrum-withdrawal-7-days-challenge-period": "2026-12-20",
+  "crypto-sent-wrong-address-recovery": "2026-12-20"
 };
 const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "solana-wrapped-sol-wsol-unwrap-syncnative",
@@ -191,6 +225,37 @@ const BATCH14 = [
   "windows-printer-error-0x0000011b",
   "windows-network-folder-0x800704cf",
   "windows-disk-write-protected"];
+const BATCH15 = [
+  "solana-account-does-not-exist-new-wallet",
+  "solana-phantom-balance-not-updating",
+  "solana-phantom-connect-popup-not-opening",
+  "solana-phantom-token-hidden-missing",
+  "solana-phantom-no-quotes-available-swap",
+  "solana-phantom-cant-send-or-sell-token",
+  "solana-ledger-blind-signing-required",
+  "solana-ledger-transport-error-device-not-found",
+  "solana-staking-unstake-deactivation-epoch",
+  "solana-usdc-usdt-official-mint-address",
+  "solana-airdrop-claim-failed",
+  "solana-solscan-transaction-not-found",
+  "solana-devnet-airdrop-faucet-410",
+  "solana-walletconnect-session-expired-qr",
+  "solana-seed-phrase-restores-different-address",
+  "crypto-metamask-execution-reverted",
+  "crypto-metamask-gas-estimation-failed",
+  "crypto-metamask-insufficient-funds-for-gas",
+  "crypto-metamask-unrecognized-chain-id",
+  "crypto-metamask-token-not-showing-import",
+  "crypto-ethereum-transaction-out-of-gas",
+  "crypto-uniswapv2router-expired-deadline",
+  "crypto-pancakeswap-insufficient-output-amount",
+  "crypto-binance-withdrawal-network-congestion",
+  "crypto-exchange-minimum-deposit-not-credited",
+  "crypto-coinbase-withdrawal-pending",
+  "crypto-bitcoin-transaction-stuck-unconfirmed",
+  "crypto-trc20-usdt-transfer-out-of-energy",
+  "crypto-arbitrum-withdrawal-7-days-challenge-period",
+  "crypto-sent-wrong-address-recovery"];
 const NEW20 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
   "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
   "execve-arg-max-single-argument-limit", "javascript-array-at-negative-index",
@@ -414,10 +479,41 @@ const SLUGS = [
   "windows-user-profile-service-failed-sign-in",
   "windows-printer-error-0x0000011b",
   "windows-network-folder-0x800704cf",
-  "windows-disk-write-protected"
+  "windows-disk-write-protected",
+  /* batch 15, 2026-12-20: the thirty crypto, wallet, exchange and DEX answers that take the cluster to two hundred */
+  "solana-account-does-not-exist-new-wallet",
+  "solana-phantom-balance-not-updating",
+  "solana-phantom-connect-popup-not-opening",
+  "solana-phantom-token-hidden-missing",
+  "solana-phantom-no-quotes-available-swap",
+  "solana-phantom-cant-send-or-sell-token",
+  "solana-ledger-blind-signing-required",
+  "solana-ledger-transport-error-device-not-found",
+  "solana-staking-unstake-deactivation-epoch",
+  "solana-usdc-usdt-official-mint-address",
+  "solana-airdrop-claim-failed",
+  "solana-solscan-transaction-not-found",
+  "solana-devnet-airdrop-faucet-410",
+  "solana-walletconnect-session-expired-qr",
+  "solana-seed-phrase-restores-different-address",
+  "crypto-metamask-execution-reverted",
+  "crypto-metamask-gas-estimation-failed",
+  "crypto-metamask-insufficient-funds-for-gas",
+  "crypto-metamask-unrecognized-chain-id",
+  "crypto-metamask-token-not-showing-import",
+  "crypto-ethereum-transaction-out-of-gas",
+  "crypto-uniswapv2router-expired-deadline",
+  "crypto-pancakeswap-insufficient-output-amount",
+  "crypto-binance-withdrawal-network-congestion",
+  "crypto-exchange-minimum-deposit-not-credited",
+  "crypto-coinbase-withdrawal-pending",
+  "crypto-bitcoin-transaction-stuck-unconfirmed",
+  "crypto-trc20-usdt-transfer-out-of-energy",
+  "crypto-arbitrum-withdrawal-7-days-challenge-period",
+  "crypto-sent-wrong-address-recovery"
 ];
-ok("qa/ holds the hub and one hundred and seventy answer pages", htmls.length === 171, htmls);
-ok("the one hundred and seventy answers are the ones the briefs named",
+ok("qa/ holds the hub and two hundred answer pages", htmls.length === 201, htmls);
+ok("the two hundred answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -596,6 +692,37 @@ const TARGET = {
   "windows-printer-error-0x0000011b": "/qa/windows-network-folder-0x800704cf",
   "windows-network-folder-0x800704cf": "/qa/chrome-dns-probe-finished-nxdomain",
   "windows-disk-write-protected": "/errors/erofs-read-only-file-system"
+,
+  "solana-account-does-not-exist-new-wallet": "/dev/base58",
+  "solana-phantom-balance-not-updating": "/qa/solana-wrapped-sol-wsol-unwrap-syncnative",
+  "solana-phantom-connect-popup-not-opening": "/errors/wallet-not-ready-error",
+  "solana-phantom-token-hidden-missing": "/guides/how-to-check-solana-token-honeypot",
+  "solana-phantom-no-quotes-available-swap": "/errors/jupiter-no-route-found",
+  "solana-phantom-cant-send-or-sell-token": "/errors/account-frozen-error",
+  "solana-ledger-blind-signing-required": "/glossary/blind-signing",
+  "solana-ledger-transport-error-device-not-found": "/qa/solana-ledger-blind-signing-required",
+  "solana-staking-unstake-deactivation-epoch": "/qa/solana-epochinfo-slotindex-432000",
+  "solana-usdc-usdt-official-mint-address": "/glossary/token-decimals",
+  "solana-airdrop-claim-failed": "/glossary/fake-airdrop",
+  "solana-solscan-transaction-not-found": "/qa/solana-blockhash-not-found-150-blocks",
+  "solana-devnet-airdrop-faucet-410": "/cheatsheets/curl-cheat-sheet",
+  "solana-walletconnect-session-expired-qr": "/errors/wallet-not-connected-error",
+  "solana-seed-phrase-restores-different-address": "/qa/crypto-bip39-mnemonic-checksum-invalid-word",
+  "crypto-metamask-execution-reverted": "/qa/crypto-metamask-gas-estimation-failed",
+  "crypto-metamask-gas-estimation-failed": "/qa/crypto-metamask-execution-reverted",
+  "crypto-metamask-insufficient-funds-for-gas": "/qa/crypto-usdt-sent-wrong-network-recovery",
+  "crypto-metamask-unrecognized-chain-id": "/qa/crypto-usdt-sent-wrong-network-recovery",
+  "crypto-metamask-token-not-showing-import": "/glossary/token-decimals",
+  "crypto-ethereum-transaction-out-of-gas": "/qa/crypto-metamask-execution-reverted",
+  "crypto-uniswapv2router-expired-deadline": "/dev/slippage-calculator",
+  "crypto-pancakeswap-insufficient-output-amount": "/dev/slippage-calculator",
+  "crypto-binance-withdrawal-network-congestion": "/qa/crypto-exchange-deposit-memo-tag-missing",
+  "crypto-exchange-minimum-deposit-not-credited": "/qa/crypto-exchange-deposit-memo-tag-missing",
+  "crypto-coinbase-withdrawal-pending": "/qa/crypto-binance-withdrawal-network-congestion",
+  "crypto-bitcoin-transaction-stuck-unconfirmed": "/qa/crypto-coinbase-withdrawal-pending",
+  "crypto-trc20-usdt-transfer-out-of-energy": "/qa/crypto-usdt-sent-wrong-network-recovery",
+  "crypto-arbitrum-withdrawal-7-days-challenge-period": "/glossary/cross-chain-bridge",
+  "crypto-sent-wrong-address-recovery": "/qa/crypto-usdt-sent-wrong-network-recovery"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -681,7 +808,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -776,7 +903,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '"') !== -1);
-  ok(slug + ": the page links the other one hundred and sixty-nine answers", sisters.length === 169, sisters);
+  ok(slug + ": the page links the other one hundred and ninety-nine answers", sisters.length === 199, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -792,12 +919,12 @@ ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,foll
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 /* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 170, hubCards);
-ok("the hub's cards are the one hundred and seventy answers",
+ok("the hub carries one card per answer", hubCards.length === 200, hubCards);
+ok("the hub's cards are the two hundred answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 170 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 200 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -805,7 +932,7 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts one hundred and seventy", !!list && list.numberOfItems === 170, list && list.numberOfItems);
+ok("the hub's ItemList counts two hundred", !!list && list.numberOfItems === 200, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
@@ -824,10 +951,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1065 URLs", locs.length === 1065, locs.length);
+ok("sitemap.xml holds 1095 URLs", locs.length === 1095, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the one hundred and seventy-one /qa/ URLs", qaUrls.length === 171, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 171, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the two hundred and one /qa/ URLs", qaUrls.length === 201, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 201, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
@@ -837,7 +964,7 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s
    now, which is also what keeps this from breaking on the next edit. */
 const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
 ok("every /qa/ row carries its own page's last commit date",
-  qaRows.length === 171 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.length === 201 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
   qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
   lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
@@ -867,7 +994,7 @@ const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
 const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
 ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
-ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("one hundred and seventy") !== -1);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("two hundred") !== -1);
 
 /* ---------- 9. the three claims corrected on 2026-12-18 ---------- */
 /* A verification pass had reported that the hex block and the table on the
@@ -930,4 +1057,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 170 answers, FAQPage matches the page, 171 sitemap URLs, the A-ADS row on every page, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 200 answers, FAQPage matches the page, 201 sitemap URLs, the A-ADS row on every page, links resolve).");

@@ -2012,7 +2012,7 @@ var L19_ASK_STOP = {};
  "알려줘 알려주세요 뭐야 뭐지 뭔가요 뭐예요 무엇 왜 어떻게 어케 어떤 방법 차이 있는 있어 하나요 인가요 맞나요 되나요 할까요 " +
  "해줘 해주세요 좀 제발 하는법 방법 설명 알려 설명해 추천해 언제 어디서 누가").split(/\s+/).forEach(function (w) { if (w) L19_ASK_STOP[w] = 1; });
 
-/* [/qa/ 170 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
+/* [/qa/ 200 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
    Each row: [kind, path, title]. Paths are the canonical extensionless URLs. */
 var L19_ASK_PAGES = [
   ["qa", "/qa/why-json-parse-breaks-18-digit-ids", "Why does JSON.parse() corrupt 18-digit IDs?"],
@@ -2185,6 +2185,36 @@ var L19_ASK_PAGES = [
   ["qa", "/qa/windows-printer-error-0x0000011b", "How do I fix printer error 0x0000011b when adding a network printer?"],
   ["qa", "/qa/windows-network-folder-0x800704cf", "How do I fix error 0x800704cf when opening a shared network folder?"],
   ["qa", "/qa/windows-disk-write-protected", "How do I remove write protection from a USB drive or disk on Windows?"],
+  ["qa", "/qa/solana-account-does-not-exist-new-wallet", "Why does Solana Explorer say “Account does not exist” for a new wallet?"],
+  ["qa", "/qa/solana-phantom-balance-not-updating", "Why is my Phantom balance wrong, stale or not updating?"],
+  ["qa", "/qa/solana-phantom-connect-popup-not-opening", "Why won't Phantom connect or open a popup on a website?"],
+  ["qa", "/qa/solana-phantom-token-hidden-missing", "Why is my token missing or flagged as spam in Phantom?"],
+  ["qa", "/qa/solana-phantom-no-quotes-available-swap", "Why does Phantom say “No quotes available” when I swap?"],
+  ["qa", "/qa/solana-phantom-cant-send-or-sell-token", "Why can't I send or sell a token in Phantom?"],
+  ["qa", "/qa/solana-ledger-blind-signing-required", "Why does Ledger say blind signing is required for Solana?"],
+  ["qa", "/qa/solana-ledger-transport-error-device-not-found", "How do I fix TransportError or “device not found” with Ledger on Solana?"],
+  ["qa", "/qa/solana-staking-unstake-deactivation-epoch", "Why is my unstaked SOL still deactivating, and when can I withdraw it?"],
+  ["qa", "/qa/solana-usdc-usdt-official-mint-address", "What is the official USDC or USDT mint address on Solana?"],
+  ["qa", "/qa/solana-airdrop-claim-failed", "Why did my Solana airdrop claim transaction fail?"],
+  ["qa", "/qa/solana-solscan-transaction-not-found", "Why doesn't my Solana transaction show on Solscan or Explorer yet?"],
+  ["qa", "/qa/solana-devnet-airdrop-faucet-410", "Why does “solana airdrop” fail on devnet with a rate limit or HTTP 410?"],
+  ["qa", "/qa/solana-walletconnect-session-expired-qr", "Why does WalletConnect say “session expired” or show a QR code that won't work?"],
+  ["qa", "/qa/solana-seed-phrase-restores-different-address", "Why does my seed phrase restore a different address in another wallet?"],
+  ["qa", "/qa/crypto-metamask-execution-reverted", "What does “execution reverted” mean in MetaMask?"],
+  ["qa", "/qa/crypto-metamask-gas-estimation-failed", "Why does MetaMask say “Gas estimation failed”?"],
+  ["qa", "/qa/crypto-metamask-insufficient-funds-for-gas", "How do I fix “insufficient funds for gas * price + value” in MetaMask?"],
+  ["qa", "/qa/crypto-metamask-unrecognized-chain-id", "How do I fix “Unrecognized chain ID” in MetaMask?"],
+  ["qa", "/qa/crypto-metamask-token-not-showing-import", "How do I add a token to MetaMask that isn't showing?"],
+  ["qa", "/qa/crypto-ethereum-transaction-out-of-gas", "Why did my Ethereum transaction fail with “Out of Gas”?"],
+  ["qa", "/qa/crypto-uniswapv2router-expired-deadline", "Why does Uniswap say “UniswapV2Router: EXPIRED”?"],
+  ["qa", "/qa/crypto-pancakeswap-insufficient-output-amount", "Why does PancakeSwap say INSUFFICIENT_OUTPUT_AMOUNT?"],
+  ["qa", "/qa/crypto-binance-withdrawal-network-congestion", "Why does Binance say network congestion and pause withdrawals?"],
+  ["qa", "/qa/crypto-exchange-minimum-deposit-not-credited", "What happens if my deposit is below the exchange minimum?"],
+  ["qa", "/qa/crypto-coinbase-withdrawal-pending", "Why is my Coinbase withdrawal still pending?"],
+  ["qa", "/qa/crypto-bitcoin-transaction-stuck-unconfirmed", "Why is my Bitcoin transaction still unconfirmed, and how do I unstick it?"],
+  ["qa", "/qa/crypto-trc20-usdt-transfer-out-of-energy", "Why did my TRC-20 USDT transfer fail with OUT_OF_ENERGY?"],
+  ["qa", "/qa/crypto-arbitrum-withdrawal-7-days-challenge-period", "Why does an Arbitrum withdrawal to Ethereum take about 7 days?"],
+  ["qa", "/qa/crypto-sent-wrong-address-recovery", "I sent crypto to the wrong address — can it be recovered?"],
   ["er", "/errors/custom-program-error-0x1", "0x1 — Custom Program Error 0x1 on Solana: Insufficient Funds Fix"],
   ["er", "/errors/slippage-tolerance-exceeded-6001", "6001 — Slippage Tolerance Exceeded (0x1771 / 6001): Solana Swap Fix"],
   ["er", "/errors/blockhash-not-found-expired", "Blockhash — Blockhash Not Found or Transaction Expired: Solana Fix"],
