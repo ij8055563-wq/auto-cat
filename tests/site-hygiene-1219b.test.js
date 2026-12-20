@@ -149,7 +149,7 @@ ok("every served page keeps balanced HTML comment markers",
   unbalanced.length === 0, unbalanced.slice(0, 10));
 ok("every page that still holds an A-ADS unit wraps it in the " + MARK + " comment",
   unmarked.length === 0, unmarked.slice(0, 10));
-ok("the temp-hidden marker appears on 915 pages (912 sponsor rows + 2 home units + cli)", markers === 915, markers);
+ok("the temp-hidden marker appears on 1215 pages (1212 sponsor rows + 2 home units + cli)", markers === 1215, markers);
 
 var indexVis = stripComments(home);
 ok("home page paints no A-ADS box or iframe (both units hidden)",
