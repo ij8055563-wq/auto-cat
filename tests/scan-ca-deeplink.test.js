@@ -193,7 +193,7 @@ if (pickBlock) {
     liquidity: { usd: liqUsd }, priceChange: { h24: 0.32 }
   }, extra || {});
   const pairs = [
-    pair(CA, 0.01720, 1145619.58),
+    pair(CA, 0.01720, 1195619.58),
     pair(CA, 0.01719, 216713.28),
     pair(CA, 0.01723, 27337.95),
     pair(CA, 0.01721, 5563.35),

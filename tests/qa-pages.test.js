@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the two hundred fifty long-tail answer pages and their hub.
+   /qa/ — the three hundred long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 1145 URLs, the two hundred and fifty-one /qa/ URLs
+     7. Sitemap and hub agree: 1195 URLs, the three hundred and one /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and thirty, and each answer linking the hub and the other hundred and
         twenty-nine.
@@ -234,7 +234,59 @@ const MODIFIED = {
   "crypto-stablecoin-depeg-curve-slippage": "2026-12-20",
   "crypto-dusting-attack-unknown-token-wallet": "2026-12-20",
   "crypto-fake-airdrop-nft-burn-scam": "2026-12-20",
-  "crypto-seed-phrase-phishing-typed-on-site": "2026-12-20"
+  "crypto-seed-phrase-phishing-typed-on-site": "2026-12-20",
+  /* Batch 17 was written and read from public chain data, protocol and
+     exchange documentation on 2026-12-20, so these fifty carry that day. */
+  "solana-raydium-clmm-position-out-of-range": "2026-12-20",
+  "solana-orca-whirlpool-tick-array-error": "2026-12-20",
+  "solana-kamino-vault-withdraw-paused": "2026-12-20",
+  "solana-marginfi-health-factor-borrow-limit": "2026-12-20",
+  "solana-jito-sol-unstake-delayed-ticket": "2026-12-20",
+  "solana-marinade-msol-delayed-unstake": "2026-12-20",
+  "solana-pyth-oracle-price-stale-error": "2026-12-20",
+  "solana-metaplex-core-nft-freeze": "2026-12-20",
+  "solana-tensor-bid-pool-insufficient-sol": "2026-12-20",
+  "solana-magic-eden-listing-expired": "2026-12-20",
+  "solana-token-2022-permanent-delegate-risk": "2026-12-20",
+  "solana-token-2022-non-transferable-soulbound": "2026-12-20",
+  "solana-rpc-getprogramaccounts-disabled": "2026-12-20",
+  "solana-websocket-subscription-dropped": "2026-12-20",
+  "solana-durable-nonce-already-used": "2026-12-20",
+  "solana-phantom-hardware-ledger-usb-hid": "2026-12-20",
+  "solana-backpack-xft-session-error": "2026-12-20",
+  "solana-jupiter-dca-order-skipped": "2026-12-20",
+  "solana-jupiter-perps-liquidation-price": "2026-12-20",
+  "solana-pumpfun-comment-thread-spam-hidden": "2026-12-20",
+  "crypto-wormhole-vaa-redeem-not-found": "2026-12-20",
+  "crypto-layerzero-lz-scan-inflight-stuck": "2026-12-20",
+  "crypto-stargate-bridge-dst-gas-low": "2026-12-20",
+  "crypto-across-bridge-relayer-fill-delay": "2026-12-20",
+  "crypto-binance-p2p-appeal-frozen-order": "2026-12-20",
+  "crypto-binance-futures-adl-auto-deleveraging": "2026-12-20",
+  "crypto-okx-unified-account-margin-ratio": "2026-12-20",
+  "crypto-bybit-copy-trading-slippage": "2026-12-20",
+  "crypto-kucoin-trading-password-reset": "2026-12-20",
+  "crypto-gateio-startup-kyc-restricted": "2026-12-20",
+  "crypto-coinbase-account-under-review-hold": "2026-12-20",
+  "crypto-kraken-ach-withdrawal-7-day-hold": "2026-12-20",
+  "crypto-upbit-withdraw-limit-24h-first-deposit": "2026-12-20",
+  "crypto-bithumb-travel-rule-metamask-verify": "2026-12-20",
+  "crypto-metamask-snap-permission-blocked": "2026-12-20",
+  "crypto-rabby-wallet-simulation-mismatch": "2026-12-20",
+  "crypto-safe-multisig-threshold-not-met": "2026-12-20",
+  "crypto-gnosis-safe-nonce-out-of-order": "2026-12-20",
+  "crypto-eip-1559-max-fee-below-base-fee": "2026-12-20",
+  "crypto-eip-712-typed-data-domain-mismatch": "2026-12-20",
+  "crypto-eth-validator-exit-queue-days": "2026-12-20",
+  "crypto-lido-steth-withdrawal-queue-time": "2026-12-20",
+  "crypto-eigenlayer-restaking-7-day-escrow": "2026-12-20",
+  "crypto-pendle-pt-yt-maturity-redemption": "2026-12-20",
+  "crypto-hyperliquid-usdc-arbitrum-bridge": "2026-12-20",
+  "crypto-ton-jetton-wallet-not-deployed": "2026-12-20",
+  "crypto-btc-ordinals-brc20-dust-utxo": "2026-12-20",
+  "crypto-btc-rbf-replace-by-fee-stuck": "2026-12-20",
+  "crypto-wallet-drainer-setapprovalforall-nft": "2026-12-20",
+  "crypto-exchange-api-key-ip-whitelist-error": "2026-12-20"
 };
 const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "solana-wrapped-sol-wsol-unwrap-syncnative",
@@ -359,6 +411,58 @@ const BATCH16 = [
   "crypto-dusting-attack-unknown-token-wallet",
   "crypto-fake-airdrop-nft-burn-scam",
   "crypto-seed-phrase-phishing-typed-on-site"];
+const BATCH17 = [
+  "solana-raydium-clmm-position-out-of-range",
+  "solana-orca-whirlpool-tick-array-error",
+  "solana-kamino-vault-withdraw-paused",
+  "solana-marginfi-health-factor-borrow-limit",
+  "solana-jito-sol-unstake-delayed-ticket",
+  "solana-marinade-msol-delayed-unstake",
+  "solana-pyth-oracle-price-stale-error",
+  "solana-metaplex-core-nft-freeze",
+  "solana-tensor-bid-pool-insufficient-sol",
+  "solana-magic-eden-listing-expired",
+  "solana-token-2022-permanent-delegate-risk",
+  "solana-token-2022-non-transferable-soulbound",
+  "solana-rpc-getprogramaccounts-disabled",
+  "solana-websocket-subscription-dropped",
+  "solana-durable-nonce-already-used",
+  "solana-phantom-hardware-ledger-usb-hid",
+  "solana-backpack-xft-session-error",
+  "solana-jupiter-dca-order-skipped",
+  "solana-jupiter-perps-liquidation-price",
+  "solana-pumpfun-comment-thread-spam-hidden",
+  "crypto-wormhole-vaa-redeem-not-found",
+  "crypto-layerzero-lz-scan-inflight-stuck",
+  "crypto-stargate-bridge-dst-gas-low",
+  "crypto-across-bridge-relayer-fill-delay",
+  "crypto-binance-p2p-appeal-frozen-order",
+  "crypto-binance-futures-adl-auto-deleveraging",
+  "crypto-okx-unified-account-margin-ratio",
+  "crypto-bybit-copy-trading-slippage",
+  "crypto-kucoin-trading-password-reset",
+  "crypto-gateio-startup-kyc-restricted",
+  "crypto-coinbase-account-under-review-hold",
+  "crypto-kraken-ach-withdrawal-7-day-hold",
+  "crypto-upbit-withdraw-limit-24h-first-deposit",
+  "crypto-bithumb-travel-rule-metamask-verify",
+  "crypto-metamask-snap-permission-blocked",
+  "crypto-rabby-wallet-simulation-mismatch",
+  "crypto-safe-multisig-threshold-not-met",
+  "crypto-gnosis-safe-nonce-out-of-order",
+  "crypto-eip-1559-max-fee-below-base-fee",
+  "crypto-eip-712-typed-data-domain-mismatch",
+  "crypto-eth-validator-exit-queue-days",
+  "crypto-lido-steth-withdrawal-queue-time",
+  "crypto-eigenlayer-restaking-7-day-escrow",
+  "crypto-pendle-pt-yt-maturity-redemption",
+  "crypto-hyperliquid-usdc-arbitrum-bridge",
+  "crypto-ton-jetton-wallet-not-deployed",
+  "crypto-btc-ordinals-brc20-dust-utxo",
+  "crypto-btc-rbf-replace-by-fee-stuck",
+  "crypto-wallet-drainer-setapprovalforall-nft",
+  "crypto-exchange-api-key-ip-whitelist-error"
+];
 const NEW20 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
   "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
   "execve-arg-max-single-argument-limit", "javascript-array-at-negative-index",
@@ -664,10 +768,61 @@ const SLUGS = [
   "crypto-stablecoin-depeg-curve-slippage",
   "crypto-dusting-attack-unknown-token-wallet",
   "crypto-fake-airdrop-nft-burn-scam",
-  "crypto-seed-phrase-phishing-typed-on-site"
+  "crypto-seed-phrase-phishing-typed-on-site",
+  /* batch 17, 2026-12-20: fifty more Solana DeFi/NFT and crypto bridge, exchange, wallet and staking answers */
+  "solana-raydium-clmm-position-out-of-range",
+  "solana-orca-whirlpool-tick-array-error",
+  "solana-kamino-vault-withdraw-paused",
+  "solana-marginfi-health-factor-borrow-limit",
+  "solana-jito-sol-unstake-delayed-ticket",
+  "solana-marinade-msol-delayed-unstake",
+  "solana-pyth-oracle-price-stale-error",
+  "solana-metaplex-core-nft-freeze",
+  "solana-tensor-bid-pool-insufficient-sol",
+  "solana-magic-eden-listing-expired",
+  "solana-token-2022-permanent-delegate-risk",
+  "solana-token-2022-non-transferable-soulbound",
+  "solana-rpc-getprogramaccounts-disabled",
+  "solana-websocket-subscription-dropped",
+  "solana-durable-nonce-already-used",
+  "solana-phantom-hardware-ledger-usb-hid",
+  "solana-backpack-xft-session-error",
+  "solana-jupiter-dca-order-skipped",
+  "solana-jupiter-perps-liquidation-price",
+  "solana-pumpfun-comment-thread-spam-hidden",
+  "crypto-wormhole-vaa-redeem-not-found",
+  "crypto-layerzero-lz-scan-inflight-stuck",
+  "crypto-stargate-bridge-dst-gas-low",
+  "crypto-across-bridge-relayer-fill-delay",
+  "crypto-binance-p2p-appeal-frozen-order",
+  "crypto-binance-futures-adl-auto-deleveraging",
+  "crypto-okx-unified-account-margin-ratio",
+  "crypto-bybit-copy-trading-slippage",
+  "crypto-kucoin-trading-password-reset",
+  "crypto-gateio-startup-kyc-restricted",
+  "crypto-coinbase-account-under-review-hold",
+  "crypto-kraken-ach-withdrawal-7-day-hold",
+  "crypto-upbit-withdraw-limit-24h-first-deposit",
+  "crypto-bithumb-travel-rule-metamask-verify",
+  "crypto-metamask-snap-permission-blocked",
+  "crypto-rabby-wallet-simulation-mismatch",
+  "crypto-safe-multisig-threshold-not-met",
+  "crypto-gnosis-safe-nonce-out-of-order",
+  "crypto-eip-1559-max-fee-below-base-fee",
+  "crypto-eip-712-typed-data-domain-mismatch",
+  "crypto-eth-validator-exit-queue-days",
+  "crypto-lido-steth-withdrawal-queue-time",
+  "crypto-eigenlayer-restaking-7-day-escrow",
+  "crypto-pendle-pt-yt-maturity-redemption",
+  "crypto-hyperliquid-usdc-arbitrum-bridge",
+  "crypto-ton-jetton-wallet-not-deployed",
+  "crypto-btc-ordinals-brc20-dust-utxo",
+  "crypto-btc-rbf-replace-by-fee-stuck",
+  "crypto-wallet-drainer-setapprovalforall-nft",
+  "crypto-exchange-api-key-ip-whitelist-error"
 ];
-ok("qa/ holds the hub and two hundred fifty answer pages", htmls.length === 251, htmls);
-ok("the two hundred fifty answers are the ones the briefs named",
+ok("qa/ holds the hub and three hundred answer pages", htmls.length === 301, htmls);
+ok("the three hundred answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -926,7 +1081,57 @@ const TARGET = {
   "crypto-stablecoin-depeg-curve-slippage": "/dev/slippage-calculator",
   "crypto-dusting-attack-unknown-token-wallet": "/glossary/address-poisoning",
   "crypto-fake-airdrop-nft-burn-scam": "/glossary/fake-airdrop",
-  "crypto-seed-phrase-phishing-typed-on-site": "/glossary/fake-airdrop"
+  "crypto-seed-phrase-phishing-typed-on-site": "/glossary/fake-airdrop",
+  "solana-raydium-clmm-position-out-of-range": "/glossary/concentrated-liquidity",
+  "solana-orca-whirlpool-tick-array-error": "/glossary/orca-whirlpool",
+  "solana-kamino-vault-withdraw-paused": "/glossary/total-value-locked",
+  "solana-marginfi-health-factor-borrow-limit": "/qa/crypto-aave-health-factor-liquidation-threshold",
+  "solana-jito-sol-unstake-delayed-ticket": "/qa/solana-stake-pool-withdraw-delay",
+  "solana-marinade-msol-delayed-unstake": "/qa/solana-staking-unstake-deactivation-epoch",
+  "solana-pyth-oracle-price-stale-error": "/glossary/dex-aggregator",
+  "solana-metaplex-core-nft-freeze": "/glossary/metadata-update-authority",
+  "solana-tensor-bid-pool-insufficient-sol": "/qa/solana-cannot-send-full-sol-balance-rent-exempt",
+  "solana-magic-eden-listing-expired": "/qa/solana-nft-compressed-cnft-not-showing",
+  "solana-token-2022-permanent-delegate-risk": "/glossary/permanent-delegate",
+  "solana-token-2022-non-transferable-soulbound": "/errors/token-2022-non-transferable",
+  "solana-rpc-getprogramaccounts-disabled": "/qa/solana-getprogramaccounts-dataslice-memcmp",
+  "solana-websocket-subscription-dropped": "/qa/solana-rpc-429-rate-limit-backoff",
+  "solana-durable-nonce-already-used": "/qa/solana-durable-nonce-first-instruction",
+  "solana-phantom-hardware-ledger-usb-hid": "/qa/solana-ledger-transport-error-device-not-found",
+  "solana-backpack-xft-session-error": "/qa/solana-walletconnect-session-expired-qr",
+  "solana-jupiter-dca-order-skipped": "/qa/solana-jupiter-limit-order-not-filling",
+  "solana-jupiter-perps-liquidation-price": "/glossary/stop-loss",
+  "solana-pumpfun-comment-thread-spam-hidden": "/glossary/pumpfun-king-of-the-hill",
+  "crypto-wormhole-vaa-redeem-not-found": "/glossary/cross-chain-bridge",
+  "crypto-layerzero-lz-scan-inflight-stuck": "/glossary/cross-chain-bridge",
+  "crypto-stargate-bridge-dst-gas-low": "/glossary/cross-chain-bridge",
+  "crypto-across-bridge-relayer-fill-delay": "/qa/crypto-optimism-withdrawal-7-days",
+  "crypto-binance-p2p-appeal-frozen-order": "/qa/crypto-binance-withdrawal-network-congestion",
+  "crypto-binance-futures-adl-auto-deleveraging": "/glossary/stop-loss",
+  "crypto-okx-unified-account-margin-ratio": "/qa/crypto-aave-health-factor-liquidation-threshold",
+  "crypto-bybit-copy-trading-slippage": "/glossary/copy-trading",
+  "crypto-kucoin-trading-password-reset": "/qa/crypto-bybit-2fa-lost-reset",
+  "crypto-gateio-startup-kyc-restricted": "/qa/crypto-upbit-travel-rule-deposit-blocked",
+  "crypto-coinbase-account-under-review-hold": "/qa/crypto-coinbase-withdrawal-pending",
+  "crypto-kraken-ach-withdrawal-7-day-hold": "/qa/crypto-exchange-minimum-deposit-not-credited",
+  "crypto-upbit-withdraw-limit-24h-first-deposit": "/qa/crypto-upbit-travel-rule-deposit-blocked",
+  "crypto-bithumb-travel-rule-metamask-verify": "/qa/crypto-bithumb-external-wallet-whitelist",
+  "crypto-metamask-snap-permission-blocked": "/qa/crypto-metamask-unrecognized-chain-id",
+  "crypto-rabby-wallet-simulation-mismatch": "/errors/transaction-simulation-failed",
+  "crypto-safe-multisig-threshold-not-met": "/errors/wallet-sign-transaction-error",
+  "crypto-gnosis-safe-nonce-out-of-order": "/qa/crypto-metamask-nonce-too-low-stuck-transaction",
+  "crypto-eip-1559-max-fee-below-base-fee": "/qa/crypto-metamask-gas-estimation-failed",
+  "crypto-eip-712-typed-data-domain-mismatch": "/qa/crypto-uniswap-permit2-signature-error",
+  "crypto-eth-validator-exit-queue-days": "/glossary/total-value-locked",
+  "crypto-lido-steth-withdrawal-queue-time": "/glossary/total-value-locked",
+  "crypto-eigenlayer-restaking-7-day-escrow": "/glossary/total-value-locked",
+  "crypto-pendle-pt-yt-maturity-redemption": "/glossary/total-value-locked",
+  "crypto-hyperliquid-usdc-arbitrum-bridge": "/qa/crypto-usdc-erc20-vs-native-bridge",
+  "crypto-ton-jetton-wallet-not-deployed": "/qa/crypto-ton-tonkeeper-comment-missing",
+  "crypto-btc-ordinals-brc20-dust-utxo": "/qa/crypto-bitcoin-transaction-stuck-unconfirmed",
+  "crypto-btc-rbf-replace-by-fee-stuck": "/qa/crypto-bitcoin-transaction-stuck-unconfirmed",
+  "crypto-wallet-drainer-setapprovalforall-nft": "/qa/crypto-approve-unlimited-token-allowance-revoke",
+  "crypto-exchange-api-key-ip-whitelist-error": "/qa/crypto-kucoin-trading-password-reset"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -1012,7 +1217,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1 || BATCH17.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -1107,7 +1312,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '"') !== -1);
-  ok(slug + ": the page links the other two hundred and forty-nine answers", sisters.length === 249, sisters);
+  ok(slug + ": the page links the other two hundred and ninety-nine answers", sisters.length === 299, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -1123,12 +1328,12 @@ ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,foll
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 /* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 250, hubCards);
-ok("the hub's cards are the two hundred fifty answers",
+ok("the hub carries one card per answer", hubCards.length === 300, hubCards);
+ok("the hub's cards are the three hundred answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 250 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 300 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -1136,7 +1341,7 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts two hundred fifty", !!list && list.numberOfItems === 250, list && list.numberOfItems);
+ok("the hub's ItemList counts three hundred", !!list && list.numberOfItems === 300, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
@@ -1155,10 +1360,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1145 URLs", locs.length === 1145, locs.length);
+ok("sitemap.xml holds 1195 URLs", locs.length === 1195, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the two hundred and fifty-one /qa/ URLs", qaUrls.length === 251, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 251, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the three hundred and one /qa/ URLs", qaUrls.length === 301, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 301, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
@@ -1168,7 +1373,7 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s
    now, which is also what keeps this from breaking on the next edit. */
 const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
 ok("every /qa/ row carries its own page's last commit date",
-  qaRows.length === 251 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.length === 301 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
   qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
   lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
@@ -1198,7 +1403,7 @@ const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
 const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
 ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
-ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("two hundred") !== -1);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("three hundred") !== -1);
 
 /* ---------- 9. the three claims corrected on 2026-12-18 ---------- */
 /* A verification pass had reported that the hex block and the table on the
@@ -1261,4 +1466,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 250 answers, FAQPage matches the page, 251 sitemap URLs, the A-ADS row on every page, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 300 answers, FAQPage matches the page, 301 sitemap URLs, the A-ADS row on every page, links resolve).");

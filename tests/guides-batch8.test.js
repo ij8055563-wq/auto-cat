@@ -12,7 +12,7 @@
      · the site's own arithmetic agrees with the directories it describes:
        120 error pages in the home roadmap and the six i18n packs, 51
        cheat sheets in the twelve language roots, 47 guides everywhere,
-       1145 sitemap URLs, and llms.txt inside its gzip budget
+       1195 sitemap URLs, and llms.txt inside its gzip budget
      · the counts resynced on 2026-12-12 (the roadmap page count, the home
        footer Q&A and developer-tool rows, the /qa/, /dev-tools/, /guides/
        and cron copy, and ai.html's shelf) stay at the live numbers
@@ -112,7 +112,7 @@ const PACKS = ["es", "id", "ja", "ko", "vi", "zh"];
 PACKS.forEach((l) => {
   const json = read("i18n/" + l + ".json");
   ok("i18n/" + l + " reports 120 error pages", /<b>120/.test(json));
-  ok("i18n/" + l + " reports 1145 sitemap pages", json.indexOf("1145") !== -1);
+  ok("i18n/" + l + " reports 1195 sitemap pages", json.indexOf("1195") !== -1);
 });
 
 const ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"];
@@ -143,14 +143,14 @@ SITE_FILES.forEach((f) => {
    gone and the live number is printed — so a later release that grows a
    cluster has to move the copy in the same commit. */
 const RESYNCED = [
-  ["index.html", "777 pages", "<b>1145 pages</b>"],
-  ["index.html", "Q&amp;A: 110 answers", "Q&amp;A: 250 answers"],
+  ["index.html", "777 pages", "<b>1195 pages</b>"],
+  ["index.html", "Q&amp;A: 110 answers", "Q&amp;A: 300 answers"],
   ["index.html", "11 developer tools", "12 developer tools (nothing uploaded)"],
   ["guides.html", "One hundred and ten error", "One hundred and twenty error messages"],
   ["guides.html", "eleven developer-only", "the twelve developer-only tools"],
-  ["qa/index.html", "One hundred and ten questions", "Two hundred fifty questions that come up"],
-  ["dev-tools/index.html", "One hundred and ten long-tail", "Two hundred fifty long-tail answers"],
-  ["dev-tools/index.html", "one hundred and one more", "one hundred and ninety-one more"],
+  ["qa/index.html", "One hundred and ten questions", "Three hundred questions that come up"],
+  ["dev-tools/index.html", "One hundred and ten long-tail", "Three hundred long-tail answers"],
+  ["dev-tools/index.html", "one hundred and one more", "two hundred and ninety-one more"],
   ["dev-tools/index.html", "Eighteen pages for the lines", "Fifty-one pages for the lines"],
   ["cheatsheets/cron-expressions-cheatsheet.html", "Twenty-eight sheets", "Fifty-one sheets, each one page"],
   ["ai.html", "31</b><span>free dev tools", "32</b><span>free dev tools"],
@@ -166,12 +166,12 @@ PACKS.forEach((l) => {
   ok("i18n/" + l + " carries no 761 sitemap count", read("i18n/" + l + ".json").indexOf("761") === -1);
 });
 
-ok("sitemap.xml holds 1145 URLs", (sm.match(/<loc>/g) || []).length === 1145, (sm.match(/<loc>/g) || []).length);
+ok("sitemap.xml holds 1195 URLs", (sm.match(/<loc>/g) || []).length === 1195, (sm.match(/<loc>/g) || []).length);
 ok("llms.txt counts 47 guides", llms.indexOf("47 guides") !== -1 && llms.indexOf("Forty-seven long-form guides") !== -1);
 /* the maintainer document, checked positively: it describes the tree it
    ships with, so a release that moves a count has to move this line too */
-ok("README.md counts 1145 pages and 47 guides",
-  read("README.md").indexOf("1145 pages") !== -1 && read("README.md").indexOf("47 + hub") !== -1);
+ok("README.md counts 1195 pages and 47 guides",
+  read("README.md").indexOf("1195 pages") !== -1 && read("README.md").indexOf("47 + hub") !== -1);
 const gz = zlib.gzipSync(llms, { level: 9 }).length;
 ok("llms.txt keeps its gzip budget", gz <= 8192, gz);
 /* the brief's rule for this release: no new llms.txt deep links, only the
@@ -192,4 +192,4 @@ if (failures) {
   console.error("\n" + failures + " guide-batch-8 check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll guide-batch-8 checks passed (10 guides, 47 in the cluster, 110 errors, 51 sheets, 1145 URLs, llms.txt inside its budget).");
+console.log("\nAll guide-batch-8 checks passed (10 guides, 47 in the cluster, 110 errors, 51 sheets, 1195 URLs, llms.txt inside its budget).");
