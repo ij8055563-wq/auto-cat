@@ -84,7 +84,7 @@ ok("the only script block is the JSON-LD", (html.match(/<script/g) || []).length
 console.log("\n== the page is in the sitemap once");
 const sitemap = read("sitemap.xml");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1195 URLs", locs.length === 1195, locs.length);
+ok("sitemap.xml holds 1245 URLs", locs.length === 1245, locs.length);
 ok("lists /ext/privacy.html once", locs.filter(l => l === SITE + "/ext/privacy").length === 1);
 /* 2026-12-17: the row carries the page's own last commit date. */
 ok("reports the page's own last commit date as its lastmod",

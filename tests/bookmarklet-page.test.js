@@ -16,7 +16,7 @@
      4. SoftwareApplication JSON-LD (free, 176 tools) and a FAQPage whose
         answers mirror the visible questions.
      5. Links in from index.html's footer and from guides.html.
-     6. sitemap.xml lists it and the sitemap holds 1195 URLs.
+     6. sitemap.xml lists it and the sitemap holds 1245 URLs.
      7. The bookmarklet actually runs: this test executes the code from the
         page against a stub window for six page shapes, including one with
         no address and one carrying markup instead of a mint.
@@ -153,7 +153,7 @@ ok("the terminal accepts the ?mint= deep link the bookmarklet opens",
 var sm = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 ok("sitemap lists /bookmarklet.html once", count(sm, "<loc>" + URL_SELF.replace(/\.html$/, "") + "</loc>") === 1,
   count(sm, "<loc>" + URL_SELF.replace(/\.html$/, "") + "</loc>"));
-ok("sitemap has 1195 URLs", (sm.match(/<loc>/g) || []).length === 1195, (sm.match(/<loc>/g) || []).length);
+ok("sitemap has 1245 URLs", (sm.match(/<loc>/g) || []).length === 1245, (sm.match(/<loc>/g) || []).length);
 ok("sitemap is closed properly", sm.trim().endsWith("</urlset>"));
 
 /* ---------- 7. the bookmarklet, run ---------- */
