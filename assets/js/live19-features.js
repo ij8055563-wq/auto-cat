@@ -2012,7 +2012,7 @@ var L19_ASK_STOP = {};
  "알려줘 알려주세요 뭐야 뭐지 뭔가요 뭐예요 무엇 왜 어떻게 어케 어떤 방법 차이 있는 있어 하나요 인가요 맞나요 되나요 할까요 " +
  "해줘 해주세요 좀 제발 하는법 방법 설명 알려 설명해 추천해 언제 어디서 누가").split(/\s+/).forEach(function (w) { if (w) L19_ASK_STOP[w] = 1; });
 
-/* [/qa/ 450 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
+/* [/qa/ 500 + /errors/ 120 — generated from the two hubs' ItemList JSON-LD.
    Each row: [kind, path, title]. Paths are the canonical extensionless URLs. */
 var L19_ASK_PAGES = [
   ["qa","/qa/why-json-parse-breaks-18-digit-ids","Why does JSON.parse() corrupt 18-digit IDs?"],
@@ -2584,7 +2584,57 @@ var L19_ASK_PAGES = [
   ["er","/errors/python-unicodedecodeerror","UnicodeDecodeError — UnicodeDecodeError: The Byte, Position and Reason | AutoCat"],
   ["er","/errors/python-keyerror","KeyError — KeyError in Python: Which Lookup Failed, Quotes | AutoCat"],
   ["er","/errors/sqlite-constraint-unique","UNIQUE — UNIQUE Constraint Failed: Which Column, and Which Code"],
-  ["er","/errors/http-431-request-header-fields-too-large","431 — HTTP 431: Request Header Fields Too Large — Where the Cap Is"]
+  ["er","/errors/http-431-request-header-fields-too-large","431 — HTTP 431: Request Header Fields Too Large — Where the Cap Is"],
+  ["qa","/qa/solana-moonshot-token-migrated-raydium-sell","My Moonshot token migrated — where did it go, and how do I sell it?"],
+  ["qa","/qa/solana-pumpfun-creator-fee-not-showing","Why is my pump.fun creator fee not showing, or why can't I claim it?"],
+  ["qa","/qa/solana-blinks-actions-domain-verification-failed","Why does my Solana Blink fail to register or show 'invalid domain' in a wallet?"],
+  ["qa","/qa/solana-jupiter-perps-collateral-request-pending","Why is my Jupiter Perps deposit or withdrawal request still pending or cancelled?"],
+  ["qa","/qa/solana-solflare-failed-to-fetch-rpc","Why does Solflare say 'Failed to fetch' or show zero balance?"],
+  ["qa","/qa/solana-jito-restaking-vault-withdraw-delay","Why can't I withdraw from a Jito Restaking vault right away?"],
+  ["qa","/qa/solana-solana-pay-qr-expired-message","Why does my Solana Pay QR code say 'transaction expired' or fail to scan?"],
+  ["qa","/qa/solana-openbook-v2-order-not-filling","Why isn't my OpenBook order filling even though the price crossed?"],
+  ["qa","/qa/solana-staking-activation-epoch-not-showing","Why does my newly staked SOL show as inactive or not earning rewards yet?"],
+  ["qa","/qa/solana-rpc-cors-403-browser-dapp","Why does my browser get a CORS error or 403 from a Solana RPC endpoint?"],
+  ["qa","/qa/solana-jupiter-dca-cancel-refund-sol","How do I cancel a Jupiter DCA order and get my SOL and tokens back?"],
+  ["qa","/qa/solana-jupiter-limit-order-cancel-refund","How do I cancel a Jupiter limit order, and why didn't I get all my tokens back?"],
+  ["qa","/qa/solana-squads-multisig-cancel-proposal-expired","How do I cancel or close an expired proposal in Squads multisig, and why won't it disappear?"],
+  ["qa","/qa/solana-spl-governance-proposal-execute-failed","Why did my SPL Governance proposal fail to execute after the vote passed?"],
+  ["qa","/qa/solana-dexscreener-new-pair-not-showing","How long does DexScreener take to list a new Solana pair, and why isn't my token showing?"],
+  ["qa","/qa/solana-kamino-lend-borrow-capacity-exceeded","Why can't I borrow on Kamino Lend even with enough collateral?"],
+  ["qa","/qa/solana-meteora-dlmm-swap-slippage-exceeded","Why does a Meteora DLMM swap fail with slippage exceeded, and how do I set it?"],
+  ["qa","/qa/solana-solflare-forgot-password-reset","I forgot my Solflare wallet password — how do I reset it or get my funds back?"],
+  ["qa","/qa/solana-phantom-forgot-password-reset","I forgot my Phantom wallet password — can I reset it without my seed phrase?"],
+  ["qa","/qa/solana-stake-account-lockup-custodian-withdraw","Why can't I withdraw from a Solana stake account because of a lockup or custodian?"],
+  ["qa","/qa/crypto-bitcoin-runes-etching-premine-mint-ended","Why can't I mint this Rune, and what do etching, premine and 'mint ended' mean?"],
+  ["qa","/qa/crypto-ordinals-inscription-not-showing-wallet","Why isn't my Ordinals inscription showing in my Bitcoin wallet?"],
+  ["qa","/qa/crypto-brc20-transfer-not-credited-exchange","Why hasn't my BRC-20 token transfer arrived at the exchange?"],
+  ["qa","/qa/crypto-ton-storage-fee-wallet-frozen","Why is my TON wallet frozen or inactive, and how do I unfreeze it with storage fees?"],
+  ["qa","/qa/crypto-sui-staking-unstake-epoch-rewards","Why aren't my Sui staking rewards showing, or why can't I withdraw unstaked SUI?"],
+  ["qa","/qa/crypto-bnb-opbnb-withdrawal-challenge-period","Why is my opBNB withdrawal to BNB Chain taking 7 days, and how do I claim it?"],
+  ["qa","/qa/crypto-base-bridge-withdrawal-prove-7-days","How do I withdraw ETH or USDC from Base to Ethereum, and why does it take 7 days?"],
+  ["qa","/qa/crypto-arbitrum-transaction-stuck-pending-fee","Why is my Arbitrum transaction stuck pending or failing with 'max fee per gas' too low?"],
+  ["qa","/qa/crypto-ethereum-validator-slashing-penalty","Can an Ethereum validator be slashed, and what happens to staked ETH?"],
+  ["qa","/qa/crypto-ethereum-withdrawal-credentials-mismatch","How do I change Ethereum validator withdrawal credentials from 0x00 to 0x01 or 0x02?"],
+  ["qa","/qa/crypto-erc4626-vault-share-price-donation-attack","Why does an ERC-4626 vault share price jump after a donation, and how does the inflation attack work?"],
+  ["qa","/qa/crypto-uniswap-v4-pool-not-found-hooks","Why can't I find or swap a Uniswap v4 pool, and what are hooks and the PoolManager?"],
+  ["qa","/qa/crypto-ethereum-address-bad-checksum-invalid","Why does my wallet say 'invalid address' or 'bad checksum' for an Ethereum address?"],
+  ["qa","/qa/crypto-eip-2612-permit-deadline-expired","Why does my EIP-2612 permit signature fail with 'expired deadline' or 'invalid signature'?"],
+  ["qa","/qa/crypto-cosmos-staking-unbonding-21-days","Why can't I withdraw staked ATOM or Cosmos tokens for 21 days after unbonding?"],
+  ["qa","/qa/crypto-aptos-coin-store-not-found-register","Why does Aptos say my account does not exist or the coin store is not found?"],
+  ["qa","/qa/crypto-axelar-bridge-transfer-stuck","Why is my Axelar bridge transfer stuck, and how do I track or recover it?"],
+  ["qa","/qa/crypto-upbit-krw-deposit-account-name-mismatch","Why can't I deposit or withdraw KRW on Upbit because of the bank account name?"],
+  ["qa","/qa/crypto-kucoin-deposit-not-credited","Why hasn't my deposit arrived on KuCoin yet?"],
+  ["qa","/qa/crypto-coinbase-id-verification-failed-retry","Why does Coinbase keep asking me to re-verify my identity or fail my ID upload?"],
+  ["qa","/qa/crypto-kraken-withdrawal-limit-tier-verification","Why is my Kraken withdrawal limit lower than expected, and how do I raise it?"],
+  ["qa","/qa/crypto-mexc-deposit-not-credited-memo","My MEXC deposit hasn't shown up — is it the memo, network, or confirmations?"],
+  ["qa","/qa/crypto-htx-withdrawal-address-whitelist-2fa","Why can't I withdraw from HTX to a new address, or why does it ask for extra verification?"],
+  ["qa","/qa/crypto-pig-butchering-romance-investment-scam","What is a pig-butchering crypto scam, and what are the warning signs?"],
+  ["qa","/qa/crypto-job-offer-scam-receive-transfer-crypto","Is a remote job that asks me to receive money or crypto and transfer it a scam?"],
+  ["qa","/qa/crypto-fake-exchange-support-telegram-dm","Someone messaged me on Telegram claiming to be exchange support — what should I do?"],
+  ["qa","/qa/crypto-google-search-ad-fake-wallet-site","I clicked a search ad for MetaMask or Ledger and landed on a fake site — how do I spot it?"],
+  ["qa","/qa/crypto-tainted-usdt-exchange-freeze","Why did an exchange freeze my USDT deposit as 'tainted' or high-risk?"],
+  ["qa","/qa/crypto-okx-2fa-reset-withdrawal-24h","Why is my OKX withdrawal suspended for 24 hours after I changed security settings?"],
+  ["qa","/qa/crypto-fake-staking-platform-withdrawal-fee","My staking platform says I must pay a fee or tax before withdrawing — is this a scam?"]
 ];
 
 var aiState = null;

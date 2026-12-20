@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 1345 URLs", locs.length === 1345, locs.length);
+ok("sitemap has exactly 1395 URLs", locs.length === 1395, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -140,7 +140,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 1345
+   None of them may ever be added to the sitemap, which now holds 1395
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -156,7 +156,7 @@ except the number.
    noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
    of their own; that day both hubs were written, every language had its
    /xx/guides/ hub, and the 12 roots became index,follow and listed in
-   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1345 URLs). */
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 1395 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
@@ -346,11 +346,15 @@ const QA_EXPECT = [
   "crypto-across-bridge-relayer-fill-delay.html",
   "crypto-android-apk-fake-wallet-clone.html",
   "crypto-approve-unlimited-token-allowance-revoke.html",
+  "crypto-aptos-coin-store-not-found-register.html",
   "crypto-aptos-sequence-number-too-old.html",
   "crypto-arbitrum-retryable-ticket-expired.html",
   "crypto-arbitrum-stylus-contract-revert.html",
+  "crypto-arbitrum-transaction-stuck-pending-fee.html",
   "crypto-arbitrum-withdrawal-7-days-challenge-period.html",
   "crypto-avalanche-c-chain-vs-x-chain.html",
+  "crypto-axelar-bridge-transfer-stuck.html",
+  "crypto-base-bridge-withdrawal-prove-7-days.html",
   "crypto-base-network-eth-not-showing.html",
   "crypto-base-smart-wallet-gas-sponsorship.html",
   "crypto-binance-earn-locked-staking-early-redeem.html",
@@ -362,12 +366,15 @@ const QA_EXPECT = [
   "crypto-bitcoin-core-wallet-not-loaded-rescan.html",
   "crypto-bitcoin-insufficient-funds-unconfirmed-utxo.html",
   "crypto-bitcoin-min-relay-fee-not-met.html",
+  "crypto-bitcoin-runes-etching-premine-mint-ended.html",
   "crypto-bitcoin-taproot-bc1p-exchange-unsupported.html",
   "crypto-bitcoin-transaction-stuck-unconfirmed.html",
   "crypto-bitget-withdrawal-risk-control.html",
   "crypto-bithumb-external-wallet-whitelist.html",
   "crypto-bithumb-travel-rule-metamask-verify.html",
   "crypto-blast-eth-yield-claim-gas.html",
+  "crypto-bnb-opbnb-withdrawal-challenge-period.html",
+  "crypto-brc20-transfer-not-credited-exchange.html",
   "crypto-btc-dust-limit-546-sat.html",
   "crypto-btc-ordinals-brc20-dust-utxo.html",
   "crypto-btc-rbf-replace-by-fee-stuck.html",
@@ -380,11 +387,13 @@ const QA_EXPECT = [
   "crypto-clipboard-hijacker-malware-address.html",
   "crypto-coinbase-account-under-review-hold.html",
   "crypto-coinbase-ach-insufficient-funds-reversal.html",
+  "crypto-coinbase-id-verification-failed-retry.html",
   "crypto-coinbase-wallet-smart-wallet-passkey.html",
   "crypto-coinbase-withdrawal-pending.html",
   "crypto-coinone-kakao-bank-limit-krw.html",
   "crypto-compound-v3-comet-collateral-factor.html",
   "crypto-cosmos-ibc-timeout-refund.html",
+  "crypto-cosmos-staking-unbonding-21-days.html",
   "crypto-cowswap-mev-protection-pending.html",
   "crypto-crypto-com-app-cronos-chain-memo.html",
   "crypto-crypto-com-withdrawal-whitelist-24h.html",
@@ -396,6 +405,7 @@ const QA_EXPECT = [
   "crypto-dydx-v4-usdc-ibc-deposit.html",
   "crypto-eigenlayer-restaking-7-day-escrow.html",
   "crypto-eip-1559-max-fee-below-base-fee.html",
+  "crypto-eip-2612-permit-deadline-expired.html",
   "crypto-eip-712-typed-data-domain-mismatch.html",
   "crypto-eip-7702-delegation-phishing-sweep.html",
   "crypto-electrum-wallet-server-not-connected.html",
@@ -403,38 +413,49 @@ const QA_EXPECT = [
   "crypto-erc20-fee-on-transfer-swap-fails.html",
   "crypto-erc20-transfer-from-exceeds-allowance.html",
   "crypto-erc4337-aa21-didnt-pay-prefund.html",
+  "crypto-erc4626-vault-share-price-donation-attack.html",
   "crypto-eth-validator-exit-queue-days.html",
   "crypto-ethena-usde-cooldown-7-days.html",
+  "crypto-ethereum-address-bad-checksum-invalid.html",
   "crypto-ethereum-blob-fee-eip-4844-spike.html",
   "crypto-ethereum-ens-reverse-record-missing.html",
   "crypto-ethereum-mev-sandwich-slippage.html",
   "crypto-ethereum-nonce-too-high-reset.html",
   "crypto-ethereum-transaction-out-of-gas.html",
   "crypto-ethereum-usdt-approve-zero-first.html",
+  "crypto-ethereum-validator-slashing-penalty.html",
+  "crypto-ethereum-withdrawal-credentials-mismatch.html",
   "crypto-etherscan-bytecode-verification-mismatch.html",
   "crypto-exchange-api-key-ip-whitelist-error.html",
   "crypto-exchange-deposit-memo-tag-missing.html",
   "crypto-exchange-minimum-deposit-not-credited.html",
   "crypto-exodus-wallet-high-btc-fee.html",
   "crypto-fake-airdrop-nft-burn-scam.html",
+  "crypto-fake-exchange-support-telegram-dm.html",
   "crypto-fake-ledger-live-popup-seed.html",
+  "crypto-fake-staking-platform-withdrawal-fee.html",
   "crypto-fixer-recovery-agent-scam.html",
   "crypto-frax-sfrxeth-cooldown-withdraw.html",
   "crypto-gateio-startup-kyc-restricted.html",
   "crypto-gemini-active-trader-withdrawal-hold.html",
   "crypto-gmx-v2-order-execution-fee.html",
   "crypto-gnosis-safe-nonce-out-of-order.html",
+  "crypto-google-search-ad-fake-wallet-site.html",
   "crypto-hardware-wallet-contract-data-disabled.html",
   "crypto-hardware-wallet-fake-tampered-seed.html",
   "crypto-htx-kyc-level-withdraw-limit.html",
+  "crypto-htx-withdrawal-address-whitelist-2fa.html",
   "crypto-hyperliquid-usdc-arbitrum-bridge.html",
+  "crypto-job-offer-scam-receive-transfer-crypto.html",
   "crypto-jumper-lifi-bridge-route-failed.html",
   "crypto-keystore-json-password-forgotten.html",
   "crypto-koinly-api-sync-missing-tx.html",
   "crypto-korbit-travel-rule-whitelist.html",
   "crypto-kraken-ach-withdrawal-7-day-hold.html",
   "crypto-kraken-pro-api-invalid-nonce.html",
+  "crypto-kraken-withdrawal-limit-tier-verification.html",
   "crypto-krw-exchange-memo-missing.html",
+  "crypto-kucoin-deposit-not-credited.html",
   "crypto-kucoin-trading-password-reset.html",
   "crypto-layerzero-lz-scan-inflight-stuck.html",
   "crypto-ledger-forgot-pin-three-attempts.html",
@@ -455,17 +476,21 @@ const QA_EXPECT = [
   "crypto-metamask-token-not-showing-import.html",
   "crypto-metamask-unrecognized-chain-id.html",
   "crypto-mexc-assessment-zone-delist.html",
+  "crypto-mexc-deposit-not-credited-memo.html",
   "crypto-morpho-blue-vault-supply-cap.html",
   "crypto-multisig-address-poisoning-zero-transfer.html",
+  "crypto-okx-2fa-reset-withdrawal-24h.html",
   "crypto-okx-insufficient-margin-mode.html",
   "crypto-okx-unified-account-margin-ratio.html",
   "crypto-okx-web3-wallet-swap-slippage.html",
   "crypto-okx-withdrawal-suspended-maintenance.html",
   "crypto-optimism-cross-domain-deposit-not-credited.html",
   "crypto-optimism-withdrawal-7-days.html",
+  "crypto-ordinals-inscription-not-showing-wallet.html",
   "crypto-pancakeswap-insufficient-output-amount.html",
   "crypto-pendle-pt-yt-maturity-redemption.html",
   "crypto-phantom-multichain-eth-polygon-gas.html",
+  "crypto-pig-butchering-romance-investment-scam.html",
   "crypto-polygon-matic-pol-migration-stuck.html",
   "crypto-polygon-pos-withdrawal-checkpoint-claim.html",
   "crypto-polymarket-usdc-e-vs-native.html",
@@ -485,9 +510,12 @@ const QA_EXPECT = [
   "crypto-stargate-bridge-dst-gas-low.html",
   "crypto-starknet-braavos-argent-deploy.html",
   "crypto-sui-gas-object-locked.html",
+  "crypto-sui-staking-unstake-epoch-rewards.html",
+  "crypto-tainted-usdt-exchange-freeze.html",
   "crypto-telegram-fake-safeguard-bot-scam.html",
   "crypto-thorchain-streaming-swap-refund.html",
   "crypto-ton-jetton-wallet-not-deployed.html",
+  "crypto-ton-storage-fee-wallet-frozen.html",
   "crypto-ton-tonkeeper-comment-missing.html",
   "crypto-trc20-usdt-transfer-out-of-energy.html",
   "crypto-trezor-bridge-device-not-recognized.html",
@@ -497,7 +525,9 @@ const QA_EXPECT = [
   "crypto-uniswap-insufficient-liquidity-route.html",
   "crypto-uniswap-permit2-signature-error.html",
   "crypto-uniswap-v3-stf-transfer-from-failed.html",
+  "crypto-uniswap-v4-pool-not-found-hooks.html",
   "crypto-uniswapv2router-expired-deadline.html",
+  "crypto-upbit-krw-deposit-account-name-mismatch.html",
   "crypto-upbit-market-order-amount-limit.html",
   "crypto-upbit-travel-rule-deposit-blocked.html",
   "crypto-upbit-withdraw-limit-24h-first-deposit.html",
@@ -589,6 +619,7 @@ const QA_EXPECT = [
   "solana-backpack-xft-session-error.html",
   "solana-base-fee-5000-lamports-signature.html",
   "solana-base58-no-checksum-pitfalls.html",
+  "solana-blinks-actions-domain-verification-failed.html",
   "solana-blinks-twitter-x-extension-not-showing.html",
   "solana-blockhash-not-found-150-blocks.html",
   "solana-bonkbot-buy-failed-slippage.html",
@@ -600,6 +631,7 @@ const QA_EXPECT = [
   "solana-compute-unit-limit-exceeded.html",
   "solana-computebudget-instruction-tags.html",
   "solana-devnet-airdrop-faucet-410.html",
+  "solana-dexscreener-new-pair-not-showing.html",
   "solana-dexscreener-token-info-update-paid.html",
   "solana-dialect-blinks-action-failed.html",
   "solana-drift-deposit-not-credited-account.html",
@@ -623,13 +655,18 @@ const QA_EXPECT = [
   "solana-helius-webhook-not-firing.html",
   "solana-instruction-error-index.html",
   "solana-jito-mev-bundle-dropped.html",
+  "solana-jito-restaking-vault-withdraw-delay.html",
   "solana-jito-sol-unstake-delayed-ticket.html",
   "solana-jito-tip-not-landed.html",
   "solana-jito-tip-vs-priority-fee.html",
+  "solana-jupiter-dca-cancel-refund-sol.html",
   "solana-jupiter-dca-order-skipped.html",
+  "solana-jupiter-limit-order-cancel-refund.html",
   "solana-jupiter-limit-order-not-filling.html",
+  "solana-jupiter-perps-collateral-request-pending.html",
   "solana-jupiter-perps-liquidation-price.html",
   "solana-jupiter-swap-insufficient-sol-rent.html",
+  "solana-kamino-lend-borrow-capacity-exceeded.html",
   "solana-kamino-lend-withdraw-liquidity-error.html",
   "solana-kamino-vault-withdraw-paused.html",
   "solana-keypair-json-64-bytes-vs-32-seed.html",
@@ -649,12 +686,15 @@ const QA_EXPECT = [
   "solana-metaplex-core-nft-freeze.html",
   "solana-metaplex-token-metadata-mismatch-error.html",
   "solana-meteora-dlmm-bin-out-of-range.html",
+  "solana-meteora-dlmm-swap-slippage-exceeded.html",
   "solana-meteora-dynamic-vault-withdraw.html",
   "solana-mint-account-82-byte-layout.html",
   "solana-mint-authority-revoked-check.html",
   "solana-mobile-saga-seeker-seed-vault.html",
   "solana-mobile-wallet-adapter-not-found.html",
+  "solana-moonshot-token-migrated-raydium-sell.html",
   "solana-nft-compressed-cnft-not-showing.html",
+  "solana-openbook-v2-order-not-filling.html",
   "solana-orca-whirlpool-harvest-rewards-fail.html",
   "solana-orca-whirlpool-tick-array-error.html",
   "solana-parcl-lp-30-day-lock.html",
@@ -662,6 +702,7 @@ const QA_EXPECT = [
   "solana-phantom-browser-extension-freeze.html",
   "solana-phantom-cant-send-or-sell-token.html",
   "solana-phantom-connect-popup-not-opening.html",
+  "solana-phantom-forgot-password-reset.html",
   "solana-phantom-hardware-ledger-usb-hid.html",
   "solana-phantom-mobile-inapp-browser-connect.html",
   "solana-phantom-no-quotes-available-swap.html",
@@ -675,6 +716,7 @@ const QA_EXPECT = [
   "solana-priority-fee-too-low.html",
   "solana-program-failed-to-complete-out-of-compute.html",
   "solana-pumpfun-comment-thread-spam-hidden.html",
+  "solana-pumpfun-creator-fee-not-showing.html",
   "solana-pumpfun-dev-sold-all-warning.html",
   "solana-pumpfun-king-of-the-hill-threshold.html",
   "solana-pyth-oracle-price-stale-error.html",
@@ -684,6 +726,7 @@ const QA_EXPECT = [
   "solana-raydium-openbook-market-not-found.html",
   "solana-rent-2575-lamports-simd-0437.html",
   "solana-rpc-429-rate-limit-backoff.html",
+  "solana-rpc-cors-403-browser-dapp.html",
   "solana-rpc-getprogramaccounts-disabled.html",
   "solana-rpc-node-behind-slots.html",
   "solana-rugcheck-danger-top-holders-pct.html",
@@ -697,15 +740,22 @@ const QA_EXPECT = [
   "solana-sns-bonfida-domain-resolver-expired.html",
   "solana-sol-incinerator-burn-scam-nft.html",
   "solana-solana-cli-airdrop-rate-limit.html",
+  "solana-solana-pay-qr-expired-message.html",
   "solana-solflare-burner-wallet-create.html",
+  "solana-solflare-failed-to-fetch-rpc.html",
+  "solana-solflare-forgot-password-reset.html",
   "solana-solflare-staking-reward-not-showing.html",
   "solana-solscan-transaction-not-found.html",
+  "solana-spl-governance-proposal-execute-failed.html",
   "solana-spl-governance-realm-vote-weight.html",
   "solana-spl-token-burn-close-account-rent.html",
   "solana-spl-token-metadata-update-authority.html",
+  "solana-squads-multisig-cancel-proposal-expired.html",
   "solana-squads-multisig-threshold-execute.html",
+  "solana-stake-account-lockup-custodian-withdraw.html",
   "solana-stake-account-rent-unstake-withdraw.html",
   "solana-stake-pool-withdraw-delay.html",
+  "solana-staking-activation-epoch-not-showing.html",
   "solana-staking-unstake-deactivation-epoch.html",
   "solana-system-transfer-12-byte-instruction-data.html",
   "solana-tensor-bid-pool-insufficient-sol.html",
@@ -769,9 +819,9 @@ const QA_EXPECT = [
   "windows-smartscreen-protected-your-pc.html",
   "windows-user-profile-service-failed-sign-in.html"
 ];
-ok("the /qa/ cluster is the hub and four hundred fifty answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+ok("the /qa/ cluster is the hub and five hundred answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds four hundred and fifty-one URLs", count("/qa/") === 451, count("/qa/"));
+ok("the /qa/ cluster holds five hundred and one URLs", count("/qa/") === 501, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
@@ -952,4 +1002,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (1345 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (1395 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
