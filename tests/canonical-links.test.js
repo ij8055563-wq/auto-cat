@@ -5,7 +5,7 @@
    The 2026-12-18 audit (drafts/internal-308-audit-1218.md) counted 154,595
    internal hrefs that ended in .html on 1,014 of 1,023 pages, and measured
    84 of 84 samples answering with a 308 whose Location was the same path
-   without the extension. The sitemap has never carried the extension: 1,245
+   without the extension. The sitemap has never carried the extension: 1,295
    <loc> entries, 0 of them .html. So the site linked itself in one form and
    asked search engines to index another, and every click paid a redirect.
 

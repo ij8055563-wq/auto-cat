@@ -12,7 +12,7 @@
        reader can follow (a /guides/ or /dev/ or /alternatives/ page),
        and its code sample is a pre>code block the stylesheet styles
      · the arithmetic the same release resynced: 47 guides in the twelve
-       language roots, llms.txt and the README, 1,245 sitemap URLs in the
+       language roots, llms.txt and the README, 1,295 sitemap URLs in the
        file, the home roadmap and the six i18n packs
      · the builder reproduces what is on disk (--check)
 
@@ -145,7 +145,7 @@ ok("three of the five print a runnable check", withPre.length === 3, withPre);
 ok("guides.css styles the code sample", css.indexOf(".cmp-section pre{") !== -1 && css.indexOf(".cmp-section pre code{") !== -1);
 
 /* ---------- 3. the numbers this release moved ---------- */
-ok("sitemap.xml holds 1245 URLs", count(sm, "<loc>") === 1245, count(sm, "<loc>"));
+ok("sitemap.xml holds 1295 URLs", count(sm, "<loc>") === 1295, count(sm, "<loc>"));
 ok("the hub counts 47 guides in its ItemList", hub.indexOf('"numberOfItems": 47') !== -1);
 ok("the hub says forty-seven in its own copy", hub.indexOf("Forty-seven guides") !== -1 && hub.indexOf(">47 guides<") !== -1);
 
@@ -156,20 +156,20 @@ ROOTS.forEach((l) => {
 });
 
 ok("llms.txt counts 47 guides", llms.indexOf("47 guides") !== -1 && llms.indexOf("Forty-seven long-form guides") !== -1);
-ok("llms.txt counts 1,245 sitemap URLs", llms.indexOf("(1,245 URLs)") !== -1);
-ok("the home roadmap counts 1245 pages", home.indexOf("<b>1245 pages</b>") !== -1 && home.indexOf("<b>1000 pages</b>") === -1);
+ok("llms.txt counts 1,295 sitemap URLs", llms.indexOf("(1,295 URLs)") !== -1);
+ok("the home roadmap counts 1295 pages", home.indexOf("<b>1295 pages</b>") !== -1 && home.indexOf("<b>1000 pages</b>") === -1);
 ok("every guide page points at forty-seven in its own read-next card",
   NEW.every((s) => read("guides/" + s + ".html").indexOf("Forty-seven long-tail reads") !== -1));
-ok("README.md counts 1245 pages and 47 guides",
-  read("README.md").indexOf("1245 pages") !== -1 && read("README.md").indexOf("47 + hub") !== -1);
+ok("README.md counts 1295 pages and 47 guides",
+  read("README.md").indexOf("1295 pages") !== -1 && read("README.md").indexOf("47 + hub") !== -1);
 
 /* the six packs carry the page count in two roadmap cards; zh also spells
    "1000" inside a trade-size string, so the check reads the two keys rather
    than the file. */
 ["es", "id", "ja", "ko", "vi", "zh"].forEach((l) => {
   const L = JSON.parse(read("i18n/" + l + ".json")).L;
-  ok("i18n/" + l + " reports 1245 sitemap pages",
-    L["road.p2d"].indexOf("1245") !== -1 && L["road.p3a"].indexOf("1245") !== -1 &&
+  ok("i18n/" + l + " reports 1295 sitemap pages",
+    L["road.p2d"].indexOf("1295") !== -1 && L["road.p3a"].indexOf("1295") !== -1 &&
     L["road.p2d"].indexOf("1000 ") === -1 && L["road.p3a"].indexOf("1000 ") === -1,
     [L["road.p2d"].slice(0, 80), L["road.p3a"].slice(0, 80)]);
 });
@@ -186,4 +186,4 @@ if (failures) {
   console.error("\n" + failures + " guide-batch-9 check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll guide-batch-9 checks passed (5 audit guides, 47 in the cluster, 1245 URLs, 47 guides in every root and pack).");
+console.log("\nAll guide-batch-9 checks passed (5 audit guides, 47 in the cluster, 1295 URLs, 47 guides in every root and pack).");
