@@ -9,7 +9,8 @@
    painted over their neighbours ("On-Chain · Whales · Radars" stacked
    into one smear). The fix is structural and this test pins it: no
    shrinkable nav item, one label size, the two spacers that did not fit
-   removed, and the strip takes over at 1120px.
+   removed, and the strip takes over at 1180px (2026-12-21: the news-channel
+   icon joined the header icon row, so the breakpoint moved from 1120px).
 
    It also pins the four community cells to figures a reader can count
    in #listings (13 live + 22 submitted = 35, plus 7 vote boards = 42)
@@ -91,10 +92,19 @@ ok("the brand sub-label stays out of the bar at every width",
   html.indexOf("  .brand em{display:none}") !== -1);
 
 /* ---------- 3. the strip takes over before the row runs out of room ---------- */
-var stripBlock = html.slice(html.indexOf("@media (max-width:1120px){\n    .nav-links{display:none}"));
-ok("the section strip starts at 1120px", html.indexOf("@media (max-width:1120px){\n    .nav-links{display:none}") !== -1);
+var stripBlock = html.slice(html.indexOf("@media (max-width:1180px){\n    .nav-links{display:none}"));
+ok("the section strip starts at 1180px", html.indexOf("@media (max-width:1180px){\n    .nav-links{display:none}") !== -1);
 ok("that block really shows the strip", stripBlock.indexOf(".nav-strip{display:block") !== -1);
 ok("the old 980px switch is gone", html.indexOf(".nav-links{display:none}\n    .section-pad{padding:80px 0 0}") === -1);
+
+/* the news-channel icon sits in the header icon row beside X and Telegram */
+ok("the header icon row carries the news channel button",
+  /class="icon-btn" data-news href="https:\/\/t\.me\/autocat_sol_news" target="_blank" rel="noopener noreferrer" aria-label="News Channel @autocat_sol_news" title="News Channel @autocat_sol_news"/.test(html));
+ok("the header icon row has three icon buttons (X, Telegram, news)",
+  (html.match(/class="icon-btn" /g) || []).length === 3, (html.match(/class="icon-btn" /g) || []).length);
+ok("the mobile brand folds to the logo below 431px",
+  html.indexOf("@media (max-width:430px){\n    /* with the news icon beside X and Telegram") !== -1 &&
+  html.indexOf("    .brand span{display:none}\n  }") !== -1);
 
 /* every nav label keeps nowrap, or a long translation could wrap mid-word */
 var navLinksCss = cssRule("  .nav-links a{");
