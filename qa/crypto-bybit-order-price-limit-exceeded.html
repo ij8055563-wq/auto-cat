@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bybit Order Price Is Not Within the Price Limit: Fix | AutoCat</title>
+<meta name="description" content="Bybit rejects a limit price too far from the mark or off the tick size, and a market order over the max quantity. Read the instrument's price and quantity filters before sending the order.">
+<meta name="keywords" content="bybit order price is not within the price limit, bybit price limit exceeded, bybit tick size error, bybit max market order qty, bybit limit order rejected, bybit instrument info filters, bybit v5 order error">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#06040F">
+<meta name="autocat-build" content="2026-12-20-qa140a">
+<link rel="canonical" href="https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AutoCat">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Bybit Order Price Is Not Within the Price Limit: Fix | AutoCat">
+<meta property="og:description" content="Bybit rejects a limit price too far from the mark or off the tick size, and a market order over the max quantity. Read the instrument's price and quantity filters before sending the order.">
+<meta property="og:url" content="https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded">
+<meta property="og:image" content="https://autocatsol.com/og/autocat-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AutoCat — free tools that read public data in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@autocat_ai">
+<meta name="twitter:title" content="Bybit Order Price Is Not Within the Price Limit: Fix | AutoCat">
+<meta name="twitter:description" content="Bybit rejects a limit price too far from the mark or off the tick size, and a market order over the max quantity. Read the instrument's price and quantity filters before sending the order.">
+<meta name="twitter:image" content="https://autocatsol.com/og/autocat-og.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../legal.css">
+<link rel="stylesheet" href="qa.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded#webpage",
+      "url": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded",
+      "name": "Why does Bybit say 'Order price is not within the price limit' or reject my limit order?",
+      "description": "Bybit rejects a limit price too far from the mark or off the tick size, and a market order over the max quantity. Read the instrument's price and quantity filters before sending the order.",
+      "isPartOf": {
+        "@id": "https://autocatsol.com/#website"
+      },
+      "inLanguage": "en",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "breadcrumb": {
+        "@id": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded#breadcrumb"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "AutoCat",
+          "item": "https://autocatsol.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Q&A",
+          "item": "https://autocatsol.com/qa/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Why does Bybit say 'Order price is not within the price limit' or reject my limit order?",
+          "item": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://autocatsol.com/qa/crypto-bybit-order-price-limit-exceeded#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does 'order price is not within the price limit' mean on Bybit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The limit price is outside the allowed range around the instrument's mark price. Move the price closer to the market, or use a market order if you want an immediate fill at the current price."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my Bybit order rejected for price precision?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The price is not a multiple of the instrument's tick size. Fetch the instruments-info endpoint for the symbol and category and round the price to its tickSize."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the maximum market order quantity on Bybit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It comes from the lotSizeFilter's maxMktOrderQty for that instrument. Market orders have a lower cap than limit orders, so a large order has to be split or placed as a limit order."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Bybit spot and futures use the same order rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Each category has its own instrument settings. Check the instruments-info response for the category you are trading: spot, linear or inverse."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://autocatsol.com/#org",
+      "name": "AutoCat",
+      "url": "https://autocatsol.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "@id": "https://autocatsol.com/#logo",
+        "url": "https://autocatsol.com/autocat_logo.png"
+      },
+      "sameAs": [
+        "https://x.com/autocat_ai",
+        "https://t.me/autocat_sol",
+        "https://t.me/autocat_sol_news"
+      ]
+    }
+  ]
+}
+</script>
+<!-- Google tag (gtag.js) — Google Analytics 4, fetched after first paint. -->
+<script>
+(function () {
+  "use strict";
+  var loaded = false;
+  function loadTag() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-HHENTPNWC8";
+    document.head.appendChild(s);
+  }
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (ev) {
+    window.addEventListener(ev, loadTag, { once: true, passive: true });
+  });
+  window.addEventListener("load", function () { setTimeout(loadTag, 1200); });
+})();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HHENTPNWC8');
+</script>
+<!-- Google AdSense site code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="lg-head">
+  <div class="wrap">
+    <a class="lg-brand" href="/">AutoCat</a>
+    <nav aria-label="Site">
+      <a href="/">Terminal</a>
+      <a href="/easy/">Easy tools</a>
+      <a href="/qa/" aria-current="true">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/scan/">Token scans</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">AutoCat</a><span class="sep">/</span><a href="/qa/">Q&amp;A</a><span class="sep">/</span><span>Bybit rejects a limit price that sits too far from the mark price, has the wrong tick size or breaks the instrument's quantity step, and market orders hit a separate maximum quantity; the allowed range and precision come from the instrument's own settings</span>
+    </nav>
+
+    <p class="lg-eyebrow">Q&amp;A · Bybit · Order limits</p>
+    <h1>Why does Bybit say 'Order price is not within the price limit' or reject my limit order?</h1>
+    <p class="lg-meta">Answered 20 December 2026 · read from public chain data and docs · no wallet, no sign-up · <a href="/qa/">all four hundred fifty answers</a></p>
+    <p class="lg-lede">Bybit's matching engine protects the book with a price band around the mark price: an order priced far outside that band is refused rather than executed at an absurd level. On top of the band, each instrument has a tick size for price, a quantity step and a maximum market order size. The rejection message names the limit that was hit, and all of the numbers are available from the instrument's public info.</p>
+
+    <!-- ======================= THE SHORT ANSWER ======================= -->
+    <section class="answer" aria-labelledby="h-answer">
+      <p class="answer-k">The short answer</p>
+      <h2 id="h-answer">Bybit rejects a limit price that sits too far from the mark price, has the wrong tick size or breaks the instrument's quantity step, and market orders hit a separate maximum quantity; the allowed range and precision come from the instrument's own settings</h2>
+      <ul>
+        <li><b>The price limit is a band around mark.</b> A limit order must sit within the allowed percentage of the instrument's mark price; a typo or a stale price outside the band is rejected.</li>
+        <li><b>Tick size and quantity step apply.</b> The price must be a multiple of tickSize and the quantity a multiple of qtyStep, or the order fails validation before matching.</li>
+        <li><b>Market orders have their own cap.</b> A market order is limited by the instrument's maximum market order quantity, which is usually lower than the limit-order maximum.</li>
+      </ul>
+    </section>
+
+    <article>
+      <h2>Where the numbers come from</h2>
+      <p>Bybit's public market endpoint returns the instruments for a category such as spot or linear. Each instrument carries its tick size, quantity step, minimum and maximum quantities, and the price-band settings. Use that response rather than remembering the values from another symbol.</p>
+      <pre><code>// public instruments info (no API key needed)
+const r = await fetch(
+  'https://api.bybit.com/v5/market/instruments-info?category=linear&amp;symbol=BTCUSDT'
+).then(x =&gt; x.json());
+const s = r.result.list[0];
+console.log('tickSize ', s.priceFilter.tickSize);
+console.log('qtyStep  ', s.lotSizeFilter.qtyStep);
+console.log('minQty   ', s.lotSizeFilter.minOrderQty);
+console.log('maxMktQty', s.lotSizeFilter.maxMktOrderQty);
+console.log('priceLimit', s.priceLimit);  // if present in the response</code></pre>
+
+      <h2>Common rejection reasons</h2>
+      <table>
+        <thead><tr><th>Message</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Order price is not within the price limit</td><td>Limit price outside the band around mark price</td><td>Bring the price within the band, or use a market order for immediate execution</td></tr>
+          <tr><td>Price precision is invalid</td><td>Price is not a multiple of tickSize</td><td>Round the price to the instrument's tick size</td></tr>
+          <tr><td>Qty precision is invalid</td><td>Quantity is not a multiple of qtyStep</td><td>Round the quantity to qtyStep</td></tr>
+          <tr><td>Order quantity exceeds max</td><td>Quantity above the instrument's max for this order type</td><td>Split the order or use a lower quantity</td></tr>
+          <tr><td>Insufficient margin / balance</td><td>The order plus fees exceeds available margin or balance</td><td>Reduce the size, transfer margin or switch account mode</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Rounding without floating-point mistakes</h2>
+      <p>Prices and quantities sent from a script are strings; a value like <code>0.30000000000000004</code> fails a step check even though it looks close. Convert to an integer multiple of the tick or step, then format with the instrument's precision, or use a decimal library.</p>
+      <p>If a price you copied from the interface is being rejected, the interface may have rounded it to a tick for a different order type or category. Fetch the instrument info for the exact category (spot, linear, inverse) and symbol you are trading.</p>
+      <ul>
+        <li><b>Fetch the instrument each time.</b> Tick sizes and bands change with the market.</li>
+        <li><b>Use the right category.</b> Spot, linear and inverse symbols have separate settings.</li>
+        <li><b>Send decimal strings.</b> Build prices and quantities as strings rounded to the instrument's precision.</li>
+      </ul>
+      <div class="note"><p>The price limit protects both sides of the book. It is not a bug when a far-away limit order is refused; the band moves with the mark price.</p></div>
+
+    </article>
+
+<section aria-labelledby="h-related">
+      <h2 id="h-related">Related answers and tools</h2>
+      <div class="related">
+        <a class="rel" href="/qa/crypto-bybit-unified-trading-margin-liq"><b>Bybit unified trading margin</b><span>How a unified trading account calculates margin and when it liquidates.</span></a>
+        <a class="rel" href="/qa/crypto-bybit-copy-trading-slippage"><b>Bybit copy trading slippage</b><span>Why a copied trade can fill at a worse price than the master's.</span></a>
+        <a class="rel" href="/qa/crypto-binance-futures-adl-auto-deleveraging"><b>Binance futures ADL</b><span>The other exchange risk control that closes a position after liquidation.</span></a>
+      </div>
+    </section>
+
+    <!-- ======================= FAQ (matches the FAQPage graph) ======================= -->
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">Questions that follow this one</h2>
+      <details open>
+        <summary>What does 'order price is not within the price limit' mean on Bybit?</summary>
+        <p>The limit price is outside the allowed range around the instrument's mark price. Move the price closer to the market, or use a market order if you want an immediate fill at the current price.</p>
+      </details>
+      <details>
+        <summary>Why is my Bybit order rejected for price precision?</summary>
+        <p>The price is not a multiple of the instrument's tick size. Fetch the instruments-info endpoint for the symbol and category and round the price to its tickSize.</p>
+      </details>
+      <details>
+        <summary>What is the maximum market order quantity on Bybit?</summary>
+        <p>It comes from the lotSizeFilter's maxMktOrderQty for that instrument. Market orders have a lower cap than limit orders, so a large order has to be split or placed as a limit order.</p>
+      </details>
+      <details>
+        <summary>Do Bybit spot and futures use the same order rules?</summary>
+        <p>No. Each category has its own instrument settings. Check the instruments-info response for the category you are trading: spot, linear or inverse.</p>
+      </details>
+    </section>
+
+<section class="cross" aria-label="The other answers">
+      <h2>The other answers</h2>
+      <ul>
+        <li><a href="/qa/why-json-parse-breaks-18-digit-ids">Why JSON.parse() corrupts 18-digit IDs<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/jwt-decode-vs-verify-security">JWT: why decoding is not verifying<em>Auth · JWT</em></a></li>
+        <li><a href="/qa/cron-day-of-month-day-of-week-or-rule">Cron: why day-of-month OR day-of-week<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/solana-mint-authority-revoked-check">Check a Solana mint authority with no wallet<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-bundle-wallets-vs-organic-buyers">40 bundled wallets vs real buyers<em>Solana · launch forensics</em></a></li>
+        <li><a href="/qa/base64-vs-base64url-jwt-padding">Why a JWT is Base64URL, never Base64<em>Encoding · JWT</em></a></li>
+        <li><a href="/qa/unix-timestamp-seconds-vs-milliseconds-bug">Seconds vs milliseconds: the 13-digit bug<em>Time · Unix epoch</em></a></li>
+        <li><a href="/qa/uuid-v4-collision-and-crypto-randomuuid">Math.random() UUIDs vs crypto.randomUUID()<em>Randomness · UUID</em></a></li>
+        <li><a href="/qa/solana-freeze-authority-honeypot-risk">A live freeze authority, and what it can do<em>Solana · authorities</em></a></li>
+        <li><a href="/qa/solana-token-2022-transfer-fee-extension">The Token-2022 transfer fee, priced<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/jwt-exp-nbf-timezone-utc-bug">Why a JWT expires the moment it is issued<em>JWT · NumericDate</em></a></li>
+        <li><a href="/qa/json-bigint-precision-loss-javascript">Why token amounts drift in JavaScript<em>JavaScript · Numbers</em></a></li>
+        <li><a href="/qa/cors-preflight-options-403-404-fix">Why the OPTIONS preflight returns 404 or 403<em>HTTP · CORS</em></a></li>
+        <li><a href="/qa/solana-priority-fee-cu-limit-explained">How a Solana priority fee is calculated<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/url-encode-percent20-vs-plus-query">Why %20 and + break a signed URL<em>URL · Encoding</em></a></li>
+        <li><a href="/qa/http-429-retry-after-header-handling">Reading Retry-After: seconds or a date<em>HTTP · Rate limits</em></a></li>
+        <li><a href="/qa/http-502-bad-gateway-vs-504-timeout">502 vs 504: which side failed<em>HTTP · Gateways</em></a></li>
+        <li><a href="/qa/utf8-bom-excel-garbled-korean-csv">Why Excel garbles a UTF-8 CSV<em>CSV · Encoding</em></a></li>
+        <li><a href="/qa/semver-caret-vs-tilde-0x-versions">Why ^ and ~ split only at 0.0.z<em>npm · SemVer</em></a></li>
+        <li><a href="/qa/solana-rpc-429-rate-limit-backoff">Batching Solana reads without a 429<em>Solana · JSON-RPC</em></a></li>
+        <li><a href="/qa/cron-every-5-minutes-vs-at-minute-5">Cron: */5 vs 5 in the minute field<em>cron · scheduling</em></a></li>
+        <li><a href="/qa/http-401-vs-403-api-auth">401 vs 403 in an API<em>HTTP · Auth</em></a></li>
+        <li><a href="/qa/json-stringify-undefined-nan-null">JSON.stringify: undefined vs null vs NaN<em>JavaScript · JSON</em></a></li>
+        <li><a href="/qa/curl-data-implies-post-vs-get">curl -d makes the request a POST<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/regex-greedy-vs-lazy-matching">Greedy .* vs lazy .*?<em>Regex · quantifiers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-to-validator-simd-0096">Who receives the Solana priority fee<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-base58-no-checksum-pitfalls">Why Solana addresses have no checksum<em>Solana · Base58</em></a></li>
+        <li><a href="/qa/solana-rent-2575-lamports-simd-0437">Why token account rent is now 754,475 lamports<em>Solana · Rent</em></a></li>
+        <li><a href="/qa/solana-setauthority-drainer-signature-check">How a SetAuthority signature drains a wallet<em>Solana · Wallet safety</em></a></li>
+        <li><a href="/qa/run-solana-mcp-deno-zero-install">Run a Solana MCP server with one Deno URL<em>Solana · MCP</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-v0-address-lookup-table">Why a v0 transaction needs an address lookup table<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-blockhash-not-found-150-blocks">Why a blockhash expires after about a minute<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-commitment-processed-confirmed-finalized">Processed, confirmed and finalized, compared<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-associated-token-account-derivation">How an associated token account is derived<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-2022-vs-spl-token-swap-fails">Why a Token-2022 balance shows but the swap fails<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-jito-tip-vs-priority-fee">Jito tip and priority fee, compared<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-simulate-transaction-passes-onchain-fails">Why a simulation disagrees with the chain<em>Solana · simulation</em></a></li>
+        <li><a href="/qa/solana-getprogramaccounts-dataslice-memcmp">Why getProgramAccounts is so large, and the fix<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/jwt-alg-none-verification-bypass">Why alg:none passes a naive verifier<em>Security · JWT</em></a></li>
+        <li><a href="/qa/cron-five-vs-six-fields-seconds">Why a six-field cron expression misfires<em>Scheduling · cron</em></a></li>
+        <li><a href="/qa/sql-left-join-filter-where-becomes-inner">Why a WHERE filter turns a LEFT JOIN into an inner join<em>SQL · joins</em></a></li>
+        <li><a href="/qa/csv-quoting-comma-quote-linebreak">Why a comma or quote breaks a CSV import<em>Data · CSV</em></a></li>
+        <li><a href="/qa/btoa-throws-utf8-base64">Why btoa() throws, and how to encode UTF-8<em>Browser · encoding</em></a></li>
+        <li><a href="/qa/uuid-v4-vs-v7-index-locality">Why random UUID primary keys slow inserts<em>Data · identifiers</em></a></li>
+        <li><a href="/qa/http-304-no-body-conditional-request">Why a 304 carries no body<em>HTTP · caching</em></a></li>
+        <li><a href="/qa/solana-gettransaction-null-status-confirmed">Why getTransaction returns null for a confirmed signature<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-instruction-error-index">How to read the number in an InstructionError<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-two-calls-token-accounts-both-programs">Why one call misses a wallet's Token-2022 accounts<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-first-instruction">Why the nonce advance has to be instruction zero<em>Solana · nonce</em></a></li>
+        <li><a href="/qa/solana-getmultipleaccounts-100-limit">Why a batch of accounts stops at 100<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getbalance-mint-lamports-not-supply">Why a mint's balance is not its supply<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-token-amount-decimals-uiamount">Why token amounts are integers with decimals<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/javascript-date-only-string-parsed-as-utc">Why a date-only string parses as UTC<em>JavaScript · dates</em></a></li>
+        <li><a href="/qa/sql-count-star-vs-count-column-null">Why COUNT(column) skips rows<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/shell-unquoted-variable-word-splitting">Why unquoted variables split and expand globs<em>Shell · quoting</em></a></li>
+        <li><a href="/qa/git-rebase-rewrites-commit-hashes">Why rebase rewrites hashes and merge does not<em>Git · history</em></a></li>
+        <li><a href="/qa/javascript-sort-default-string-order">Why sort() orders numbers as strings<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/javascript-await-inside-foreach">Why await in forEach does not wait<em>JavaScript · async</em></a></li>
+        <li><a href="/qa/javascript-tofixed-rounding-1-005">Why toFixed rounds 1.005 down<em>JavaScript · numbers</em></a></li>
+        <li><a href="/qa/javascript-regex-global-lastindex">Why a /g regex remembers lastIndex<em>JavaScript · regex</em></a></li>
+        <li><a href="/qa/solana-mint-account-82-byte-layout">Where supply and decimals live in an 82-byte mint<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-getsignaturesforaddress-before-until">Paging getSignaturesForAddress with before and until<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-getaccountinfo-base64-zstd-vs-jsonparsed">base64+zstd against jsonParsed on getAccountInfo<em>Solana · RPC encoding</em></a></li>
+        <li><a href="/qa/solana-v0-loaded-addresses-index-mapping">Mapping an account index through address table lookups<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-system-transfer-12-byte-instruction-data">The 12 bytes of a System transfer<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-memo-utf8-bytes-1232-limit">How many Korean characters fit in a memo<em>Solana · instructions</em></a></li>
+        <li><a href="/qa/solana-getslot-vs-getblockheight-skipped-slots">Why getSlot runs ahead of getBlockHeight<em>Solana · slots</em></a></li>
+        <li><a href="/qa/solana-getblocktime-null-vs-skipped-slot">Why getBlockTime answers null or -32007<em>Solana · blocks</em></a></li>
+        <li><a href="/qa/solana-token-2022-account-type-byte-165">Why a Token-2022 account is not 165 bytes<em>Solana · Token-2022</em></a></li>
+        <li><a href="/qa/solana-epochinfo-slotindex-432000">Reading epoch progress from getEpochInfo<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/javascript-object-keys-integer-order">Why Object.keys puts integers first<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/javascript-promise-all-vs-allsettled">What Promise.all does when one promise fails<em>JavaScript · promises</em></a></li>
+        <li><a href="/qa/javascript-structuredclone-vs-json-roundtrip">structuredClone against a JSON round trip<em>JavaScript · copying</em></a></li>
+        <li><a href="/qa/python-dict-insertion-order-defaultdict">When a dict read inserts a key<em>Python · dictionaries</em></a></li>
+        <li><a href="/qa/sql-order-by-nulls-first-last">Where NULLs sort, and why engines differ<em>SQL · sorting</em></a></li>
+        <li><a href="/qa/sql-limit-without-order-by">Why LIMIT without ORDER BY picks a new row<em>SQL · queries</em></a></li>
+        <li><a href="/qa/http-301-302-vs-307-308-post-body">Why a 301 or 302 turns a POST into a GET<em>HTTP · redirects</em></a></li>
+        <li><a href="/qa/http-content-length-vs-chunked-transfer">Why a streamed response has no Content-Length<em>HTTP · responses</em></a></li>
+        <li><a href="/qa/git-detached-head-commit-recovery">Where a commit on a detached HEAD goes<em>Git · history</em></a></li>
+        <li><a href="/qa/shell-set-e-does-not-exit">Why set -e does not stop the script<em>Shell · scripts</em></a></li>
+        <li><a href="/qa/solana-computebudget-instruction-tags">Four ComputeBudget tags, and the bytes behind them<em>Solana · ComputeBudget</em></a></li>
+        <li><a href="/qa/solana-base-fee-5000-lamports-signature">The 5,000 lamports nobody sets and everybody pays<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-message-header-3-bytes">The three header bytes and the order they impose<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-token-account-165-byte-layout">The 165 bytes of a token account, field by field<em>Solana · account layout</em></a></li>
+        <li><a href="/qa/solana-transferchecked-4-accounts">Transfer takes three accounts, TransferChecked four<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-anchor-instruction-discriminator-8-bytes">The eight bytes that name an Anchor instruction<em>Solana · Anchor</em></a></li>
+        <li><a href="/qa/solana-getleaderschedule-432000-assignments">Why the leader schedule is 432,000 entries long<em>Solana · epochs</em></a></li>
+        <li><a href="/qa/solana-getrecentprioritizationfees-zero-median">Why the fee sample is mostly zero, and what to do with it<em>Solana · Fees</em></a></li>
+        <li><a href="/qa/solana-version1-transaction-config">Version 1: the fee moved into the message<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-failed-transaction-census">238 of 523 failed: a block's failure census<em>Solana · failures</em></a></li>
+        <li><a href="/qa/node-readfile-vs-createreadstream">readFile takes the whole file, a stream does not<em>Node · files</em></a></li>
+        <li><a href="/qa/node-fetch-timeout-abortsignal">fetch has no timeout until you give it one<em>Node · HTTP</em></a></li>
+        <li><a href="/qa/python-mutable-default-argument">A default is evaluated once, at def time<em>Python · functions</em></a></li>
+        <li><a href="/qa/bash-double-bracket-vs-single-bracket">[ is a command; [[ is syntax<em>Shell · tests</em></a></li>
+        <li><a href="/qa/curl-silent-vs-fail-flags">-s hides, -S shows, -f fails<em>curl · HTTP</em></a></li>
+        <li><a href="/qa/git-revert-vs-reset-soft">revert adds a commit; reset moves the branch<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-join-fanout-double-count">One order, three items, three times the total<em>SQL · joins</em></a></li>
+        <li><a href="/qa/node-event-loop-microtask-timer-order">Microtasks run before the timer, all of them<em>Node · event loop</em></a></li>
+        <li><a href="/qa/regex-catastrophic-backtracking">Nested quantifiers backtrack exponentially<em>Regex · performance</em></a></li>
+        <li><a href="/qa/sql-union-vs-union-all">UNION sorts to remove duplicates; UNION ALL does not<em>SQL · set operators</em></a></li>
+        <li><a href="/qa/node-readfile-eisdir-no-path">readFile on a directory: EISDIR, and no path in the error<em>Node · file system</em></a></li>
+        <li><a href="/qa/bash-kill-sigquit-background-ignored">kill -QUIT on a background job: delivered, then discarded<em>bash · signals</em></a></li>
+        <li><a href="/qa/linux-timeout-kill-signal-exit-code">timeout returns 124, but 137 when the signal was KILL<em>Linux · exit codes</em></a></li>
+        <li><a href="/qa/http-206-content-range-vs-416">206 carries Content-Range; 416 says the range was not satisfiable<em>HTTP · ranges</em></a></li>
+        <li><a href="/qa/execve-arg-max-single-argument-limit">E2BIG at 131,072 bytes: one argument has its own limit<em>Linux · processes</em></a></li>
+        <li><a href="/qa/javascript-array-at-negative-index">at(-1) reads the last item; [-1] reads a property<em>JavaScript · arrays</em></a></li>
+        <li><a href="/qa/git-cherry-pick-new-commit-hash">cherry-pick copies the change into a new commit<em>Git · history</em></a></li>
+        <li><a href="/qa/sql-not-in-null-subquery">NOT IN over a NULL returns nothing, not everything<em>SQL · NULL</em></a></li>
+        <li><a href="/qa/python-round-half-even">round(2.5) is 2: Python rounds half to even<em>Python · numbers</em></a></li>
+        <li><a href="/qa/linux-chmod-x-directory-traversal">A directory needs the x bit to walk through it<em>Linux · permissions</em></a></li>
+        <li><a href="/qa/node-json-parse-prototype-pollution-proto">A __proto__ key: data in JSON.parse, pollution in the copy<em>JavaScript · security</em></a></li>
+        <li><a href="/qa/node-buffer-alloc-vs-allocunsafe">alloc zero-fills; allocUnsafe slices a shared 8 KB pool<em>Node · memory</em></a></li>
+        <li><a href="/qa/node-path-join-vs-resolve">join appends every segment; resolve restarts at the last absolute one<em>Node · paths</em></a></li>
+        <li><a href="/qa/bash-subshell-pipe-variable-lost">The loop on the right of a pipe runs in its own subshell<em>bash · pipelines</em></a></li>
+        <li><a href="/qa/git-reset-soft-mixed-hard-reflog">HEAD always moves; soft keeps the index, mixed resets it, hard resets the files<em>Git · undo</em></a></li>
+        <li><a href="/qa/sqlite-wal-checkpoint-concurrent-reader">An open read transaction blocks the checkpoint, not the writer<em>SQLite · WAL</em></a></li>
+        <li><a href="/qa/python-dict-iteration-runtimeerror-changed-size">The size is checked on every step; deleting changes it<em>Python · dicts</em></a></li>
+        <li><a href="/qa/python-json-dumps-ensure-ascii-korean">ensure_ascii defaults to True, so every non-ASCII character is escaped<em>Python · JSON</em></a></li>
+        <li><a href="/qa/linux-symlink-relative-target-resolution">From the directory the link is in, never the one you typed it in<em>Linux · file system</em></a></li>
+        <li><a href="/qa/sql-having-vs-where-grouping">WHERE filters rows before the grouping; HAVING filters the groups after<em>SQL · grouping</em></a></li>
+        <li><a href="/qa/javascript-object-freeze-shallow-nested">freeze() locks one object, and the objects inside it stay open<em>JavaScript · objects</em></a></li>
+        <li><a href="/qa/node-require-cache-module-reload">require() reads a file once and hands out the same exports forever<em>Node.js · modules</em></a></li>
+        <li><a href="/qa/python-shallow-copy-nested-list">a[:], list(a) and copy.copy all share the inner lists<em>Python · lists</em></a></li>
+        <li><a href="/qa/bash-empty-array-set-u-quoting">An empty array is not an error, but one element of it is<em>Bash · arrays</em></a></li>
+        <li><a href="/qa/git-stash-untracked-files">A plain stash saves tracked changes only, unless you pass -u<em>Git · stash</em></a></li>
+        <li><a href="/qa/sqlite-unique-null-multiple-rows">NULL never equals NULL, so the index never sees a duplicate<em>SQLite · constraints</em></a></li>
+        <li><a href="/qa/http-expect-100-continue-delay">The client asked permission with Expect: 100-continue and got no answer<em>HTTP · Expect</em></a></li>
+        <li><a href="/qa/linux-hardlink-vs-symlink-delete">The hard link is another name for the file; the symlink is only a path<em>Linux · files</em></a></li>
+        <li><a href="/qa/node-writable-write-false-drain">false means the buffer is full, not that the write failed<em>Node.js · streams</em></a></li>
+        <li><a href="/qa/python-int-interning-256">CPython caches -5 to 256, and folds literals inside one code object<em>Python · integers</em></a></li>
+        <li><a href="/qa/solana-keypair-json-64-bytes-vs-32-seed">A Solana keypair JSON is 64 bytes, not 32<em>Solana · keypairs</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-wsol-unwrap-syncnative">Wrapped SOL is SOL held in a token account for the native mint<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-account-loaded-twice-duplicate-account-keys">AccountLoadedTwice: a pubkey appears twice in the message keys<em>Solana · transaction errors</em></a></li>
+        <li><a href="/qa/solana-cannot-send-full-sol-balance-rent-exempt">Wallets hold back a rent-exempt minimum, not a fee<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-token-metadata-missing-phantom-metaplex">A token shows Unknown when its Metaplex metadata is missing or broken<em>Solana · token metadata</em></a></li>
+        <li><a href="/qa/solana-phantom-transaction-dropped-unconfirmed">A dropped transaction expired before landing — check the signature first<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/crypto-usdt-sent-wrong-network-recovery">Wrong-network USDT sits at your address on the chain you actually sent it<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/crypto-exchange-deposit-memo-tag-missing">A missing memo leaves the funds at the exchange, uncredited — only support can match them<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-metamask-nonce-too-low-stuck-transaction">Nonce too low means the slot is used; underpriced means a pending tx holds it<em>Crypto · Ethereum wallets</em></a></li>
+        <li><a href="/qa/crypto-bip39-mnemonic-checksum-invalid-word">A BIP-39 phrase carries a checksum in its last word<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/chrome-err-connection-timed-out">What ERR_CONNECTION_TIMED_OUT means and how to fix it<em>Chrome · network</em></a></li>
+        <li><a href="/qa/chrome-err-ssl-protocol-error">Why ERR_SSL_PROTOCOL_ERROR happens and how to fix it<em>Chrome · HTTPS</em></a></li>
+        <li><a href="/qa/chrome-dns-probe-finished-nxdomain">Why DNS_PROBE_FINISHED_NXDOMAIN appears and how to fix it<em>Chrome · DNS</em></a></li>
+        <li><a href="/qa/chrome-status-access-violation">What STATUS_ACCESS_VIOLATION (0xC0000005) means in a browser<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-aw-snap-page-crash">Aw, Snap! page crashes: causes and fixes<em>Chrome · crash</em></a></li>
+        <li><a href="/qa/chrome-your-connection-is-not-private">Your connection is not private: which certificate error you have<em>Chrome · certificates</em></a></li>
+        <li><a href="/qa/chrome-err-cache-miss-form-resubmission">ERR_CACHE_MISS and the Confirm Form Resubmission dialog<em>Chrome · forms</em></a></li>
+        <li><a href="/qa/chrome-err-too-many-redirects">ERR_TOO_MANY_REDIRECTS: the loop and its fixes<em>Chrome · redirects</em></a></li>
+        <li><a href="/qa/chrome-webgl-not-supported">WebGL not supported: why the GPU path is unavailable<em>Chrome · graphics</em></a></li>
+        <li><a href="/qa/chrome-microphone-camera-permission-blocked">Microphone or camera blocked: browser and Windows permissions<em>Chrome · permissions</em></a></li>
+        <li><a href="/qa/chrome-download-failed-network-error">Download failed - Network error: causes and fixes<em>Chrome · downloads</em></a></li>
+        <li><a href="/qa/chrome-extension-corrupted-could-not-load-manifest">Corrupted extension and manifest load errors in Chrome<em>Chrome · extensions</em></a></li>
+        <li><a href="/qa/localstorage-quota-exceeded">localStorage QuotaExceededError: the limit and the fix<em>Web · storage</em></a></li>
+        <li><a href="/qa/chrome-err-connection-reset">ERR_CONNECTION_RESET: the connection opened and was cut<em>Chrome · network</em></a></li>
+        <li><a href="/qa/windows-korean-ime-hangul-not-typing">한영 전환이 안 될 때: Windows Korean IME fixes<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-fullwidth-halfwidth-hangul-wake">Full-width letters like ｗａｋｅ: the IME width switch<em>Windows · Korean IME</em></a></li>
+        <li><a href="/qa/windows-ctrl-key-stuck-sticky-keys">A stuck Ctrl key, Sticky Keys and shortcuts misfiring<em>Windows · keyboard</em></a></li>
+        <li><a href="/qa/windows-0x80070005-access-is-denied">0x80070005 Access is denied: what it is and how to fix it<em>Windows · permissions</em></a></li>
+        <li><a href="/qa/windows-0x80070002-file-not-found">0x80070002: the system cannot find the file specified<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-0x800f0922-update-error">0x800f0922: the update error that is usually disk space<em>Windows · update</em></a></li>
+        <li><a href="/qa/windows-sfc-scannow-dism-restorehealth">SFC and DISM: what each repairs and the right order<em>Windows · repair</em></a></li>
+        <li><a href="/qa/the-file-is-too-large-for-the-destination-file-system">The file is too large for the destination file system: FAT32's 4 GB limit<em>Windows · files</em></a></li>
+        <li><a href="/qa/another-program-is-currently-using-this-file">Another program is using this file: find the process holding it<em>Windows · files</em></a></li>
+        <li><a href="/qa/windows-0xc000007b-application-unable-to-start">0xc000007b: invalid image format, usually a 32/64-bit DLL mix<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-0xc0000142-dll-initialization-failed">0xc0000142: a DLL was found but failed to initialize<em>Windows · startup</em></a></li>
+        <li><a href="/qa/windows-smartscreen-protected-your-pc">Windows protected your PC: what SmartScreen blocks and when to run anyway<em>Windows · security</em></a></li>
+        <li><a href="/qa/windows-user-profile-service-failed-sign-in">The User Profile Service failed the sign-in: ProfileList and recovery<em>Windows · sign-in</em></a></li>
+        <li><a href="/qa/windows-printer-error-0x0000011b">Printer error 0x0000011b: the RPC printing security change<em>Windows · printers</em></a></li>
+        <li><a href="/qa/windows-network-folder-0x800704cf">0x800704cf: the network location cannot be reached<em>Windows · network</em></a></li>
+        <li><a href="/qa/windows-disk-write-protected">The disk is write-protected: switch, diskpart, registry and failing media<em>Windows · disks</em></a></li>
+        <li><a href="/qa/solana-account-does-not-exist-new-wallet">An unfunded Solana wallet has no account on-chain yet<em>Solana · accounts</em></a></li>
+        <li><a href="/qa/solana-phantom-balance-not-updating">The chain holds the balance; Phantom is a cache of it<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-connect-popup-not-opening">Phantom connects in its own browser on mobile and in a supported extension on desktop<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-token-hidden-missing">Phantom auto-hides tokens it flags as spam and puts them in Manage Tokens<em>Solana · Phantom</em></a></li>
+        <li><a href="/qa/solana-phantom-no-quotes-available-swap">No quote means no route at that size, or the token cannot be traded<em>Solana · swaps</em></a></li>
+        <li><a href="/qa/solana-phantom-cant-send-or-sell-token">Invalid format, no fee, a frozen account or a blocked token stop a send<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-ledger-blind-signing-required">Ledger's Solana app needs Allow blind sign to sign smart-contract transactions<em>Solana · Ledger</em></a></li>
+        <li><a href="/qa/solana-ledger-transport-error-device-not-found">Close Ledger Live, use Chrome, unlock the right app, and decode the status word<em>Solana · Ledger</em></a></li>
+        <li><a href="/qa/solana-staking-unstake-deactivation-epoch">Unstaking finishes at the next epoch boundary, then you must press Withdraw Stake<em>Solana · staking</em></a></li>
+        <li><a href="/qa/solana-usdc-usdt-official-mint-address">USDC is EPjFWdd5…TDt1v and USDT is Es9vMFrza…BenwNYB on Solana<em>Solana · tokens</em></a></li>
+        <li><a href="/qa/solana-airdrop-claim-failed">Most claim failures are eligibility, SOL for rent, an expired blockhash or a fake site<em>Solana · airdrops</em></a></li>
+        <li><a href="/qa/solana-solscan-transaction-not-found">Not Found means the signature is not on that cluster yet — or it expired<em>Solana · explorers</em></a></li>
+        <li><a href="/qa/solana-devnet-airdrop-faucet-410">Public devnet no longer serves RPC airdrops; the 410 is reported as a rate limit<em>Solana · devnet</em></a></li>
+        <li><a href="/qa/solana-walletconnect-session-expired-qr">A QR pairing lives 5 minutes and a session 7 days, by default<em>Solana · WalletConnect</em></a></li>
+        <li><a href="/qa/solana-seed-phrase-restores-different-address">The same phrase on another derivation path produces another valid address<em>Crypto · wallets</em></a></li>
+        <li><a href="/qa/crypto-metamask-execution-reverted">The contract rejected the call; the reason is in the revert data<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-gas-estimation-failed">The transaction simulation failed, so MetaMask cannot size the gas limit<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-insufficient-funds-for-gas">The wallet needs the chain's native coin for the maximum fee plus the value sent<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-unrecognized-chain-id">The network is not added to MetaMask, or its chain ID does not match its RPC<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-metamask-token-not-showing-import">Switch to the token's network and import its contract in Manage Tokens<em>Crypto · MetaMask</em></a></li>
+        <li><a href="/qa/crypto-ethereum-transaction-out-of-gas">The gas limit was too low; the EVM reverted and charged all of it<em>Crypto · Ethereum</em></a></li>
+        <li><a href="/qa/crypto-uniswapv2router-expired-deadline">The swap's deadline timestamp passed before the transaction was mined<em>Crypto · Uniswap</em></a></li>
+        <li><a href="/qa/crypto-pancakeswap-insufficient-output-amount">The price moved or liquidity is thin; the output fell below your minimum<em>Crypto · PancakeSwap</em></a></li>
+        <li><a href="/qa/crypto-binance-withdrawal-network-congestion">Exchanges suspend a coin or network when the chain is busy, upgrading or short<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-exchange-minimum-deposit-not-credited">Deposits under the per-coin minimum are not credited, and usually cannot be refunded<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-coinbase-withdrawal-pending">Pending means not yet confirmed, held, or not broadcast for a Coinbase-side reason<em>Crypto · exchanges</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-transaction-stuck-unconfirmed">Its fee rate is below what miners are taking; use RBF or CPFP to raise it<em>Crypto · Bitcoin</em></a></li>
+        <li><a href="/qa/crypto-trc20-usdt-transfer-out-of-energy">A Tron contract call needs energy; when it runs short, TRX is burned or it fails<em>Crypto · Tron</em></a></li>
+        <li><a href="/qa/crypto-arbitrum-withdrawal-7-days-challenge-period">Optimistic rollups wait out a 45,818-block challenge period, then you must press Claim<em>Crypto · Arbitrum</em></a></li>
+        <li><a href="/qa/crypto-sent-wrong-address-recovery">It depends on who controls the address; a chain transaction itself cannot be reversed<em>Crypto · transfers</em></a></li>
+        <li><a href="/qa/solana-priority-fee-too-low">A priority fee is a bid, not a guarantee, and it is priced per compute unit<em>Solana · fees</em></a></li>
+        <li><a href="/qa/solana-compute-unit-limit-exceeded">The transaction or one instruction ran out of its compute budget<em>Solana · compute budget</em></a></li>
+        <li><a href="/qa/solana-jito-tip-not-landed">A Jito bundle lands whole in one slot or not at all, and the tip is paid only when it lands<em>Solana · Jito</em></a></li>
+        <li><a href="/qa/pumpfun-bonding-curve-migration-paused">Migration is automatic; it can pause when the launchpad or its DEX is handling a backlog<em>Solana · pump.fun</em></a></li>
+        <li><a href="/qa/raydium-lp-remove-liquidity-failed">Most failures are the wrong LP amount, a price that moved, or a CLMM position that must be closed first<em>Raydium · liquidity</em></a></li>
+        <li><a href="/qa/solflare-extension-locked-not-signing">A locked vault refuses to sign until it is unlocked in the right browser profile<em>Solflare · wallet</em></a></li>
+        <li><a href="/qa/solana-spl-token-burn-close-account-rent">Burn the exact base-unit balance, then close the empty account to reclaim its rent<em>Solana · SPL tokens</em></a></li>
+        <li><a href="/qa/solana-wrapped-sol-unwrap-stuck">Unwrapping is closing your wSOL token account; a stuck wrap usually means the account is not empty<em>Solana · wSOL</em></a></li>
+        <li><a href="/qa/solana-program-failed-to-complete-out-of-compute">The program stopped because the compute budget ran out before it returned<em>Solana · errors</em></a></li>
+        <li><a href="/qa/solana-signature-verification-failed">The signatures on the transaction do not match its message or its list of required signers<em>Solana · transactions</em></a></li>
+        <li><a href="/qa/solana-anchor-account-discriminator-mismatch">The account’s first eight bytes do not name the account type the program expected<em>Anchor · accounts</em></a></li>
+        <li><a href="/qa/solana-ata-already-exists-init-if-needed">An associated token account has one fixed address, so a second create collides with the first<em>Solana · token accounts</em></a></li>
+        <li><a href="/qa/solana-alt-lookup-table-not-found">A versioned transaction names a lookup table account that the runtime cannot load for that slot<em>Solana · lookup tables</em></a></li>
+        <li><a href="/qa/solana-versioned-transaction-legacy-wallet">A legacy-only wallet cannot parse the v0 message format, so it cannot sign it<em>Solana · wallets</em></a></li>
+        <li><a href="/qa/solana-nft-compressed-cnft-not-showing">A compressed NFT lives in a Merkle tree, not in an SPL token account, so only DAS-aware tools can list it<em>Solana · NFTs</em></a></li>
+        <li><a href="/qa/solana-token-freeze-authority-warning">The issuer can freeze your token account and stop you selling, so the token is a honeypot risk<em>Solana · token safety</em></a></li>
+        <li><a href="/qa/solana-rpc-node-behind-slots">The RPC endpoint you reached is lagging behind the cluster and its answers describe an older chain state<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-memo-program-invalid-utf8">The Memo program accepts only UTF-8 text, and an exchange memo may be an ASCII number or tag<em>Solana · memo</em></a></li>
+        <li><a href="/qa/solana-stake-pool-withdraw-delay">A stake pool can pay from its reserve instantly only up to the reserve; the rest waits for an epoch boundary<em>Solana · staking</em></a></li>
+        <li><a href="/qa/solana-jupiter-limit-order-not-filling">A limit order fills only when a keeper sees the market cross your price and you have enough balance for the whole order<em>Jupiter · limit orders</em></a></li>
+        <li><a href="/qa/crypto-base-network-eth-not-showing">ETH on Base is a separate balance on chain ID 8453; the wallet has to be on the Base network to see it<em>Base · network</em></a></li>
+        <li><a href="/qa/crypto-polygon-matic-pol-migration-stuck">MATIC became POL one-to-one in 2024; the native token on Polygon PoS changed ticker, and bridged MATIC still needs the migration contract<em>Polygon · migration</em></a></li>
+        <li><a href="/qa/crypto-optimism-withdrawal-7-days">OP Stack withdrawals wait through the fault-proof challenge window before they can be finalized<em>Optimism · bridge</em></a></li>
+        <li><a href="/qa/crypto-usdc-erc20-vs-native-bridge">Native USDC is issued by Circle on that chain; USDC.e is bridged from Ethereum and has a different contract address<em>USDC · stablecoins</em></a></li>
+        <li><a href="/qa/crypto-approve-unlimited-token-allowance-revoke">An unlimited approval lets a spender move that token forever; revoke it to zero when the dApp no longer needs it<em>Security · approvals</em></a></li>
+        <li><a href="/qa/crypto-hardware-wallet-contract-data-disabled">The Ethereum app keeps clear-signing and blind-signing switches off until you enable them on the device<em>Hardware wallets</em></a></li>
+        <li><a href="/qa/crypto-okx-withdrawal-suspended-maintenance">OKX disables withdrawals for a chain while its wallet or a node is being maintained, and no customer action speeds it up<em>Exchanges · OKX</em></a></li>
+        <li><a href="/qa/crypto-bybit-2fa-lost-reset">Bybit resets 2FA only through its official identity-verification recovery flow and freezes withdrawals during the review<em>Exchanges · Bybit</em></a></li>
+        <li><a href="/qa/crypto-upbit-travel-rule-deposit-blocked">Korean exchanges only accept transfers from verified VASPs or travel-rule-compliant personal wallets<em>Exchanges · Upbit</em></a></li>
+        <li><a href="/qa/crypto-bithumb-external-wallet-whitelist">Bithumb requires an external withdrawal address to be registered and confirmed, with a waiting period before first use<em>Exchanges · Bithumb</em></a></li>
+        <li><a href="/qa/crypto-krw-exchange-memo-missing">A deposit to a shared exchange address without its memo may be recoverable only if the exchange's support can identify your transfer<em>Exchanges · deposits</em></a></li>
+        <li><a href="/qa/crypto-ton-tonkeeper-comment-missing">TON exchanges identify a deposit by a text comment in the transfer, and a plain transfer carries none<em>TON · Tonkeeper</em></a></li>
+        <li><a href="/qa/crypto-sui-gas-object-locked">Sui pays gas from an owned coin object; an object already used by a pending transaction cannot be used again until it is free<em>Sui · transactions</em></a></li>
+        <li><a href="/qa/crypto-aptos-sequence-number-too-old">Every Aptos account has a sequence number that must match its next transaction exactly, so a stale or duplicated submission is refused<em>Aptos · transactions</em></a></li>
+        <li><a href="/qa/crypto-tron-trc20-bandwidth-insufficient">Tron gives every account 600 free bandwidth a day; a TRC-20 transfer needs about 345 bytes and burns TRX when the free allowance is gone<em>Tron · bandwidth</em></a></li>
+        <li><a href="/qa/crypto-avalanche-c-chain-vs-x-chain">C-Chain is the EVM chain with 0x addresses; X-Chain is the exchange chain with X-avax addresses<em>Avalanche · networks</em></a></li>
+        <li><a href="/qa/crypto-cosmos-ibc-timeout-refund">An IBC packet has a timeout; if it is not relayed in time the sender's chain refunds the tokens when a relayer submits the timeout<em>Cosmos · IBC</em></a></li>
+        <li><a href="/qa/crypto-uniswap-permit2-signature-error">Permit2 uses a signed EIP-712 message with a nonce, deadline and chain-bound domain, so any mismatch makes the signature invalid<em>Uniswap · Permit2</em></a></li>
+        <li><a href="/qa/crypto-aave-health-factor-liquidation-threshold">Health factor is collateral value times the liquidation threshold divided by debt; below 1.0 the position can be liquidated<em>Aave · lending</em></a></li>
+        <li><a href="/qa/crypto-ens-domain-resolver-not-set">An ENS name needs a resolver contract recorded in the registry before it can hold an address record<em>ENS · domains</em></a></li>
+        <li><a href="/qa/crypto-ledger-live-synchronization-error">A sync error means Ledger Live cannot fetch your accounts from its blockchain explorers, not that your funds are gone<em>Ledger · Ledger Live</em></a></li>
+        <li><a href="/qa/crypto-trezor-passphrase-hidden-wallet">A passphrase opens a separate hidden wallet; the same seed with a different passphrase gives a different set of addresses<em>Trezor · passphrase</em></a></li>
+        <li><a href="/qa/crypto-metamask-pending-transaction-cancel-nonce">Replace it with a new transaction using the same nonce and a higher gas fee, or a 0-value transfer to yourself to cancel<em>MetaMask · transactions</em></a></li>
+        <li><a href="/qa/crypto-erc20-transfer-from-exceeds-allowance">A contract tried to move more of your token than you approved to it<em>Ethereum · ERC-20</em></a></li>
+        <li><a href="/qa/crypto-solidity-arithmetic-overflow-panic-0x11">Since Solidity 0.8, arithmetic is checked and an overflow or underflow reverts with Panic(0x11)<em>Solidity · errors</em></a></li>
+        <li><a href="/qa/crypto-wrapped-eth-weth-unwrap-gas">WETH is an ERC-20 wrapper around ETH; unwrapping calls withdraw() on the WETH contract and costs gas<em>Ethereum · WETH</em></a></li>
+        <li><a href="/qa/crypto-stablecoin-depeg-curve-slippage">A stable swap pool loses its balance when one coin depegs, and the exchange rate follows the pool rather than the $1 peg<em>Stablecoins · DEX</em></a></li>
+        <li><a href="/qa/crypto-dusting-attack-unknown-token-wallet">Unsolicited tokens or tiny amounts are sent to many wallets to track them or lure an interaction; the balance itself cannot take your funds<em>Security · wallet</em></a></li>
+        <li><a href="/qa/crypto-fake-airdrop-nft-burn-scam">Almost always yes: the burn request is a wallet signature that hands over your tokens or an approval to a drainer<em>Security · NFT</em></a></li>
+        <li><a href="/qa/crypto-seed-phrase-phishing-typed-on-site">Treat the wallet as already stolen: create a new wallet and move the remaining assets out before the attacker does<em>Security · recovery phrase</em></a></li>
+        <li><a href="/qa/solana-raydium-clmm-position-out-of-range">A concentrated-liquidity position earns fees only while the pool price stays between its two ticks<em>Raydium · CLMM</em></a></li>
+        <li><a href="/qa/solana-orca-whirlpool-tick-array-error">Whirlpool stores prices in fixed tick arrays of 88 ticks, and the array for each price level a swap crosses has to be initialized and passed in<em>Orca · Whirlpool</em></a></li>
+        <li><a href="/qa/solana-kamino-vault-withdraw-paused">A Kamino vault can stop accepting withdrawals when its liquidity is lent out, during a cooldown, or while the vault is paused for an upgrade<em>Kamino · lending</em></a></li>
+        <li><a href="/qa/solana-marginfi-health-factor-borrow-limit">MarginFi weights each collateral and liability by its asset config; when the risk-adjusted collateral value falls to the weighted liability value the account can be liquidated<em>MarginFi · risk</em></a></li>
+        <li><a href="/qa/solana-jito-sol-unstake-delayed-ticket">A delayed Jito SOL unstake deactivates stake accounts through Solana's stake program, so the SOL arrives only after the epoch boundary<em>Jito · staking</em></a></li>
+        <li><a href="/qa/solana-marinade-msol-delayed-unstake">Marinade's delayed unstake sells its share of stake accounts and pays out when they deactivate at the epoch boundary, usually one to two epochs<em>Marinade · staking</em></a></li>
+        <li><a href="/qa/solana-pyth-oracle-price-stale-error">Pyth flags a price as stale when its publish time is older than the staleness threshold or its confidence is too wide, so a program rejects it<em>Pyth · oracle</em></a></li>
+        <li><a href="/qa/solana-metaplex-core-nft-freeze">A Metaplex Core asset is one account whose plugins can freeze transfers; the FreezeDelegate or PermanentFreezeDelegate plugin blocks moves until the delegate thaws it<em>Metaplex · Core</em></a></li>
+        <li><a href="/qa/solana-tensor-bid-pool-insufficient-sol">Tensor locks the bid, marketplace and royalty fees and account rent in escrow, so the wallet needs more SOL than the bid price alone<em>Tensor · NFT market</em></a></li>
+        <li><a href="/qa/solana-magic-eden-listing-expired">A Magic Eden Solana listing is a signed off-chain order with an expiry; once it expires, the NFT moves or the price changes, the order can no longer fill<em>Magic Eden · NFT market</em></a></li>
+        <li><a href="/qa/solana-token-2022-permanent-delegate-risk">The permanent delegate extension gives one address the power to transfer or burn any holder's tokens forever, and the extension cannot be removed<em>Token-2022 · delegate</em></a></li>
+        <li><a href="/qa/solana-token-2022-non-transferable-soulbound">The Token-2022 non-transferable extension marks every token account of the mint as non-transferable, so transfers and DEX sales revert by design<em>Token-2022 · non-transferable</em></a></li>
+        <li><a href="/qa/solana-rpc-getprogramaccounts-disabled">Many public and hosted Solana RPC providers disable or restrict getProgramAccounts because an unfiltered call can scan millions of accounts, so the method is refused<em>Solana · RPC</em></a></li>
+        <li><a href="/qa/solana-websocket-subscription-dropped">Solana RPC WebSocket connections are closed by idle timeouts and provider limits, so subscriptions need a heartbeat, a resubscribe and a reconnect with backoff<em>Solana · WebSocket</em></a></li>
+        <li><a href="/qa/solana-durable-nonce-already-used">Every durable nonce transaction advances the nonce account to a new value, so the old value can never be used twice and must be re-read before the next transaction<em>Solana · durable nonce</em></a></li>
+        <li><a href="/qa/solana-phantom-hardware-ledger-usb-hid">Phantom talks to a Ledger through the browser's WebHID API, so it needs a Chromium browser, the Solana app open on the device and exclusive USB access<em>Phantom · Ledger</em></a></li>
+        <li><a href="/qa/solana-backpack-xft-session-error">Backpack keeps a local session for its wallet, dApp connections and xNFT apps, and an XFT session error means that stored session no longer matches the extension's current state<em>Backpack · wallet</em></a></li>
+        <li><a href="/qa/solana-jupiter-dca-order-skipped">A Jupiter DCA cycle is skipped when the wallet lacks the input token at that moment, the order's price range excludes the current price, or slippage or fees cannot be met<em>Jupiter · DCA</em></a></li>
+        <li><a href="/qa/solana-jupiter-perps-liquidation-price">Jupiter Perps liquidates a position when its collateral falls below the maintenance margin that the size, entry price and fees imply, which sets the liquidation price<em>Jupiter · Perps</em></a></li>
+        <li><a href="/qa/solana-pumpfun-comment-thread-spam-hidden">pump.fun's token comments are an off-chain service with automated spam filters and rate limits, so repeated text, links, fresh accounts or fast posting get hidden<em>pump.fun · community</em></a></li>
+        <li><a href="/qa/crypto-wormhole-vaa-redeem-not-found">A Wormhole transfer is redeemed with a VAA signed by the guardians; the VAA exists only after they observe the source chain, and each VAA can be redeemed once<em>Wormhole · bridge</em></a></li>
+        <li><a href="/qa/crypto-layerzero-lz-scan-inflight-stuck">LayerZero delivers a message only after DVNs verify the source transaction and an executor runs lzReceive on the destination; Inflight means one of those two steps has not finished<em>LayerZero · bridge</em></a></li>
+        <li><a href="/qa/crypto-stargate-bridge-dst-gas-low">Stargate pays for the destination lzReceive call out of the destination gas option you set; too little gas makes the destination transaction revert and the transfer wait for a retry<em>Stargate · bridge</em></a></li>
+        <li><a href="/qa/crypto-across-bridge-relayer-fill-delay">Across relayers front the destination funds and are repaid later; a transfer waits when no relayer has inventory for the route, the amount exceeds their limit, or the chain is congested<em>Across · bridge</em></a></li>
+        <li><a href="/qa/crypto-binance-p2p-appeal-frozen-order">A Binance P2P order freezes the seller's crypto in escrow while the buyer pays; if the parties disagree, either side opens an appeal and Binance support decides with the payment proof<em>Binance · P2P</em></a></li>
+        <li><a href="/qa/crypto-binance-futures-adl-auto-deleveraging">ADL is Binance's last-resort step when the insurance fund cannot cover a liquidation: it force-closes the most profitable, highest-leverage opposing positions at a fair price<em>Binance · Futures</em></a></li>
+        <li><a href="/qa/crypto-okx-unified-account-margin-ratio">OKX's unified account margin ratio compares adjusted equity with the maintenance margin of all positions and borrows; the account is liquidated when the ratio reaches the 100% threshold<em>OKX · margin</em></a></li>
+        <li><a href="/qa/crypto-bybit-copy-trading-slippage">A follower's order is placed after the master's and sized differently, so it fills at the next available price and can differ from the master's entry by slippage, leverage and lot rounding<em>Bybit · copy trading</em></a></li>
+        <li><a href="/qa/crypto-kucoin-trading-password-reset">KuCoin's trading password is separate from the login password; reset it from Security → Trading Password with identity verification, and withdrawals may be held briefly afterwards<em>KuCoin · security</em></a></li>
+        <li><a href="/qa/crypto-gateio-startup-kyc-restricted">Gate.io ties Startup participation and fiat or crypto withdrawal limits to identity verification level and region; an unverified, pending or restricted account cannot join or withdraw<em>Gate.io · KYC</em></a></li>
+        <li><a href="/qa/crypto-coinbase-account-under-review-hold">Coinbase places an account under review when its compliance checks need information about you or a transaction; trading and withdrawals stay limited until the review closes<em>Coinbase · account</em></a></li>
+        <li><a href="/qa/crypto-kraken-ach-withdrawal-7-day-hold">ACH deposits are reversible for several days, so Kraken holds the USD and withdrawal availability until the bank transfer clears — commonly up to seven days<em>Kraken · deposits</em></a></li>
+        <li><a href="/qa/crypto-upbit-withdraw-limit-24h-first-deposit">Upbit restricts KRW and crypto withdrawals for 24 hours after a first deposit or a change of bank account or device, as a fraud and account-takeover protection<em>Upbit · withdrawal</em></a></li>
+        <li><a href="/qa/crypto-bithumb-travel-rule-metamask-verify">Korea's Travel Rule requires the sender and receiver of a crypto transfer to be identified, so Bithumb asks you to prove you control an external wallet like MetaMask with a signed message<em>Bithumb · Travel Rule</em></a></li>
+        <li><a href="/qa/crypto-metamask-snap-permission-blocked">A Snap runs only after the user installs it for the site and grants its permissions; a dApp that calls a Snap without approval, or a Snap MetaMask blocked, gets a permission error<em>MetaMask · Snaps</em></a></li>
+        <li><a href="/qa/crypto-rabby-wallet-simulation-mismatch">Rabby runs an eth_call against the latest block, so a transaction that lands later, reads block data, or interacts with a proxy or fee token can behave differently from the preview<em>Rabby · simulation</em></a></li>
+        <li><a href="/qa/crypto-safe-multisig-threshold-not-met">A Safe executes only with at least the threshold number of valid owner signatures over the exact transaction; fewer, duplicate or non-owner signatures are rejected as threshold not met<em>Safe · multisig</em></a></li>
+        <li><a href="/qa/crypto-gnosis-safe-nonce-out-of-order">A Safe executes its transactions strictly in nonce order; a transaction with nonce N waits until every lower nonce has executed, and a lost earlier transaction blocks the queue<em>Safe · nonce</em></a></li>
+        <li><a href="/qa/crypto-eip-1559-max-fee-below-base-fee">EIP-1559 requires maxFeePerGas to be at least the block's base fee; a manually set or stale max fee that falls below a rising base fee is rejected or never mined<em>Ethereum · gas</em></a></li>
+        <li><a href="/qa/crypto-eip-712-typed-data-domain-mismatch">An EIP-712 signature is bound to a domain — name, version, chainId and verifyingContract — and a contract rejects it if its own domain separator differs from the one the wallet signed<em>EIP-712 · signatures</em></a></li>
+        <li><a href="/qa/crypto-eth-validator-exit-queue-days">Ethereum limits how many validators can exit per epoch; after your exit epoch a fixed withdrawability delay passes and a sweep sends the 32 ETH to your withdrawal address<em>Ethereum · staking</em></a></li>
+        <li><a href="/qa/crypto-lido-steth-withdrawal-queue-time">Lido's withdrawal is a queue: you request a withdrawal, the request is finalized when Lido oracles report the next time, and you then claim ETH against the withdrawal NFT<em>Lido · stETH</em></a></li>
+        <li><a href="/qa/crypto-eigenlayer-restaking-7-day-escrow">EigenLayer holds withdrawn shares for a protocol-set withdrawal delay — 7 days on mainnet — so slashing and operator faults can still be resolved before the stake leaves<em>EigenLayer · restaking</em></a></li>
+        <li><a href="/qa/crypto-pendle-pt-yt-maturity-redemption">At maturity a Pendle PT redeems for the underlying yield-bearing asset at the fixed rate and YT expires worthless; redeem in Pendle's app after the expiry date<em>Pendle · yield</em></a></li>
+        <li><a href="/qa/crypto-hyperliquid-usdc-arbitrum-bridge">Hyperliquid's native bridge accepts USDC on Arbitrum One through its own bridge contract; USDC sent on another chain or by a plain transfer to a Hyperliquid address will not be credited<em>Hyperliquid · bridge</em></a></li>
+        <li><a href="/qa/crypto-ton-jetton-wallet-not-deployed">Every Jetton holder has their own Jetton wallet contract on TON; it is deployed by the first transfer to it, so a new holder may see “not deployed” until it is initialized<em>TON · Jetton</em></a></li>
+        <li><a href="/qa/crypto-btc-ordinals-brc20-dust-utxo">Bitcoin rejects outputs below the dust threshold, and an Ordinals inscription lives on one specific satoshi in a UTXO, so spending or splitting it carelessly can strand the inscription or fail the minimum-output rule<em>Bitcoin · Ordinals</em></a></li>
+        <li><a href="/qa/crypto-btc-rbf-replace-by-fee-stuck">RBF lets you replace an unconfirmed transaction with a higher-fee one using the same inputs, only if the original signals replaceability via its input sequence numbers<em>Bitcoin · RBF</em></a></li>
+        <li><a href="/qa/crypto-wallet-drainer-setapprovalforall-nft">setApprovalForAll gives an operator the right to transfer every NFT in a collection from your wallet; a drainer asks for it in a fake mint or airdrop and then moves all your NFTs<em>Wallet · drainer</em></a></li>
+        <li><a href="/qa/crypto-exchange-api-key-ip-whitelist-error">An exchange API key is checked against its IP whitelist, its permissions and its signature; a request from a new IP, a missing permission or a wrong timestamp returns an authorization error<em>Exchange · API</em></a></li>
+        <li><a href="/qa/solana-drift-perp-margin-liquidation">Drift values every position and collateral at its oracle mark price; liquidation starts when free collateral falls below zero, not when the last trade prints a loss<em>Drift · Perps</em></a></li>
+        <li><a href="/qa/solana-sanctum-lst-infinity-swap">Sanctum Infinity is a pool of many LSTs whose value is the weighted NAV of its reserves; buying or selling INF routes through that pool, and redeeming a specific LST can wait on its reserves or unstake path<em>Sanctum · LST</em></a></li>
+        <li><a href="/qa/solana-squads-multisig-threshold-execute">A Squads proposal executes only after it reaches the multisig threshold, is not stale or cancelled, and the executor pays the vault rent and fee; a member or threshold change after creation can leave it unexecutable<em>Squads · Multisig</em></a></li>
+        <li><a href="/qa/solana-dialect-blinks-action-failed">A Blink is an Action URL that builds a transaction on its server; the action fails when the endpoint errors, the CORS headers are missing, the POST account is not a valid Solana address, or the wallet cannot sign what came back<em>Dialect · Blinks</em></a></li>
+        <li><a href="/qa/solana-helius-das-api-asset-not-found">The DAS getAsset call only knows digital assets in a DAS-enabled index; a wrong asset id, a fungible mint, an unindexed Token-2022 token or a non-DAS RPC returns “asset not found”<em>Helius · DAS</em></a></li>
+        <li><a href="/qa/solana-quicknode-add-on-rate-limit">QuickNode meters Solana RPC methods and each add-on separately; a per-method rate limit, a spent plan credit balance or an add-on over its monthly quota answers 429 or a plan error before the node is down<em>QuickNode · RPC</em></a></li>
+        <li><a href="/qa/solana-anchor-idl-account-not-found">Anchor's IDL is a JSON description a client needs to decode a program, and it is not stored on-chain unless the program published an IDL account; “account not found” usually means the wrong program id, cluster or PDA seeds<em>Anchor · IDL</em></a></li>
+        <li><a href="/qa/solana-spl-governance-realm-vote-weight">SPL Governance weighs a vote from the governing tokens deposited in your TokenOwnerRecord for that realm, capped by the realm's max vote weight; tokens that were never deposited, or in a different mint, carry no vote<em>SPL Governance</em></a></li>
+        <li><a href="/qa/solana-bonkbot-buy-failed-slippage">BONKbot sends a swap with a fixed slippage ceiling; on a fast or thin pool the price moves past it before the transaction lands and the route reverts, so the buy fails and only the network fee is spent<em>BONKbot · Slippage</em></a></li>
+        <li><a href="/qa/solana-trojan-bot-mev-protect-slow">MEV Protect sends the trade privately through a Jito bundle or a shielded route instead of the public mempool, so it waits for a bundle to land and may retry rather than land in the first slot at a worse price<em>Trojan · MEV</em></a></li>
+        <li><a href="/qa/solana-photon-sol-priority-fee-setting">Photon adds a priority fee and often a Jito tip to every transaction in SOL; a high preset or a tip on small trades takes a visible bite out of the position, so set the fee against the size of the trade<em>Photon · Fees</em></a></li>
+        <li><a href="/qa/solana-bullx-limit-order-not-triggered">A BullX limit order triggers on a price the terminal can route, not the last wick on a chart; thin liquidity, a pool migration, the wrong chain or an expired order leaves the order unfilled<em>BullX · Limit order</em></a></li>
+        <li><a href="/qa/solana-dexscreener-token-info-update-paid">DexScreener indexes pairs from on-chain DEX activity for free; the paid update button is for reviewing and displaying a curated token profile (logo, description, socials), not for a ranking, a score or a verified token<em>DexScreener · Token info</em></a></li>
+        <li><a href="/qa/solana-rugcheck-danger-top-holders-pct">RugCheck compares the share held by the largest non-pool accounts with its concentration thresholds; “danger” means a few wallets can sell enough supply to crush the pool, which is a warning about exit depth rather than proof of a scam<em>RugCheck · Holders</em></a></li>
+        <li><a href="/qa/solana-sol-incinerator-burn-scam-nft">Yes — an airdropped NFT that tells you to connect your wallet and burn it through a link is a phishing pattern; the real sol-incinerator is a public burn tool, but the site linked from a scam NFT is a copy that drains wallets<em>Solana · NFT scam</em></a></li>
+        <li><a href="/qa/solana-jupiter-swap-insufficient-sol-rent">A swap into a token you don't hold yet has to create its associated token account, which needs about 0.00204 SOL in rent plus the transaction fee and priority fee; staked or locked SOL cannot pay it<em>Jupiter · Swap</em></a></li>
+        <li><a href="/qa/solana-phantom-browser-extension-freeze">A Phantom tab frozen mid-connect is usually the extension's background worker stuck or waiting on a wallet request; a corrupted extension, a locked browser profile or a stale pending popup leaves the page waiting on a promise that never resolves<em>Phantom · Extension</em></a></li>
+        <li><a href="/qa/solana-solflare-staking-reward-not-showing">Native Solana stake rewards are added to the stake account's lamports at each epoch boundary and are not a separate claimable token; Solflare shows them inside the staked balance, and they only appear after the epoch has ended<em>Solflare · Staking</em></a></li>
+        <li><a href="/qa/solana-ledger-solana-app-update-required">The Ledger device runs a separate Solana app whose version has to match what the wallet integration expects; an older app rejects the transaction format or new instructions, so the wallet stops before you can sign<em>Ledger · Solana app</em></a></li>
+        <li><a href="/qa/solana-pumpfun-dev-sold-all-warning">It means the creator's wallet has sold its entire remaining allocation on the bonding curve; the supply on the market is now held only by buyers, and a dev who sold everything early has removed their own stake in the token<em>pump.fun · Dev sold</em></a></li>
+        <li><a href="/qa/crypto-gmx-v2-order-execution-fee">GMX V2 charges a keeper execution fee on every order on top of the swap or position fee; you send it in ETH with the order, a keeper pays the gas to execute, and the unused part is returned<em>GMX · Fees</em></a></li>
+        <li><a href="/qa/crypto-dydx-v4-usdc-ibc-deposit">dYdX v4 is its own Cosmos chain and takes USDC bridged over IBC from Noble, not an ERC-20 transfer from Ethereum or Arbitrum; a withdrawal from an exchange on the wrong network, a wrong channel or a missing memo leaves the funds off your trading account<em>dYdX · IBC</em></a></li>
+        <li><a href="/qa/crypto-ethena-usde-cooldown-7-days">Redeeming USDe directly with Ethena starts a cooldown of about seven days while the backing stables and hedge are unwound; until it finishes the claim sits as a pending withdrawal, while selling USDe on a DEX is immediate at the market price<em>Ethena · USDe</em></a></li>
+        <li><a href="/qa/crypto-makerdao-sky-usds-upgrade">Sky is MakerDAO's rebrand and USDS is its upgraded stablecoin; the official converter exchanges DAI for USDS 1:1 and MKR for SKY at 1:24,000, while a DEX swap or an sDAI conversion at the savings rate gives a different number<em>MakerDAO · Sky</em></a></li>
+        <li><a href="/qa/crypto-curve-3pool-imbalance-slippage">Curve 3pool is a balanced stable swap: when one of DAI, USDC and USDT fills most of the pool, the invariant charges a higher slippage along that side, so a one-sided trade moves the price well past the 0.01% base fee<em>Curve · 3pool</em></a></li>
+        <li><a href="/qa/crypto-1inch-fusion-order-expired">A 1inch Fusion order is a gasless intent a market maker fills within an auction window; if no resolver can fill it at a profit inside your slippage and deadline, the order expires unfilled and costs no gas<em>1inch · Fusion</em></a></li>
+        <li><a href="/qa/crypto-cowswap-mev-protection-pending">A CoW Swap order rests off-chain and is settled in a batch auction when a solver matches it; pending means no solver has settled it yet at your limit, and you can cancel for free until it is filled<em>CoW Swap · MEV</em></a></li>
+        <li><a href="/qa/crypto-polymarket-usdc-e-vs-native">Polymarket settles on Polygon in bridged USDC.e, not Circle's native USDC; a deposit sent as native USDC or on another chain is not collateral until it is bridged or swapped into USDC.e<em>Polymarket · USDC</em></a></li>
+        <li><a href="/qa/crypto-zksync-era-withdrawal-delay">A zkSync Era withdrawal must wait for the L2 batch to be proven and executed on Ethereum, which can take hours to about a day; after that a separate claim transaction on L1 pays gas to release the funds<em>zkSync Era · Bridge</em></a></li>
+        <li><a href="/qa/crypto-starknet-braavos-argent-deploy">A Starknet account is a contract that must be deployed on-chain before it can act; an address funded before deployment holds the tokens, but the first transaction has to pay the deploy and fee from that same balance<em>Starknet · Braavos</em></a></li>
+        <li><a href="/qa/crypto-scroll-l2-bridge-claim-gas">A Scroll withdrawal is proved on L1 by a relayer after the batch finalizes, and the claim transaction on Ethereum costs gas; if the fee is too low or no ETH sits in the claiming account, the claim cannot land<em>Scroll · Bridge</em></a></li>
+        <li><a href="/qa/crypto-linea-bridge-manual-claim">A Linea withdrawal to Ethereum has to be finalized on L1 and then claimed; the official bridge shows a claim button once the message is finalized, and the Linea explorer can submit the Merkle proof manually when the automatic claim did not run<em>Linea · Bridge</em></a></li>
+        <li><a href="/qa/crypto-blast-eth-yield-claim-gas">Blast pays native ETH yield from staked L1 ETH to bridged ETH/WETH balances and shares gas revenue with contracts; claiming is a transaction on Blast that needs ETH for gas, and yield stops while the balance is not bridged<em>Blast · Yield</em></a></li>
+        <li><a href="/qa/crypto-solana-to-base-usdc-cctp">Circle's CCTP burns USDC on Solana and mints native USDC on Base after a Circle attestation; a transfer fails when the destination domain is not Base, the mint recipient is not a 32-byte Base address, or the attestation has not been fetched<em>CCTP · Solana → Base</em></a></li>
+        <li><a href="/qa/crypto-circle-cctp-attestation-pending">After the source-chain burn, Circle's attester watches the chain and signs an attestation; it usually appears in minutes but waits for source finality or a risk check, and nothing can mint until it does<em>Circle CCTP</em></a></li>
+        <li><a href="/qa/crypto-coinbase-wallet-smart-wallet-passkey">A Coinbase smart wallet is an ERC-4337 contract account signed by a passkey stored in your device's secure enclave; the passkey is bound to the domain and the device, so a new browser profile, a different device or a cleared credential needs another signer or recovery<em>Coinbase Wallet · Passkey</em></a></li>
+        <li><a href="/qa/crypto-trust-wallet-bnb-beacon-migration">BNB Beacon Chain's BEP-2 tokens had to move to BNB Smart Chain as BEP-20 before the old chain stopped; Trust Wallet can swap BNB and supported tokens while the migration path is open, and after the halt a BEP-2 balance needs the official recovery process with the Beacon Chain address<em>Trust Wallet · BNB</em></a></li>
+        <li><a href="/qa/crypto-exodus-wallet-high-btc-fee">Bitcoin fees are set by the mempool and sized in sat/vB by the transaction's inputs and outputs; Exodus's fastest preset follows current block demand, so a busy hour overpays — a custom fee, fewer inputs and a slower confirmation target cut it<em>Exodus · Bitcoin fee</em></a></li>
+        <li><a href="/qa/crypto-bitget-withdrawal-risk-control">Bitget's risk-control hold pauses a withdrawal when its system flags a new device, an unusual amount, a mismatched name or a Travel Rule gap; the release runs through identity and source-of-funds verification in the appeal flow<em>Bitget · Withdrawal</em></a></li>
+        <li><a href="/qa/crypto-mexc-assessment-zone-delist">MEXC's assessment zone flags a listed token whose liquidity, activity or compliance is under review; if the review fails the pair is delisted, trading stops at a published time and withdrawals stay open for a shorter window<em>MEXC · Delisting</em></a></li>
+        <li><a href="/qa/crypto-htx-kyc-level-withdraw-limit">HTX sets daily withdrawal caps by verification tier: a basic or unverified account can withdraw only a small daily amount in crypto, and larger amounts or fiat need the advanced identity verification tier<em>HTX · KYC</em></a></li>
+        <li><a href="/qa/crypto-korbit-travel-rule-whitelist">Korbit applies Korea's Travel Rule to every virtual-asset withdrawal: the destination address must be registered as a verified whitelist address or a same-name own wallet before funds can leave, and a new address takes time to approve<em>Korbit · Travel Rule</em></a></li>
+        <li><a href="/qa/crypto-coinone-kakao-bank-limit-krw">Coinone partners with KakaoBank for real-name KRW accounts, and a new or lightly verified account has a daily deposit and withdrawal cap; raising it needs the exchange's extra identity checks and a linked real-name account<em>Coinone · KRW</em></a></li>
+        <li><a href="/qa/crypto-eip-7702-delegation-phishing-sweep">EIP-7702 lets an ordinary Ethereum account set code that points at a smart-contract implementation; a phishing signature can delegate your wallet to a drainer that sweeps every asset that arrives, until you sign a new authorization that clears the delegation<em>EIP-7702 · Security</em></a></li>
+        <li><a href="/qa/crypto-crypto-tax-fifo-cost-basis-error">FIFO matches each sale to the oldest lots you still hold, including lots bought on another exchange or wallet; a missing transfer, a fee booked on the wrong side or a pooled average cost instead of per-lot dates turns the basis into the wrong number<em>Crypto tax · Cost basis</em></a></li>
+        <li><a href="/qa/crypto-koinly-api-sync-missing-tx">Koinly's API sync reads only the rows the exchange or wallet connection exposes and up to the window the venue allows; an unlisted token, a chain not covered or a stale read-only key leaves transactions out, so a CSV import or a wallet address is needed<em>Koinly · API sync</em></a></li>
+        <li><a href="/qa/crypto-hardware-wallet-fake-tampered-seed">A genuine hardware wallet generates its seed on the device and never ships with a pre-written recovery phrase; a box with a scratch-off seed card, a tampered seal or a device that asks you to type an existing seed is a supply-chain scam<em>Hardware wallet · Security</em></a></li>
+        <li><a href="/qa/crypto-clipboard-hijacker-malware-address">A clipboard hijacker is malware that watches the clipboard and swaps any crypto address for the attacker's; the replacement is a valid address of the same format, so a pasted address must be checked against the source before sending<em>Malware · Clipboard</em></a></li>
+        <li><a href="/qa/crypto-discord-fake-collab-land-verify">Yes — a DM or channel post offering a collab airdrop that sends you to a verify or connect site is a wallet-drainer lure; the fake site asks you to sign or approve a transaction that hands over tokens, and real projects do not verify wallets through a random link<em>Discord · Phishing</em></a></li>
+        <li><a href="/qa/crypto-telegram-fake-safeguard-bot-scam">Yes — Telegram has no official bot that checks your wallet or freezes an account; a bot claiming to be a safeguard, support or validator that asks you to connect a wallet, enter a seed phrase or verify ownership is a scam<em>Telegram · Scam bots</em></a></li>
+        <li><a href="/qa/solana-mobile-saga-seeker-seed-vault">Seeker's Seed Vault keeps the seed phrase in a hardware-isolated security module, not in ordinary Android storage, and a wallet app is only allowed to request signatures through it<em>Solana Mobile · Seed Vault</em></a></li>
+        <li><a href="/qa/solana-phantom-mobile-inapp-browser-connect">A dApp opened in Safari or Chrome cannot see Phantom until it is opened inside Phantom's own in-app browser or handed over by a deep link, and the connect request then needs the site to use the Solana provider correctly<em>Phantom · Mobile</em></a></li>
+        <li><a href="/qa/solana-solflare-burner-wallet-create">A Solflare burner wallet is an extra wallet created under your existing recovery phrase for connecting to sites you do not trust; it is funded with only what you are willing to lose and is created from Add wallet → Create new wallet → Burner wallet<em>Solflare · Burner wallet</em></a></li>
+        <li><a href="/qa/solana-backpack-mad-lads-staking">Mad Lads staking is an xNFT app that runs inside Backpack; the Mad Lad stays in your wallet while a soulbound coin balance accrues to that NFT, so it only appears in Backpack's xNFT inventory and unstaking must be done from the same NFT<em>Backpack · Mad Lads</em></a></li>
+        <li><a href="/qa/solana-meteora-dlmm-bin-out-of-range">A DLMM position only earns when the pool's active bin sits inside its lower and upper bin range; out of range means the price walked past your bins, and InvalidPosition means you are adding to bins outside the position's own range<em>Meteora · DLMM</em></a></li>
+        <li><a href="/qa/solana-meteora-dynamic-vault-withdraw">A Dynamic Vault pays out of its unlocked balance and burns LP units for underlying tokens, so a withdrawal fails with ExceededSlippage (6001) when the output falls under your minimum or when locked profit has not finished unlocking<em>Meteora · Dynamic Vault</em></a></li>
+        <li><a href="/qa/solana-phoenix-clob-limit-order-cancel">Phoenix keeps every limit order as a resting order on its on-chain central limit order book; cancelling needs the market's authority to sign a cancel instruction for that exact order, and an order that already filled cannot be cancelled<em>Phoenix · CLOB</em></a></li>
+        <li><a href="/qa/solana-zeta-markets-margin-settlement">Zeta marks every position in a cross-margined USDC account at its oracle price, liquidates when the account fails its maintenance margin check, and settles expired options in cash at the expiry oracle<em>Zeta · Margin</em></a></li>
+        <li><a href="/qa/solana-parcl-lp-30-day-lock">Parcl liquidity providers commit USDC to the exchange's liquidity pool under a minimum 30-day lock-up, and after that every collateral withdrawal still passes a 24-hour settlement delay<em>Parcl · Liquidity</em></a></li>
+        <li><a href="/qa/solana-tensor-cnft-compressed-transfer">A compressed NFT is a leaf in a Merkle tree, not a token account, so a transfer needs a fresh Merkle proof, the current tree root and the Bubblegum program; a stale proof from a cached page fails and most wallets do not list cNFTs as normal NFTs<em>Tensor · Compressed NFT</em></a></li>
+        <li><a href="/qa/solana-pumpfun-king-of-the-hill-threshold">King of the Hill is pump.fun's top-of-page slot for the token currently leading the bonding-curve board, while graduation is the fixed threshold of about 85 SOL of real reserves that migrates a token to PumpSwap<em>pump.fun · Bonding curve</em></a></li>
+        <li><a href="/qa/solana-raydium-cpmm-pool-create-fee">A Raydium CPMM pool costs a 0.15 SOL pool creation fee plus about 0.04 SOL of account rent, and creation fails when the wallet lacks SOL, the mints are not sorted or one of them is a Token-2022 mint with an extension the CPMM does not support<em>Raydium · CPMM</em></a></li>
+        <li><a href="/qa/solana-jito-mev-bundle-dropped">A Jito bundle is an atomic group of up to five transactions that only lands if that slot's leader runs Jito, the tip is worth including, every transaction succeeds and the blockhash is fresh; a dropped bundle changes no state and has to be re-sent<em>Jito · MEV bundle</em></a></li>
+        <li><a href="/qa/solana-blinks-twitter-x-extension-not-showing">X only turns an Action URL into a Blink card when the endpoint answers the Action protocol correctly, the domain is registered in Dialect's Blinks registry, and the viewer's wallet or browser extension renders Actions<em>Solana · Blinks</em></a></li>
+        <li><a href="/qa/solana-spl-token-metadata-update-authority">A token's name, symbol, logo URI and mutable flag live in its Metaplex Token Metadata account, and the update authority named there can change them while the account is mutable; the mint authority and freeze authority are separate powers<em>SPL · Token metadata</em></a></li>
+        <li><a href="/qa/solana-sns-bonfida-domain-resolver-expired">A .sol name resolves only while its Bonfida SNS name account has not expired and its resolver record points at your wallet; an expired domain stops resolving, enters a grace period and can be re-registered once that ends<em>SNS · Bonfida</em></a></li>
+        <li><a href="/qa/solana-alldomains-sol-domain-renew">AllDomains turns a .sol domain into a renewable .sol PLUS name: the wallet that upgraded it renews for free every year before expiry, later owners pay a yearly fee by name length, and a 50-day grace period follows expiry<em>AllDomains · .sol PLUS</em></a></li>
+        <li><a href="/qa/solana-solana-cli-airdrop-rate-limit">The devnet faucet behind solana airdrop limits requests per IP and per amount, so repeated calls return 429 or a rate-limit error; ask for small amounts with pauses, use a web faucet, or run solana-test-validator locally where you own the faucet<em>Solana CLI · Devnet</em></a></li>
+        <li><a href="/qa/solana-keypair-json-permission-denied">The Solana CLI requires the keypair file to be owned by your user and readable only by you (mode 600), and every directory on the path must be traversable; a root-owned file, a world-readable mode or a Windows/WSL mount produces Permission denied<em>Solana CLI · Keypair</em></a></li>
+        <li><a href="/qa/solana-token-account-frozen-usdc-blacklist">An SPL token account can be frozen by the mint's freeze authority, and for USDC on Solana that authority is Circle, which freezes addresses for compliance; a frozen account cannot send, receive or swap that token until the issuer thaws it<em>SPL Token · Frozen account</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-taproot-bc1p-exchange-unsupported">A bc1p address is a Taproot (SegWit version 1, bech32m) address, and an exchange that has not enabled Taproot deposits will reject it as an invalid address; use a bc1q native SegWit address or a wallet that supports sending to bc1p<em>Bitcoin · Taproot</em></a></li>
+        <li><a href="/qa/crypto-lightning-network-channel-force-close">A force close broadcasts your last commitment transaction instead of asking the peer to cooperate; your balance is held by a CSV timelock before it can be swept, pending HTLCs must settle or time out, and a watchtower is needed if you are offline<em>Lightning · Channels</em></a></li>
+        <li><a href="/qa/crypto-electrum-wallet-server-not-connected">Electrum is a thin wallet that reads the chain from an Electrum server; 'not connected' means its configured server is down, blocked by the network or Tor, or the wallet is in offline mode, so pick a reachable server or run your own<em>Electrum · Server</em></a></li>
+        <li><a href="/qa/crypto-sparrow-wallet-psbt-multisig-error">A multisig PSBT has to be built from the same descriptor, with the same xpubs and derivation paths, as the wallet that holds it; Sparrow rejects a PSBT when its key fingerprints, script type or signature count do not match the wallet's policy<em>Sparrow · Multisig PSBT</em></a></li>
+        <li><a href="/qa/crypto-ethereum-blob-fee-eip-4844-spike">EIP-4844 gives rollups a separate blob gas market whose base fee moves independently of normal gas; when L2s are busy the blob base fee can spike, and a type-3 transaction whose maxFeePerBlobGas is below it is rejected<em>Ethereum · EIP-4844</em></a></li>
+        <li><a href="/qa/crypto-arbitrum-stylus-contract-revert">A Stylus contract runs compiled WASM on Arbitrum's Stylus VM, so a revert is a panic, an out-of-ink condition, an unactivated program or an ABI mismatch rather than the EVM opcode error a Solidity tool expects<em>Arbitrum · Stylus</em></a></li>
+        <li><a href="/qa/crypto-base-smart-wallet-gas-sponsorship">A Base smart wallet (ERC-4337) can have its gas paid by an app's paymaster, but only when the app enables the paymaster capability for that call and the sponsorship policy allows your account and operation; otherwise the wallet needs ETH on Base<em>Base · Smart Wallet</em></a></li>
+        <li><a href="/qa/crypto-morpho-blue-vault-supply-cap">Morpho Blue markets and the curated vaults on top of them have supply caps; a deposit that would push a market or a vault's allocation past its cap reverts with SupplyCapExceeded or AllCapsReached until the curator raises the cap or another supplier exits<em>Morpho · Supply cap</em></a></li>
+        <li><a href="/qa/crypto-compound-v3-comet-collateral-factor">Compound v3 (Comet) lends one base asset against several collateral assets, each with a borrow collateral factor; borrowing power is collateral value times that factor, a supply cap limits collateral, and there is a minimum borrow size<em>Compound v3 · Comet</em></a></li>
+        <li><a href="/qa/crypto-yearn-v3-vault-withdrawal-slippage">A Yearn v3 withdraw defaults to max_loss 0 and reverts if any strategy loss would be realised, while redeem defaults to accepting up to 100%; insufficient idle liquidity or a paused vault also makes the withdrawal revert<em>Yearn v3 · Withdraw</em></a></li>
+        <li><a href="/qa/crypto-lido-wsteth-unwrapping-rate">wstETH is a non-rebasing wrapper around stETH: unwrapping returns stETH at the vault's growing rate (getStETHByWstETH), so 1 wstETH is more than 1 stETH, and that stETH is still not ETH until it goes through Lido's withdrawal queue or a swap<em>Lido · wstETH</em></a></li>
+        <li><a href="/qa/crypto-rocketpool-reth-mint-pool-full">Rocket Pool mints rETH from ETH sent to its deposit pool only while the pool is under its cap; when the pool is full the deposit reverts with 'deposit pool size exceeds the maximum size' and you mint or buy rETH through the CoW Swap route instead<em>Rocket Pool · rETH</em></a></li>
+        <li><a href="/qa/crypto-frax-sfrxeth-cooldown-withdraw">sfrxETH is an ERC-4626 vault over frxETH: redeeming shares for frxETH is immediate, but frxETH becomes ETH only through Frax's redemption queue (a ticket NFT that waits for the validator queue) or by selling frxETH on a DEX<em>Frax · sfrxETH</em></a></li>
+        <li><a href="/qa/crypto-solana-wormhole-ntt-transfer-stuck">Wormhole Native Token Transfers move a token through an NTT Manager with per-chain rate limits and a transceiver threshold; a transfer can wait in an outbound or inbound queue, need more attestations, or lack a relayer, and is released with completeOutboundQueuedTransfer or completeInboundQueuedTransfer after the rate-limit window<em>Wormhole · NTT</em></a></li>
+        <li><a href="/qa/crypto-debridge-dln-order-cancel-refund">A deBridge DLN order that no solver fills is cancelled on the destination chain by the order's destination authority; a cross-chain message then unlocks the source-chain funds back to the source authority in full, including fees<em>deBridge · DLN</em></a></li>
+        <li><a href="/qa/crypto-jumper-lifi-bridge-route-failed">Jumper is a front end for LI.FI, which aggregates bridges and DEXes; a route fails when the quote expires, slippage is exceeded, an approval or gas step is missing, or the chosen bridge has an outage, and the funds are either still in your wallet or held by that bridge's own refund path<em>Jumper · LI.FI</em></a></li>
+        <li><a href="/qa/crypto-thorchain-streaming-swap-refund">A streaming swap breaks one trade into many small sub-swaps over blocks; sub-swaps that fail the memo's price limit are refunded, if the first attempt fails everything is refunded, and every refund pays the source chain's outbound fee<em>THORChain · Streaming swap</em></a></li>
+        <li><a href="/qa/crypto-chainlink-ccip-message-execution-failed">CCIP execution on the destination chain is a separate step that can revert with ReceiverError, TokenHandlingError or a gas shortage; the message stays in a FAILURE or UNTOUCHED state and can be retried manually from the CCIP Explorer with a higher gas limit<em>Chainlink · CCIP</em></a></li>
+        <li><a href="/qa/crypto-binance-earn-locked-staking-early-redeem">Binance Simple Earn 'Locked' products commit the asset for a fixed term and normally cannot be redeemed before maturity; only 'Flexible' products redeem at any time, and a few locked products offer an early redemption option under their own terms with rewards forfeited<em>Binance · Earn locked staking</em></a></li>
+        <li><a href="/qa/crypto-okx-web3-wallet-swap-slippage">OKX Web3 Wallet routes swaps through a DEX aggregator, so a swap fails when the price moves past the slippage tolerance, the quote expires, a token tax or transfer hook breaks the route, or the approval and gas are not enough for the chosen path<em>OKX Web3 · Slippage</em></a></li>
+        <li><a href="/qa/crypto-bybit-unified-trading-margin-liq">A Bybit Unified Trading Account shares one equity pool across spot, derivatives and options; liquidation starts when the account's margin ratio reaches 100%, calculated from maintenance margin against equity, and spot collateral is valued with its own haircut<em>Bybit · Unified Trading</em></a></li>
+        <li><a href="/qa/crypto-kraken-pro-api-invalid-nonce">Kraken's private REST API requires a nonce that is strictly increasing for each API key; EAPI:Invalid nonce comes from two requests using the same or out-of-order nonce, a clock in the past, or two processes sharing one key<em>Kraken · API</em></a></li>
+        <li><a href="/qa/crypto-gemini-active-trader-withdrawal-hold">Gemini holds crypto withdrawals for several account-level reasons — a new device, a pending ACH deposit (4–5 business days), a debit card purchase, a password or 2FA reset (72 hours), an open sell order, incomplete verification or a 7-day address protection — and ActiveTrader is the same account<em>Gemini · Withdrawal hold</em></a></li>
+        <li><a href="/qa/crypto-crypto-com-app-cronos-chain-memo">Native CRO on the Cronos POS chain uses cro… addresses and needs a memo when sent to or from another exchange; Cronos EVM (0x…) and ERC-20 CRO do not need a memo, so picking the wrong network or leaving the memo blank can leave a deposit uncredited<em>Crypto.com · Cronos</em></a></li>
+        <li><a href="/qa/crypto-metamask-portfolio-bridge-pending">MetaMask Portfolio's bridge is an aggregator quote over third-party bridges; a pending status means a step on the source chain has not confirmed or the chosen bridge is still relaying to the destination, and MetaMask does not hold the funds<em>MetaMask · Portfolio bridge</em></a></li>
+        <li><a href="/qa/crypto-phantom-multichain-eth-polygon-gas">Phantom holds each network's assets separately, so a swap or send on Ethereum pays gas in ETH on Ethereum, Polygon in POL, and Base in ETH on Base; ETH on Ethereum cannot pay a Polygon or Base fee, and SOL never pays an EVM fee<em>Phantom · Multichain</em></a></li>
+        <li><a href="/qa/crypto-revoke-cash-gas-estimation-high">Revoke.cash builds a real on-chain transaction to reset each allowance; gas can be high because some tokens require setting the allowance to zero before a new value, the wallet's estimate simulates the token's own code, and on Ethereum mainnet every revocation is a separate paid transaction<em>Revoke.cash · Gas</em></a></li>
+        <li><a href="/qa/crypto-multisig-address-poisoning-zero-transfer">An attacker generates a vanity address that shares the first and last characters of a multisig or treasury address and sends a zero-value transfer from it so it appears in transaction history; a signer who copies the lookalike address from history proposes a payment to the attacker<em>Security · Address poisoning</em></a></li>
+        <li><a href="/qa/crypto-malicious-browser-extension-drain">A browser extension can read pages, the clipboard and form input, and on a browser where a hot wallet is unlocked it can swap addresses or alter a transaction; the response is a clean device and a new seed, then revoke the approvals the attacker used<em>Security · Browser extension</em></a></li>
+        <li><a href="/qa/crypto-sim-swap-sms-2fa-recovery-lock">In a SIM swap the attacker ports your number to their SIM to receive SMS codes; exchanges lock withdrawals when they detect a number change or suspicious reset, and recovery needs identity verification through support plus moving every account off SMS 2FA<em>Security · SIM swap</em></a></li>
+        <li><a href="/qa/solana-orca-whirlpool-harvest-rewards-fail">Whirlpool fees accrue only while your position is in range, and rewards are paid in a separate token account; an out-of-range position earns no fees, and a missing reward token account or a transferred position NFT makes harvest fail<em>Orca · Whirlpool</em></a></li>
+        <li><a href="/qa/solana-raydium-openbook-market-not-found">Raydium AMM v4 pools still need a live OpenBook market ID whose base and quote mints match the new pool, so a copied or closed market ID, a reversed base and quote, or a market on another program makes pool creation fail — CPMM pools skip the market entirely<em>Raydium · AMM v4</em></a></li>
+        <li><a href="/qa/solana-kamino-lend-withdraw-liquidity-error">Kamino Lend lends your deposited SOL or USDC out to borrowers, so the reserve only holds the part that is not borrowed; a withdrawal larger than that available liquidity fails until borrowers repay or new deposits arrive, and a reserve that is paused or used as collateral can also block it<em>Kamino · Lend</em></a></li>
+        <li><a href="/qa/solana-drift-deposit-not-credited-account">Drift credits deposits to a per-user subaccount that must exist before the deposit instruction runs, so USDC sent without initialising the account, sent to the vault address directly, or sent to a different subaccount has no deposit record to show until the account is created and the deposit is made correctly<em>Drift · Deposits</em></a></li>
+        <li><a href="/qa/solana-marginfi-withdraw-collateral-health">MarginFi judges every withdrawal against one account-wide health factor, the weighted value of your assets divided by the weighted liabilities; a withdrawal that would push health below the maintenance threshold is rejected, so repay some debt or add collateral first<em>MarginFi · Withdrawals</em></a></li>
+        <li><a href="/qa/solana-sanctum-lst-price-depeg">An LST such as INF or bonkSOL trades at its own market price and can sit below the SOL amount it represents; Sanctum's instant unstake swaps it back at a quoted rate with a fee, while redeeming for the full underlying SOL waits for the stake to deactivate at the epoch boundary<em>Sanctum · LSTs</em></a></li>
+        <li><a href="/qa/solana-magic-eden-nft-escrow-settlement">A Solana marketplace listing can move the NFT into a program-owned escrow account while it is for sale, so neither wallet holds it during the listing; after a confirmed sale the escrow releases it to the buyer, and until the transaction confirms the NFT stays in the escrow or the seller's wallet<em>Magic Eden · Escrow</em></a></li>
+        <li><a href="/qa/solana-tensor-collection-bid-nft-not-sold">A Tensor collection bid is a standing offer that any qualifying NFT in the collection can fill, so you can receive a different token than the one you pictured; a bid with no matching seller stays open and holds your SOL in escrow until it is cancelled or expires<em>Tensor · Collection bids</em></a></li>
+        <li><a href="/qa/solana-ledger-6985-denied-by-user">Status word 0x6985 means conditions of use were not satisfied — the Ledger app returned a rejection, usually because the request was declined on the device, could not be shown safely, or the Solana app is too old to parse the transaction, so check the device prompt and update the Solana app<em>Ledger · Status 0x6985</em></a></li>
+        <li><a href="/qa/solana-sign-in-with-solana-siws-domain-mismatch">Sign in with Solana is a signed plain-text message whose domain, address, nonce and issue time must match what the site expects; a domain that differs from the one the server checks, a reused or expired nonce, or a wallet that signed a different message makes verification fail even though the signature is valid<em>Solana · Sign in with Solana</em></a></li>
+        <li><a href="/qa/solana-stake-account-rent-unstake-withdraw">A native stake account carries a rent-exempt deposit on top of the staked SOL, and a partial withdrawal leaves that deposit behind; to recover everything you deactivate the stake, wait for the epoch boundary, withdraw the full balance and close the account<em>Solana · Native staking</em></a></li>
+        <li><a href="/qa/solana-mobile-wallet-adapter-not-found">Solana Mobile Wallet Adapter hands a signing request to a wallet app through an Android intent; if no installed wallet handles that intent, the app lacks the Android 11 package-visibility declaration, or the wallet app is outdated, the adapter reports no wallet found or times out<em>Solana Mobile · MWA</em></a></li>
+        <li><a href="/qa/solana-address-lookup-table-deactivate-close-rent">An address lookup table cannot be closed in the slot it was last used to extend; you deactivate it, wait one slot after the deactivation is recorded, then close it with the CloseLookupTable instruction to recover its rent-exempt deposit<em>Solana · Lookup tables</em></a></li>
+        <li><a href="/qa/solana-token-account-owner-wrong-program">An SPL token account is owned by the token program that manages its mint, not by the wallet; if the mint is Token-2022 and the dApp sends a legacy SPL Token instruction, or the wallet holds a legacy account for the same token, the program rejects it because the account owner does not match<em>Solana · Token programs</em></a></li>
+        <li><a href="/qa/solana-cli-genesis-hash-mismatch-cluster">Every Solana cluster has a different genesis hash, and the CLI checks it before it signs or sends; a config pointed at mainnet instead of devnet (or a redirected RPC URL) makes airdrops, balances and deployments land on the wrong network or fail the genesis check<em>Solana CLI · Clusters</em></a></li>
+        <li><a href="/qa/solana-anchor-deploy-program-id-mismatch">Anchor derives the program ID from the keypair in target/deploy and writes it into declare_id! and Anchor.toml; deploying with a different keypair, an old ID, or an ID already owned by another program either changes the address or fails, so run anchor keys sync and keep the program keypair<em>Anchor · Deploy</em></a></li>
+        <li><a href="/qa/solana-metaplex-token-metadata-mismatch-error">The Token Metadata program accepts an update only if the signer is the metadata's update authority, the metadata account is mutable and the mint's metadata PDA matches; a wrong update authority, an immutable metadata account, a frozen mint or a mismatched mint account makes the instruction fail<em>Metaplex · Token Metadata</em></a></li>
+        <li><a href="/qa/solana-helius-webhook-not-firing">A Helius webhook fires only for transactions that involve an address on its account list and match its configured transaction types; a paused webhook, a wrong address list, an endpoint that does not return 200 quickly, or an authHeader the receiver never checks makes it look silent<em>Helius · Webhooks</em></a></li>
+        <li><a href="/qa/solana-priority-fee-api-no-estimate">A priority fee estimate is built from recent prioritization-fee samples for the writable accounts a transaction touches; an account with no recent samples returns zeros or an empty list, and a single spike in one slot can push a naive maximum to an absurd figure, so take a percentile over enough slots and cap it<em>Solana · Priority fees</em></a></li>
+        <li><a href="/qa/solana-validator-vote-account-closed-stake">A delegate is tied to a validator's vote account; when that vote account is withdrawn or closed, the stake no longer earns rewards and can be deactivated, though the SOL stays yours, and after the cooldown you withdraw it or redelegate to another validator<em>Solana · Validators</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-min-relay-fee-not-met">Bitcoin nodes refuse to relay a transaction whose fee rate is below their minimum relay fee, usually 1 sat/vB on the default node but higher on many nodes; raise the fee rate, or if the transaction was already broadcast, bump it with RBF or CPFP<em>Bitcoin · Fees</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-insufficient-funds-unconfirmed-utxo">A Bitcoin wallet can only spend UTXOs that are confirmed and not already reserved; coins from an unconfirmed incoming transaction, change from a pending spend, or UTXOs locked by another pending transaction are not spendable yet, and the fee can push a near-total send over the line<em>Bitcoin · UTXOs</em></a></li>
+        <li><a href="/qa/crypto-bitcoin-core-wallet-not-loaded-rescan">Bitcoin Core loads wallets explicitly since version 0.21, so a wallet directory moved or not listed is invisible until you load it; a wallet restored from backup needs rescanblockchain or a full reindex to show transactions from before the restore<em>Bitcoin Core · Wallets</em></a></li>
+        <li><a href="/qa/crypto-btc-dust-limit-546-sat">An output so small that spending it would cost more than it is worth is dust; standard Bitcoin Core policy rejects dust outputs, and while 546 satoshis is the classic threshold for a P2PKH output, SegWit and Taproot outputs have lower limits and wallets fold the leftover into the fee<em>Bitcoin · Dust</em></a></li>
+        <li><a href="/qa/crypto-ethereum-usdt-approve-zero-first">The original Tether USD contract reverts approve(spender, amount) when the existing allowance is not zero, a guard against the approve race; you must approve 0 first and then approve the new amount, while newer tokens such as USDC allow a direct overwrite<em>Ethereum · USDT approvals</em></a></li>
+        <li><a href="/qa/crypto-uniswap-v3-stf-transfer-from-failed">STF means the router's safe transfer from failed, so the router could not pull the input token from your wallet: the allowance is too small or expired, the balance is short, the approval went to a different router, or the token is non-standard or blacklisted<em>Ethereum · Uniswap V3</em></a></li>
+        <li><a href="/qa/crypto-uniswap-insufficient-liquidity-route">Uniswap routes only through pools that exist for the token pair and fee tier; a thin pool, a single-sided range or a swap too large for the available depth makes the route unable to fill the order, so the interface reports insufficient liquidity instead of a price nobody should take<em>Ethereum · Uniswap routing</em></a></li>
+        <li><a href="/qa/crypto-erc20-fee-on-transfer-swap-fails">A fee-on-transfer token takes a cut on every transfer, so the pool receives less than the amount the router promised; standard constant-product routers check the balance and revert on the invariant or the minimum output, and only routers built for such tokens can swap them<em>Ethereum · Fee-on-transfer tokens</em></a></li>
+        <li><a href="/qa/crypto-erc4337-aa21-didnt-pay-prefund">AA21 means the EntryPoint asked the smart account to pay the maximum gas cost up front and the account could not cover it; fund the smart account with ETH, lower the gas limits in the user operation, or check that a paymaster's sponsorship covers the chain and the call<em>Ethereum · ERC-4337</em></a></li>
+        <li><a href="/qa/crypto-ethereum-nonce-too-high-reset">The nonce must be the next number the chain expects for the address; a wallet that cached a higher nonce after switching RPCs, restoring a phrase mid-transaction or using another device rejects every send until its activity data is cleared or the chain state catches up<em>Ethereum · Nonces</em></a></li>
+        <li><a href="/qa/crypto-etherscan-bytecode-verification-mismatch">Verification recompiles the source with the exact compiler version, optimizer runs, EVM version, viaIR setting and constructor arguments used at deployment; one difference in any of them or a missing linked library address changes the bytecode and Etherscan reports a mismatch<em>Ethereum · Contract verification</em></a></li>
+        <li><a href="/qa/crypto-arbitrum-retryable-ticket-expired">An L1-to-L2 message on Arbitrum becomes a retryable ticket that is auto-redeemed on the destination chain; if the L2 call reverts or runs out of gas the ticket stays unredeemed until its deadline, and a manual redeem before the deadline or a refund of the ticket's call value after it needs the ticket's exact parameters<em>Arbitrum · Retryable tickets</em></a></li>
+        <li><a href="/qa/crypto-optimism-cross-domain-deposit-not-credited">An L1-to-L2 deposit on an OP Stack chain is a cross-domain message that must be included in an L2 block after the L1 transaction is final; delays come from an L1 reorg, a failed deposit transaction that has to be replayed on L2, an unsupported token, or a wallet watching the wrong chain<em>Optimism · Deposits</em></a></li>
+        <li><a href="/qa/crypto-polygon-pos-withdrawal-checkpoint-claim">A Polygon PoS withdrawal burns the tokens on Polygon and has to wait for a checkpoint that commits Polygon's state to Ethereum; once the checkpoint is finalised you submit the exit proof on Ethereum to claim the tokens, and until then the withdrawal is pending rather than lost<em>Polygon PoS · Withdrawals</em></a></li>
+        <li><a href="/qa/crypto-binance-filter-failure-min-notional">Every Binance spot pair carries exchange filters that set the price tick, quantity step, minimum quantity, minimum order value and maximum order size; an order that breaks any filter is rejected before it reaches the book, so the numbers have to come from the pair's exchangeInfo and be rounded to its step<em>Binance · Order filters</em></a></li>
+        <li><a href="/qa/crypto-okx-insufficient-margin-mode">OKX separates cash trading, single-currency margin, multi-currency margin and portfolio margin, and funds in one mode, or in the funding account, cannot back an order in another; an order that needs cross margin fails if the USDT sits in cash or in Funding until it is transferred and the account mode is switched<em>OKX · Account modes</em></a></li>
+        <li><a href="/qa/crypto-upbit-market-order-amount-limit">Upbit sets a minimum order value for each market, a tick size that changes with the price band, and limits on the amount allowed per order; an order below the minimum, priced off the tick or above the cap is refused before it reaches the book<em>Upbit · Order minimums</em></a></li>
+        <li><a href="/qa/crypto-coinbase-ach-insufficient-funds-reversal">A Coinbase ACH buy is credited before the bank debit clears; if the linked bank returns the debit for insufficient funds, a closed account or a stop payment, Coinbase reverses the trade and may sell the crypto back, and the account is restricted until the balance is made whole<em>Coinbase · ACH</em></a></li>
+        <li><a href="/qa/crypto-trezor-bridge-device-not-recognized">Trezor Suite reaches the device through Trezor Bridge or WebUSB; a missing Bridge service, udev rules that deny USB access on Linux, a charging-only cable or an outdated firmware makes the device invisible, and the fix starts with the connection rather than the wallet<em>Trezor · Connection</em></a></li>
+        <li><a href="/qa/crypto-crypto-com-withdrawal-whitelist-24h">Crypto.com puts a newly registered withdrawal address on a 24-hour hold before it can be used, and every withdrawal also needs email and 2FA confirmation; the hold is per address and starts when the address is approved, not when the withdrawal is requested<em>Crypto.com · Withdrawals</em></a></li>
+        <li><a href="/qa/crypto-fixer-recovery-agent-scam">Anyone who asks for an upfront fee, your seed phrase or remote access to recover stolen crypto is running a second scam; a confirmed blockchain transaction is final, and the only legitimate routes are a police report, a freeze request to an exchange or Tether, and a lawyer or analytics firm working on contingency<em>Crypto · Recovery scams</em></a></li>
+        <li><a href="/qa/crypto-fake-ledger-live-popup-seed">Ledger never asks for your 24-word recovery phrase and Ledger Live never shows a browser popup asking to verify your wallet; a fake Ledger Live download, a phishing email or a drainer site asking for the phrase takes everything at once, so install only from ledger.com and type the phrase only into the device<em>Ledger · Phishing</em></a></li>
+        <li><a href="/qa/crypto-android-apk-fake-wallet-clone">A wallet installed from a link, a chat or an APK file bypasses the app store's identity checks and can be a cloned build that shows your seed phrase to an attacker; install only from the official store listing linked from the vendor's own website, and verify the package name, developer and permission list<em>Crypto · Fake wallet apps</em></a></li>
+        <li><a href="/qa/crypto-ledger-forgot-pin-three-attempts">After three wrong PIN entries a Ledger wipes itself, but the wipe only erases the encrypted keys on the device — the crypto is still recoverable with the written recovery phrase, so restore with the same phrase rather than setting up a new wallet<em>Ledger · PIN</em></a></li>
+        <li><a href="/qa/crypto-ethereum-ens-reverse-record-missing">The name a wallet shows beside an address comes from a reverse record that the address sets in ENS, not from the name's own address record; a name with its forward record set but no verified primary name shows the raw address until the reverse record is set and matches<em>Ethereum · ENS</em></a></li>
+        <li><a href="/qa/crypto-ethereum-mev-sandwich-slippage">A sandwich bot sees your pending swap in the public mempool, buys ahead of you to push the price up, lets your swap execute at the worse price and sells after; a tight slippage tolerance, a private transaction route or an MEV-protected aggregator makes the sandwich unprofitable or invisible to the bot<em>Ethereum · MEV</em></a></li>
+        <li><a href="/qa/crypto-zksync-fee-estimation-failed">zkSync Era charges two fee components, an L2 execution fee and an L1 security fee for publishing calldata to Ethereum, so the wallet must estimate both; a dApp that sets a legacy gas price or a gas limit from Ethereum mainnet often produces too low a fee and the transaction is rejected before it is sent<em>zkSync · Gas</em></a></li>
+        <li><a href="/qa/crypto-vpn-region-restricted-exchange">Exchanges screen by IP address, residency and KYC details, and many block known VPN, proxy and datacenter IPs; a VPN can move you from one blocked list to another and may trigger an anti-fraud review, so the region message is not fixed by switching servers and using a VPN to bypass a restriction can get the account closed<em>Crypto · Exchanges</em></a></li>
+        <li><a href="/qa/crypto-keystore-json-password-forgotten">A keystore JSON is encrypted with the password you chose using AES-128-CTR and a scrypt or PBKDF2 key, so there is no reset and no back door; a weak password can be tested offline with tools like ethkey or hashcat, and without the password the only recovery is a seed phrase or private key written elsewhere<em>Ethereum · Keystore</em></a></li>
+        <li><a href="/qa/">All four hundred fifty, on the Q&amp;A hub<em>One page per question</em></a></li>
+      </ul>
+    </section>
+
+    <!-- ======================= TELEGRAM BOT CTA ======================= -->
+    <section class="tgb" aria-label="Open this in the Telegram bot">
+      <p><b>One tap: paste any Solana address into the bot.</b> Three seconds later you get the market panel and the RugCheck summary — 30 commands, free, no wallet, no sign-up.</p>
+      <div class="tgb-row">
+        <a class="tgb-go" data-tgbot href="https://t.me/autocat_sol_ai_bot?start=web_qa_hub" target="_blank" rel="noopener noreferrer">Open the AutoCat bot ↗</a>
+        <a class="tgb-grp" data-tgbot href="https://t.me/autocat_sol_ai_bot?startgroup=true" target="_blank" rel="noopener noreferrer">➕ Add to a group ↗</a>
+      </div>
+    </section>
+
+    <!-- ======================= ⚡ FAST TRADE & SNIPE ======================= -->
+    <section class="fasttrade" aria-label="Fast Trade and Snipe">
+      <div class="ft-head">
+        <p class="ft-k"><span class="dot" aria-hidden="true"></span>⚡ Fast Trade &amp; Snipe</p>
+        <p class="ft-sub">Read the answer, then trade it on the desk you already use.</p>
+        <span class="ft-tag">Referral</span>
+      </div>
+      <div class="ft-grid">
+        <a class="ft-btn ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">
+          <span class="ft-ico" aria-hidden="true">🛡️</span>
+          <span class="ft-txt"><b>Trojan Bot</b><em>10% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">
+          <span class="ft-ico" aria-hidden="true">🧠</span>
+          <span class="ft-txt"><b>GMGN.AI</b><em>Smart Money &amp; Chart</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">
+          <span class="ft-ico" aria-hidden="true">🪙</span>
+          <span class="ft-txt"><b>OKX Web3</b><em>5% Fee Off</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+        <a class="ft-btn ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">
+          <span class="ft-ico" aria-hidden="true">🏦</span>
+          <span class="ft-txt"><b>Bybit</b><em>$100 Welcome Gift</em></span>
+          <span class="ft-arw" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="ft-note">Referral links · AutoCat earns a commission if you sign up; your fee is unchanged.</p>
+    </section>
+
+<p class="disclaimer-box"><b>Not financial advice.</b> This page is an educational read of public chain data and published wallet and exchange documentation. It is not a recommendation to buy, sell or hold anything, and it cannot see off-chain agreements or anyone's intent. Crypto assets are extremely volatile and you can lose everything you put in. Verify every address, contract and memo field yourself before you send. Figures quoted here were read on 20 December 2026 and can change; check the chain or the venue's own help page before you rely on a number. See <a href="/terms">Terms</a> and <a href="/privacy">Privacy</a>.</p>
+  </div>
+</main>
+
+<!-- ============ 💰 Sponsor row · A-ADS adaptive unit 2464504 ============
+     The same unit and iframe the /dev/ tool pages run, after the page's own
+     content and above the footer, so nothing a visitor came for is covered. -->
+<!-- aads-adsense-review-temp-hidden · hidden until the Google AdSense review passes (1219b, 2026-12-19); unwrap this comment and restore the BEGIN/END comment markers to bring the sponsor row back
+<section class="acsp-row" data-sponsor="aads-2464504" aria-label="Advertisement">
+  <span class="acsp-tag">Advertisement</span>
+  BEGIN AADS AD UNIT 2464504
+  <div class="acsp-slot" id="aads-unit-2464504">
+    <iframe data-aa='2464504' src='//acceptable.a-ads.com/2464504/?size=Adaptive' style='border:0; padding:0; height:auto; overflow:hidden;display:block;margin:auto' title="Sponsor banner" scrolling="no"></iframe>
+  </div>
+  END AADS AD UNIT 2464504
+</section>
+-->
+
+<footer class="lg-foot">
+  <div class="wrap">
+    <span>© 2026 AutoCat · free tools that read public data in your browser</span>
+    <p class="ft-brand">100% Free Forever · Powered by AutoCat</p>
+    <p class="ft-more"><b>More free from AutoCat:</b> <a href="/qa/">Q&amp;A</a> · <a href="/cheatsheets/">Cheat sheets</a> · <a href="/dev-tools/">All dev tools</a> · <a href="/dev/">32 Dev Tools</a> · <a href="/easy/">Everyday 13</a> · <a href="/cli">CLI</a> · <a href="/guides/">Guides</a> · <a href="/scan/">Token scans</a></p>
+    <div class="ft-foot" aria-label="Fast Trade and Snipe">
+      <span class="ft-foot-k">⚡ Fast Trade &amp; Snipe</span>
+      <a class="ft-chip ft-trojan" href="https://t.me/solana_trojanbot?start=r-00junjne4u5" target="_blank" rel="sponsored noopener noreferrer" title="Trojan Bot on Telegram — 10% fee off">🛡️ Trojan Bot <em>10% Fee Off</em></a>
+      <a class="ft-chip ft-gmgn" href="https://gmgn.ai/?ref=jE7Ondch" target="_blank" rel="sponsored noopener noreferrer" title="GMGN.AI — smart money tracking and charts">🧠 GMGN.AI <em>Smart Money &amp; Chart</em></a>
+      <a class="ft-chip ft-okx" href="https://web3.okx.com/join/AUTOCAT" target="_blank" rel="sponsored noopener noreferrer" title="OKX Web3 wallet — 5% fee off">🪙 OKX Web3 <em>5% Fee Off</em></a>
+      <a class="ft-chip ft-bybit" href="https://www.bybit.com/invite?ref=1ZV7NQ&amp;medium=referral&amp;utm_campaign=evergreen&amp;share_to=link" target="_blank" rel="sponsored noopener noreferrer" title="Bybit — $100 welcome gift for new users">🏦 Bybit <em>$100 Welcome Gift</em></a>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/">Terminal</a>
+      <a href="/qa/">Q&amp;A</a>
+      <a href="/dev/">Free tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/glossary/">Glossary</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://t.me/autocat_sol_news" target="_blank" rel="noopener noreferrer" title="AutoCat news channel on Telegram">📢 News</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/js/ac-visit.js" defer></script>
+</body>
+</html>

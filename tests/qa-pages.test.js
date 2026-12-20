@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the four hundred long-tail answer pages and their hub.
+   /qa/ — the four hundred fifty long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -33,7 +33,7 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 1295 URLs, the four hundred and one /qa/ URLs
+     7. Sitemap and hub agree: 1345 URLs, the four hundred and fifty-one /qa/ URLs
         once each with their own lastmod, the hub listing all one hundred
         and thirty, and each answer linking the hub and the other hundred and
         twenty-nine.
@@ -390,7 +390,60 @@ const MODIFIED = {
   "crypto-revoke-cash-gas-estimation-high": "2026-12-20",
   "crypto-multisig-address-poisoning-zero-transfer": "2026-12-20",
   "crypto-malicious-browser-extension-drain": "2026-12-20",
-  "crypto-sim-swap-sms-2fa-recovery-lock": "2026-12-20"
+  "crypto-sim-swap-sms-2fa-recovery-lock": "2026-12-20",
+  /* Batch 20 was written and read from protocol, DeFi, Bitcoin, Ethereum,
+     L2, exchange and wallet vendor documentation on 2026-12-20, so these
+     fifty carry that day. */
+  "solana-orca-whirlpool-harvest-rewards-fail": "2026-12-20",
+  "solana-raydium-openbook-market-not-found": "2026-12-20",
+  "solana-kamino-lend-withdraw-liquidity-error": "2026-12-20",
+  "solana-drift-deposit-not-credited-account": "2026-12-20",
+  "solana-marginfi-withdraw-collateral-health": "2026-12-20",
+  "solana-sanctum-lst-price-depeg": "2026-12-20",
+  "solana-magic-eden-nft-escrow-settlement": "2026-12-20",
+  "solana-tensor-collection-bid-nft-not-sold": "2026-12-20",
+  "solana-ledger-6985-denied-by-user": "2026-12-20",
+  "solana-sign-in-with-solana-siws-domain-mismatch": "2026-12-20",
+  "solana-stake-account-rent-unstake-withdraw": "2026-12-20",
+  "solana-mobile-wallet-adapter-not-found": "2026-12-20",
+  "solana-address-lookup-table-deactivate-close-rent": "2026-12-20",
+  "solana-token-account-owner-wrong-program": "2026-12-20",
+  "solana-cli-genesis-hash-mismatch-cluster": "2026-12-20",
+  "solana-anchor-deploy-program-id-mismatch": "2026-12-20",
+  "solana-metaplex-token-metadata-mismatch-error": "2026-12-20",
+  "solana-helius-webhook-not-firing": "2026-12-20",
+  "solana-priority-fee-api-no-estimate": "2026-12-20",
+  "solana-validator-vote-account-closed-stake": "2026-12-20",
+  "crypto-bitcoin-min-relay-fee-not-met": "2026-12-20",
+  "crypto-bitcoin-insufficient-funds-unconfirmed-utxo": "2026-12-20",
+  "crypto-bitcoin-core-wallet-not-loaded-rescan": "2026-12-20",
+  "crypto-btc-dust-limit-546-sat": "2026-12-20",
+  "crypto-ethereum-usdt-approve-zero-first": "2026-12-20",
+  "crypto-uniswap-v3-stf-transfer-from-failed": "2026-12-20",
+  "crypto-uniswap-insufficient-liquidity-route": "2026-12-20",
+  "crypto-erc20-fee-on-transfer-swap-fails": "2026-12-20",
+  "crypto-erc4337-aa21-didnt-pay-prefund": "2026-12-20",
+  "crypto-ethereum-nonce-too-high-reset": "2026-12-20",
+  "crypto-etherscan-bytecode-verification-mismatch": "2026-12-20",
+  "crypto-arbitrum-retryable-ticket-expired": "2026-12-20",
+  "crypto-optimism-cross-domain-deposit-not-credited": "2026-12-20",
+  "crypto-polygon-pos-withdrawal-checkpoint-claim": "2026-12-20",
+  "crypto-binance-filter-failure-min-notional": "2026-12-20",
+  "crypto-bybit-order-price-limit-exceeded": "2026-12-20",
+  "crypto-okx-insufficient-margin-mode": "2026-12-20",
+  "crypto-upbit-market-order-amount-limit": "2026-12-20",
+  "crypto-coinbase-ach-insufficient-funds-reversal": "2026-12-20",
+  "crypto-trezor-bridge-device-not-recognized": "2026-12-20",
+  "crypto-crypto-com-withdrawal-whitelist-24h": "2026-12-20",
+  "crypto-fixer-recovery-agent-scam": "2026-12-20",
+  "crypto-fake-ledger-live-popup-seed": "2026-12-20",
+  "crypto-android-apk-fake-wallet-clone": "2026-12-20",
+  "crypto-ledger-forgot-pin-three-attempts": "2026-12-20",
+  "crypto-ethereum-ens-reverse-record-missing": "2026-12-20",
+  "crypto-ethereum-mev-sandwich-slippage": "2026-12-20",
+  "crypto-zksync-fee-estimation-failed": "2026-12-20",
+  "crypto-vpn-region-restricted-exchange": "2026-12-20",
+  "crypto-keystore-json-password-forgotten": "2026-12-20"
 };
 const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "solana-wrapped-sol-wsol-unwrap-syncnative",
@@ -669,7 +722,7 @@ const BATCH19 = [
   "crypto-revoke-cash-gas-estimation-high",
   "crypto-multisig-address-poisoning-zero-transfer",
   "crypto-malicious-browser-extension-drain",
-  "crypto-sim-swap-sms-2fa-recovery-lock"
+  "crypto-sim-swap-sms-2fa-recovery-lock",
 ];
 const NEW20 = ["node-readfile-eisdir-no-path", "bash-kill-sigquit-background-ignored",
   "linux-timeout-kill-signal-exit-code", "http-206-content-range-vs-416",
@@ -1129,10 +1182,62 @@ const SLUGS = [
   "crypto-revoke-cash-gas-estimation-high",
   "crypto-multisig-address-poisoning-zero-transfer",
   "crypto-malicious-browser-extension-drain",
-  "crypto-sim-swap-sms-2fa-recovery-lock"
+  "crypto-sim-swap-sms-2fa-recovery-lock",
+  /* batch 20, 2026-12-20: fifty more Solana and crypto answers, taking the cluster to 450 */
+  "solana-orca-whirlpool-harvest-rewards-fail",
+  "solana-raydium-openbook-market-not-found",
+  "solana-kamino-lend-withdraw-liquidity-error",
+  "solana-drift-deposit-not-credited-account",
+  "solana-marginfi-withdraw-collateral-health",
+  "solana-sanctum-lst-price-depeg",
+  "solana-magic-eden-nft-escrow-settlement",
+  "solana-tensor-collection-bid-nft-not-sold",
+  "solana-ledger-6985-denied-by-user",
+  "solana-sign-in-with-solana-siws-domain-mismatch",
+  "solana-stake-account-rent-unstake-withdraw",
+  "solana-mobile-wallet-adapter-not-found",
+  "solana-address-lookup-table-deactivate-close-rent",
+  "solana-token-account-owner-wrong-program",
+  "solana-cli-genesis-hash-mismatch-cluster",
+  "solana-anchor-deploy-program-id-mismatch",
+  "solana-metaplex-token-metadata-mismatch-error",
+  "solana-helius-webhook-not-firing",
+  "solana-priority-fee-api-no-estimate",
+  "solana-validator-vote-account-closed-stake",
+  "crypto-bitcoin-min-relay-fee-not-met",
+  "crypto-bitcoin-insufficient-funds-unconfirmed-utxo",
+  "crypto-bitcoin-core-wallet-not-loaded-rescan",
+  "crypto-btc-dust-limit-546-sat",
+  "crypto-ethereum-usdt-approve-zero-first",
+  "crypto-uniswap-v3-stf-transfer-from-failed",
+  "crypto-uniswap-insufficient-liquidity-route",
+  "crypto-erc20-fee-on-transfer-swap-fails",
+  "crypto-erc4337-aa21-didnt-pay-prefund",
+  "crypto-ethereum-nonce-too-high-reset",
+  "crypto-etherscan-bytecode-verification-mismatch",
+  "crypto-arbitrum-retryable-ticket-expired",
+  "crypto-optimism-cross-domain-deposit-not-credited",
+  "crypto-polygon-pos-withdrawal-checkpoint-claim",
+  "crypto-binance-filter-failure-min-notional",
+  "crypto-bybit-order-price-limit-exceeded",
+  "crypto-okx-insufficient-margin-mode",
+  "crypto-upbit-market-order-amount-limit",
+  "crypto-coinbase-ach-insufficient-funds-reversal",
+  "crypto-trezor-bridge-device-not-recognized",
+  "crypto-crypto-com-withdrawal-whitelist-24h",
+  "crypto-fixer-recovery-agent-scam",
+  "crypto-fake-ledger-live-popup-seed",
+  "crypto-android-apk-fake-wallet-clone",
+  "crypto-ledger-forgot-pin-three-attempts",
+  "crypto-ethereum-ens-reverse-record-missing",
+  "crypto-ethereum-mev-sandwich-slippage",
+  "crypto-zksync-fee-estimation-failed",
+  "crypto-vpn-region-restricted-exchange",
+  "crypto-keystore-json-password-forgotten"
 ];
-ok("qa/ holds the hub and four hundred answer pages", htmls.length === 401, htmls);
-ok("the four hundred answers are the ones the briefs named",
+const BATCH20 = SLUGS.slice(400);
+ok("qa/ holds the hub and four hundred fifty answer pages", htmls.length === 451, htmls);
+ok("the four hundred fifty answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -1541,7 +1646,57 @@ const TARGET = {
   "crypto-revoke-cash-gas-estimation-high": "/qa/crypto-approve-unlimited-token-allowance-revoke",
   "crypto-multisig-address-poisoning-zero-transfer": "/glossary/address-poisoning",
   "crypto-malicious-browser-extension-drain": "/guides/solana-wallet-drainer-signatures",
-  "crypto-sim-swap-sms-2fa-recovery-lock": "/qa/crypto-bybit-2fa-lost-reset"
+  "crypto-sim-swap-sms-2fa-recovery-lock": "/qa/crypto-bybit-2fa-lost-reset",
+  "solana-orca-whirlpool-harvest-rewards-fail": "/glossary/orca-whirlpool",
+  "solana-raydium-openbook-market-not-found": "/glossary/raydium-cpmm",
+  "solana-kamino-lend-withdraw-liquidity-error": "/glossary/total-value-locked",
+  "solana-drift-deposit-not-credited-account": "/glossary/stop-loss",
+  "solana-marginfi-withdraw-collateral-health": "/qa/crypto-aave-health-factor-liquidation-threshold",
+  "solana-sanctum-lst-price-depeg": "/qa/solana-sanctum-lst-infinity-swap",
+  "solana-magic-eden-nft-escrow-settlement": "/qa/solana-magic-eden-listing-expired",
+  "solana-tensor-collection-bid-nft-not-sold": "/qa/solana-tensor-bid-pool-insufficient-sol",
+  "solana-ledger-6985-denied-by-user": "/qa/solana-ledger-blind-signing-required",
+  "solana-sign-in-with-solana-siws-domain-mismatch": "/qa/solana-walletconnect-session-expired-qr",
+  "solana-stake-account-rent-unstake-withdraw": "/dev/lamports-rent",
+  "solana-mobile-wallet-adapter-not-found": "/qa/solana-phantom-mobile-inapp-browser-connect",
+  "solana-address-lookup-table-deactivate-close-rent": "/qa/solana-alt-lookup-table-not-found",
+  "solana-token-account-owner-wrong-program": "/errors/token-error-0x4-owner-mismatch",
+  "solana-cli-genesis-hash-mismatch-cluster": "/qa/solana-devnet-airdrop-faucet-410",
+  "solana-anchor-deploy-program-id-mismatch": "/qa/solana-anchor-account-discriminator-mismatch",
+  "solana-metaplex-token-metadata-mismatch-error": "/glossary/metadata-update-authority",
+  "solana-helius-webhook-not-firing": "/qa/solana-rpc-429-rate-limit-backoff",
+  "solana-priority-fee-api-no-estimate": "/dev/priority-fee",
+  "solana-validator-vote-account-closed-stake": "/qa/solana-staking-unstake-deactivation-epoch",
+  "crypto-bitcoin-min-relay-fee-not-met": "/qa/crypto-btc-rbf-replace-by-fee-stuck",
+  "crypto-bitcoin-insufficient-funds-unconfirmed-utxo": "/qa/crypto-bitcoin-transaction-stuck-unconfirmed",
+  "crypto-bitcoin-core-wallet-not-loaded-rescan": "/qa/crypto-electrum-wallet-server-not-connected",
+  "crypto-btc-dust-limit-546-sat": "/qa/crypto-btc-ordinals-brc20-dust-utxo",
+  "crypto-ethereum-usdt-approve-zero-first": "/glossary/token-approval",
+  "crypto-uniswap-v3-stf-transfer-from-failed": "/qa/crypto-erc20-transfer-from-exceeds-allowance",
+  "crypto-uniswap-insufficient-liquidity-route": "/dev/slippage-calculator",
+  "crypto-erc20-fee-on-transfer-swap-fails": "/glossary/slippage",
+  "crypto-erc4337-aa21-didnt-pay-prefund": "/qa/crypto-coinbase-wallet-smart-wallet-passkey",
+  "crypto-ethereum-nonce-too-high-reset": "/qa/crypto-metamask-pending-transaction-cancel-nonce",
+  "crypto-etherscan-bytecode-verification-mismatch": "/qa/crypto-solidity-arithmetic-overflow-panic-0x11",
+  "crypto-arbitrum-retryable-ticket-expired": "/qa/crypto-arbitrum-withdrawal-7-days-challenge-period",
+  "crypto-optimism-cross-domain-deposit-not-credited": "/qa/crypto-optimism-withdrawal-7-days",
+  "crypto-polygon-pos-withdrawal-checkpoint-claim": "/qa/crypto-polygon-matic-pol-migration-stuck",
+  "crypto-binance-filter-failure-min-notional": "/qa/crypto-binance-withdrawal-network-congestion",
+  "crypto-bybit-order-price-limit-exceeded": "/qa/crypto-bybit-unified-trading-margin-liq",
+  "crypto-okx-insufficient-margin-mode": "/qa/crypto-okx-unified-account-margin-ratio",
+  "crypto-upbit-market-order-amount-limit": "/qa/crypto-upbit-travel-rule-deposit-blocked",
+  "crypto-coinbase-ach-insufficient-funds-reversal": "/qa/crypto-coinbase-account-under-review-hold",
+  "crypto-trezor-bridge-device-not-recognized": "/qa/crypto-trezor-passphrase-hidden-wallet",
+  "crypto-crypto-com-withdrawal-whitelist-24h": "/qa/crypto-crypto-com-app-cronos-chain-memo",
+  "crypto-fixer-recovery-agent-scam": "/qa/crypto-sent-wrong-address-recovery",
+  "crypto-fake-ledger-live-popup-seed": "/qa/crypto-seed-phrase-phishing-typed-on-site",
+  "crypto-android-apk-fake-wallet-clone": "/glossary/fresh-wallet",
+  "crypto-ledger-forgot-pin-three-attempts": "/qa/crypto-bip39-mnemonic-checksum-invalid-word",
+  "crypto-ethereum-ens-reverse-record-missing": "/qa/crypto-ens-domain-resolver-not-set",
+  "crypto-ethereum-mev-sandwich-slippage": "/glossary/mev-sandwich",
+  "crypto-zksync-fee-estimation-failed": "/qa/crypto-zksync-era-withdrawal-delay",
+  "crypto-vpn-region-restricted-exchange": "/qa/crypto-gateio-startup-kyc-restricted",
+  "crypto-keystore-json-password-forgotten": "/glossary/fresh-wallet"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -1627,7 +1782,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1 || BATCH17.indexOf(slug) !== -1 || BATCH18.indexOf(slug) !== -1 || BATCH19.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1 || BATCH17.indexOf(slug) !== -1 || BATCH18.indexOf(slug) !== -1 || BATCH19.indexOf(slug) !== -1 || BATCH20.indexOf(slug) !== -1) ? "2026-12-20" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -1722,7 +1877,7 @@ SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisters = SLUGS.filter(s => s !== slug)
     .filter(s => html.indexOf('href="/qa/' + s + '"') !== -1);
-  ok(slug + ": the page links the other three hundred and ninety-nine answers", sisters.length === 399, sisters);
+  ok(slug + ": the page links the other four hundred and forty-nine answers", sisters.length === 449, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -1738,12 +1893,12 @@ ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,foll
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 /* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 400, hubCards);
-ok("the hub's cards are the four hundred answers",
+ok("the hub carries one card per answer", hubCards.length === 450, hubCards);
+ok("the hub's cards are the four hundred fifty answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 400 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 450 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -1751,7 +1906,7 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts four hundred", !!list && list.numberOfItems === 400, list && list.numberOfItems);
+ok("the hub's ItemList counts four hundred fifty", !!list && list.numberOfItems === 450, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
@@ -1770,10 +1925,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 1295 URLs", locs.length === 1295, locs.length);
+ok("sitemap.xml holds 1345 URLs", locs.length === 1345, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the four hundred and one /qa/ URLs", qaUrls.length === 401, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 401, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the four hundred and fifty-one /qa/ URLs", qaUrls.length === 451, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 451, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
@@ -1783,7 +1938,7 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s
    now, which is also what keeps this from breaking on the next edit. */
 const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
 ok("every /qa/ row carries its own page's last commit date",
-  qaRows.length === 401 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.length === 451 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
   qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
   lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
@@ -1876,4 +2031,4 @@ if (failures) {
   console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll /qa/ checks passed (hub + 400 answers, FAQPage matches the page, 401 sitemap URLs, the A-ADS row on every page, links resolve).");
+console.log("\nAll /qa/ checks passed (hub + 450 answers, FAQPage matches the page, 451 sitemap URLs, the A-ADS row on every page, links resolve).");

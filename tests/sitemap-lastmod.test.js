@@ -48,7 +48,7 @@ var rows = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]*)<\
 /* ------------------------------------------------------------------ */
 /* 1. the rows                                                         */
 /* ------------------------------------------------------------------ */
-ok("sitemap.xml holds 1,295 dated rows", rows.length === 1295, rows.length);
+ok("sitemap.xml holds 1,345 dated rows", rows.length === 1345, rows.length);
 ok("every row is a unique URL", new Set(rows.map(function (r) { return r.loc; })).size === rows.length);
 ok("every row carries a lastmod", rows.every(function (r) { return r.lastmod.length > 0; }),
   rows.filter(function (r) { return !r.lastmod; }).slice(0, 4));
