@@ -259,7 +259,7 @@ if (pdf) {
 
   const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
   const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-  ok("the sitemap holds 1995 URLs", locs.length === 1995, locs.length);
+  ok("the sitemap holds 2495 URLs", locs.length === 2495, locs.length);
   ok("the sitemap lists the PDF page once", locs.filter(l => l === SITE + "/" + REL.replace(/\.html$/, "")).length === 1);
   /* 2026-12-17: the row carries the page's own last commit date. */
   const pdfLoc = SITE + "/" + REL.replace(/\.html$/, "");
@@ -314,5 +314,5 @@ if (pdf) {
     console.error("\n" + failures + " PDF merge check" + (failures === 1 ? "" : "s") + " failed.");
     process.exit(1);
   }
-  console.log("\nAll PDF merge checks passed (in-tab merge/extract/split, 32 cards, 1995 URLs, the strip on both hubs, six share bars).");
+  console.log("\nAll PDF merge checks passed (in-tab merge/extract/split, 32 cards, 2495 URLs, the strip on both hubs, six share bars).");
 })();

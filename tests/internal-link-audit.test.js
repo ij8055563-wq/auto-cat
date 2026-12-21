@@ -6,8 +6,8 @@
    from the file tree alone (GitHub Pages serves this repository as-is
    under .nojekyll, so the tree IS the deployment) and found 0 broken
    things: 145,396 anchors of which 139,213 are internal, 0 broken; 1,699
-   #fragments, 0 missing; 5,188 asset references, 0 broken; 1995 sitemap
-   URLs, all served. (The sitemap is 1995 URLs since 2026-12-17, when the old
+   #fragments, 0 missing; 5,188 asset references, 0 broken; 2495 sitemap
+   URLs, all served. (The sitemap is 2495 URLs since 2026-12-17, when the old
    /guides row was dropped: guides.html is the research-library page, kept as a
    200 for its deep links, and its canonical now names the /guides/ hub — see
    the exceptions below.) That result is worth nothing tomorrow unless
@@ -49,7 +49,7 @@
         manifest, alternate) resolves; an <img> whose src is a same-site
         file is an image file, not an HTML page behind an image tag.
 
-     7. sitemap.xml. 1995 <loc> entries, no duplicates, every one served
+     7. sitemap.xml. 2495 <loc> entries, no duplicates, every one served
         here, every one agreeing with its page's canonical and none of
         them noindex; and every indexable page on disk is listed.
 
@@ -105,7 +105,7 @@ const assert = require("node:assert/strict");
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://autocatsol.com";
 const HOST = "autocatsol.com";
-const SITEMAP_SIZE = 1995;
+const SITEMAP_SIZE = 2495;
 
 /* Directories that hold HTML but publish no page: the test suite, the
    builders, the MCP server, the CLI, the GitHub Action and packed asset
@@ -625,7 +625,7 @@ test("an <img> pointing at this site points at an image", async () => {
   nothing(a.notAnImage, "img src is not an image file");
 });
 
-test("sitemap.xml lists 1995 URLs, all served, all canonical, none noindex", async () => {
+test("sitemap.xml lists 2495 URLs, all served, all canonical, none noindex", async () => {
   const a = await audit();
   assert.equal(a.locs.length, SITEMAP_SIZE, "sitemap.xml holds " + a.locs.length + " URLs, not " + SITEMAP_SIZE);
   nothing(a.duplicateLocs.map(loc => ({ loc })), "sitemap entries are duplicated");

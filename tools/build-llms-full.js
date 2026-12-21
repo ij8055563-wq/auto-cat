@@ -109,7 +109,13 @@ function pageOf(url) {
   const canonical = (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/) || [])[1] || url;
   let text = textOf(html);
   if (text.length > PAGE_CHAR_CAP) text = text.slice(0, PAGE_CHAR_CAP).replace(/\s+\S*$/, "") + " …";
-  return { url, canonical, title, desc, text };
+  /* 2026-12-21: a RegExp match (and a slice) returns a SlicedString that keeps
+     the whole page's HTML alive. With 1,600 /qa/ pages of ~600 KB each that
+     was ~1 GB of live heap and the builder ran out of memory. Copying each
+     kept string out of its parent drops the retained memory to the text's
+     own size and writes the same bytes. */
+  const own = s => (s ? Buffer.from(String(s), "utf8").toString("utf8") : s);
+  return { url: own(url), canonical: own(canonical), title: own(title), desc: own(desc), text: own(text) };
 }
 
 /* llms.txt's own link order first: those are the pages engines quote most. */

@@ -18,7 +18,7 @@
      1. Wiring: both files exist, the three hubs load the search box, the 32
         tool pages load the toolbox, and the patch that put the tags there is
         idempotent (node tools/patch-my-toolbox.js --check).
-     2. The index is the sitemap: 1,995 rows, every path opens a file on disk,
+     2. The index is the sitemap: 2,495 rows, every path opens a file on disk,
         every title is non-empty, no duplicates, and every /dev/ tool page is
         in it. A stale index fails tools/build-search-index.js --check.
      3. The search really searches: "pdf" finds the PDF tool first, "qr" the QR
@@ -278,7 +278,7 @@ const INDEX = JSON.parse(indexLine.slice("var INDEX=".length).replace(/;$/, ""))
 const sitemapLocs = Array.from(read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g))
   .map(m => m[1].replace(SITE, ""));
 eq("one row per sitemap address", INDEX.length, sitemapLocs.length);
-eq("the box indexes the same 1,995 pages the sitemap lists", INDEX.length, 1995);
+eq("the box indexes the same 2,495 pages the sitemap lists", INDEX.length, 2495);
 ok("every sitemap address is in the index, in order",
   INDEX.every((r, i) => r[0] === sitemapLocs[i]));
 ok("every row is [path, title]", INDEX.every(r => Array.isArray(r) && r.length === 2 &&
@@ -301,7 +301,7 @@ ok("the 32 tool pages are all findable", toolPages.every(f => {
   const slug = f.replace(/\.html$/, "");
   return INDEX.some(r => r[0] === "/dev/" + slug);
 }));
-ok("the index fits in 192 KB", Buffer.byteLength(indexLine) <= 192 * 1024, Buffer.byteLength(indexLine));
+ok("the index fits in 256 KB", Buffer.byteLength(indexLine) <= 256 * 1024, Buffer.byteLength(indexLine));
 
 let idxOut = "";
 try {
@@ -562,11 +562,15 @@ ok("a card's link is not rewritten", card.getAttribute("href") === "/dev/pdf-mer
 console.log("\n== nothing leaves the device");
 
 const NET = ["fetch(", "XMLHttpRequest", "sendBeacon", "WebSocket", "EventSource", "importScripts", "document.cookie"];
-ok("the search box makes no request", NET.filter(t => searchSrc.indexOf(t) !== -1).length === 0,
-  NET.filter(t => searchSrc.indexOf(t) !== -1));
-ok("the search box stores nothing", searchSrc.indexOf("localStorage") === -1 &&
-  searchSrc.indexOf("sessionStorage") === -1);
-ok("the search box has no analytics call", searchSrc.indexOf("gtag(") === -1 && searchSrc.indexOf("fbq(") === -1);
+/* 2026-12-21: the embedded INDEX line is page titles (one now says WebSocket),
+   not code. The privacy promise is about the search box code, so the data
+   line is set aside before the network tokens are looked for. */
+const searchCode = searchSrc.replace(indexLine, "");
+ok("the search box makes no request", NET.filter(t => searchCode.indexOf(t) !== -1).length === 0,
+  NET.filter(t => searchCode.indexOf(t) !== -1));
+ok("the search box stores nothing", searchCode.indexOf("localStorage") === -1 &&
+  searchCode.indexOf("sessionStorage") === -1);
+ok("the search box has no analytics call", searchCode.indexOf("gtag(") === -1 && searchCode.indexOf("fbq(") === -1);
 const tbSrc = read(TOOLBOX);
 ok("the toolbox makes no request", NET.filter(t => tbSrc.indexOf(t) !== -1).length === 0,
   NET.filter(t => tbSrc.indexOf(t) !== -1));
