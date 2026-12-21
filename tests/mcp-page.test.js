@@ -157,7 +157,7 @@ ok("cli.html footer links the MCP page", cli.indexOf('<a href="/mcp">MCP server<
 
 /* ---- in the sitemap since 2026-12-10 ---- */
 var xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-check("the sitemap still holds 2495 URLs", (xml.match(/<loc>/g) || []).length, 2495);
+check("the sitemap still holds 2995 URLs", (xml.match(/<loc>/g) || []).length, 2995);
 ok("mcp.html is listed in the sitemap once", xml.split("<loc>https://autocatsol.com/mcp</loc>").length - 1 === 1);
 
 if (failures) {

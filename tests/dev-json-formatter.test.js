@@ -21,7 +21,7 @@
         a frame from the site's own unit, outside the tool, so it is named
         here instead of being left to chance.
      3. DEPLOYED WITH THE OTHER SIXTEEN TOOLS. robots is index,follow, the
-        page is listed in sitemap.xml (which holds 2495 URLs), and
+        page is listed in sitemap.xml (which holds 2995 URLs), and
         tests/sitemap-300.test.js no longer treats it as unindexed. Its
         header carries the /dev/ All Tools link, and it is also linked from
         the footer of cli.html, bot.html and mcp.html, once each.
@@ -222,7 +222,7 @@ ok("the header carries the /dev/ All Tools link",
 
 const xml = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("the sitemap holds 2495 URLs", locs.length === 2495, locs.length);
+ok("the sitemap holds 2995 URLs", locs.length === 2995, locs.length);
 ok("the sitemap lists this page", locs.indexOf(SITE + "/" + REL.replace(/\.html$/, "")) !== -1);
 const sitemapTest = fs.readFileSync(path.join(ROOT, "tests", "sitemap-300.test.js"), "utf8");
 ok("tests/sitemap-300.test.js no longer treats the page as unindexed",
