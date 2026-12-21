@@ -202,7 +202,12 @@ const classCache = new Map();
    host, "skip" for a fragment-only or non-fetchable href, "bad" when the
    href cannot be parsed at all. */
 function classify(href, fromRel) {
-  const key = fromRel + "\u0000" + href;
+  /* 2026-12-21: an absolute or root-relative href resolves the same from every
+     page, so it is cached by href alone (2,500 entries instead of 2.5 million
+     page+href pairs). Relative hrefs still include the page. */
+  const h = href == null ? "" : String(href).trim();
+  const rootBased = h === "" || h.charAt(0) === "/" || h.charAt(0) === "#" || /^[a-zA-Z][a-zA-Z0-9+.\-]*:/.test(h);
+  const key = rootBased ? "\u0000" + h : fromRel + "\u0000" + h;
   const hit = classCache.get(key);
   if (hit !== undefined) return hit;
   const result = classifyUncached(href, fromRel);
@@ -349,6 +354,20 @@ function parsePage(full, html) {
     }
   }
 
+  /* 2026-12-21: a RegExp match / slice keeps the whole page HTML alive through
+     its SlicedString parent. With 1,600 /qa/ pages of ~600 KB and 2,500 anchor
+     strings each, copying each kept string out of it keeps the audit inside
+     the default heap. */
+  const own = (v) => (v == null ? v : Buffer.from(String(v), "utf8").toString("utf8"));
+  page.anchors = page.anchors.map(own);
+  page.assets = page.assets.map((a) => [a[0], own(a[1])]);
+  page.canonical = page.canonical.map(own);
+  page.ogImage = page.ogImage.map(own);
+  page.ogUrl = page.ogUrl.map(own);
+  page.twImage = page.twImage.map(own);
+  page.hreflangs = page.hreflangs.map((h) => [h[0], own(h[1])]);
+  page.ids = new Set([...page.ids].map(own));
+  page.robots = own(page.robots);
   return page;
 }
 
@@ -398,8 +417,20 @@ function audit() {
 }
 
 async function runAudit() {
-  const raws = await readAll(pageFiles);
-  const pages = pageFiles.map((file, i) => parsePage(file, raws[i]));
+  /* 2026-12-21: reading every page into one array first held ~1 GB of raw
+     HTML at once. Eight reads in flight, each page parsed and dropped as soon
+     as it is read, keeps the raw text out of the heap. */
+  const pages = new Array(pageFiles.length);
+  let nextPage = 0;
+  async function worker() {
+    while (nextPage < pageFiles.length) {
+      const i = nextPage;
+      nextPage += 1;
+      const html = await fs.promises.readFile(pageFiles[i], "utf8");
+      pages[i] = parsePage(pageFiles[i], html);
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker));
   const byFile = new Map(pages.map(p => [p.file, p]));
 
   const counts = { pages: pages.length, anchors: 0, internalAnchors: 0, assets: 0, fragments: 0 };
