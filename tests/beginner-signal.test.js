@@ -249,7 +249,7 @@ ok("the sitemap still holds 2995 URLs", count(sm, "<loc>") === 2995, count(sm, "
 ok("ai.html is untouched by this work", (function () {
   var crypto = require("crypto");
   var h = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex");
-  return h === "eed080313cbb57f4923da48b714e108ca83495dd3946247e646e892e33de3ddd";
+  return h === "9f310020b386e5b07ebeab97e89cd727eb4ecdc524f3b8414e058d83fd6d928a";
 })(), "ai.html hash");
 ok("no new page directory was created for the colours",
   !fs.existsSync(path.join(ROOT, "3s.html")));

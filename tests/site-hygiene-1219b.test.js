@@ -14,13 +14,12 @@
         carried the footer link keeps it (the three deliberate exceptions
         stay: ai.html, embed.html, search/index.html).
 
-     2. While the Google AdSense review runs, every A-ADS placement
-        (units 2464501 and 2464504, ad.a-ads.com / acceptable.a-ads.com)
-        is wrapped in one `<!-- aads-adsense-review-temp-hidden ... -->`
-        comment: no iframe is fetched and no sponsor box is painted. The
-        inner BEGIN/END comment markers became plain lines so the outer
-        comment cannot close early. The six builders print the same hidden
-        form, so a rebuild does not bring the ads back.
+     2. A-ADS (units 2464501 and 2464504, ad.a-ads.com /
+        acceptable.a-ads.com) is live again: on 2026-12-23 the owner had
+        AdSense closed and asked for the hidden A-ADS units restored. The
+        `aads-adsense-review-temp-hidden` wrapper is gone, every placement
+        keeps its BEGIN/END comment markers outside comments, and the six
+        builders print the visible sponsor row again.
 
    Run:  node tests/site-hygiene-1219b.test.js
    ===================================================================== */
@@ -126,48 +125,48 @@ pages.forEach(function (rel) {
 ok("every served page except the three deliberate exceptions carries the news channel link (" + pages.length + " scanned)",
   noNews.length === 0, noNews.slice(0, 10));
 
-/* ---------- 2. A-ADS is wrapped in the temp-hidden comment ---------- */
-var ACTIVE = [/<iframe[^>]*a-ads/i, /data-aa=/, /data-sponsor="aads-/, /id="aads-unit-/, /class="acsp-row"/,
-  /class="sp-ad"/, /class="ad-scan"/, /acceptable\.a-ads\.com/, /ad\.a-ads\.com/];
-var leaked = [], unbalanced = [], unmarked = [], markers = 0;
+/* ---------- 2. A-ADS is live again (restored 2026-12-23) ---------- */
+var unbalanced = [], hiddenLeft = 0, units = 0, pagesWithUnits = 0, commentedIframes = 0;
 pages.forEach(function (rel) {
   var t = read(rel);
   var vis = stripComments(t);
-  markers += count(t, MARK);
-  ACTIVE.forEach(function (re) {
-    if (re.test(vis)) leaked.push(rel + ":" + re.source);
-  });
+  hiddenLeft += count(t, MARK);
   if (count(t, "<!--") !== count(t, "-->")) unbalanced.push(rel);
+  if (count(t, "<!-- BEGIN AADS AD UNIT ") !== count(t, "<!-- END AADS AD UNIT ")) unbalanced.push(rel + ":begin-end");
   if (t.indexOf("data-aa=") !== -1) {
-    var at = t.indexOf("data-aa=");
-    if (t.lastIndexOf("<!-- " + MARK, at) === -1) unmarked.push(rel);
+    pagesWithUnits += 1;
+    units += count(t, "data-aa=");
+    commentedIframes += count(vis, "data-aa=");
   }
 });
-ok("no served page has an active A-ADS iframe or sponsor box outside comments (" + pages.length + " pages)",
-  leaked.length === 0, leaked.slice(0, 10));
-ok("every served page keeps balanced HTML comment markers",
+ok("no served page keeps the " + MARK + " wrapper (" + pages.length + " pages)",
+  hiddenLeft === 0, hiddenLeft);
+ok("every served page keeps balanced HTML comment markers and BEGIN/END pairs",
   unbalanced.length === 0, unbalanced.slice(0, 10));
-ok("every page that still holds an A-ADS unit wraps it in the " + MARK + " comment",
-  unmarked.length === 0, unmarked.slice(0, 10));
-ok("the temp-hidden marker appears on 2515 pages (2512 sponsor rows + 2 home units + cli)", markers === 2515, markers);
+ok("every page that holds an A-ADS unit serves its iframe outside comments ("
+  + pagesWithUnits + " pages, " + units + " units)",
+  pagesWithUnits === 2514 && units === 2515 && commentedIframes === 2515,
+  { pages: pagesWithUnits, units: units, visible: commentedIframes });
 
 var indexVis = stripComments(home);
-ok("home page paints no A-ADS box or iframe (both units hidden)",
-  indexVis.indexOf("aads-unit-2464501") === -1 &&
-  indexVis.indexOf("aads-unit-2464504") === -1 &&
-  indexVis.indexOf("data-aa=") === -1 &&
-  indexVis.indexOf('id="adScan"') === -1);
+ok("home page paints both A-ADS units again",
+  indexVis.indexOf("aads-unit-2464501") !== -1 &&
+  indexVis.indexOf("aads-unit-2464504") !== -1 &&
+  indexVis.indexOf("data-aa=") !== -1 &&
+  indexVis.indexOf('id="adScan"') !== -1);
 
-ok("A-ADS unit 2464501 and 2464504 are preserved inside the hidden comment for restore",
-  home.indexOf("data-aa='2464501'") !== -1 && home.indexOf("data-aa='2464504'") !== -1 &&
-  home.indexOf("BEGIN AADS AD UNIT 2464501") !== -1 && home.indexOf("END AADS AD UNIT 2464504") !== -1);
+ok("A-ADS unit 2464501 and 2464504 keep their BEGIN/END comment markers",
+  home.indexOf("<!-- BEGIN AADS AD UNIT 2464501 -->") !== -1 &&
+  home.indexOf("<!-- END AADS AD UNIT 2464501 -->") !== -1 &&
+  home.indexOf("<!-- BEGIN AADS AD UNIT 2464504 -->") !== -1 &&
+  home.indexOf("<!-- END AADS AD UNIT 2464504 -->") !== -1);
 
 var BUILDERS = ["build-alternatives-pages.js", "build-cheatsheets-pages.js", "build-compare-pages.js",
   "build-errors-pages.js", "build-guides-pages.js", "build-qa-pages.js"];
 BUILDERS.forEach(function (b) {
   var src = read("tools/" + b);
-  ok("tools/" + b + " prints the A-ADS sponsor row wrapped in the temp-hidden comment",
-    src.indexOf("<!-- " + MARK) !== -1 && src.indexOf("<!-- BEGIN AADS AD UNIT") === -1);
+  ok("tools/" + b + " prints the A-ADS sponsor row with BEGIN/END comment markers",
+    src.indexOf("<!-- BEGIN AADS AD UNIT 2464504 -->") !== -1 && src.indexOf(MARK) === -1);
 });
 
 var llmsFull = ["llms-full.txt", "llms-full-2.txt", "llms-full-3.txt", "llms-full-4.txt"]

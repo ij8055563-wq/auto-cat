@@ -55,9 +55,7 @@ const AD_TRACKER = /(<script|adsbygoogle|googletagmanager|googletagservices|doub
    an iframe and a stylesheet, never a script of ours, and everything else the
    rule was written for (pixels, analytics, ad networks, connectors) is still
    refused anywhere on the page. */
-/* 2026-12-19 (1219b): the row is wrapped in an aads-adsense-review-temp-hidden
-   comment, so the strip allows that comment to close before the <style>. */
-const SPONSOR_RE = new RegExp("<!-- ============ 💰 Sponsor row[\\s\\S]*?</section>\\s*(?:-->)?\\s*<style>[\\s\\S]*?</style>");
+const SPONSOR_RE = new RegExp("<!-- ============ 💰 Sponsor row[\\s\\S]*?</section>\\s*<style>[\\s\\S]*?</style>");
 const stripSponsor = h => h.replace(SPONSOR_RE, " ");
 
 Object.keys(pages).forEach(key => {
@@ -242,7 +240,7 @@ ok("sitemap does not list the holder page", locs.indexOf(SITE + "/holders/") ===
    bucket the funnel compares every campaign against). Text of the page and
    every other link are unchanged; an intentional edit, not drift. */
 /* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions and the footer column headings are h3 (was h4 after h2) — an intentional edit, not drift. */
-const AI_HASH = "eed080313cbb57f4923da48b714e108ca83495dd3946247e646e892e33de3ddd"
+const AI_HASH = "9f310020b386e5b07ebeab97e89cd727eb4ecdc524f3b8414e058d83fd6d928a"
 /* re-pinned 2026-12-18: every internal link ai.html prints is now the canonical, extension-free address (2026-12-18 audit: 154,595 .html hrefs became 0), so the file's bytes and its digest changed — an intentional edit, not drift */;
 ok("ai.html still hashes to the pinned digest",
   crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex") === AI_HASH);

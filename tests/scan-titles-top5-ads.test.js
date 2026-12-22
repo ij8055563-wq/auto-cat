@@ -319,12 +319,9 @@ ok("A-ADS unit 2464504 is on the home page",
   home.indexOf("aads-unit-2464504") !== -1 && home.indexOf("data-aa='2464504'") !== -1);
 
 ["2464501", "2464504"].forEach(function (unit) {
-  var begin = home.indexOf("BEGIN AADS AD UNIT " + unit);
-  var end = home.indexOf("END AADS AD UNIT " + unit);
-  ok(unit + " block is wrapped by its BEGIN/END lines inside the aads-adsense-review-temp-hidden comment",
-    begin !== -1 && end > begin &&
-    home.lastIndexOf("<!-- aads-adsense-review-temp-hidden", begin) !== -1 &&
-    /<\/div>\s*-->/.test(home.slice(end, end + 200)));
+  var begin = home.indexOf("<!-- BEGIN AADS AD UNIT " + unit + " -->");
+  var end = home.indexOf("<!-- END AADS AD UNIT " + unit + " -->");
+  ok(unit + " block is wrapped by its BEGIN/END comments", begin !== -1 && end > begin);
   if (begin === -1 || end === -1) return;
   var block = home.slice(begin, end);
   var frame = (block.match(/<iframe[^>]*>/) || [])[0] || "";
