@@ -5,7 +5,7 @@
    The 2026-12-18 audit (drafts/internal-308-audit-1218.md) counted 154,595
    internal hrefs that ended in .html on 1,014 of 1,023 pages, and measured
    84 of 84 samples answering with a 308 whose Location was the same path
-   without the extension. The sitemap has never carried the extension: 2,995
+   without the extension. The sitemap has never carried the extension: 3,995
    <loc> entries, 0 of them .html. So the site linked itself in one form and
    asked search engines to index another, and every click paid a redirect.
 
@@ -102,8 +102,19 @@ const HREF = /\bhref\s*=\s*"([^"]*)"/gi;
 let internalHtml = 0;
 const strays = [];
 const anchors = [];
+let jsonHtml = 0;
+const jsonStrays = [];
+let dead = 0;
+const deadSamples = [];
+/* 2026-12-23: the three checks below used to read the whole tree three times
+   (one readFileSync pass each). At 3,100 /qa/ pages that was ~12 GB of reads
+   and pushed this file past the run's 300 s CPU limit; they now share one
+   read per page and the same assertions. */
 pages.forEach(function (full) {
   const html = fs.readFileSync(full, "utf8");
+  const name = rel(full);
+
+  /* 1. no same-site .html href */
   HREF.lastIndex = 0;
   let m;
   while ((m = HREF.exec(html))) {
@@ -111,43 +122,28 @@ pages.forEach(function (full) {
     if (!/\.html(\?|#|$)/i.test(href)) continue;
     if (/^https?:\/\//i.test(href) && href.indexOf("autocatsol.com") === -1) continue;  /* another host */
     if (href.startsWith("//")) continue;
-    if (/\.html#/i.test(href)) anchors.push(rel(full) + "  " + href);
+    if (/\.html#/i.test(href)) anchors.push(name + "  " + href);
     internalHtml++;
-    if (strays.length < 8) strays.push(rel(full) + "  " + href);
+    if (strays.length < 8) strays.push(name + "  " + href);
   }
-});
-ok("no page prints a same-site .html href (" + pages.length + " pages read)", internalHtml === 0, strays);
-ok("no page points at a .html fragment any more (the old #rug-checklist pair is fixed)", anchors.length === 0, anchors.slice(0, 4));
 
-/* ---------- 2. structured data names the canonical address ---------- */
-
-let jsonHtml = 0;
-const jsonStrays = [];
-pages.forEach(function (full) {
-  const html = fs.readFileSync(full, "utf8");
+  /* 2. structured data names the canonical address */
   const re = /"(?:url|item)"\s*:\s*"([^"]*)"/g;
-  let m;
-  while ((m = re.exec(html))) {
-    const value = m[1];
+  let m2;
+  while ((m2 = re.exec(html))) {
+    const value = m2[1];
     if (!/\.html($|\?|#)/i.test(value)) continue;
     if (value.indexOf("autocatsol.com") === -1 && /^https?:\/\//i.test(value)) continue;
     jsonHtml++;
-    if (jsonStrays.length < 8) jsonStrays.push(rel(full) + "  " + value);
+    if (jsonStrays.length < 8) jsonStrays.push(name + "  " + value);
   }
-});
-ok("no JSON-LD url or item names a .html address", jsonHtml === 0, jsonStrays);
 
-/* ---------- 3. every internal link resolves ---------- */
-
-let dead = 0;
-const deadSamples = [];
-pages.forEach(function (full) {
-  const html = fs.readFileSync(full, "utf8");
-  const baseDir = "/" + (rel(full).includes("/") ? rel(full).slice(0, rel(full).lastIndexOf("/") + 1) : "");
+  /* 3. every internal link resolves */
+  const baseDir = "/" + (name.includes("/") ? name.slice(0, name.lastIndexOf("/") + 1) : "");
   HREF.lastIndex = 0;
-  let m;
-  while ((m = HREF.exec(html))) {
-    const href = m[1].trim();
+  let m3;
+  while ((m3 = HREF.exec(html))) {
+    const href = m3[1].trim();
     if (!href || /^(#|mailto:|tel:|javascript:|data:)/i.test(href)) continue;
     /* an href built by concatenation in an inline script is not a link yet;
        internal-link-audit.test.js reads scripts out of the document too. */
@@ -157,7 +153,7 @@ pages.forEach(function (full) {
       try { u = new URL(href); } catch (e) { dead++; continue; }
       /* another host — a share intent carries our text, not our address */
       if (u.hostname.replace(/^www\./, "") !== "autocatsol.com") continue;
-      if (!resolveSitePath(u.pathname)) { dead++; if (deadSamples.length < 6) deadSamples.push(rel(full) + "  " + href); }
+      if (!resolveSitePath(u.pathname)) { dead++; if (deadSamples.length < 6) deadSamples.push(name + "  " + href); }
       continue;
     }
     if (href.startsWith("//")) continue;
@@ -165,9 +161,12 @@ pages.forEach(function (full) {
     if (clean === "") continue;
     let resolved;
     try { resolved = new URL(clean, "https://x" + baseDir).pathname; } catch (e) { dead++; continue; }
-    if (!resolveSitePath(resolved)) { dead++; if (deadSamples.length < 6) deadSamples.push(rel(full) + "  " + href); }
+    if (!resolveSitePath(resolved)) { dead++; if (deadSamples.length < 6) deadSamples.push(name + "  " + href); }
   }
 });
+ok("no page prints a same-site .html href (" + pages.length + " pages read)", internalHtml === 0, strays);
+ok("no page points at a .html fragment any more (the old #rug-checklist pair is fixed)", anchors.length === 0, anchors.slice(0, 4));
+ok("no JSON-LD url or item names a .html address", jsonHtml === 0, jsonStrays);
 ok("every internal link resolves to a file this repository serves", dead === 0, deadSamples);
 
 /* ---------- 4. the sitemap is written the same way ---------- */

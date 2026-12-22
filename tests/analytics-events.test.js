@@ -70,6 +70,23 @@ var files = walk(ROOT, []).map(function (p) {
 }).sort();
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), "utf8"); }
 
+/* 2026-12-23: one read per page for every whole-tree question this file asks
+   (pixel carriers, noscript, pixel id, hook call sites, GA4 events). The five
+   separate passes read ~14 GB at 3,100 /qa/ pages and ran past the run's
+   300 s CPU limit; the answers are the same. */
+var treeScan = { carriers: [], noscript: [], wrongId: [], hookCallers: [], customEvents: [] };
+files.forEach(function (rel) {
+  var html = read(rel);
+  if (html.indexOf(FBEVENTS) !== -1) {
+    treeScan.carriers.push(rel);
+    if (html.indexOf('var PIXEL_ID = "' + PIXEL_ID + '"') === -1) treeScan.wrongId.push(rel);
+  }
+  if (html.indexOf("facebook.com/tr?id=" + PIXEL_ID) !== -1) treeScan.noscript.push(rel);
+  if (/acToolRun|acScanRun/.test(html) && html.indexOf("Tool run reporter") === -1) treeScan.hookCallers.push(rel);
+  var re = /gtag\(\s*['"]event['"]\s*,\s*['"]([A-Za-z0-9_]+)['"]/g, m;
+  while ((m = re.exec(html)) !== null) treeScan.customEvents.push(rel + ":" + m[1]);
+});
+
 /* ---------- pull the pixel block out of a page ---------- */
 function blockOf(html) {
   var at = html.indexOf(MARKER);
@@ -133,20 +150,17 @@ function paramsOf(c) { return c && c[0] === "init" ? c[1] : (c ? c[2] : null); }
 /* =====================================================================
    1. exactly four pages fire, and no other page carries the pixel
    ===================================================================== */
-var carriers = files.filter(function (rel) { return read(rel).indexOf(FBEVENTS) !== -1; });
+var carriers = treeScan.carriers;
 ok("every page that loads fbevents.js is one the block was added to on purpose: the four landings and every /dev/ page",
   carriers.length === 35 &&
   LANDINGS.every(function (l) { return carriers.indexOf(l.rel) !== -1; }) &&
   files.filter(function (rel) { return rel.indexOf("dev/") === 0 && rel.slice(-5) === ".html"; }).length === 33 &&
   carriers.every(function (rel) { return LANDINGS.some(function (l) { return l.rel === rel; }) || rel.indexOf("dev/") === 0; }),
   carriers);
-var noscript = files.filter(function (rel) { return read(rel).indexOf("facebook.com/tr?id=" + PIXEL_ID) !== -1; });
+var noscript = treeScan.noscript;
 ok("the noscript PageView image rides the same set of pages",
   noscript.length === carriers.length && carriers.every(function (rel) { return noscript.indexOf(rel) !== -1; }), noscript);
-var wrongId = files.filter(function (rel) {
-  var h = read(rel);
-  return h.indexOf(FBEVENTS) !== -1 && h.indexOf('var PIXEL_ID = "' + PIXEL_ID + '"') === -1;
-});
+var wrongId = treeScan.wrongId;
 ok("the ID in every block is the campaign's own pixel", wrongId.length === 0, wrongId);
 
 /* =====================================================================
@@ -304,10 +318,7 @@ carriers.forEach(function (rel) {
    calling one, the spec is updated in the same pass. */
 /* Every page that calls a hook carries the block that defines it — now every
    /dev/ tool page calls the tool-run reporter, and it carries the block. */
-var callSites = files.filter(function (rel) {
-  if (carriers.indexOf(rel) !== -1) return false;
-  return /acToolRun|acScanRun/.test(read(rel)) && read(rel).indexOf("Tool run reporter") === -1;
-});
+var callSites = treeScan.hookCallers.filter(function (rel) { return carriers.indexOf(rel) === -1; });
 ok("no page calls a pixel hook without carrying the block or the guarded reporter", callSites.length === 0, callSites);
 note("tool pages carrying the pixel and the reporter now",
   ["every /dev/*.html (32 tools + hub + pdf-merge = 33 files)", "ai.html", "easy/index.html (the instant try bar's press)"]);
@@ -423,15 +434,7 @@ LANDINGS.forEach(function (landing) {
   ok(landing.rel + " configures the GA4 property once",
     html.split("gtag('config', '" + GA4 + "')").length - 1 === 1);
 });
-var custom = [];
-files.forEach(function (rel) {
-  var html = read(rel);
-  var re = /gtag\(\s*['"]event['"]\s*,\s*['"]([A-Za-z0-9_]+)['"]/g;
-  var m;
-  while ((m = re.exec(html)) !== null) {
-    if (GA4_EVENTS.indexOf(m[1]) === -1) custom.push(rel + ":" + m[1]);
-  }
-});
+var custom = treeScan.customEvents.filter(function (x) { return GA4_EVENTS.indexOf(x.slice(x.indexOf(":") + 1)) === -1; });
 ok("no GA4 event ships that the spec does not name", custom.length === 0, custom);
 note("GA4 custom events on the site", custom.length);
 note("Meta events defined per landing", ["PageView", "ViewContent", "Lead", "ScanRun", "BotOpen", "ToolRun"]);

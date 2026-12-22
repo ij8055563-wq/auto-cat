@@ -145,7 +145,7 @@ ok("every served page keeps balanced HTML comment markers and BEGIN/END pairs",
   unbalanced.length === 0, unbalanced.slice(0, 10));
 ok("every page that holds an A-ADS unit serves its iframe outside comments ("
   + pagesWithUnits + " pages, " + units + " units)",
-  pagesWithUnits === 2514 && units === 2515 && commentedIframes === 2515,
+  pagesWithUnits === 3514 && units === 3515 && commentedIframes === 3515,
   { pages: pagesWithUnits, units: units, visible: commentedIframes });
 
 var indexVis = stripComments(home);
