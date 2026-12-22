@@ -105,7 +105,7 @@ ok("the bar is wired for translation in every copy", barKeys.length >= 10 && unr
 /* ------------------------------------------------------------------ */
 ok("A-ADS square unit 2464501 still present", html.indexOf("a-ads.com/2464501/") !== -1);
 ok("A-ADS adaptive unit 2464504 still present", html.indexOf("acceptable.a-ads.com/2464504/") !== -1);
-ok("AdSense site code still present", html.indexOf("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1);
+ok("AdSense site code is gone", html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
 ok("the adaptive ad follows the scanner and the bar, in that order",
   html.indexOf('id="scanOut"') < html.indexOf('id="ftScan"') &&
   html.indexOf('id="ftScan"') < html.indexOf('id="aads-unit-2464504"'));
@@ -287,13 +287,12 @@ BANNED.forEach(function (w) {
 ok("ai.html has zero coin / finance words", hits.length === 0, hits.join(", "));
 ok("ai.html has no referral link", REF.every(function (r) { return ai.indexOf(r[1]) === -1; }));
 var aiAdScripts = (ai.match(/<script[^>]+src="([^"]+)"/g) || []);
-ok("ai.html runs only the AdSense site tag as a script, and the one A-ADS frame",
+ok("ai.html runs no external script tags, and the one A-ADS frame",
   /* 2026-12-10 (playbook 505): the brief puts one A-ADS sponsor row above the
      footer, the same adaptive unit the home page runs. It is a frame, not a
-     second script, so the script count and the AdSense tag stay as they were. */
+     script; the AdSense site tag was removed on 2026-12-23. */
   (ai.split("acceptable.a-ads.com/2464504/").length - 1) === 1 && ai.indexOf("ad.a-ads.com") === -1 &&
-  aiAdScripts.length === 1 &&
-  aiAdScripts[0].indexOf("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1 &&
+  aiAdScripts.length === 0 && ai.indexOf("ca-pub-5516996710274122") === -1 && ai.indexOf("adsbygoogle") === -1 &&
   !/data-ad-slot|data-ad-client|adsbygoogle\s*=\s*window/.test(ai), aiAdScripts);
 ok("ai.html carries the GA4 tag once, deferred",
   (ai.split("G-HHENTPNWC8").length - 1) >= 2 && ai.indexOf("setTimeout(loadTag, 1200)") !== -1 &&

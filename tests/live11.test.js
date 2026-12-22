@@ -368,10 +368,8 @@ ok("the adaptive banner reuses the sp.ad label and is never hidden by .reveal", 
 ok("the old sponsor unit and its badge row survive the new banner",
   html.indexOf("<iframe data-aa='2464501'") !== -1 &&
   html.indexOf("ad.a-ads.com/2464501/") !== -1);
-ok("the page loads the AdSense site code once, in the head",
-  html.indexOf('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>') !== -1 &&
-  html.indexOf("ca-pub-5516996710274122") === html.lastIndexOf("ca-pub-5516996710274122") &&
-  html.indexOf("ca-pub-5516996710274122") < html.indexOf("</head>"));
+ok("the AdSense site code is gone",
+  html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
 ["sp.tag", "sp.line", "sp.x", "sp.tg", "sp.ad"].forEach(function (k) {
   ok("L." + k + " has six translations", !!L[k] && L[k].length === 6);
 });
@@ -393,11 +391,11 @@ var fsPages = require("fs"), pathPages = require("path");
   /* the hand-written policy pages print the canonical address in its relative
      form (href="privacy"), which from the site root is the same URL. */
   ok(f + " links the other policy pages", /href="\/?privacy"/.test(body) && /href="\/?terms"/.test(body) && body.indexOf('href="/guides/"') !== -1);
-  ok(f + " carries the AdSense site code", body.indexOf("ca-pub-5516996710274122") !== -1 && body.indexOf("ca-pub-5516996710274122") < body.indexOf("</head>"));
+  ok(f + " has no AdSense site code", body.indexOf("ca-pub-5516996710274122") === -1 && body.indexOf("adsbygoogle") === -1);
 });
 var priv = fsPages.readFileSync(pathPages.join(__dirname, "..", "privacy.html"), "utf8");
 ok("the privacy policy discloses Google Analytics", /Google Analytics/.test(priv));
-ok("the privacy policy discloses Google AdSense and cookies", /AdSense/.test(priv) && /cookie/i.test(priv));
+ok("the privacy policy discloses cookies and A-ADS", /A-ADS/.test(priv) && /cookie/i.test(priv) && !/AdSense/.test(priv));
 ok("the privacy policy explains opting out", priv.indexOf("adssettings.google.com") !== -1);
 var terms = fsPages.readFileSync(pathPages.join(__dirname, "..", "terms.html"), "utf8");
 ok("the terms disclaim financial advice", /financial, investment, legal or tax advice/i.test(terms));

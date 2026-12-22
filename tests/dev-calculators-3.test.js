@@ -45,7 +45,6 @@ const ROOT = path.join(__dirname, "..");
 const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
-const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -87,13 +86,13 @@ PAGES.forEach(p => {
      unchanged: no third party, no CDN, no stylesheet, no remote font. Both
      are cached with the page and the page works with them blocked, so a tool
      is still one self-contained file.
-     2026-12-10 (playbook 505): the tool's only external script is the AdSense
-     tag and its own code never calls the network. The one frame is the
+     2026-12-10 (playbook 505; AdSense tag removed 2026-12-23): the tool's own
+     code never calls the network. The one frame is the
      labelled A-ADS sponsor row above the footer, the site's own unit, added
      to every free-tool page on purpose. */
   const frames = (h.match(/<iframe\b/g) || []).length;
-  ok(p.file + ": only the AdSense script, the toolbox and the visit count, no stylesheet or font, and one sponsor frame",
-    ext.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") && !/<link[^>]+rel="?stylesheet/i.test(h) &&
+  ok(p.file + ": only the toolbox and the visit count, no stylesheet or font, and one sponsor frame",
+    ext.every(u => u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") && !/<link[^>]+rel="?stylesheet/i.test(h) &&
     h.indexOf("fonts.googleapis") === -1 && frames === 1 &&
     h.indexOf("<iframe data-aa='2464504'") !== -1, { ext, frames });
   const scripts = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");

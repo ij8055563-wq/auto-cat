@@ -21,7 +21,7 @@
         hello@autocatsol.com (mailto), and no longer says there is no
         support address.
      5. terms.html carries the advertising and affiliate-link disclosure
-        (A-ADS, Google AdSense, the four rel="sponsored" desks).
+        (A-ADS, the four rel="sponsored" desks) with no AdSense.
 
    Run:  node tests/site-hygiene-1218y.test.js
    ===================================================================== */
@@ -133,7 +133,7 @@ ok("contact.html still names the three public channels",
 var terms = read("terms.html");
 ok("terms.html has an advertising and affiliate disclosure section",
   /advertising and affiliate links/i.test(terms));
-ok("the disclosure names A-ADS and Google AdSense", /A-ADS/.test(terms) && /AdSense/.test(terms));
+ok("the disclosure names A-ADS and no Google AdSense", /A-ADS/.test(terms) && !/AdSense/.test(terms));
 ok("the disclosure names the sponsored desk marking", /rel="sponsored"/.test(terms));
 ok("the disclosure says ads do not change a score", /never change what a scan, score/i.test(terms));
 ok("terms.html names the contact address", terms.indexOf("hello@autocatsol.com") !== -1);

@@ -66,7 +66,7 @@ ok("badge loads the four shared stylesheets + its own",
   head.indexOf('href="../compare/compare.css"') !== -1 &&
   head.indexOf('href="../guides/guides.css"') !== -1 &&
   head.indexOf('href="badge.css"') !== -1);
-ok("badge carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== -1);
+ok("badge has no AdSense site code", head.indexOf("ca-pub-5516996710274122") === -1 && head.indexOf("adsbygoogle") === -1);
 ok("badge carries the Google tag", head.indexOf("AW-1861737372") !== -1);
 ok("badge is linked in the site nav", html.indexOf('<a href="/badge/" aria-current="page">Badge</a>') !== -1);
 

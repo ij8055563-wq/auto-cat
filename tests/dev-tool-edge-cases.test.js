@@ -265,7 +265,7 @@ console.log("\n== the pages and the docs ==");
      the one-a-day anonymous visit count the home page has sent since 12-09
      (no address, no cookie, no identifier). Still no third party, no CDN, no
      stylesheet, and the tool works with both blocked. */
-  ok(f + ": still one self-contained file", scripts.every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 ||
+  ok(f + ": still one self-contained file", scripts.every(u =>
       u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") &&
     !/<link[^>]+rel="?stylesheet/i.test(h), scripts);
   ok(f + ": still no network call of its own",

@@ -12,8 +12,9 @@
    This test holds down:
 
      1. The page, and its promises: one substantial HTML file under /dev/,
-        no CDN — the only scripts are the AdSense tag and /vendor/pdf-lib.min.js
-        — no stylesheet, no font, one labelled sponsor frame, and no network
+        no CDN — the only scripts are /vendor/pdf-lib.min.js and the two
+        same-origin files (toolbox, visit count) — no stylesheet, no font, one
+        labelled sponsor frame, and no network
         call anywhere in the page's own code (no fetch, no XHR, no beacon, no
         storage).
      2. The head a search result reads: title, description, self canonical,
@@ -52,7 +53,6 @@ const SITE = "https://autocatsol.com";
 const REL = "dev/pdf-merge.html";
 const FILE = path.join(ROOT, REL);
 const GA4 = "G-HHENTPNWC8";
-const ADSENSE = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 const VENDOR = "vendor/pdf-lib.min.js";
 
 let failures = 0;
@@ -77,8 +77,8 @@ const srcs = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m
    page of the site — the one-a-day anonymous visit count (no address, no
    cookie, no identifier; the same /api/visit the home page has called since
    12-09). Still nothing off-site that the visitor did not ask for. */
-ok("only the AdSense tag, the locally served PDF engine, the toolbox and the visit count are external scripts",
-  srcs.length === 4 && srcs.indexOf(ADSENSE) !== -1 && srcs.indexOf("/" + VENDOR) !== -1 &&
+ok("only the locally served PDF engine, the toolbox and the visit count are external scripts",
+  srcs.length === 3 && srcs.indexOf("/" + VENDOR) !== -1 &&
   srcs.indexOf("/assets/js/pin-recent.js") !== -1 && srcs.indexOf("/assets/js/ac-visit.js") !== -1, srcs);
 ok("no stylesheet and no web font", !/<link[^>]+rel="?stylesheet/i.test(html) && html.indexOf("fonts.googleapis") === -1);
 ok("exactly one frame, and it is the labelled sponsor row",

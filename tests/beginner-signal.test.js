@@ -21,7 +21,7 @@
      4. The roadmap cards describe what actually shipped (176 tools, 30
         bot commands, 13 everyday tools, 32 dev tools, 100 Q&A pages, 70
         error pages, 12 language hubs, 2995 pages), what is running
-        (search SEO, Meta/YouTube shorts, 100+ media outreach, AdSense)
+        (search SEO, Meta/YouTube shorts, 100+ media outreach, display advertising)
         and what is next (January 2027: DexScreener, liquidity,
         ecosystem). The old "71-Tool AI Utility & Arena" and the X
         scan-and-share campaign are gone.
@@ -190,7 +190,7 @@ ok("card 03 carries global search SEO", road.indexOf("<b>Global search SEO</b>")
 ok("card 03 carries Meta and YouTube Shorts", road.indexOf("<b>Meta and YouTube Shorts</b>") !== -1);
 ok("card 03 carries the media outreach", road.indexOf("<b>Global tech and developer media outreach</b>") !== -1 &&
   road.indexOf("<b>100+</b> outlets") !== -1);
-ok("card 03 carries AdSense", road.indexOf("<b>AdSense monetisation</b>") !== -1);
+ok("card 03 carries display advertising", road.indexOf("<b>Display advertising</b>") !== -1 && road.indexOf("AdSense") === -1);
 ok("the old X scan-and-share campaign is gone",
   road.indexOf("X scan-and-share campaign") === -1 && road.indexOf("Powered by $AUTOCAT</b>") === -1);
 ok("card 04 is the January 2027 plan", /January 2027 — DexScreener, Liquidity &amp; Ecosystem/.test(road));
@@ -249,7 +249,7 @@ ok("the sitemap still holds 2995 URLs", count(sm, "<loc>") === 2995, count(sm, "
 ok("ai.html is untouched by this work", (function () {
   var crypto = require("crypto");
   var h = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "ai.html"))).digest("hex");
-  return h === "9f310020b386e5b07ebeab97e89cd727eb4ecdc524f3b8414e058d83fd6d928a";
+  return h === "5bfbaf8523f2f14e9883993c8cc1436ba7f4aebb382bd1b45a206400e09fe1da";
 })(), "ai.html hash");
 ok("no new page directory was created for the colours",
   !fs.existsSync(path.join(ROOT, "3s.html")));

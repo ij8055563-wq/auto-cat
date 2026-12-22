@@ -6,7 +6,7 @@
 
    What the brief asks for, and what this file proves:
      1. A page at /bookmarklet.html that is indexable, self-canonical,
-        one <h1>, a title and description a result can show, the AdSense
+        one <h1>, a title and description a result can show, no AdSense
         site code and the shared header/footer.
      2. A real bookmarklet in a draggable link: plain JavaScript that reads
         a base58 32–44 mint from the selection, the query string or the
@@ -61,7 +61,7 @@ ok("description is a real summary (110-200 chars)", desc.length >= 110 && desc.l
 ok("canonical is /bookmarklet.html", head.indexOf('<link rel="canonical" href="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("og:url matches the canonical", head.indexOf('<meta property="og:url" content="' + URL_SELF.replace(/\.html$/, "") + '">') !== -1);
 ok("robots allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
-ok("carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== -1);
+ok("has no AdSense site code", head.indexOf("ca-pub-5516996710274122") === -1 && head.indexOf("adsbygoogle") === -1);
 ok("loads legal.css and its own stylesheet",
   head.indexOf('href="legal.css"') !== -1 && head.indexOf('href="bookmarklet.css"') !== -1);
 ok("has exactly one <h1>", (html.match(/<h1[\s>]/g) || []).length === 1);

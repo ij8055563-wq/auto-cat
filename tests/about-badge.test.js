@@ -35,7 +35,7 @@ const kb = fs.statSync(path.join(ROOT, "about.html")).size / 1024;
 ok("about.html is under 20 KB", kb < 20, kb.toFixed(1));
 
 /* ---------------- nothing else got disturbed ---------------- */
-ok("the AdSense tag is untouched", about.indexOf("ca-pub-5516996710274122") !== -1);
+ok("the AdSense tag is gone", about.indexOf("ca-pub-5516996710274122") === -1 && about.indexOf("adsbygoogle") === -1);
 ok("the About sections all survive", ["#what", "#who", "#how", "#money", "#rules", "#contact", "#disclaimer"]
   .every((id) => about.indexOf('id="' + id.slice(1) + '"') !== -1));
 

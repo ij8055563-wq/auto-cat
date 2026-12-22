@@ -375,8 +375,7 @@ function ldFor(p) {
 }
 
 function analytics() {
-  return `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
-<!-- Google tag (gtag.js) — GA4, fetched after the first paint or the first tap. -->
+  return `<!-- Google tag (gtag.js) — GA4, fetched after the first paint or the first tap. -->
 <script>
 (function () {
   "use strict";

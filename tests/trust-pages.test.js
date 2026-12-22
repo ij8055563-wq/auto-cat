@@ -67,10 +67,10 @@ PAGES.forEach(function (file) {
   ok(file + " description is a real summary (110-175 chars)", desc.length >= 110 && desc.length <= 175, desc.length);
   ok(file + " description is unique", !descs[desc], desc);
   descs[desc] = file;
-  ok(file + " is a single static file (no external script but AdSense)",
-    count(html, "<script src=") <= 1 && html.indexOf("pagead2.googlesyndication.com") !== -1);
-  ok(file + " carries the AdSense tag the reviewer looks for",
-    html.indexOf("ca-pub-5516996710274122") !== -1);
+  ok(file + " is a single static file (no external script, no AdSense)",
+    count(html, "<script src=") <= 1 && html.indexOf("pagead2.googlesyndication.com") === -1);
+  ok(file + " has no AdSense tag",
+    html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
 
   /* ---------- 2. the channels and the disclaimer ---------- */
   ok(file + " names the GitHub repository",

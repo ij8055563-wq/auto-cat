@@ -500,12 +500,11 @@ console.log("\n== the pages, the docs and the suite ==");
      /assets/js/pin-recent.js, the "My toolbox" strip (a tool you open is
      remembered and can be starred, no account), and /assets/js/ac-visit.js,
      the one-a-day anonymous visit count the home page has sent since 12-09
-     (no address, no cookie, no identifier). Still no third party beyond the
-     AdSense tag, no CDN, no stylesheet, and the tool works with both
-     blocked. */
+     (no address, no cookie, no identifier). Still no third party, no CDN, no
+     stylesheet, and the tool works with both blocked. */
   ok(f + ": still one self-contained file",
     Array.from(read(f).matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1])
-      .every(u => u.indexOf("pagead2.googlesyndication.com") !== -1 || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"));
+      .every(u => u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"));
 });
 
 const readme = read("README.md");

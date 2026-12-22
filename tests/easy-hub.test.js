@@ -88,7 +88,7 @@ ok("the GA4 measurement id is on the page", head.indexOf(GA4) !== -1);
 check("GA4 is configured exactly once", count(easy, "gtag('config', '" + GA4 + "')"), 1);
 ok("the GA4 loader is deferred rather than blocking the first paint",
   head.indexOf("setTimeout(loadTag, 1200)") !== -1 && head.indexOf('document.createElement("script")') !== -1);
-check("the AdSense site code is on the page once", count(easy, ADSENSE), 1);
+check("the AdSense site code is gone", count(easy, ADSENSE), 0);
 check("exactly one <h1>", (easy.match(/<h1[\s>]/g) || []).length, 1);
 
 /* the thirteen cards, each a real page under /dev/ */

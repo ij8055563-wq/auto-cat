@@ -16,8 +16,7 @@
    rebuild of the scan cluster can never drop these four URLs.
 
    The copy lives in tools/cheatsheets-pages.data.js. Every page is static
-   HTML: the only scripts are the GA4 loader and its config line, and the
-   only third-party request besides those is the AdSense library — the same
+   HTML: the only scripts are the GA4 loader and its config line — the same
    pair every content page on the site carries.
    ===================================================================== */
 "use strict";
@@ -45,7 +44,6 @@ const SHEETS = path.join(ROOT, "cheatsheets");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
-const ADSENSE = "ca-pub-5516996710274122";
 const BUILD = "2026-12-12-sheets51";
 const DEFAULT_RUNTIME = "tsc 5.9.3, Python 3.12.16, curl 8.14.1, node v22.14.0, git 2.47.3 and bash 5.2.37 where code is quoted";
 
@@ -223,8 +221,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('js', new Date());
   gtag('config', '${GA4}');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
 </head>`;
 }
 
@@ -608,8 +604,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('js', new Date());
   gtag('config', '${GA4}');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
 </head>
 <body>
 

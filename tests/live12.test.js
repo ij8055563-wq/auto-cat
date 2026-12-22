@@ -344,8 +344,7 @@ ok("the script exposes its state for the page", html.indexOf("window.AutoCatLive
 /* ---------- the ads, the SEO links and Live 11 all survive ---------- */
 ok("A-ADS 2464501 is untouched", html.indexOf("<iframe data-aa='2464501'") !== -1);
 ok("A-ADS 2464504 is untouched", html.indexOf("<iframe data-aa='2464504'") !== -1);
-ok("AdSense is still in the head", html.indexOf("ca-pub-5516996710274122") !== -1 &&
-  html.indexOf("ca-pub-5516996710274122") < html.indexOf("</head>"));
+ok("AdSense is gone", html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
 ok("the Google tag is untouched", html.indexOf("AW-1861737372") !== -1);
 ok("the Bitmedia verification meta is untouched", /name="bitmedia-site-verification"|bitmedia/.test(html.slice(0, html.indexOf("</head>"))));
 ok("the ten scan pages are still linked", (html.match(/<a href="scan\/[a-z]+">/g) || []).length >= 10);

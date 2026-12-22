@@ -12,8 +12,8 @@
         <section>, labelled Advertisement, never hidden and never fixed-width,
         so a 320px phone gets the frame at 100% instead of a sideways scroll.
      2. NOTHING ELSE MOVED. index.html's own two units (2464501 beside the
-        featured slot, 2464504 under the scanner) keep their place, the
-        AdSense site tag and GA4 stay where they were, and the Directree badge
+        featured slot, 2464504 under the scanner) keep their place, GA4 stays
+        where it was, the AdSense site tag is gone, and the Directree badge
         is untouched.
      3. THE BEGINNER'S FIRST TAP. The four jobs the floating helper used to
         offer — smaller photo, Wi-Fi QR, the coin check, the twelve easy
@@ -92,8 +92,7 @@ ok("the home page's square unit 2464501 is still beside the featured slot",
 ok("the home page's adaptive unit 2464504 is still under the scanner",
   count(home, "acceptable.a-ads.com/2464504/") === 1 && home.indexOf("aads-unit-2464504") !== -1);
 ok("the home page did not grow a second sponsor row", count(home.slice(0, home.indexOf("\n<footer")), 'class="acsp-row"') === 0);
-var ADSENSE = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
-ok("the AdSense site tag is still on the page it was on", ai.indexOf(ADSENSE) !== -1 && count(ai, "ca-pub-5516996710274122") === 1);
+ok("the AdSense site tag is gone", ai.indexOf("ca-pub-5516996710274122") === -1 && ai.indexOf("adsbygoogle") === -1);
 ok("GA4 is untouched", ai.indexOf("G-HHENTPNWC8") !== -1);
 ok("the Directree badge is untouched", home.indexOf("directree") !== -1);
 

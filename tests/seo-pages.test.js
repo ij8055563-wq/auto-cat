@@ -9,8 +9,8 @@
    index.html, the guides card and sitemap.xml.
 
    It also guards what the last commits must not lose: the A-ADS units, the
-   AdSense site code, the Google tag and the Live 11 features, and it keeps
-   the rejected Dang.ai badge out of the footer.
+   Google tag and the Live 11 features, and it keeps the rejected Dang.ai
+   badge out of the footer.
 
    Run:  node tests/seo-pages.test.js
    ===================================================================== */
@@ -99,9 +99,9 @@ TOKENS.forEach(function (row) {
   ok(sym + " twitter card is present", head.indexOf('name="twitter:card" content="summary_large_image"') !== -1);
   ok(sym + " robots meta allows indexing", head.indexOf('name="robots" content="index,follow') !== -1);
 
-  /* the two ad tags the brief names, in <head> */
-  ok(sym + " carries the AdSense site code in <head>",
-    head.indexOf("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1);
+  /* the Google tag the brief names, in <head>; the AdSense code is gone */
+  ok(sym + " has no AdSense site code in <head>",
+    head.indexOf("pagead2.googlesyndication.com") === -1 && head.indexOf("ca-pub-5516996710274122") === -1);
   ok(sym + " carries the Google tag AW-1861737372 in <head>",
     head.indexOf("googletagmanager.com/gtag/js?id=AW-1861737372") !== -1 &&
     head.indexOf("gtag('config', 'AW-1861737372')") !== -1);
@@ -288,7 +288,7 @@ var hubPath = path.join(SCAN, "index.html");
 ok("scan/index.html exists", fs.existsSync(hubPath));
 var hub = fs.readFileSync(hubPath, "utf8");
 ok("hub canonical is /scan/", hub.indexOf('<link rel="canonical" href="https://autocatsol.com/scan/">') !== -1);
-ok("hub carries the AdSense code", hub.indexOf("ca-pub-5516996710274122") !== -1);
+ok("hub has no AdSense code", hub.indexOf("ca-pub-5516996710274122") === -1 && hub.indexOf("adsbygoogle") === -1);
 ok("hub carries the Google tag", hub.indexOf("AW-1861737372") !== -1);
 /* Playbook "next ten" #6 (2026-12-17): a hub card links the canonical URL,
    /scan/bonk, not /scan/bonk.html — GitHub Pages answers the .html form with a
@@ -328,8 +328,8 @@ ok("A-ADS unit 2464501 survives", index.indexOf("aads-unit-2464501") !== -1 &&
   index.indexOf("data-aa='2464501'") !== -1);
 ok("A-ADS unit 2464504 survives", index.indexOf("aads-unit-2464504") !== -1 &&
   index.indexOf("data-aa='2464504'") !== -1);
-ok("the AdSense site code survives on the home page",
-  index.indexOf("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122") !== -1);
+ok("the AdSense site code is gone from the home page",
+  index.indexOf("pagead2.googlesyndication.com") === -1 && index.indexOf("adsbygoogle") === -1);
 ok("the Google tag survives on the home page",
   index.indexOf("googletagmanager.com/gtag/js?id=AW-1861737372") !== -1);
 ok("the Bitmedia verification meta survives", index.indexOf("bitmedia-site-verification") !== -1);

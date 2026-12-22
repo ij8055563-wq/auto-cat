@@ -260,7 +260,7 @@ ERRORS.forEach(function (p) {
     head.indexOf('href="../compare/compare.css"') !== -1 &&
     head.indexOf('href="../guides/guides.css"') !== -1 &&
     head.indexOf('href="errors.css"') !== -1);
-  ok(p.slug + " carries the AdSense site code", head.indexOf("ca-pub-5516996710274122") !== -1);
+  ok(p.slug + " has no AdSense site code", head.indexOf("ca-pub-5516996710274122") === -1);
   ok(p.slug + " carries the Google tag", head.indexOf("AW-1861737372") !== -1);
   ok(p.slug + " is static (no scan.js)", html.indexOf("scan.js") === -1);
 

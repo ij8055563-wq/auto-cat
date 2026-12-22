@@ -24,8 +24,8 @@
         while the six hub-less languages still do.
      3. Position 1 is the site root and position 3 is the page itself, so
         the trail still ends where the reader is.
-     4. The head a re-run must never lose: GA4 G-HHENTPNWC8, the Ads
-        conversion tag AW-1861737372, and the AdSense site code, on all
+     4. The head a re-run must never lose: GA4 G-HHENTPNWC8 and the Ads
+        conversion tag AW-1861737372, and no AdSense site code, on all
         90 localized pages.
      5. The builder reads the hub list from the data rather than carrying
         a second copy, and the data itself names all twelve hubs.
@@ -108,7 +108,7 @@ GUIDES_INTL.forEach(g => {
   const html = read(rel(g.lang, g.slug));
   ok(rel(g.lang, g.slug) + " keeps the GA4 tag", html.indexOf(GA4) !== -1);
   ok(rel(g.lang, g.slug) + " keeps the Ads conversion tag", html.indexOf(AW) !== -1);
-  ok(rel(g.lang, g.slug) + " keeps the AdSense site code", html.indexOf(ADSENSE) !== -1);
+  ok(rel(g.lang, g.slug) + " has no AdSense site code", html.indexOf(ADSENSE) === -1);
 });
 
 /* ---------- 3. the crumb itself, language by language ---------- */

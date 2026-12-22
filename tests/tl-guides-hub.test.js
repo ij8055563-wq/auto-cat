@@ -83,7 +83,7 @@ ok("the shared guide stylesheets are loaded",
   head.indexOf('href="../../compare/compare.css"') !== -1 && head.indexOf('href="../../guides/guides.css"') !== -1);
 ok("the GA4 measurement id is on the page", head.indexOf(GA4) !== -1);
 ok("GA4 is configured exactly once", count(html, "gtag('config', '" + GA4 + "')") === 1);
-ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122") !== -1);
+ok("the AdSense site code is gone", head.indexOf("ca-pub-5516996710274122") === -1 && head.indexOf("adsbygoogle") === -1);
 ok("it has one ft card and one footer row",
   count(html, 'class="fasttrade"') === 1 && count(html, 'class="ft-foot"') === 1);
 
@@ -169,7 +169,7 @@ GUIDES.forEach(slug => {
       : h.indexOf('hreflang="x-default"') === -1);
   ok(slug + ": tl alternate to itself", h.indexOf('<link rel="alternate" hreflang="tl" href="' + url + '">') !== -1);
   ok(slug + ": GA4 exactly once", count(page, "gtag('config', '" + GA4 + "')") === 1);
-  ok(slug + ": AdSense present", h.indexOf("ca-pub-5516996710274122") !== -1);
+  ok(slug + ": AdSense gone", h.indexOf("ca-pub-5516996710274122") === -1);
   ok(slug + ": published 2026-12-10", page.indexOf('"2026-12-10"') !== -1);
   ok(slug + ": carries HowTo and FAQPage",
     page.indexOf('"@type": "HowTo"') !== -1 && page.indexOf('"@type": "FAQPage"') !== -1);

@@ -17,8 +17,8 @@
      2. The head a search result and a link preview read: title, a
         description of the right length, self canonical, index,follow, an
         Open Graph card whose image exists in the repo, a Twitter card,
-        the GA4 measurement exactly once with its deferred loader, and the
-        AdSense site code once.
+        the GA4 measurement exactly once with its deferred loader, and no
+        AdSense site code.
      3. The body holds up as an answer: one h1, a short-answer block with
         three lines, at least four section headings, a FAQ with the
         questions printed on the page, and a disclaimer.
@@ -6727,8 +6727,8 @@ SLUGS.forEach(slug => {
     html.split("gtag('config', '" + GA4 + "')").length - 1);
   ok(slug + ": the GA4 loader is deferred rather than blocking the first paint",
     head.indexOf("setTimeout(loadTag, 1200)") !== -1 && head.indexOf('document.createElement("script")') !== -1);
-  ok(slug + ": the AdSense site code is on the page once",
-    (html.split(ADSENSE).length - 1) === 1, html.split(ADSENSE).length - 1);
+  ok(slug + ": the AdSense site code is gone",
+    (html.split(ADSENSE).length - 1) === 0, html.split(ADSENSE).length - 1);
   ok(slug + ": the stylesheet is local", head.indexOf('href="qa.css"') !== -1 && head.indexOf("../legal.css") !== -1);
   ok(slug + ": no third-party font or image", !/fonts\.googleapis|fonts\.gstatic|<img/i.test(html));
 

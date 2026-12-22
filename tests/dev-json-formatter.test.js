@@ -63,12 +63,11 @@ ok("it starts as an HTML5 document", html.indexOf("<!DOCTYPE html>") === 0);
 ok("it declares its language", /<html lang="en">/.test(html));
 
 /* ---------- 1. one self-contained file, no network ---------- */
-const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 const externalScripts = Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/gi)).map(m => m[1]);
 /* 2026-12-18: /assets/js/ac-visit.js joined every page — the one-a-day
    anonymous visit count, same-origin, no address, no cookie. */
-ok("the only external <script src> is the AdSense site tag, the toolbox and the visit count",
-  externalScripts.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"), externalScripts);
+ok("the only external <script src> are the toolbox and the visit count",
+  externalScripts.every(u => u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js"), externalScripts);
 ok("no stylesheet link at all", !/<link[^>]+rel="?stylesheet/i.test(html));
 ok("no CSS @import", html.indexOf("@import") === -1);
 ok("no remote url() in CSS", !/url\(\s*["']?https?:\/\//i.test(html));
@@ -128,7 +127,6 @@ const NEWS_URL = "https://t.me/autocat_sol_news";
    channel is NEWS_URL below). They are schema identifiers, not fetched. */
 const ORG_SAMEAS = ["https://x.com/autocat_ai", "https://t.me/autocat_sol"];
 const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org") === -1 &&
-  u.indexOf("https://pagead2.googlesyndication.com") !== 0 &&
   u.indexOf("https://www.googletagmanager.com/gtag/js?id=") !== 0 &&
   u.indexOf("https://connect.facebook.net/") !== 0 &&
   u.indexOf("https://www.facebook.com/tr?id=") !== 0 &&
@@ -137,7 +135,7 @@ const offSite = abs.filter(u => u.indexOf(SITE) !== 0 && u.indexOf("schema.org")
   ORG_SAMEAS.indexOf(u) === -1 &&
   u !== NEWS_URL &&
   DESK_URLS.indexOf(u) === -1);
-ok("no off-site resource URL beyond the GA4 tag, the Meta Pixel, the AdSense tag, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
+ok("no off-site resource URL beyond the GA4 tag, the Meta Pixel, the sponsor row, the four desks, the bot CTA and the news channel", offSite.length === 0, offSite.slice(0, 5));
 ok("the news channel is the last footer link",
   html.indexOf('<a href="' + NEWS_URL + '" target="_blank" rel="noopener noreferrer"') !== -1);
 ok("the bot CTA block is on the page with both buttons",
@@ -174,11 +172,11 @@ ok("the pixel block defines window.acToolRun that the tool-run reporter calls",
 const AD_MARKERS = ["doubleclick", "data-ad-slot", "amazon-adsystem",
   "google-analytics", "clarity.ms", "hotjar", "plausible.io", "umami", "matomo"];
 const adHits = AD_MARKERS.filter(t => html.toLowerCase().indexOf(t.toLowerCase()) !== -1);
-ok("zero ad-network or other analytics markers beyond GA4, the Meta Pixel, the AdSense tag and the one sponsor frame",
+ok("zero ad-network or other analytics markers beyond GA4, the Meta Pixel and the one sponsor frame",
   adHits.length === 0 && (html.split("a-ads.com/2464504").length - 1) === 1, adHits);
-ok("the AdSense site code appears once, as the site tag only",
-  (html.split("ca-pub-5516996710274122").length - 1) === 1 &&
-  (html.split("adsbygoogle").length - 1) === 1, html.split("adsbygoogle").length - 1);
+ok("the AdSense site code is gone",
+  (html.split("ca-pub-5516996710274122").length - 1) === 0 &&
+  (html.split("adsbygoogle").length - 1) === 0, html.split("adsbygoogle").length - 1);
 ok("no ad container is reserved for later", !/class="[^"]*\bad(slot|unit|banner)?\b/i.test(html.replace(/<script[\s\S]*?<\/script>/g, "")));
 
 /* ---------- 3. it says what it is ---------- */
@@ -348,7 +346,7 @@ ok("the UI script defines initJsonFormatter",
    bucket the funnel compares every campaign against). Text of the page and
    every other link are unchanged; an intentional edit, not drift. */
 /* re-pinned 2026-12-18 (1218r): ai.html now carries a FAQPage JSON-LD block for the six visible questions and the footer column headings are h3 (was h4 after h2) — an intentional edit, not drift. */
-const AI_HASH = "9f310020b386e5b07ebeab97e89cd727eb4ecdc524f3b8414e058d83fd6d928a"
+const AI_HASH = "5bfbaf8523f2f14e9883993c8cc1436ba7f4aebb382bd1b45a206400e09fe1da"
 /* re-pinned 2026-12-18: every internal link ai.html prints is now the canonical, extension-free address (2026-12-18 audit: 154,595 .html hrefs became 0), so the file's bytes and its digest changed — an intentional edit, not drift */; /* re-pinned 2026-12-12 (stale counts on the free-shelf strip and the footer): the shelf said 31 /dev/ tools and 100 developer Q&A, and both /qa/ links said 100 — now 32 and 130, an intentional edit, not drift; re-pinned 2026-12-14: /ai.html's title, description, share cards and lede now name the 176-tool site instead of 61 research tools (the page's own 61 cards still read 61), and the terminal demo reports ToolRun after a run the visitor asked for — an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's page-view counter and its hand-off listener moved from the end of the body into <head>, so a reader the ad sends to the landing is counted before the body is parsed — the counter was never reached on a one-second visit; an intentional edit, not drift; re-pinned 2026-12-16: /ai.html's <title> (73 → 55 chars) and meta description (163 → 153 chars) were shortened for the Google search snippet — an intentional edit, not drift; re-pinned 2026-12-17: /ai.html's rel=canonical and og:url now name the extension-free address (https://autocatsol.com/ai), because Cloudflare Pages answers /ai.html with a 308 to /ai, so the file's hash changed — an intentional edit, not drift */
 const crypto = require("crypto");
 ok("ai.html still hashes to " + AI_HASH.slice(0, 12) + "…",

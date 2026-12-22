@@ -94,7 +94,7 @@ ok("the shared stylesheets are loaded",
     .every(css => head.indexOf('href="' + css + '"') !== -1));
 ok("the GA4 measurement id is on the page", head.indexOf(GA4) !== -1);
 ok("GA4 is configured exactly once", count(html, "gtag('config', '" + GA4 + "')") === 1);
-ok("the AdSense site code is on the page", head.indexOf("ca-pub-5516996710274122") !== -1);
+ok("the AdSense site code is gone", head.indexOf("ca-pub-5516996710274122") === -1 && head.indexOf("adsbygoogle") === -1);
 ok("the header keeps the plain brand", count(html, '<a class="lg-brand" href="/">AutoCat</a>') === 1 &&
   html.indexOf("$AUTOCAT") === -1);
 

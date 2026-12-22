@@ -59,7 +59,7 @@ ok("privacy.html is self-canonical", canon === SITE + "/privacy", canon);
 ok("privacy.html allows indexing", /<meta name="robots" content="index,follow/.test(html));
 ok("privacy.html title is showable (40-62 chars)", title.length >= 40 && title.length <= 62, title.length);
 ok("privacy.html description is a real summary (110-175 chars)", desc.length >= 110 && desc.length <= 175, desc.length);
-ok("privacy.html carries the AdSense tag", html.indexOf("ca-pub-5516996710274122") !== -1);
+ok("privacy.html has no AdSense tag", html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
 ok("privacy.html names a last-updated date", /Effective and last updated: \d{1,2} \w+ 20\d\d/.test(html));
 /* 2026-12-18: the hand-written pages print the canonical address too. */
 ok("privacy.html links the About page", /href="(?:\/about|about)"/.test(html));
@@ -87,7 +87,7 @@ ok("privacy.html says no seed phrase or private key", /seed phrase or a private 
 
 /* ---------- 3. ads, cookies and opt-out ---------- */
 ok("privacy.html names Google Analytics", /Google Analytics/.test(html));
-ok("privacy.html names Google AdSense", /Google AdSense/.test(html));
+ok("privacy.html no longer names Google AdSense", !/Google AdSense/.test(html));
 ok("privacy.html names A-ADS", /A-ADS \(Anonymous Ads\)/.test(html));
 ok("privacy.html links the A-ADS policy", /a-ads\.com\/privacy_policy/.test(html));
 ok("privacy.html links the Google Ads opt-out", /adssettings\.google\.com/.test(html));

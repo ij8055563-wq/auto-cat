@@ -29,7 +29,7 @@
         last commit since 2026-12-17), in
         llms.txt (hub line + seventy-five direct links), and the home footer's
         "Free Beyond the Terminal" row carries the hub.
-     7. Each page carries AdSense, the A-ADS unit and the four referral
+     7. Each page has no AdSense and carries the A-ADS unit and the four referral
         desks (the desk contract itself is pinned in
         tests/affiliate-coverage.test.js); the copy claims nothing the
         site cannot do.
@@ -201,7 +201,7 @@ console.log("\n== ad slots, the four desks, and no promises");
 PAGES.concat([{ slug: "index", }]).forEach(p => {
   const rel = "alternatives/" + p.slug + ".html";
   const html = read(rel);
-  ok(rel + ": carries the AdSense tag", html.indexOf("ca-pub-5516996710274122") !== -1);
+  ok(rel + ": has no AdSense tag", html.indexOf("ca-pub-5516996710274122") === -1 && html.indexOf("adsbygoogle") === -1);
   ok(rel + ": carries the A-ADS unit", html.indexOf("aads-unit-2464504") !== -1);
   ok(rel + ": carries the four referral desks", ["t.me/solana_trojanbot", "gmgn.ai", "web3.okx.com/join/AUTOCAT", "bybit.com/invite"].every(d => html.indexOf(d) !== -1));
   const card = (html.match(/<section class="fasttrade"[\s\S]*?<\/section>/) || [""])[0];

@@ -44,7 +44,6 @@ const ROOT = path.join(__dirname, "..");
 const { lastmodForLoc, lastmodIn } = require("./helpers/lastmod.js");
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
-const ADSENSE_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122";
 
 let failures = 0;
 function ok(label, cond, extra) {
@@ -80,12 +79,12 @@ PAGES.forEach(p => {
      /assets/js/pin-recent.js, the "My toolbox" strip (a tool you open is
      remembered and can be starred, no account), and /assets/js/ac-visit.js,
      the one-a-day anonymous visit count the home page has sent since 12-09
-     (no address, no cookie, no identifier). Still no third party beyond the
-     AdSense tag, no CDN, no stylesheet, no remote font, one sponsor frame;
-     and the tool works with both blocked. */
+     (no address, no cookie, no identifier). Still no third party, no CDN, no
+     stylesheet, no remote font, one sponsor frame; and the tool works with
+     both blocked. */
   const frames = (h.match(/<iframe\b/g) || []).length;
-  ok(p.file + ": only the AdSense script, the toolbox and the visit count, no stylesheet or font, and one sponsor frame",
-    ext.every(u => u === ADSENSE_SRC || u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") && !/<link[^>]+rel="?stylesheet/i.test(h) &&
+  ok(p.file + ": only the toolbox and the visit count, no stylesheet or font, and one sponsor frame",
+    ext.every(u => u === "/assets/js/pin-recent.js" || u === "/assets/js/ac-visit.js") && !/<link[^>]+rel="?stylesheet/i.test(h) &&
     h.indexOf("fonts.googleapis") === -1 && frames === 1 &&
     h.indexOf("<iframe data-aa='2464504'") !== -1, { ext, frames });
   const scripts = Array.from(h.matchAll(/<script>([\s\S]*?)<\/script>/g)).map(m => m[1]).join("\n");

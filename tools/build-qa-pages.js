@@ -16,8 +16,7 @@
    cluster can never drop these six URLs.
 
    The copy lives in tools/qa-pages.data.js. Every page is static HTML:
-   the only scripts are the GA4 loader and its config line, and the only
-   third-party request besides those is the AdSense library — the same
+   the only scripts are the GA4 loader and its config line — the same
    pair every content page on the site carries.
    ===================================================================== */
 "use strict";
@@ -45,7 +44,6 @@ const QA = path.join(ROOT, "qa");
 const CHECK_ONLY = process.argv.indexOf("--check") !== -1;
 const SITE = "https://autocatsol.com";
 const GA4 = "G-HHENTPNWC8";
-const ADSENSE = "ca-pub-5516996710274122";
 
 const { TODAY, HUB, PAGES } = require("./qa-pages.data.js");
 const { ftMore } = require("./footer-more.js");
@@ -654,8 +652,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('js', new Date());
   gtag('config', '${GA4}');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
 </head>`;
 }
 
@@ -1000,8 +996,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('js', new Date());
   gtag('config', '${GA4}');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script>
 </head>
 <body>
 

@@ -401,8 +401,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('config', 'AW-1861737372');
   gtag('config', 'G-HHENTPNWC8');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
 </head>`;
 }
 
@@ -952,8 +950,6 @@ ${JSON.stringify(ld, null, 2)}
   gtag('config', 'AW-1861737372');
   gtag('config', 'G-HHENTPNWC8');
 </script>
-<!-- Google AdSense site code -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5516996710274122" crossorigin="anonymous"></script>
 <!-- A link copied out of the terminal or a share card can carry the mint in
      its query (?ca=, or ?mint= which is the same thing). The hub is a grid of
      token pages and has no scanner of its own — the terminal does — so a
