@@ -78,7 +78,7 @@ const locs = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
 const urls = xml.match(/<url>/g) || [];
 
 ok("sitemap.xml is closed", xml.trim().endsWith("</urlset>"));
-ok("sitemap has exactly 4995 URLs", locs.length === 4995, locs.length);
+ok("sitemap has exactly 5025 URLs", locs.length === 5025, locs.length);
 ok("every <url> has a <loc>", urls.length === locs.length, urls.length + "/" + locs.length);
 ok("no URL is listed twice", new Set(locs).size === locs.length,
   locs.length - new Set(locs).size + " duplicates");
@@ -140,7 +140,7 @@ except the number.
    since 2026-12-17 its canonical names the /guides/ hub (its title,
    og:url and canonical all defer to https://autocatsol.com/guides/), and
    its sitemap row was removed so the two guide hubs no longer compete.
-   None of them may ever be added to the sitemap, which now holds 4995
+   None of them may ever be added to the sitemap, which now holds 5025
    URLs. ai.html left this list on 2026-12-16: the ad landing was
    index,follow with its own canonical and 448 inbound links but had no
    sitemap row, and the Product Hunt launch points at it, so it is listed
@@ -156,7 +156,7 @@ except the number.
    noindex,follow doors until 2026-12-18, while zh and tr had no guide hub
    of their own; that day both hubs were written, every language had its
    /xx/guides/ hub, and the 12 roots became index,follow and listed in
-   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 4995 URLs). */
+   sitemap.xml (12 root rows + 2 hub rows: 1005 -> 5025 URLs). */
 const LANG_ROOTS = ["ko", "ja", "zh", "es", "fr", "de", "pt", "vi", "id", "tr", "hi", "tl"]
   .map(l => l + "/index.html");
 /* 2026-12-18 (playbook #034): /search/ answered 404 while a channel post
@@ -1084,6 +1084,7 @@ const QA_EXPECT = [
   "crypto-coinbase-id-verification-failed-retry.html",
   "crypto-coinbase-wallet-smart-wallet-passkey.html",
   "crypto-coinbase-withdrawal-pending.html",
+  "crypto-coingecko-api-429-rate-limit.html",
   "crypto-coinone-kakao-bank-limit-krw.html",
   "crypto-compound-v3-bulker-multicall.html",
   "crypto-compound-v3-comet-base-asset-interest.html",
@@ -1673,6 +1674,7 @@ const QA_EXPECT = [
   "crypto-gmx-v2-limit-order-trigger-price.html",
   "crypto-gmx-v2-liquidation-price-chainlink.html",
   "crypto-gmx-v2-market-order-execution.html",
+  "crypto-gmx-v2-order-could-not-be-executed.html",
   "crypto-gmx-v2-order-execution-fee.html",
   "crypto-gmx-v2-position-router-collateral.html",
   "crypto-gmx-v2-swap-fee-price-impact.html",
@@ -1706,10 +1708,12 @@ const QA_EXPECT = [
   "crypto-hyperliquid-funding-rate-hourly-formula.html",
   "crypto-hyperliquid-hlp-vault-lockup-withdraw.html",
   "crypto-hyperliquid-hyperevm-hype-gas.html",
+  "crypto-hyperliquid-insufficient-margin-order-rejected.html",
   "crypto-hyperliquid-l1-action-signature-error.html",
   "crypto-hyperliquid-l2-book-websocket.html",
   "crypto-hyperliquid-mark-price-vs-oracle-price.html",
   "crypto-hyperliquid-open-interest-funding-impact.html",
+  "crypto-hyperliquid-order-rejected-minimum-size.html",
   "crypto-hyperliquid-order-types-ioc-gtc-alo.html",
   "crypto-hyperliquid-rate-limits-api.html",
   "crypto-hyperliquid-spot-perp-usdc-transfer.html",
@@ -1974,6 +1978,7 @@ const QA_EXPECT = [
   "crypto-metamask-phishing-warning-missed.html",
   "crypto-metamask-portfolio-bridge-pending.html",
   "crypto-metamask-reset-account-activity.html",
+  "crypto-metamask-rpc-request-rate-exceeded-429.html",
   "crypto-metamask-siwe-sign-in-message.html",
   "crypto-metamask-smart-account-eip7702.html",
   "crypto-metamask-snap-install-permissions.html",
@@ -3363,6 +3368,8 @@ const QA_EXPECT = [
   "solana-anchor-error-3011-accountnotsystemowned.html",
   "solana-anchor-error-3012-accountnotinitialized.html",
   "solana-anchor-error-3013-accountnotprogramdata.html",
+  "solana-anchor-error-3014-accountnotassociatedtokenaccount.html",
+  "solana-anchor-error-3015-accountsysvarmismatch.html",
   "solana-anchor-error-3016-accountreallocexceedslimit.html",
   "solana-anchor-error-3017-accountduplicatereallocs.html",
   "solana-anchor-error-4101-tryingtoinitpayerasprogramaccount.html",
@@ -3418,6 +3425,7 @@ const QA_EXPECT = [
   "solana-balance-drop-more-than-fee.html",
   "solana-base-fee-5000-lamports-signature.html",
   "solana-base58-no-checksum-pitfalls.html",
+  "solana-birdeye-api-401-429-error.html",
   "solana-birdeye-api-key-token-price.html",
   "solana-blazestake-bsol-validator-selection.html",
   "solana-blinks-actions-domain-verification-failed.html",
@@ -3491,6 +3499,7 @@ const QA_EXPECT = [
   "solana-dex-pool-vault-pda.html",
   "solana-dex-swap-fee-who-gets-lp-protocol.html",
   "solana-dex-tvl-calculation-token-price.html",
+  "solana-dexscreener-api-429-rate-limit.html",
   "solana-dexscreener-boost-what-it-proves.html",
   "solana-dexscreener-liquidity-both-sides.html",
   "solana-dexscreener-liquidity-vs-fdv.html",
@@ -3510,6 +3519,7 @@ const QA_EXPECT = [
   "solana-drift-funding-rate-hour-update.html",
   "solana-drift-funding-rate-payments.html",
   "solana-drift-initialize-user-account.html",
+  "solana-drift-insufficient-collateral-order-error.html",
   "solana-drift-maintenance-margin-ratio.html",
   "solana-drift-order-types-oracle-limit.html",
   "solana-drift-perp-margin-liquidation.html",
@@ -3560,6 +3570,7 @@ const QA_EXPECT = [
   "solana-goplus-token-sniffer-solana-check.html",
   "solana-helius-das-api-asset-not-found.html",
   "solana-helius-das-getassetsbyowner-nfts.html",
+  "solana-helius-rpc-429-too-many-requests.html",
   "solana-helius-sender-vs-jito-bundle.html",
   "solana-helius-webhook-not-firing.html",
   "solana-holder-count-rising-price-falling.html",
@@ -3616,6 +3627,7 @@ const QA_EXPECT = [
   "solana-jitosol-stake-pool-management-fee.html",
   "solana-json-rpc-batch-request-array.html",
   "solana-jupiter-api-429-rate-limit.html",
+  "solana-jupiter-api-key-401-403-error.html",
   "solana-jupiter-api-key-rate-limit-headers.html",
   "solana-jupiter-dca-cancel-refund-sol.html",
   "solana-jupiter-dca-close-rent-refund.html",
@@ -3644,6 +3656,7 @@ const QA_EXPECT = [
   "solana-jupiter-perps-jlp-pool-token.html",
   "solana-jupiter-perps-liquidation-price.html",
   "solana-jupiter-perps-open-position-fees.html",
+  "solana-jupiter-perps-order-cancelled-slippage.html",
   "solana-jupiter-price-api-showextrainfo.html",
   "solana-jupiter-price-api-v3-no-price.html",
   "solana-jupiter-price-api-v3-vs-v2-deprecated.html",
@@ -3651,6 +3664,7 @@ const QA_EXPECT = [
   "solana-jupiter-price-impact-too-high.html",
   "solana-jupiter-prioritization-fee-lamports-object.html",
   "solana-jupiter-priority-fee-auto-setting.html",
+  "solana-jupiter-quote-api-504-timeout.html",
   "solana-jupiter-quote-minimum-received-zero.html",
   "solana-jupiter-quote-routeplan-feeamount.html",
   "solana-jupiter-quote-swap-api-integration.html",
@@ -3684,12 +3698,15 @@ const QA_EXPECT = [
   "solana-kamino-lend-apy-utilization-change.html",
   "solana-kamino-lend-borrow-capacity-exceeded.html",
   "solana-kamino-lend-borrow-rate-curve.html",
+  "solana-kamino-lend-deposit-limit-exceeded.html",
   "solana-kamino-lend-elevation-group-ltv.html",
   "solana-kamino-lend-init-obligation.html",
   "solana-kamino-lend-liquidate-obligation-steps.html",
   "solana-kamino-lend-refresh-obligation-reserve.html",
   "solana-kamino-lend-reserve-liquidity-supply.html",
+  "solana-kamino-lend-reserve-stale-error.html",
   "solana-kamino-lend-withdraw-liquidity-error.html",
+  "solana-kamino-lend-withdrawal-cap-reached.html",
   "solana-kamino-multiply-leverage-liquidation.html",
   "solana-kamino-multiply-leverage-math.html",
   "solana-kamino-points-rewards-check.html",
@@ -3715,8 +3732,10 @@ const QA_EXPECT = [
   "solana-leader-slot-jito-auction-window.html",
   "solana-ledger-6985-denied-by-user.html",
   "solana-ledger-blind-signing-required.html",
+  "solana-ledger-device-busy-claim-interface.html",
   "solana-ledger-live-solana-account-missing.html",
   "solana-ledger-solana-app-update-required.html",
+  "solana-ledger-status-0x6e00-0x6d00-error.html",
   "solana-ledger-transport-error-device-not-found.html",
   "solana-letsbonk-create-token-fee.html",
   "solana-letsbonk-launchpad-bonding-curve.html",
@@ -3864,6 +3883,7 @@ const QA_EXPECT = [
   "solana-orca-whirlpool-tick-array-error.html",
   "solana-orca-whirlpool-tick-spacing-price-range.html",
   "solana-orca-whirlpool-ticks-to-price-calc.html",
+  "solana-orca-whirlpool-zero-tradable-amount.html",
   "solana-order-book-dex-vs-amm.html",
   "solana-parcl-lp-30-day-lock.html",
   "solana-pda-create-program-address-on-curve.html",
@@ -3877,6 +3897,7 @@ const QA_EXPECT = [
   "solana-phantom-cant-send-or-sell-token.html",
   "solana-phantom-change-network-devnet.html",
   "solana-phantom-connect-popup-not-opening.html",
+  "solana-phantom-custom-rpc-failed-to-fetch.html",
   "solana-phantom-dapp-blocked-settings.html",
   "solana-phantom-devnet-tokens-vanish-mainnet-switch.html",
   "solana-phantom-disconnect-connected-apps.html",
@@ -3897,11 +3918,13 @@ const QA_EXPECT = [
   "solana-phantom-no-quotes-available-swap.html",
   "solana-phantom-offramp-bank-withdraw.html",
   "solana-phantom-price-feed-source.html",
+  "solana-phantom-provider-not-found-window-solana.html",
   "solana-phantom-second-account-address.html",
   "solana-phantom-sell-button-converts-to-usdc.html",
   "solana-phantom-send-to-sol-domain-resolve.html",
   "solana-phantom-session-expired-browser-restart.html",
   "solana-phantom-set-priority-fee-lower.html",
+  "solana-phantom-showed-failed-but-transaction-succeeded.html",
   "solana-phantom-spam-token-airdrop-hide.html",
   "solana-phantom-swap-fee-who-charges.html",
   "solana-phantom-token-hidden-missing.html",
@@ -3975,6 +3998,7 @@ const QA_EXPECT = [
   "solana-pumpfun-sell-instruction-accounts.html",
   "solana-pumpfun-sell-preview-zero-sol-output.html",
   "solana-pumpfun-sell-solamount-mintokensout.html",
+  "solana-pumpfun-slippage-error-6002-6003.html",
   "solana-pumpfun-token-decimals-6.html",
   "solana-pumpfun-token-mint-authority-none.html",
   "solana-pumpfun-token-program-spl-not-token-2022.html",
@@ -4028,6 +4052,7 @@ const QA_EXPECT = [
   "solana-raydium-launchlab-pool-state.html",
   "solana-raydium-openbook-market-not-found.html",
   "solana-raydium-pool-apr-fees-calculation.html",
+  "solana-raydium-pool-not-found-error.html",
   "solana-raydium-pool-reserves-onchain-read.html",
   "solana-raydium-remove-liquidity-slippage-min-amount.html",
   "solana-raydium-sdk-load-pool-keys.html",
@@ -4063,6 +4088,7 @@ const QA_EXPECT = [
   "solana-round-trip-swap-cost-thin-pool.html",
   "solana-router-program-id-verify.html",
   "solana-rpc-429-rate-limit-backoff.html",
+  "solana-rpc-502-bad-gateway.html",
   "solana-rpc-cors-403-browser-dapp.html",
   "solana-rpc-error-32002-transaction-simulation-failed.html",
   "solana-rpc-error-32005-node-is-behind.html",
@@ -4230,6 +4256,7 @@ const QA_EXPECT = [
   "solana-stake-vote-commission-check.html",
   "solana-stake-warmup-cooldown-rate.html",
   "solana-stake-withdraw-locked-inactive.html",
+  "solana-stake-withdraw-still-active-error.html",
   "solana-staking-activation-epoch-not-showing.html",
   "solana-staking-apy-rewards-payout.html",
   "solana-staking-unstake-deactivation-epoch.html",
@@ -4324,6 +4351,7 @@ const QA_EXPECT = [
   "solana-top-holder-likely-to-sell.html",
   "solana-top10-holder-share-excluding-pools.html",
   "solana-trading-bot-private-key-security.html",
+  "solana-transaction-account-in-use-error.html",
   "solana-transaction-account-not-writable-error.html",
   "solana-transaction-confirm-polling-strategy.html",
   "solana-transaction-exceeds-account-lock-limit.html",
@@ -4364,7 +4392,9 @@ const QA_EXPECT = [
   "solana-volume-vs-liquidity-ratio-token.html",
   "solana-vote-account-withdraw-authority-set.html",
   "solana-wallet-adapter-error-4001-handling.html",
+  "solana-wallet-adapter-null-publickey-account-switch.html",
   "solana-wallet-adapter-react-connect-phantom.html",
+  "solana-wallet-adapter-sign-message-unsupported.html",
   "solana-wallet-address-case-sensitive.html",
   "solana-wallet-export-transaction-history-csv.html",
   "solana-wallet-pnl-cost-basis-calculation.html",
@@ -4418,10 +4448,9 @@ const QA_EXPECT = [
   "windows-sfc-scannow-dism-restorehealth.html",
   "windows-smartscreen-protected-your-pc.html",
   "windows-user-profile-service-failed-sign-in.html"
-];
-ok("the /qa/ cluster is the hub and forty-one hundred answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
+];ok("the /qa/ cluster is the hub and forty-one hundred answers", JSON.stringify(qaOnDisk) === JSON.stringify(QA_EXPECT), qaOnDisk);
 ok("sitemap lists the /qa/ hub", locs.indexOf(SITE + "/qa/") !== -1);
-ok("the /qa/ cluster holds forty-one hundred and one URLs", count("/qa/") === 4101, count("/qa/"));
+ok("the /qa/ cluster holds forty-one hundred and one URLs", count("/qa/") === 4131, count("/qa/"));
 QA_EXPECT.filter(f => f !== "index.html").forEach(f => {
   ok("sitemap lists /qa/" + f, locs.indexOf(SITE + "/qa/" + f.replace(/\.html$/, "")) !== -1);
 });
@@ -4620,4 +4649,4 @@ if (failures) {
   console.error("\n" + failures + " sitemap check" + (failures === 1 ? "" : "s") + " failed.");
   process.exit(1);
 }
-console.log("\nAll site-map checks passed (4995 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");
+console.log("\nAll site-map checks passed (5025 URLs, 45 new in the eighth wave, 15 in the ninth, 10 in the tenth, 20 in the eleventh, 24 in the thirteenth, 1 in the fourteenth, 6 in the fifteenth, 4 in the sixteenth, 5 in the seventeenth, 3 in the eighteenth, 10 in the nineteenth, 2 in the twentieth, 1 in the twenty-first, 5 in the twenty-second, 4 in the twenty-third, 4 in the twenty-fourth, ai.html listed, the holder page outside the index on purpose).");

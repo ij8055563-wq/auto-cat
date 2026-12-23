@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   /qa/ — the forty-one hundred long-tail answer pages and their hub.
+   /qa/ — the four thousand one hundred thirty long-tail answer pages and their hub.
 
    What this cluster is for (playbook 1209 #107): Quora was answered eight
    times, then blocked the account and showed the answers to nobody. The
@@ -33,8 +33,8 @@
         578 pages that had them, so an audit of the site finds one shape.
      6. Every internal link resolves to a file in this repository — the
         tool the answer points at is really there.
-     7. Sitemap and hub agree: 4995 URLs, the forty-one hundred and one /qa/ URLs
-        once each with their own lastmod, the hub listing all forty-one hundred,
+     7. Sitemap and hub agree: 5025 URLs, the four thousand one hundred thirty-one /qa/ URLs
+        once each with their own lastmod, the hub listing all four thousand one hundred thirty,
         and each answer linking the hub and the other three thousand and
         ninety-nine.
      8. The builders are reproducible and the scan builder owns the rows:
@@ -4104,7 +4104,39 @@ const MODIFIED = {
   "crypto-soldev-clockwork-automation-status": "2026-12-23",
   "crypto-soldev-github-actions-cron-solana": "2026-12-23",
   "crypto-soldev-serverless-cron-secrets": "2026-12-23",
-  "crypto-soldev-subscription-resubscribe-restart": "2026-12-23"
+  "crypto-soldev-subscription-resubscribe-restart": "2026-12-23",
+  /* Batch 40 (staged 2026-12-22, merged 2026-12-23): thirty Solana and DeFi
+     error answers, dated the day their evidence was read. */
+  "solana-phantom-provider-not-found-window-solana": "2026-12-22",
+  "solana-wallet-adapter-null-publickey-account-switch": "2026-12-22",
+  "solana-wallet-adapter-sign-message-unsupported": "2026-12-22",
+  "solana-ledger-status-0x6e00-0x6d00-error": "2026-12-22",
+  "solana-ledger-device-busy-claim-interface": "2026-12-22",
+  "solana-phantom-custom-rpc-failed-to-fetch": "2026-12-22",
+  "solana-phantom-showed-failed-but-transaction-succeeded": "2026-12-22",
+  "solana-transaction-account-in-use-error": "2026-12-22",
+  "solana-rpc-502-bad-gateway": "2026-12-22",
+  "solana-jupiter-quote-api-504-timeout": "2026-12-22",
+  "solana-jupiter-api-key-401-403-error": "2026-12-22",
+  "solana-orca-whirlpool-zero-tradable-amount": "2026-12-22",
+  "solana-raydium-pool-not-found-error": "2026-12-22",
+  "solana-kamino-lend-deposit-limit-exceeded": "2026-12-22",
+  "solana-kamino-lend-reserve-stale-error": "2026-12-22",
+  "solana-drift-insufficient-collateral-order-error": "2026-12-22",
+  "solana-pumpfun-slippage-error-6002-6003": "2026-12-22",
+  "solana-jupiter-perps-order-cancelled-slippage": "2026-12-22",
+  "solana-anchor-error-3014-accountnotassociatedtokenaccount": "2026-12-22",
+  "solana-anchor-error-3015-accountsysvarmismatch": "2026-12-22",
+  "solana-stake-withdraw-still-active-error": "2026-12-22",
+  "solana-helius-rpc-429-too-many-requests": "2026-12-22",
+  "solana-dexscreener-api-429-rate-limit": "2026-12-22",
+  "solana-birdeye-api-401-429-error": "2026-12-22",
+  "crypto-coingecko-api-429-rate-limit": "2026-12-22",
+  "crypto-metamask-rpc-request-rate-exceeded-429": "2026-12-22",
+  "crypto-hyperliquid-order-rejected-minimum-size": "2026-12-22",
+  "crypto-hyperliquid-insufficient-margin-order-rejected": "2026-12-22",
+  "crypto-gmx-v2-order-could-not-be-executed": "2026-12-22",
+  "solana-kamino-lend-withdrawal-cap-reached": "2026-12-22"
 };
 const BATCH13 = ["solana-keypair-json-64-bytes-vs-32-seed",
   "solana-wrapped-sol-wsol-unwrap-syncnative",
@@ -8555,7 +8587,37 @@ const SLUGS = [
   "crypto-soldev-clockwork-automation-status",
   "crypto-soldev-github-actions-cron-solana",
   "crypto-soldev-serverless-cron-secrets",
-  "crypto-soldev-subscription-resubscribe-restart"
+  "crypto-soldev-subscription-resubscribe-restart",
+  "solana-phantom-provider-not-found-window-solana",
+  "solana-wallet-adapter-null-publickey-account-switch",
+  "solana-wallet-adapter-sign-message-unsupported",
+  "solana-ledger-status-0x6e00-0x6d00-error",
+  "solana-ledger-device-busy-claim-interface",
+  "solana-phantom-custom-rpc-failed-to-fetch",
+  "solana-phantom-showed-failed-but-transaction-succeeded",
+  "solana-transaction-account-in-use-error",
+  "solana-rpc-502-bad-gateway",
+  "solana-jupiter-quote-api-504-timeout",
+  "solana-jupiter-api-key-401-403-error",
+  "solana-orca-whirlpool-zero-tradable-amount",
+  "solana-raydium-pool-not-found-error",
+  "solana-kamino-lend-deposit-limit-exceeded",
+  "solana-kamino-lend-reserve-stale-error",
+  "solana-drift-insufficient-collateral-order-error",
+  "solana-pumpfun-slippage-error-6002-6003",
+  "solana-jupiter-perps-order-cancelled-slippage",
+  "solana-anchor-error-3014-accountnotassociatedtokenaccount",
+  "solana-anchor-error-3015-accountsysvarmismatch",
+  "solana-stake-withdraw-still-active-error",
+  "solana-helius-rpc-429-too-many-requests",
+  "solana-dexscreener-api-429-rate-limit",
+  "solana-birdeye-api-401-429-error",
+  "crypto-coingecko-api-429-rate-limit",
+  "crypto-metamask-rpc-request-rate-exceeded-429",
+  "crypto-hyperliquid-order-rejected-minimum-size",
+  "crypto-hyperliquid-insufficient-margin-order-rejected",
+  "crypto-gmx-v2-order-could-not-be-executed",
+  "solana-kamino-lend-withdrawal-cap-reached"
 ];
 const BATCH20 = SLUGS.slice(400, 450);
 const BATCH21 = SLUGS.slice(450, 500);
@@ -8595,8 +8657,9 @@ const BATCH57 = SLUGS.slice(3700, 3800);
 const BATCH58 = SLUGS.slice(3800, 3900);
 const BATCH59 = SLUGS.slice(3900, 4000);
 const BATCH60 = SLUGS.slice(4000, 4100);
-ok("qa/ holds the hub and forty-one hundred answer pages", htmls.length === 4101, htmls);
-ok("the forty-one hundred answers are the ones the briefs named",
+const BATCH40 = SLUGS.slice(4100, 4130);
+ok("qa/ holds the hub and four thousand one hundred thirty answer pages", htmls.length === 4131, htmls);
+ok("the four thousand one hundred thirty answers are the ones the briefs named",
   JSON.stringify(htmls.filter(f => f !== "index.html").map(f => f.replace(/\.html$/, "")).sort()) ===
   JSON.stringify(SLUGS.slice().sort()), htmls);
 ok("qa/ holds one stylesheet and nothing else",
@@ -12706,7 +12769,37 @@ const TARGET = {
   "crypto-soldev-clockwork-automation-status": "/errors/failed-to-fetch",
   "crypto-soldev-github-actions-cron-solana": "/dev/cron-parser",
   "crypto-soldev-serverless-cron-secrets": "/dev/cron-parser",
-  "crypto-soldev-subscription-resubscribe-restart": "/errors/cors-missing-allow-origin"
+  "crypto-soldev-subscription-resubscribe-restart": "/errors/cors-missing-allow-origin",
+  "solana-phantom-provider-not-found-window-solana": "/qa/crypto-evmdev-wallet-provider-not-found-window-ethereum",
+  "solana-wallet-adapter-null-publickey-account-switch": "/qa/solana-wallet-adapter-react-connect-phantom",
+  "solana-wallet-adapter-sign-message-unsupported": "/qa/solana-verify-wallet-signature-backend",
+  "solana-ledger-status-0x6e00-0x6d00-error": "/qa/solana-ledger-transport-error-device-not-found",
+  "solana-ledger-device-busy-claim-interface": "/qa/solana-ledger-transport-error-device-not-found",
+  "solana-phantom-custom-rpc-failed-to-fetch": "/qa/solana-phantom-add-custom-rpc",
+  "solana-phantom-showed-failed-but-transaction-succeeded": "/qa/solana-phantom-activity-pending-stuck",
+  "solana-transaction-account-in-use-error": "/qa/solana-account-loaded-twice-duplicate-account-keys",
+  "solana-rpc-502-bad-gateway": "/qa/solana-rpc-429-rate-limit-backoff",
+  "solana-jupiter-quote-api-504-timeout": "/qa/solana-jupiter-swap-quote-expired-retry",
+  "solana-jupiter-api-key-401-403-error": "/qa/solana-jupiter-api-429-rate-limit",
+  "solana-orca-whirlpool-zero-tradable-amount": "/qa/solana-orca-swap-slippage-failed",
+  "solana-raydium-pool-not-found-error": "/qa/solana-raydium-openbook-market-not-found",
+  "solana-kamino-lend-deposit-limit-exceeded": "/qa/solana-kamino-lend-borrow-capacity-exceeded",
+  "solana-kamino-lend-reserve-stale-error": "/qa/solana-kamino-lend-borrow-capacity-exceeded",
+  "solana-drift-insufficient-collateral-order-error": "/qa/solana-drift-perp-margin-liquidation",
+  "solana-pumpfun-slippage-error-6002-6003": "/qa/solana-pumpfun-buy-sell-fee-percent",
+  "solana-jupiter-perps-order-cancelled-slippage": "/qa/solana-jupiter-perps-collateral-request-pending",
+  "solana-anchor-error-3014-accountnotassociatedtokenaccount": "/qa/solana-ata-already-exists-init-if-needed",
+  "solana-anchor-error-3015-accountsysvarmismatch": "/qa/crypto-soldev-sysvar-clock-slot-timestamp",
+  "solana-stake-withdraw-still-active-error": "/qa/solana-staking-unstake-deactivation-epoch",
+  "solana-helius-rpc-429-too-many-requests": "/qa/solana-rpc-429-rate-limit-backoff",
+  "solana-dexscreener-api-429-rate-limit": "/qa/solana-dexscreener-new-pair-not-showing",
+  "solana-birdeye-api-401-429-error": "/qa/solana-birdeye-api-key-token-price",
+  "crypto-coingecko-api-429-rate-limit": "/qa/crypto-listing-coingecko-apply",
+  "crypto-metamask-rpc-request-rate-exceeded-429": "/qa/crypto-evmdev-wallet-32005-limit-exceeded",
+  "crypto-hyperliquid-order-rejected-minimum-size": "/qa/crypto-futures-hyperliquid-cross-vs-isolated-margin",
+  "crypto-hyperliquid-insufficient-margin-order-rejected": "/qa/crypto-futures-hyperliquid-liquidation-mechanism",
+  "crypto-gmx-v2-order-could-not-be-executed": "/qa/crypto-gmx-v2-order-execution-fee",
+  "solana-kamino-lend-withdrawal-cap-reached": "/qa/solana-kamino-lend-withdraw-liquidity-error"
 };
 
 function readHtml(rel) { return fs.readFileSync(path.join(QA, rel), "utf8"); }
@@ -12852,7 +12945,7 @@ LOOP_SLUGS.forEach(slug => {
   ok(slug + ": a WebPage names the question", !!web && web.name === (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]);
   ok(slug + ": the page is dated " + (MODIFIED[slug] || TODAY), !!web && web.dateModified === (MODIFIED[slug] || TODAY), web && web.dateModified);
   ok(slug + ": datePublished is the day the evidence was read",
-    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1 || BATCH17.indexOf(slug) !== -1 || BATCH18.indexOf(slug) !== -1 || BATCH19.indexOf(slug) !== -1 || BATCH20.indexOf(slug) !== -1 || BATCH21.indexOf(slug) !== -1) ? "2026-12-20" : (BATCH22.indexOf(slug) !== -1 || BATCH23.indexOf(slug) !== -1 || BATCH24.indexOf(slug) !== -1 || BATCH25.indexOf(slug) !== -1 || BATCH26.indexOf(slug) !== -1 || BATCH27.indexOf(slug) !== -1 || BATCH30.indexOf(slug) !== -1 || BATCH31.indexOf(slug) !== -1 || BATCH32.indexOf(slug) !== -1 || BATCH33.indexOf(slug) !== -1 || BATCH34.indexOf(slug) !== -1) ? "2026-12-21" : (BATCH35.indexOf(slug) !== -1 || BATCH36.indexOf(slug) !== -1 || BATCH37.indexOf(slug) !== -1 || BATCH38.indexOf(slug) !== -1 || BATCH39.indexOf(slug) !== -1) ? "2026-12-22" : (BATCH41.indexOf(slug) !== -1 || BATCH42.indexOf(slug) !== -1 || BATCH43.indexOf(slug) !== -1 || BATCH44.indexOf(slug) !== -1 || BATCH45.indexOf(slug) !== -1 || BATCH46.indexOf(slug) !== -1 || BATCH47.indexOf(slug) !== -1 || BATCH48.indexOf(slug) !== -1 || BATCH49.indexOf(slug) !== -1 || BATCH50.indexOf(slug) !== -1 || BATCH51.indexOf(slug) !== -1 || BATCH52.indexOf(slug) !== -1 || BATCH53.indexOf(slug) !== -1 || BATCH54.indexOf(slug) !== -1 || BATCH55.indexOf(slug) !== -1 || BATCH56.indexOf(slug) !== -1 || BATCH57.indexOf(slug) !== -1 || BATCH58.indexOf(slug) !== -1 || BATCH59.indexOf(slug) !== -1 || BATCH60.indexOf(slug) !== -1) ? "2026-12-23" : TODAY), web && web.datePublished);
+    !!web && web.datePublished === (NEW20.indexOf(slug) !== -1 ? "2026-12-12" : (BATCH13.indexOf(slug) !== -1 || BATCH14.indexOf(slug) !== -1 || BATCH15.indexOf(slug) !== -1 || BATCH16.indexOf(slug) !== -1 || BATCH17.indexOf(slug) !== -1 || BATCH18.indexOf(slug) !== -1 || BATCH19.indexOf(slug) !== -1 || BATCH20.indexOf(slug) !== -1 || BATCH21.indexOf(slug) !== -1) ? "2026-12-20" : (BATCH22.indexOf(slug) !== -1 || BATCH23.indexOf(slug) !== -1 || BATCH24.indexOf(slug) !== -1 || BATCH25.indexOf(slug) !== -1 || BATCH26.indexOf(slug) !== -1 || BATCH27.indexOf(slug) !== -1 || BATCH30.indexOf(slug) !== -1 || BATCH31.indexOf(slug) !== -1 || BATCH32.indexOf(slug) !== -1 || BATCH33.indexOf(slug) !== -1 || BATCH34.indexOf(slug) !== -1) ? "2026-12-21" : (BATCH35.indexOf(slug) !== -1 || BATCH36.indexOf(slug) !== -1 || BATCH37.indexOf(slug) !== -1 || BATCH38.indexOf(slug) !== -1 || BATCH39.indexOf(slug) !== -1 || BATCH40.indexOf(slug) !== -1) ? "2026-12-22" : (BATCH41.indexOf(slug) !== -1 || BATCH42.indexOf(slug) !== -1 || BATCH43.indexOf(slug) !== -1 || BATCH44.indexOf(slug) !== -1 || BATCH45.indexOf(slug) !== -1 || BATCH46.indexOf(slug) !== -1 || BATCH47.indexOf(slug) !== -1 || BATCH48.indexOf(slug) !== -1 || BATCH49.indexOf(slug) !== -1 || BATCH50.indexOf(slug) !== -1 || BATCH51.indexOf(slug) !== -1 || BATCH52.indexOf(slug) !== -1 || BATCH53.indexOf(slug) !== -1 || BATCH54.indexOf(slug) !== -1 || BATCH55.indexOf(slug) !== -1 || BATCH56.indexOf(slug) !== -1 || BATCH57.indexOf(slug) !== -1 || BATCH58.indexOf(slug) !== -1 || BATCH59.indexOf(slug) !== -1 || BATCH60.indexOf(slug) !== -1) ? "2026-12-23" : TODAY), web && web.datePublished);
 
   const summaries = Array.from(html.matchAll(/<summary>([\s\S]*?)<\/summary>/g)).map(m => m[1]);
   const questions = faq ? faq.mainEntity.map(q => q.name) : [];
@@ -12947,7 +13040,7 @@ LOOP_SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisterSet = new Set(Array.from(html.matchAll(/href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]));
   const sisters = SLUGS.filter(s => s !== slug && sisterSet.has(s));
-  ok(slug + ": the page links the other four thousand and ninety-nine answers", sisters.length === 4099, sisters);
+  ok(slug + ": the page links the other four thousand one hundred twenty-nine answers", sisters.length === 4129, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));
@@ -12972,12 +13065,12 @@ ok("the hub allows indexing", hubHead.indexOf('name="robots" content="index,foll
 ok("the hub names the one hundred answers in its title", /Q&A|Q&amp;A/.test(hubHead) && /Hundred|100/.test((hub.match(/<title>([\s\S]*?)<\/title>/) || [])[1]));
 /* the cards link the canonical URL (2026-12-17, playbook "next ten" #6) */
 const hubCards = Array.from(hub.matchAll(/<a class="qa-card" href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]);
-ok("the hub carries one card per answer", hubCards.length === 4100, hubCards);
-ok("the hub's cards are the forty-one hundred answers",
+ok("the hub carries one card per answer", hubCards.length === 4130, hubCards);
+ok("the hub's cards are the four thousand one hundred thirty answers",
   JSON.stringify(hubCards.slice().sort()) === JSON.stringify(SLUGS.slice().sort()), hubCards);
 const cardDescs = Array.from(hub.matchAll(/<span class="desc">([\s\S]*?)<\/span>/g)).map(m => m[1]);
 ok("every hub card carries one plain sentence",
-  cardDescs.length === 4100 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
+  cardDescs.length === 4130 && cardDescs.every(d => d.length > 60 && !/[<>]/.test(d)), cardDescs);
 ok("the hub explains why the answers are here", /Quora/.test(hub) || /flagged/.test(hub));
 const hubBlocks = Array.from(hub.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)).map(m => m[1]);
 let hubGraph = null;
@@ -12985,7 +13078,7 @@ try { hubGraph = JSON.parse(hubBlocks[0]); } catch (e) { hubGraph = null; }
 ok("the hub's JSON-LD parses", hubGraph !== null);
 const hubNodes = hubGraph && hubGraph["@graph"] ? hubGraph["@graph"] : [];
 const list = hubNodes.find(n => n["@type"] === "ItemList");
-ok("the hub's ItemList counts forty-one hundred", !!list && list.numberOfItems === 4100, list && list.numberOfItems);
+ok("the hub's ItemList counts four thousand one hundred thirty", !!list && list.numberOfItems === 4130, list && list.numberOfItems);
 ok("the hub's ItemList lists the same hundred and thirty URLs",
   !!list && JSON.stringify(list.itemListElement.map(i => i.url).sort()) ===
   JSON.stringify(SLUGS.map(s => SITE + "/qa/" + s).sort()), list && list.itemListElement.map(i => i.url));
@@ -13004,10 +13097,10 @@ ok("qa.css styles the row the unit lives in",
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
 const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map(m => m[1]);
-ok("sitemap.xml holds 4995 URLs", locs.length === 4995, locs.length);
+ok("sitemap.xml holds 5025 URLs", locs.length === 5025, locs.length);
 const qaUrls = locs.filter(l => l.indexOf(SITE + "/qa/") === 0);
-ok("the sitemap lists the forty-one hundred and one /qa/ URLs", qaUrls.length === 4101, qaUrls);
-ok("each /qa/ URL is listed once", new Set(qaUrls).size === 4101, qaUrls.length - new Set(qaUrls).size);
+ok("the sitemap lists the four thousand one hundred thirty-one /qa/ URLs", qaUrls.length === 4131, qaUrls);
+ok("each /qa/ URL is listed once", new Set(qaUrls).size === 4131, qaUrls.length - new Set(qaUrls).size);
 ok("the hub is listed as a directory URL", qaUrls.indexOf(SITE + "/qa/") !== -1);
 SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s) !== -1));
 /* 2026-12-17: a row's lastmod is the date of its own file's last commit
@@ -13017,7 +13110,7 @@ SLUGS.forEach(s => ok("sitemap lists /qa/" + s, qaUrls.indexOf(SITE + "/qa/" + s
    now, which is also what keeps this from breaking on the next edit. */
 const qaRows = Array.from(sitemap.matchAll(/<loc>(https:\/\/autocatsol\.com\/qa\/[^<]*)<\/loc>\n    <lastmod>([^<]+)<\/lastmod>/g));
 ok("every /qa/ row carries its own page's last commit date",
-  qaRows.length === 4101 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
+  qaRows.length === 4131 && qaRows.every(m => m[2] === lastmodForLoc(m[1])),
   qaRows.filter(m => m[2] !== lastmodForLoc(m[1])).slice(0, 4).map(m => [m[1], m[2], lastmodForLoc(m[1])]));
 NEW20.forEach(s => ok("sitemap dates /qa/" + s + ".html to its commit date",
   lastmodIn(sitemap, SITE + "/qa/" + s) === lastmodForLoc(SITE + "/qa/" + s)));
@@ -13043,7 +13136,7 @@ const llms = fs.readFileSync(path.join(ROOT, "llms.txt"));
 const llmsGz = require("zlib").gzipSync(llms, { level: 9 }).length;
 ok("llms.txt stays under its 24,576-byte cap", llms.length < 24576, llms.length);
 ok("llms.txt stays one small fetch, under 8 KB gzipped", llmsGz < 8192, llmsGz);
-ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("forty-one hundred") !== -1);
+ok("llms.txt names the new cluster size", llms.toString("utf8").indexOf("four thousand one hundred thirty") !== -1);
 
 /* ---------- 9. the three claims corrected on 2026-12-18 ---------- */
 /* A verification pass had reported that the hex block and the table on the
@@ -13121,7 +13214,7 @@ function finish() {
     console.error("\n" + failures + " /qa/ check" + (failures === 1 ? "" : "s") + " failed.");
     process.exit(1);
   }
-  console.log("\nAll /qa/ checks passed (hub + 4100 answers, FAQPage matches the page, 4101 sitemap URLs, the A-ADS row on every page, links resolve).");
+  console.log("\nAll /qa/ checks passed (hub + 4130 answers, FAQPage matches the page, 4131 sitemap URLs, the A-ADS row on every page, links resolve).");
   process.exit(0);
 }
 function maybeFinish() {

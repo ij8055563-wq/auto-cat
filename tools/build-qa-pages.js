@@ -741,8 +741,10 @@ const NUMWORDS = [
   "four thousand seventy nine", "four thousand eighty", "four thousand eighty one", "four thousand eighty two", "four thousand eighty three", "four thousand eighty four",
   "four thousand eighty five", "four thousand eighty six", "four thousand eighty seven", "four thousand eighty eight", "four thousand eighty nine", "four thousand ninety",
   "four thousand ninety one", "four thousand ninety two", "four thousand ninety three", "four thousand ninety four", "four thousand ninety five", "four thousand ninety six",
-  "four thousand ninety seven", "four thousand ninety eight", "four thousand ninety nine", "forty-one hundred"
-
+  "four thousand ninety seven", "four thousand ninety eight", "four thousand ninety nine", "forty-one hundred",
+  "four thousand one hundred one", "four thousand one hundred two", "four thousand one hundred three", "four thousand one hundred four", "four thousand one hundred five", "four thousand one hundred six", "four thousand one hundred seven", "four thousand one hundred eight", "four thousand one hundred nine", "four thousand one hundred ten",
+  "four thousand one hundred eleven", "four thousand one hundred twelve", "four thousand one hundred thirteen", "four thousand one hundred fourteen", "four thousand one hundred fifteen", "four thousand one hundred sixteen", "four thousand one hundred seventeen", "four thousand one hundred eighteen", "four thousand one hundred nineteen", "four thousand one hundred twenty",
+  "four thousand one hundred twenty one", "four thousand one hundred twenty two", "four thousand one hundred twenty three", "four thousand one hundred twenty four", "four thousand one hundred twenty five", "four thousand one hundred twenty six", "four thousand one hundred twenty seven", "four thousand one hundred twenty eight", "four thousand one hundred twenty nine", "four thousand one hundred thirty"
 ];
 const COUNT = NUMWORDS[PAGES.length] || String(PAGES.length);
 /* The hub speaks for the whole cluster, so the day it says its answers were

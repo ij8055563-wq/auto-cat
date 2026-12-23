@@ -296,7 +296,7 @@ const TOOLS = [
   ["/", "AutoCat terminal — the scanner"],
   ["/dev/", "32 browser tools"],
   ["/easy/", "13 everyday tools"],
-  ["/qa/", "Q&A — 4100 answers"],
+  ["/qa/", "Q&A — 4130 answers"],
   ["/errors/", "120 error messages"],
   ["/glossary/", "60 glossary terms"],
   ["/scan/", "289 token scans"],
