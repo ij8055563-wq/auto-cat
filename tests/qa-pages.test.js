@@ -13642,7 +13642,7 @@ LOOP_SLUGS.forEach(slug => {
   ok(slug + ": the page links the hub", html.indexOf('href="/qa/"') !== -1);
   const sisterSet = new Set(Array.from(html.matchAll(/href="\/qa\/([a-z0-9-]+)"/g)).map(m => m[1]));
   const sisters = SLUGS.filter(s => s !== slug && sisterSet.has(s));
-  ok(slug + ": the page links the other four thousand one hundred twenty-nine answers", sisters.length === 4329, sisters);
+  ok(slug + ": the page links the other four thousand three hundred twenty-nine answers", sisters.length === 4329, sisters);
   ok(slug + ": the footer reaches About, Contact, Privacy and Terms",
     ["/about", "/contact", "/privacy", "/terms"].every(h => html.indexOf('href="' + h + '"') !== -1));
   ok(slug + ": the footer carries the ft-more line", /<p class="ft-more">/.test(html));

@@ -120,7 +120,7 @@ ok("the default marker is hidden for every engine",
 /* ---------- 5. nothing around it moved ---------- */
 const badges = (home.match(/<div class="foot-badges"[\s\S]*?\n    <\/div>/) || [""])[0];
 ok("the .foot-badges row is still there", badges.length > 0);
-ok("the badge row still carries its 63 anchors", (badges.match(/<a\s/g) || []).length === 63, (badges.match(/<a\s/g) || []).length);
+ok("the badge row still carries its 64 anchors", (badges.match(/<a\s/g) || []).length === 64, (badges.match(/<a\s/g) || []).length);
 ok("the findly.tools snippet is untouched",
   badges.indexOf('href="https://findly.tools/autocat?utm_source=autocat"') !== -1 &&
   badges.indexOf("findly-tools-badge-dark.svg") !== -1);

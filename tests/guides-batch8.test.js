@@ -148,7 +148,7 @@ const RESYNCED = [
   ["index.html", "11 developer tools", "12 developer tools (nothing uploaded)"],
   ["guides.html", "One hundred and ten error", "One hundred and twenty error messages"],
   ["guides.html", "eleven developer-only", "the twelve developer-only tools"],
-  ["qa/index.html", "One hundred and ten questions", "Four thousand one hundred thirty questions that come up"],
+  ["qa/index.html", "One hundred and ten questions", "Four thousand three hundred thirty questions that come up"],
   ["dev-tools/index.html", "One hundred and ten long-tail", "Four hundred long-tail answers"],
   ["dev-tools/index.html", "one hundred and one more", "three hundred and ninety-one more"],
   ["dev-tools/index.html", "Eighteen pages for the lines", "Fifty-one pages for the lines"],

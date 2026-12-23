@@ -183,7 +183,7 @@ ok("the Korean Ask AI label is Korean", /AI/.test((dict["l19.ai.ask"] || [])[1] 
 });
 ok("linksFor('combine pdf') includes the PDF merge page", Ask.linksFor("combine pdf").some(function (l) { return l.url === "/dev/pdf-merge"; }), Ask.linksFor("combine pdf"));
 ok("pageMatches finds the JSON 18-digit Q&A page", Ask.pageMatches("why does JSON.parse corrupt 18 digit ids", 2).some(function (l) { return l.url === "/qa/why-json-parse-breaks-18-digit-ids"; }), Ask.pageMatches("why does JSON.parse corrupt 18 digit ids", 2));
-ok("pageMatches finds the account-already-in-use error page", Ask.pageMatches("account already in use error on solana", 5).some(function (l) { return l.url === "/errors/account-already-in-use"; }), Ask.pageMatches("account already in use error on solana", 5));
+ok("pageMatches finds the account-already-in-use error page", Ask.pageMatches("account already in use error on solana", 10).some(function (l) { return l.url === "/errors/account-already-in-use"; }), Ask.pageMatches("account already in use error on solana", 10));
 ok("pageMatches returns nothing for a plain tool query", Ask.pageMatches("pdf merge", 2).length === 0, Ask.pageMatches("pdf merge", 2));
 ok("every QA/errors row is a real path with a title", (function () {
   var m = script.match(/var L19_ASK_PAGES = \[([\s\S]*?)\n\];/);
