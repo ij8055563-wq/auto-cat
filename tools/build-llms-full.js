@@ -90,11 +90,23 @@ function textOf(html) {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|tr|td|th|h[1-6]|section|article|blockquote|pre|table|ul|ol|dl|dd|dt|figcaption)>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
-  return decode(s)
+  const finish = (x) => decode(x)
     .replace(/[ \t\u00a0\u200b]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+  /* 2026-12-23: the caller keeps at most PAGE_CHAR_CAP (24,000) characters of
+     the result and the whitespace collapse never grows the text. A page far
+     longer than that — every /qa/ answer is ~1.9 MB with 4,099 sister links —
+     only needs its first TEXT_PREFIX characters carried through the decode
+     and whitespace passes; the first 24,000 characters come out identical.
+     If the prefix collapses below the cap the whole string is used instead. */
+  const TEXT_PREFIX = 120000;
+  if (s.length > TEXT_PREFIX) {
+    const out = finish(s.slice(0, TEXT_PREFIX));
+    if (out.length > PAGE_CHAR_CAP + 100) return out;
+  }
+  return finish(s);
 }
 
 function pageOf(url) {

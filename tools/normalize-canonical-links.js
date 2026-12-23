@@ -67,9 +67,25 @@ let changed = 0;
 let links = 0;
 const samples = [];
 
+/* count what is left, so the report says whether the rule is complete.
+   2026-12-23: counted in the same read as the normalize pass (the second
+   full-tree read doubled the I/O on 4,100 /qa/ pages of ~1.9 MB). */
+const LEFT = /href\s*=\s*"([^"]*\.html[^"]*)"/gi;
+let remaining = 0;
+const remainingSamples = [];
 files.forEach(function (full) {
   const name = path.basename(full);
   const before = fs.readFileSync(full, "utf8");
+  if (name.endsWith(".html") && before.indexOf(".html") !== -1) {
+    LEFT.lastIndex = 0;
+    let m;
+    while ((m = LEFT.exec(before))) {
+      remaining++;
+      if (remainingSamples.length < 6) {
+        remainingSamples.push(path.relative(ROOT, full).split(path.sep).join("/") + "  " + m[1]);
+      }
+    }
+  }
   const after = normalize(before, name);
   if (after === before) return;
   changed++;
@@ -77,22 +93,6 @@ files.forEach(function (full) {
     samples.push(path.relative(ROOT, full).split(path.sep).join("/"));
   }
   if (MODE === "write") fs.writeFileSync(full, after);
-});
-
-/* count what is left, so the report says whether the rule is complete */
-const LEFT = /href\s*=\s*"([^"]*\.html[^"]*)"/gi;
-let remaining = 0;
-const remainingSamples = [];
-files.filter(function (f) { return f.endsWith(".html"); }).forEach(function (full) {
-  const text = fs.readFileSync(full, "utf8");
-  LEFT.lastIndex = 0;
-  let m;
-  while ((m = LEFT.exec(text))) {
-    remaining++;
-    if (remainingSamples.length < 6) {
-      remainingSamples.push(path.relative(ROOT, full).split(path.sep).join("/") + "  " + m[1]);
-    }
-  }
 });
 
 console.log("files scanned : " + files.length);

@@ -1085,17 +1085,32 @@ function qaBlock() {
      to the folder later gets its own lastmod instead of borrowing the day the
      first hundred were published. A page without the line (none now) falls
      back to QA_TODAY, and the hub takes the newest date in the folder. */
+  /* 2026-12-23: datePublished sits at ~3 KB in the JSON-LD, inside a ~1.9 MB
+     page that is 4,099 sister links. Read the first 16 KB and fall back to
+     the whole file only if the date is not there — the same date, far less
+     I/O across 4,101 pages. */
+  const headOf = file => {
+    const fd = fs.openSync(file, "r");
+    try {
+      const buf = Buffer.alloc(16384);
+      const n = fs.readSync(fd, buf, 0, 16384, 0);
+      return buf.toString("utf8", 0, n);
+    } finally { fs.closeSync(fd); }
+  };
   const dateOf = f => {
-    const html = fs.readFileSync(path.join(QA, f), "utf8");
-    const m = html.match(/"datePublished": "(\d{4}-\d{2}-\d{2})"/);
+    const file = path.join(QA, f);
+    let m = headOf(file).match(/"datePublished": "(\d{4}-\d{2}-\d{2})"/);
+    if (!m) m = fs.readFileSync(file, "utf8").match(/"datePublished": "(\d{4}-\d{2}-\d{2})"/);
     return m ? m[1] : QA_TODAY;
   };
   const row = (loc, freq, pri, lastmod) => `  <url>\n    <loc>${loc.replace(/\.html$/, "")}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${pri}</priority>\n  </url>`;
   const dates = pages.map(dateOf);
+  const dateByFile = {};
+  pages.forEach((f, i) => { dateByFile[f] = dates[i]; });
   const newest = dates.slice().sort().pop();
   const rows = [];
   if (pages.indexOf("index.html") !== -1) rows.push(row("https://autocatsol.com/qa/", "monthly", "0.8", newest));
-  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/qa/" + f, "monthly", "0.7", dateOf(f))));
+  pages.filter(f => f !== "index.html").forEach(f => rows.push(row("https://autocatsol.com/qa/" + f, "monthly", "0.7", dateByFile[f])));
   return `\n  <!-- /qa/ hub and its ${pages.length - 1} long-tail answers, opened to the index ${QA_TODAY}, extended ${newest} -->\n` + rows.join("\n");
 }
 

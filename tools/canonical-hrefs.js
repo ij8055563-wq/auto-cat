@@ -166,6 +166,13 @@ function canonicalEncodedUrls(text) {
 }
 
 function canonicalizeHtml(html) {
+  /* 2026-12-23: every rewriter below changes only a value that ends in .html
+     (canonicalUrl returns null for anything else). A page with no ".html"
+     anywhere — every /qa/ answer since 1218v, 4,100 of them — is returned
+     unchanged without three full-text regex passes, so the --check gate and
+     the builders stay inside the 300 CPU-second test cap as the cluster
+     grows. Output is identical. */
+  if (!/\.html/i.test(html)) return html;
   return canonicalEncodedUrls(canonicalJsonUrls(canonicalHrefAttrs(html)));
 }
 
