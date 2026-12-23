@@ -157,7 +157,7 @@ ok("the hub still holds its thirty-three pages",
 ok("the hub is still a plain-brand page", html.indexOf('<a class="lg-brand" href="/">AutoCat</a>') !== -1 && html.indexOf("$AUTOCAT") === -1);
 
 const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
-ok("the sitemap is still 5025 URLs", (sitemap.match(/<loc>/g) || []).length === 5025,
+ok("the sitemap is still 5225 URLs", (sitemap.match(/<loc>/g) || []).length === 5225,
   (sitemap.match(/<loc>/g) || []).length);
 ok("the hub is still in the sitemap", sitemap.indexOf("<loc>https://autocatsol.com/dev/</loc>") !== -1);
 

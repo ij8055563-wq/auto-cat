@@ -305,7 +305,7 @@ check("the sitemap lists /easy/ once", count(sm, "<loc>" + SITE + "/easy/</loc>"
 ok("the sitemap row carries the page's own date",
   lastmodIn(sm, SITE + "/easy/") === lastmodForLoc(SITE + "/easy/"),
   [lastmodIn(sm, SITE + "/easy/"), lastmodForLoc(SITE + "/easy/")]);
-check("the sitemap holds 5025 URLs", (sm.match(/<loc>/g) || []).length, 5025);
+check("the sitemap holds 5225 URLs", (sm.match(/<loc>/g) || []).length, 5225);
 var llms = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
 ok("llms.txt names /easy/", llms.indexOf("(https://autocatsol.com/easy/)") !== -1);
 ok("llms.txt says what the page is", /13 everyday jobs in plain words/i.test(llms));

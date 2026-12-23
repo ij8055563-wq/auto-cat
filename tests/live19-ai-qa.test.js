@@ -189,7 +189,7 @@ ok("every QA/errors row is a real path with a title", (function () {
   var m = script.match(/var L19_ASK_PAGES = \[([\s\S]*?)\n\];/);
   if (!m) return false;
   var rows = new Function("return [" + m[1] + "];")();
-  return rows.length === 4250 && rows.every(function (r) { return (r[0] === "qa" || r[0] === "er") && /^\/(qa|errors)\/[a-z0-9-]+$/.test(r[1]) && r[2].length > 5; }) &&
+  return rows.length === 4450 && rows.every(function (r) { return (r[0] === "qa" || r[0] === "er") && /^\/(qa|errors)\/[a-z0-9-]+$/.test(r[1]) && r[2].length > 5; }) &&
     rows.some(function (r) { return r[1] === "/qa/why-json-parse-breaks-18-digit-ids"; }) &&
     rows.some(function (r) { return r[1] === "/errors/account-already-in-use"; });
 })());
